@@ -335,6 +335,12 @@ function MatchmakingInner() {
           .select("id,full_name,handle,dupr,skill_level,location_city,location_state,avatar_url,bio,play_style,availability,availability_schedule,location_lat,location_lng")
           .eq("role", "player")
           .eq("is_discoverable", true)
+          // Only profiles with something to match on: a location AND any
+          // rating source. Search and the directory still list everyone.
+          // Two .or() calls are ANDed. Keep in step with mobile's
+          // useFinderCandidates.ts.
+          .or("location_lat.not.is.null,location_city.not.is.null")
+          .or("dupr.not.is.null,self_rating.not.is.null,skill_level.not.is.null")
           .neq("id", user.id)
           .order("dupr", { ascending: false })
           .limit(20),

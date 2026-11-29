@@ -186,6 +186,14 @@ export function useFinderCandidates(opts?: UseFinderCandidatesOptions) {
             'id, full_name, avatar_url, bio, location_city, location_state, location_lat, location_lng, dupr, self_rating, skill_level, hand, play_style, availability, availability_schedule'
           )
           .eq('is_discoverable', true)
+          // Profiles with nothing to match on stay out of the finder (but stay
+          // in player search / the directory). A finder card needs somewhere
+          // and some level: a location (coords or city) AND any rating source.
+          // Two .or() calls are ANDed by PostgREST. Keep in step with web's
+          // matchmaking/page.tsx. 2026-11-29: an Apple signup who quit
+          // onboarding was showing as a bare name card.
+          .or('location_lat.not.is.null,location_city.not.is.null')
+          .or('dupr.not.is.null,self_rating.not.is.null,skill_level.not.is.null')
           .neq('id', user?.id ?? '')
           .order('updated_at', { ascending: false })
           .limit(50),
