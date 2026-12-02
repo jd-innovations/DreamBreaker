@@ -705,7 +705,7 @@ export default function TournamentDetail() {
               <TouchableOpacity
                 style={s.aboutPrompt}
                 activeOpacity={0.8}
-                onPress={() => router.push(`/tournament/${tournament.id}/workspace` as never)}
+                onPress={() => router.push(`/tournament/${tournament.id}/edit` as never)}
                 accessibilityRole="button"
                 accessibilityLabel="Add a description for this tournament"
               >

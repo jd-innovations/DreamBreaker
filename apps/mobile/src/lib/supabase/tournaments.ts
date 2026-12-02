@@ -441,6 +441,8 @@ export async function setTournamentAutoAssignCourts(
 
 export type UpdateTournamentInput = {
   name: string;
+  /** null clears it; the detail page then hides ABOUT THIS EVENT. */
+  description: string | null;
   venue: string;
   city: string;
   state: string;
@@ -472,6 +474,7 @@ export async function updateTournamentDetails(id: string, input: UpdateTournamen
     .from('tournaments')
     .update({
       name:                    input.name,
+      description:             input.description,
       venue_name:              input.venue,
       city:                    input.city,
       state:                   input.state,

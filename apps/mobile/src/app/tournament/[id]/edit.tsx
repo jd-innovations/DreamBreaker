@@ -40,6 +40,7 @@ const L = {
 
 type FormState = {
   name: string;
+  description: string;
   venue: string;
   city: string;
   state: string;
@@ -117,6 +118,7 @@ function toDateOnly(iso: string | null): string {
 function tournamentToForm(t: Tournament): FormState {
   return {
     name:                  t.name,
+    description:           t.description ?? '',
     venue:                 t.venue,
     city:                  t.city,
     state:                 t.state,
@@ -133,7 +135,7 @@ function tournamentToForm(t: Tournament): FormState {
 // ─── Field components ──────────────────────────────────────────────────────────
 
 function Field({
-  label, value, onChange, placeholder, keyboardType, error, hint,
+  label, value, onChange, placeholder, keyboardType, error, hint, multiline, maxLength,
 }: {
   label: string;
   value: string;
@@ -142,20 +144,25 @@ function Field({
   keyboardType?: 'default' | 'numeric' | 'decimal-pad';
   error?: string;
   hint?: string;
+  multiline?: boolean;
+  maxLength?: number;
 }) {
   return (
     <View style={f.wrap}>
       <Text style={f.label}>{label}</Text>
       {hint && <Text style={f.hint}>{hint}</Text>}
       <TextInput
-        style={[f.input, !!error && f.inputError]}
+        style={[f.input, multiline && f.inputMultiline, !!error && f.inputError]}
         value={value}
         onChangeText={onChange}
         placeholder={placeholder ?? ''}
         placeholderTextColor={L.textSub}
         keyboardType={keyboardType ?? 'default'}
-        autoCorrect={false}
-        autoCapitalize={keyboardType ? 'none' : 'words'}
+        autoCorrect={!!multiline}
+        autoCapitalize={keyboardType ? 'none' : multiline ? 'sentences' : 'words'}
+        multiline={multiline}
+        maxLength={maxLength}
+        textAlignVertical={multiline ? 'top' : undefined}
       />
       {error && (
         <View style={f.errorRow}>
@@ -209,6 +216,7 @@ const f = StyleSheet.create({
     borderRadius: shape.cta, paddingHorizontal: 14, paddingVertical: 13,
     fontSize: text.body.size, fontWeight: '500', color: L.text,
   },
+  inputMultiline: { minHeight: 120, paddingTop: 13 },
   inputError: { borderColor: L.danger },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 5 },
   errorText: { color: L.danger, fontSize: text.caption.size, fontWeight: '500' },
@@ -427,6 +435,7 @@ function EditTournamentScreen() {
         amenities,
         facilityId,
         name:                 form.name.trim(),
+        description:          form.description.trim() || null,
         venue:                form.venue.trim(),
         city:                 form.city.trim(),
         state:                form.state.trim().toUpperCase(),
@@ -578,6 +587,15 @@ function EditTournamentScreen() {
 
           <Text style={s.sectionTitle}>Basics</Text>
           <Field label="Tournament Name *" value={form.name} onChange={v => set('name', v)} error={errors.name} />
+          <Field
+            label="About This Event"
+            hint="Shown to players on the tournament page: format, schedule, what to bring."
+            value={form.description}
+            onChange={v => set('description', v)}
+            placeholder="Tell players what to expect…"
+            multiline
+            maxLength={2000}
+          />
           <View style={{ marginBottom: 6 }}>
             <Text style={f.label}>Facility Directory <Text style={{ color: L.textSub, fontWeight: '400' }}>(optional)</Text></Text>
             <FacilityPicker value={pickerValue} onChange={handlePickerChange} />
