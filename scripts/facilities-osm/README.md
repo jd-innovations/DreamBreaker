@@ -90,3 +90,22 @@ reruns the CLI from a committed snapshot without any download.
   `membership_required=true`; the owner lists any venue where pickleball is played.
 - Every row carries `notes` crediting © OpenStreetMap contributors (ODbL). The
   app must also show that credit wherever OSM-derived venues appear.
+
+## Partial enrich (`--google-min-courts`), owner rule 2026-12-02
+
+For the remaining smaller states only big, indoor or club-type sites go to
+Google Places. Everything else is still imported, with a reverse-geocoded
+address and the OSM park name:
+
+```bash
+node scripts/facilities-osm/discover.mjs --state NY --elements scripts/facilities-osm/cache/pbf/NY-elements-nohomes.json \
+  --google-min-courts 4 --google --max-google 1000
+```
+
+A site goes to Places when it has >= N courts, any indoor court, or an OSM area
+name with club/center/resort/YMCA/country/community-type words. Any OSM name was
+tried first: it sent 89% of sites, because nearly every court is inside a named
+park. Places and Geocoding have separate caps (`--max-google`, `--max-geocode`).
+A site whose address lookup fails lands in pending-sites.csv, not in the import
+with an empty address. Re-run without the flag to enrich the rest later; finished
+work comes from the cache.

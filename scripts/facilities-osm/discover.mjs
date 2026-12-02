@@ -20,7 +20,11 @@
     --bbox s,w,n,e        custom bounding box (decimal degrees)
     --label name          output folder label (default: state or "bbox")
     --google              call Google Places (needs GOOGLE_PLACES_API_KEY)
-    --max-google N        hard cap on Google requests this run (default 400)
+    --max-google N        hard cap on Google Places (Nearby) requests this run (default 400)
+    --max-geocode N       hard cap on reverse-geocode requests this run (default 3000; cheap tier)
+    --google-min-courts N partial enrich: only sites with >= N courts, any indoor court, or a club-type OSM
+                          area name go to Places. The rest skip Places and get a reverse-geocoded
+                          address (community row). Owner rule 2026-12-02: N = 4.
     --refresh-osm         ignore cached Overpass responses
     --tile-deg D          Overpass tile size in degrees (default 0.5; 2 is fine for one state)
     --skip-failed         keep going when a tile can't be downloaded (listed in summary.json;
@@ -162,13 +166,22 @@ async function loadExisting([s, w, n, e]) {
 
 // ---------- Google (capped + cached) ----------
 
+// Places and Geocoding are counted separately: they are billed at very
+// different rates, and sharing one cap is what left ~95 WA community rows with
+// no address when Places used it up (2026-11-26).
 let googleCalls = 0;
+let geocodeCalls = 0;
 function google(kind, site, makeRequest) {
   const [lat, lon] = site.center;
   const file = path.join(CACHE_DIR, 'google', kind, `${lat.toFixed(5)}_${lon.toFixed(5)}.json`);
   return cached(file, async () => {
-    if (googleCalls >= Number(arg('--max-google') ?? 400)) return null;
-    googleCalls += 1;
+    if (kind === 'geocode') {
+      if (geocodeCalls >= Number(arg('--max-geocode') ?? 3000)) return null;
+      geocodeCalls += 1;
+    } else {
+      if (googleCalls >= Number(arg('--max-google') ?? 400)) return null;
+      googleCalls += 1;
+    }
     const { status, text } = await makeRequest();
     if (status === 429 || status >= 500) throw new Error(`Google ${kind} returned ${status}; stopping (cache keeps finished work)`);
     if (status !== 200) throw new Error(`Google ${kind} returned ${status}: ${text.slice(0, 300)}`);
@@ -245,7 +258,19 @@ async function main() {
   const pending = [];
   let stopped = null;
 
+  // Partial enrich: big, indoor or club-type sites are worth a Places search.
+  // Small outdoor courts skip it; a park's name still reaches the row through
+  // osmName. "Any OSM name" was tried first and sent 89% of sites to Places,
+  // because nearly every court sits inside a named park (NY/MN/WI/MO/IN,
+  // 2026-12-02).
+  const minCourts = arg('--google-min-courts') != null ? Number(arg('--google-min-courts')) : null;
+  const CLUB_NAME = /\b(club|center|centre|resort|ymca|jcc|pickleball|athletic|racquet|country|clubhouse|recreation|sports|fitness|community|village|estates|hoa|condo|campground|rv)\b/i;
+  const placesWorthy = (s) => minCourts == null || s.pts.length >= minCourts || s.indoor > 0 || CLUB_NAME.test(s.osmName ?? '');
+  const geocodeOnly = fresh.filter((s) => !placesWorthy(s));
+  if (minCourts != null) console.log(`Partial enrich (>= ${minCourts} courts, indoor or named): ${fresh.length - geocodeOnly.length} sites to Places, ${geocodeOnly.length} address-only`);
+
   for (const [i, s] of fresh.entries()) {
+    if (!placesWorthy(s)) continue;
     if (!useGoogle || stopped) { pending.push(s); continue; }
     let res;
     try {
@@ -266,14 +291,23 @@ async function main() {
   }
   if (useGoogle) process.stdout.write('\n');
 
+  if (useGoogle) unmatchedSites.push(...geocodeOnly);
+  else pending.push(...geocodeOnly);
+
   const unmatched = [];
+  // A site whose address lookup failed or hit the cap goes to pending-sites,
+  // not into the import as a row with no address or city. Re-running resumes
+  // from the cache.
+  let geoStopped = false;
   for (const s of unmatchedSites) {
+    if (geoStopped) { pending.push(s); continue; }
     let geo = null;
     try {
       geo = await google('geocode', s, () => fetchChecked(E.reverseGeocodeUrl(apiKey, s), {}, { timeoutMs: 30000, maxBytes: 2 * 1024 * 1024 }));
     } catch (err) {
       stopped ??= err.message;
     }
+    if (geo == null) { geoStopped = true; stopped ??= 'geocode cap reached (--max-geocode)'; pending.push(s); continue; }
     unmatched.push(E.rowFromGeocode(geo, s));
   }
 
@@ -290,6 +324,8 @@ async function main() {
     area: label, bbox, osm_courts: courts.length, osm_sites: sites.length,
     already_listed_sites: sites.length - fresh.length, existing_facilities_with_osm_counts: backfill.length,
     new_sites: fresh.length, google_used: useGoogle, google_requests_this_run: googleCalls,
+    geocode_requests_this_run: geocodeCalls,
+    partial_enrich_min_courts: minCourts, places_worthy_sites: fresh.length - geocodeOnly.length, address_only_sites: geocodeOnly.length,
     matched_rows: rows.length, matched_with_photos: rows.filter((r) => r.photos).length,
     unmatched_rows: unmatched.length, pending_sites: pending.length,
     estimated_google_requests_for_pending: pending.length * 2,
