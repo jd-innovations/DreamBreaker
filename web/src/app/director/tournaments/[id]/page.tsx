@@ -473,10 +473,18 @@ export default function DirectorTournamentPage() {
 
   const saveDetails = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Editing a live tournament sends it back to admin approval, same as
+    // /director and the mobile Edit screen. It is also the only way the save
+    // can succeed: "tournaments: director update own" has WITH CHECK
+    // (approved_at IS NULL AND approved_by IS NULL), so an approved row that
+    // keeps its approval stamps is rejected and this page showed "Failed to save."
+    const liveStatuses = ["open", "filling_fast", "registration_closed", "in_progress"];
+    const needsReapproval = !!tournament && liveStatuses.includes(tournament.status);
+    if (needsReapproval && !window.confirm("This tournament is live. Saving sends it back for admin approval and hides it from players until it's approved again. Save and resubmit?")) return;
     setSavingDetails(true);
     const fd = new FormData(e.currentTarget);
     const supabase = createClient();
-    const updates = {
+    const updates: Record<string, unknown> = {
       name: fd.get("name") as string,
       venue_name: fd.get("venue_name") as string,
       venue_address: fd.get("venue_address") as string,
@@ -491,13 +499,24 @@ export default function DirectorTournamentPage() {
       hold_cutoff_days: parseInt(fd.get("hold_cutoff_days") as string, 10) || 7,
       refund_cutoff_days: parseInt(fd.get("refund_cutoff_days") as string, 10) || 15,
     };
+    if (needsReapproval) {
+      updates.status = "pending_approval";
+      updates.submitted_for_approval_at = new Date().toISOString();
+      updates.approved_at = null;
+      updates.approved_by = null;
+      updates.rejected_reason = null;
+    }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase as any).from("tournaments").update(updates).eq("id", id);
     setSavingDetails(false);
     if (error) { toast.error("Failed to save."); return; }
-    setTournament((t) => t ? { ...t, ...updates } : t);
+    setTournament((t) => t ? { ...t, ...updates } as Tournament : t);
     setEditingDetails(false);
-    toast.success("Details saved!");
+    if (needsReapproval) {
+      toast.success("Saved — resubmitted for admin approval.", { description: "Your changes will be live once an admin re-approves." });
+    } else {
+      toast.success("Details saved!");
+    }
   };
 
   const submitForApproval = async () => {
