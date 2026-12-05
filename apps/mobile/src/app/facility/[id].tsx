@@ -17,6 +17,15 @@ import { goBack } from '@/lib/navigation';
 import { useSession } from '@/hooks/useSession';
 import { useSupportContext } from '@/lib/support/supportContext';
 import { SuggestEditSheet } from '@/components/facility/SuggestEditSheet';
+import { HomeCourtCheckCard } from '@/components/facility/HomeCourtCheckCard';
+import { useProfile } from '@/hooks/useProfile';
+import {
+  fetchMyConfirmation,
+  fetchLocalConfirmations,
+  localConfirmationsLabel,
+  needsCheck,
+  type LocalConfirmations,
+} from '@/lib/supabase/homeCourtCheck';
 import { shareEntity } from '@/lib/share';
 import { AppIcon, SoftButton, StatusChip } from '@/components';
 import { VenueMapCard } from '@/components/VenueMapCard';
@@ -431,7 +440,7 @@ const sh = StyleSheet.create({
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function FacilityDetailScreen() {
-  const { id }   = useLocalSearchParams<{ id: string }>();
+  const { id, check } = useLocalSearchParams<{ id: string; check?: string }>();
   const insets   = useSafeAreaInsets();
 
   const [facility,       setFacility]       = useState<FacilityDetail | null>(null);
@@ -470,6 +479,39 @@ export default function FacilityDetailScreen() {
   const { user } = useSession();
   const [editOpen, setEditOpen] = useState(false);
 
+  // ── Home Court Check (docs/HOME_COURT_CHECK_DESIGN.md) ──
+  // undefined = not loaded yet; null = never confirmed. The card stays hidden
+  // until the read succeeds, so a failed read never shows a misleading prompt.
+  const { profile } = useProfile();
+  const isHomeCourt = !!id && !!user?.id && profile?.home_court_id === id;
+  const [myConfirmedAt, setMyConfirmedAt] = useState<string | null | undefined>(undefined);
+  const [checkHandled, setCheckHandled] = useState(false);
+  const [locals, setLocals] = useState<LocalConfirmations>({ count: 0, lastMonth: null });
+  const [checkCardMounted, setCheckCardMounted] = useState(false);
+
+  useEffect(() => {
+    setMyConfirmedAt(undefined);
+    setCheckHandled(false);
+    setCheckCardMounted(false);
+    if (!isHomeCourt || !id || !user?.id) return;
+    let live = true;
+    fetchMyConfirmation(id, user.id)
+      .then(at => { if (live) setMyConfirmedAt(at); })
+      .catch(() => { /* leave undefined: no card */ });
+    return () => { live = false; };
+  }, [id, user?.id, isHomeCourt]);
+
+  // The card stays mounted after "All correct" to show its thank-you; a fix
+  // sent through the sheet removes it.
+  const showCheckCard = isHomeCourt && myConfirmedAt !== undefined && !checkHandled
+    && (check === '1' || needsCheck(myConfirmedAt));
+  useEffect(() => { if (showCheckCard) setCheckCardMounted(true); }, [showCheckCard]);
+
+  const reloadFacility = useCallback(() => {
+    if (!id) return;
+    fetchFacilityById(id).then(f => { if (f) setFacility(f); }).catch(() => {});
+  }, [id]);
+
   useSupportContext({
     feature: 'facility',
     entityType: 'facility',
@@ -487,6 +529,9 @@ export default function FacilityDetailScreen() {
         .then(f => { if (!f) setError('Facility not found.'); else { setFacility(f); setError(null); } })
         .catch(() => setError('Failed to load facility.'))
         .finally(() => setLoading(false));
+
+      // Local confirmations line (non-blocking; hidden below 2)
+      fetchLocalConfirmations(id).then(setLocals);
 
       // Play events (non-blocking)
       setEventsLoading(true);
@@ -685,6 +730,27 @@ export default function FacilityDetailScreen() {
         </View>
 
         <View style={s.body}>
+
+          {/* ── HOME COURT CHECK ── */}
+          {!!localConfirmationsLabel(locals) && (
+            <View style={s.localsLine}>
+              <Ionicons name="people-outline" size={14} color={L.textSub} />
+              <Text style={s.localsText}>{localConfirmationsLabel(locals)}</Text>
+            </View>
+          )}
+          {checkCardMounted && !checkHandled && (
+            <View style={s.checkCard}>
+              <HomeCourtCheckCard
+                facility={facility}
+                onFix={() => setEditOpen(true)}
+                onConfirmed={at => {
+                  setMyConfirmedAt(at);
+                  if (id) fetchLocalConfirmations(id).then(setLocals);
+                }}
+                onListingChanged={reloadFacility}
+              />
+            </View>
+          )}
 
           {/* ── WEATHER ── */}
           {weather != null && (
@@ -948,7 +1014,12 @@ export default function FacilityDetailScreen() {
 
       {/* ── SUGGEST AN EDIT ── structured, into the admin review queue
           (Phase 4, 2026-11-25; was a free-text support ticket). */}
-      <SuggestEditSheet facility={facility} visible={editOpen} onClose={() => setEditOpen(false)} />
+      <SuggestEditSheet
+        facility={facility}
+        visible={editOpen}
+        onClose={() => setEditOpen(false)}
+        onSubmitted={() => { if (isHomeCourt) setCheckHandled(true); }}
+      />
 
       <MapSheet
         visible={mapSheetOpen}
@@ -1008,6 +1079,9 @@ const s = StyleSheet.create({
   verifiedText:  { fontSize: 10, fontWeight: '800', color: '#2563EB', letterSpacing: 0.3 },
 
   weatherStrip: { marginTop: 4, marginBottom: 18 },
+  localsLine:   { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
+  localsText:   { color: L.textSub, fontSize: text.caption.size, fontWeight: '600' },
+  checkCard:    { marginBottom: 18 },
 
   section:      { marginTop: 20 },
   sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, textTransform: 'uppercase' },

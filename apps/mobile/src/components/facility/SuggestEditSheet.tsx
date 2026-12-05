@@ -20,13 +20,13 @@ import { haptics } from '@/lib/haptics';
 type Tri = 'yes' | 'no' | '';
 type Form = {
   court_count: string; outdoor_courts: string; indoor_courts: string;
-  lighting: Tri; public_access: Tri;
-  hours_summary: string; phone: string; website: string;
+  lighting: Tri; public_access: Tri; open_play_available: Tri;
+  surface_type: string; hours_summary: string; phone: string; website: string;
 };
 
 const NUM_KEYS = ['court_count', 'outdoor_courts', 'indoor_courts'] as const;
-const TEXT_KEYS = ['hours_summary', 'phone', 'website'] as const;
-const BOOL_KEYS = ['lighting', 'public_access'] as const;
+const TEXT_KEYS = ['surface_type', 'hours_summary', 'phone', 'website'] as const;
+const BOOL_KEYS = ['lighting', 'public_access', 'open_play_available'] as const;
 
 const num = (v: number | null | undefined) => (v && v > 0 ? String(v) : '');
 const tri = (v: boolean | null | undefined): Tri => (v === true ? 'yes' : v === false ? 'no' : '');
@@ -34,12 +34,24 @@ const tri = (v: boolean | null | undefined): Tri => (v === true ? 'yes' : v === 
 function fromFacility(f: Facility): Form {
   return {
     court_count: num(f.court_count), outdoor_courts: num(f.outdoor_courts), indoor_courts: num(f.indoor_courts),
-    lighting: tri(f.lighting), public_access: tri(f.public_access),
-    hours_summary: f.hours_summary ?? '', phone: f.phone ?? '', website: f.website ?? '',
+    lighting: tri(f.lighting), public_access: tri(f.public_access), open_play_available: tri(f.open_play_available),
+    surface_type: f.surface_type ?? '', hours_summary: f.hours_summary ?? '', phone: f.phone ?? '', website: f.website ?? '',
   };
 }
 
-export function SuggestEditSheet({ facility, visible, onClose }: { facility: Facility; visible: boolean; onClose: () => void }) {
+const BOOL_LABELS: Record<(typeof BOOL_KEYS)[number], string> = {
+  lighting: 'Lights for night play',
+  public_access: 'Open to the public',
+  open_play_available: 'Open play',
+};
+
+export function SuggestEditSheet({ facility, visible, onClose, onSubmitted }: {
+  facility: Facility;
+  visible: boolean;
+  onClose: () => void;
+  /** Called after a fix is accepted into the review queue. */
+  onSubmitted?: () => void;
+}) {
   const base = useMemo(() => fromFacility(facility), [facility]);
   const [form, setForm] = useState<Form>(base);
   const [note, setNote] = useState('');
@@ -79,6 +91,7 @@ export function SuggestEditSheet({ facility, visible, onClose }: { facility: Fac
       haptics.success();
       onClose();
       setNote('');
+      onSubmitted?.();
       Alert.alert('Thanks, we got it', 'Our team reviews every update before it goes live. We’ll let you know when it’s approved.');
     } catch (e) {
       haptics.error();
@@ -125,7 +138,7 @@ export function SuggestEditSheet({ facility, visible, onClose }: { facility: Fac
 
               {BOOL_KEYS.map(k => (
                 <View key={k} style={s.toggleRow}>
-                  <Text style={s.toggleLabel}>{k === 'lighting' ? 'Lights for night play' : 'Open to the public'}</Text>
+                  <Text style={s.toggleLabel}>{BOOL_LABELS[k]}</Text>
                   <View style={s.chips}>
                     {(['yes', 'no'] as const).map(v => (
                       <TouchableOpacity
@@ -149,11 +162,11 @@ export function SuggestEditSheet({ facility, visible, onClose }: { facility: Fac
                     style={s.input}
                     value={form[k]}
                     onChangeText={v => set(k, v)}
-                    maxLength={k === 'hours_summary' ? 300 : k === 'phone' ? 30 : 300}
+                    maxLength={k === 'surface_type' ? 40 : k === 'phone' ? 30 : 300}
                     keyboardType={k === 'phone' ? 'phone-pad' : k === 'website' ? 'url' : 'default'}
                     autoCapitalize={k === 'website' ? 'none' : 'sentences'}
                     autoCorrect={k === 'hours_summary'}
-                    placeholder={k === 'hours_summary' ? 'e.g. Daily 7am–10pm' : k === 'website' ? 'https://' : ''}
+                    placeholder={k === 'hours_summary' ? 'e.g. Daily 7am–10pm' : k === 'surface_type' ? 'e.g. Concrete, asphalt, sport court' : k === 'website' ? 'https://' : ''}
                     placeholderTextColor={colors.textSub}
                   />
                 </View>
