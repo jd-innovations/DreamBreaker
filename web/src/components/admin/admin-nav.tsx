@@ -36,14 +36,17 @@ export function isAdminSection(v: string | null | undefined): v is AdminSection 
   return !!v && (ADMIN_SECTIONS as readonly string[]).includes(v);
 }
 
+/** Queue counts shown on standalone pages (amber, like the section queues). */
+export type AdminPageBadge = "court_submissions";
+
 /** Count badges. "alert" ones are amber/red; "count" ones are plain totals. */
-export type AdminBadges = Partial<Record<AdminSection, number>>;
+export type AdminBadges = Partial<Record<AdminSection | AdminPageBadge, number>>;
 const ALERT_RED: AdminSection[] = ["reconciliation", "reports"];
 const PLAIN: AdminSection[] = ["users", "tournaments", "messages", "comms"];
 
 type Item =
   | { kind: "section"; id: AdminSection; label: string; icon: PhosphorIcon }
-  | { kind: "page"; href: string; label: string; icon: PhosphorIcon };
+  | { kind: "page"; href: string; label: string; icon: PhosphorIcon; badge?: AdminPageBadge };
 
 export const ADMIN_GROUPS: { title: string; items: Item[] }[] = [
   { title: "PLATFORM", items: [
@@ -62,7 +65,7 @@ export const ADMIN_GROUPS: { title: string; items: Item[] }[] = [
     { kind: "section", id: "tournaments", label: "Tournaments", icon: Trophy },
   ] },
   { title: "COURTS", items: [
-    { kind: "page", href: "/admin/facility-submissions", label: "Court Submissions", icon: Tray },
+    { kind: "page", href: "/admin/facility-submissions", label: "Court Submissions", icon: Tray, badge: "court_submissions" },
     { kind: "page", href: "/admin/court-check", label: "Court Check", icon: MagnifyingGlassPlus },
     { kind: "page", href: "/admin/facility-import", label: "Facility Import", icon: UploadSimple },
     { kind: "page", href: "/admin/facility-applications", label: "Facility Applications", icon: Buildings },
@@ -157,10 +160,14 @@ export function AdminSidebar({
               if (it.kind === "section") return sectionItem(it.id, it.label, it.icon);
               const active = pathname === it.href || pathname.startsWith(it.href + "/");
               const Icon = it.icon;
+              const n = it.badge ? badges[it.badge] ?? 0 : 0;
               return (
                 <Link key={it.href} href={it.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
                   className={`${ROW} ${active ? ON : OFF}`}>
                   <Icon size={16} weight={active ? "fill" : "regular"} /> {it.label}
+                  {n > 0 && (
+                    <span className={`ml-auto text-[10px] font-mono px-1.5 rounded-full ${active ? "bg-white/20 text-white" : "bg-amber-400/20 text-amber-400"}`}>{n}</span>
+                  )}
                 </Link>
               );
             })}

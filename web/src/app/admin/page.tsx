@@ -268,6 +268,7 @@ export default function AdminPage() {
   const [reconciliation, setReconciliation] = useState<ReconciliationItem[]>([]);
   const [reconciliationLoading, setReconciliationLoading] = useState(false);
   const [openTicketCount, setOpenTicketCount] = useState(0);
+  const [pendingCourtSubmissions, setPendingCourtSubmissions] = useState(0);
 
   // Comms
   const [messages, setMessages] = useState<Message[]>([]);
@@ -447,6 +448,20 @@ export default function AdminPage() {
   }, [router, loadReconciliation]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Court Submissions is a standalone page, so the panel's load() does not
+  // touch it; the sidebar still shows how many are waiting.
+  useEffect(() => {
+    let cancelled = false;
+    // Not in the generated types yet (table added 2026-11-25); RLS lets admins read it.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (createClient() as any)
+      .from("facility_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending")
+      .then(({ count }: { count: number | null }) => { if (!cancelled) setPendingCourtSubmissions(count ?? 0); });
+    return () => { cancelled = true; };
+  }, []);
 
   // Live sidebar badge — TicketPanel maintains its own list/thread state
   // while mounted, but the badge needs to stay current even when a different
@@ -798,6 +813,7 @@ export default function AdminPage() {
         reconciliation: reconciliationCritical,
         reports: reports.filter((r) => r.status === "pending").length,
         support_tickets: openTicketCount,
+        court_submissions: pendingCourtSubmissions,
         users: profiles.length,
         tournaments: tournaments.length,
         messages: messagingUnread,

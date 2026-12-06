@@ -10,7 +10,7 @@
  * Preview) still fit.
  *
  * Badges: only the queue counts are loaded here (approvals, directors, support
- * tickets), three head-only count queries. Access control stays where it was:
+ * tickets, pending court submissions), head-only count queries. Access control stays where it was:
  * each page or layout checks is_admin(), and RLS on every table.
  */
 
@@ -36,15 +36,21 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
       const userId = await getUserId();
       if (!userId) return;
       const head = { count: "exact" as const, head: true };
-      const [profile, approvals, directors, tickets] = await Promise.all([
+      const [profile, approvals, directors, tickets, courtSubs] = await Promise.all([
         supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
         supabase.from("tournaments").select("id", head).eq("status", "pending_approval"),
         supabase.from("profiles").select("id", head).eq("director_status", "pending"),
         supabase.from("support_tickets").select("id", head).in("status", ["open", "in_progress"]),
+        // Not in the generated types yet (table added 2026-11-25); RLS lets admins read it.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (supabase as any).from("facility_submissions").select("id", head).eq("status", "pending") as Promise<{ count: number | null }>,
       ]);
       if (cancelled) return;
       setAdminName((profile.data?.full_name as string | null) ?? "Admin");
-      setBadges({ approvals: approvals.count ?? 0, directors: directors.count ?? 0, support_tickets: tickets.count ?? 0 });
+      setBadges({
+        approvals: approvals.count ?? 0, directors: directors.count ?? 0, support_tickets: tickets.count ?? 0,
+        court_submissions: courtSubs.count ?? 0,
+      });
     })();
     return () => { cancelled = true; };
   }, [supabase]);
