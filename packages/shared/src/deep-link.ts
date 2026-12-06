@@ -28,6 +28,7 @@ export type DeepLinkType =
   | "coach_offer"
   | "claim"
   | "review"
+  | "facility"
   // Section destinations — a screen that is the same screen for everyone who
   // opens it. See `idMode` below for why these exist.
   | "wallet"
@@ -81,6 +82,11 @@ export const DEEP_LINK_ROOTS: Readonly<Record<string, RootSpec>> = {
   // resolve_review_invitation refuses a token that is not theirs. Sending an
   // unauthenticated visitor to the form would only fail at submit.
   review: { type: "review", requiresAuth: true, broadcastable: false, idMode: "required" },
+  // A court page (2026-12-05, Home Court Check). Public, like the web page it
+  // mirrors. Not broadcastable: BROADCAST_DESTINATION_PATTERN is mirrored in
+  // SQL and a court campaign has not been asked for. Before this root a push
+  // linking /facility/<id> resolved to null and its tap did nothing.
+  facility: { type: "facility", requiresAuth: false, broadcastable: false, idMode: "required" },
 
   // ── Sections ───────────────────────────────────────────────────────────────
   // Every one requires auth: these are a signed-in person's own screens, and

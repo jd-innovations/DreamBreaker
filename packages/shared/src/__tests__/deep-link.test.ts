@@ -63,6 +63,10 @@ function legacyResolve(rawUrl: string): { type: string; id: string; requiresAuth
   }
 }
 
+// Entity roots added after the move from externalRouting.ts. Kept out of the
+// parity list above, which must keep matching the legacy switch exactly.
+const ADDED_ENTITY_ROOTS = ["facility"];
+
 const UUID = "3f2b8c1e-9d4a-4e6b-8f1a-2c3d4e5f6a7b";
 
 const CORPUS = [
@@ -103,12 +107,19 @@ describe("resolveDeepLink — behaviour preserved from externalRouting.ts", () =
     // (added 2026-09-23) are asserted separately below; folding them in here
     // would quietly weaken the parity guarantee this test exists for.
     const entityRoots = Object.entries(DEEP_LINK_ROOTS)
-      .filter(([, spec]) => spec.idMode === "required")
+      .filter(([root, spec]) => spec.idMode === "required" && !ADDED_ENTITY_ROOTS.includes(root))
       .map(([root]) => root)
       .sort();
     expect(entityRoots).toEqual(
       ["booking", "claim", "coach", "community", "conversation", "groups", "marketplace", "review", "tournament"],
     );
+  });
+
+  it("resolves /facility/<id> to the public court page (added 2026-12-05)", () => {
+    expect(resolveDeepLink(`/facility/${UUID}`)).toEqual({ type: "facility", id: UUID, requiresAuth: false });
+    expect(resolveDeepLink(`https://pickleballapp.app/facility/${UUID}?check=1`)).toEqual({ type: "facility", id: UUID, requiresAuth: false });
+    expect(resolveDeepLink("/facility")).toBeNull();
+    expect(DEEP_LINK_ROOTS.facility.broadcastable).toBe(false);
   });
 
   it("does not resolve prototype keys (the legacy switch never did)", () => {

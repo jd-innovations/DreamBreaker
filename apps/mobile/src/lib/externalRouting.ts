@@ -28,6 +28,7 @@ const HREF: Record<DeepLinkType, (id: string) => string> = {
   coach_offer: appRoutes.coachOffer,
   claim: appRoutes.claim,
   review: appRoutes.review,
+  facility: appRoutes.facility,
 
   // Sections. The id is "" for all but wallet and matchmaking, which is why
   // each of these takes the argument and most ignore it.

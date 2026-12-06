@@ -13,6 +13,7 @@ import { SettingsRow, ProfileCompletionRing } from '@/components';
 import { useSlideMenu } from '@/components/SlideMenu';
 import { fetchPlayerRegistrations } from '@/lib/supabase/registrations';
 import { fetchPlayerCareerStats, type PlayerCareerStats } from '@/lib/supabase/personalSessions';
+import { fetchFacilityById } from '@/lib/supabase/facilities';
 import { signOut } from '@/lib/auth';
 import { useProfile } from '@/hooks/useProfile';
 import type { UserProfile } from '@/lib/services/profile';
@@ -223,6 +224,20 @@ export default function ProfileScreen() {
     };
   }, [user?.id]);
 
+  // Home court: the one place on your own profile that opens the court page,
+  // where the Home Court Check card and Suggest an Edit live.
+  const homeCourtId = profile?.home_court_id ?? null;
+  const [homeCourtName, setHomeCourtName] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    setHomeCourtName(null);
+    if (!homeCourtId) return () => { active = false; };
+    fetchFacilityById(homeCourtId)
+      .then((f) => { if (active) setHomeCourtName(f?.name ?? null); })
+      .catch((error) => console.error('[ProfileScreen] home court load failed:', error));
+    return () => { active = false; };
+  }, [homeCourtId]);
+
   const initials = profile?.full_name
     ? profile.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
     : '?';
@@ -352,6 +367,14 @@ export default function ProfileScreen() {
 
           {/* ── Menu ── */}
           <View style={styles.menu}>
+            <SettingsRow
+              icon="home-outline"
+              label="My Home Court"
+              sub={homeCourtId ? (homeCourtName ?? 'View your court') : 'Choose where you usually play'}
+              onPress={() => requireAuth(user?.id, () => router.push(
+                (homeCourtId ? `/facility/${homeCourtId}` : '/edit-profile') as never,
+              ))}
+            />
             {menuItems.map((item, i) => (
               <SettingsRow
                 key={item.label}
