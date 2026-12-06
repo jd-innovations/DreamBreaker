@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, Image,
   ScrollView, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator,
-  Modal, Pressable, Alert, Linking, Animated, AccessibilityInfo,
+  Modal, Pressable, Alert, Linking, Animated, AccessibilityInfo, Keyboard,
   type NativeSyntheticEvent, type NativeScrollEvent, type ImageSourcePropType,
 } from 'react-native';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
@@ -578,6 +578,23 @@ export default function CommunityEventScreen() {
 
   const isChatTab = activeTab === 'chat';
   const scrollBottomPadding = insets.bottom + (isChatTab ? 180 : 100);
+
+  // iOS: lift the chat bar above the keyboard. The bar is position:absolute,
+  // and the root KeyboardAvoidingView's padding does not move an absolutely
+  // positioned bottom:0 child, so the keyboard covered the message input
+  // (reported 2026-12-06). The bar already pads insets.bottom, which the
+  // keyboard height includes, so it rises by the difference. Android keeps
+  // softwareKeyboardLayoutMode "pan" and is untouched.
+  const keyboardLift = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    const move = (to: number, duration?: number) =>
+      Animated.timing(keyboardLift, { toValue: to, duration: duration || 250, useNativeDriver: true }).start();
+    const show = Keyboard.addListener('keyboardWillShow', e =>
+      move(-Math.max(0, e.endCoordinates.height - insets.bottom), e.duration));
+    const hide = Keyboard.addListener('keyboardWillHide', e => move(0, e.duration));
+    return () => { show.remove(); hide.remove(); };
+  }, [keyboardLift, insets.bottom]);
 
   useEffect(() => {
     if (!isChatTab) return;
@@ -1885,15 +1902,15 @@ export default function CommunityEventScreen() {
       </Animated.View>
 
       {/* ── FIXED BOTTOM BAR ── */}
-      <View
-        style={[s.bottomBar, { paddingBottom: insets.bottom + 12 }]}
+      <Animated.View
+        style={[s.bottomBar, { paddingBottom: insets.bottom + 12 }, isChatTab && { transform: [{ translateY: keyboardLift }] }]}
         onLayout={e => {
           const h = Math.round(Math.max(0, e.nativeEvent.layout.height - insets.bottom));
           setBarHeight(prev => (prev === h ? prev : h));
         }}
       >
         {renderBottomContent()}
-      </View>
+      </Animated.View>
 
       <Modal visible={showGuestForm} animationType="slide" transparent onRequestClose={() => setShowGuestForm(false)}>
         <Pressable style={gf.backdrop} onPress={() => setShowGuestForm(false)}>
