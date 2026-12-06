@@ -6,6 +6,7 @@ import { colors, spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import type { DateOfBirthFieldProps } from './DateOfBirthField.types';
+import { parseISODateLocal, toISODateLocal } from './dobDate';
 
 const L = colors;
 
@@ -15,20 +16,17 @@ function fmtDate(d: Date): string {
   return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 }
 
-function toISODate(d: Date): string {
-  return d.toISOString().split('T')[0];
-}
-
 export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [tempDate, setTempDate] = useState(value ? new Date(value) : DEFAULT_DATE);
+  const valueDate = parseISODateLocal(value);
+  const [tempDate, setTempDate] = useState(valueDate ?? DEFAULT_DATE);
 
   return (
     <View>
       <TouchableOpacity style={s.field} activeOpacity={0.8} onPress={() => setPickerOpen(v => !v)}>
         <Ionicons name="calendar-outline" size={18} color={L.textSub} />
-        <Text style={[s.fieldText, !value && s.fieldPlaceholder]}>
-          {value ? fmtDate(new Date(value)) : 'MM / DD / YYYY'}
+        <Text style={[s.fieldText, !valueDate && s.fieldPlaceholder]}>
+          {valueDate ? fmtDate(valueDate) : 'MM / DD / YYYY'}
         </Text>
         <Ionicons name={pickerOpen ? 'chevron-up' : 'chevron-down'} size={16} color={L.textSub} />
       </TouchableOpacity>
@@ -43,7 +41,7 @@ export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldP
           onChange={(_, d) => {
             if (d) {
               setTempDate(d);
-              onChange(toISODate(d));
+              onChange(toISODateLocal(d));
             }
           }}
           style={{ marginTop: spacing.sm }}
