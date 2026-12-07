@@ -618,6 +618,10 @@ export default function CreateClinicScreen() {
 
       {/* ── INSTRUCTOR REASSIGN SHEET ── */}
       <Modal visible={instructorSheet} animationType="slide" transparent onRequestClose={() => setInstructorSheet(false)}>
+        {/* iOS: lift the sheet above the keyboard so the search box stays visible
+            (reported 2026-12-06). Android pans on its own. The results list
+            shrinks if the space above the keyboard is short. */}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={m.overlay}>
           <View style={[m.sheet, { paddingBottom: insets.bottom + 16 }]}>
             <View style={m.sheetHeader}>
@@ -639,7 +643,7 @@ export default function CreateClinicScreen() {
               />
             </View>
 
-            <ScrollView style={{ maxHeight: 360 }} keyboardShouldPersistTaps="handled">
+            <ScrollView style={{ maxHeight: 360, flexShrink: 1 }} keyboardShouldPersistTaps="handled">
               {instructorSearching ? (
                 <ActivityIndicator size="small" color={L.gold} style={{ marginTop: 24 }} />
               ) : instructorQuery.trim().length < 2 ? (
@@ -671,6 +675,7 @@ export default function CreateClinicScreen() {
             </ScrollView>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -827,7 +832,7 @@ const m = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(10,18,40,0.4)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: L.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20,
-    paddingHorizontal: spacing.screenH, paddingTop: 16, maxHeight: '80%',
+    paddingHorizontal: spacing.screenH, paddingTop: 16, maxHeight: '80%', flexShrink: 1,
   },
   sheetHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

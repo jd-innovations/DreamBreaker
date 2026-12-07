@@ -3,6 +3,7 @@ import {
   View, Text, ScrollView, TouchableOpacity,
   StyleSheet, Image, Dimensions, Animated, Easing, Alert,
   TextInput, ActivityIndicator, Share, Modal, Pressable, type AlertButton,
+  KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { ContextMenu, useContextMenu, type MenuItem } from '@/components/ContextMenu';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -125,8 +126,13 @@ function ReportSheet({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      {/* iOS: lift the sheet above the keyboard so the details box and Submit stay
+          visible (reported 2026-12-06). Android pans on its own. Same pattern as
+          SuggestEditSheet. The content scrolls if a small phone runs out of room. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pressable style={rs.backdrop} onPress={onClose}>
         <Pressable style={rs.sheet} onPress={(e) => e.stopPropagation()}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
           <View style={rs.grabber} />
           <View style={rs.headerRow}>
             <Text style={rs.title}>Report Content</Text>
@@ -162,8 +168,10 @@ function ReportSheet({
           <TouchableOpacity style={rs.submitBtn} onPress={handleSubmit} activeOpacity={0.85} disabled={submitting}>
             {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={rs.submitText}>Submit Report</Text>}
           </TouchableOpacity>
+          </ScrollView>
         </Pressable>
       </Pressable>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -172,7 +180,7 @@ const rs = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(10,18,40,0.45)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: L.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    paddingHorizontal: 16, paddingTop: 10, paddingBottom: 28,
+    paddingHorizontal: 16, paddingTop: 10, paddingBottom: 28, flexShrink: 1,
   },
   grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: L.border, alignSelf: 'center', marginBottom: 12 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
