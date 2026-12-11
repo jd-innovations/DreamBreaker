@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, KeyboardAvoidingView, Platform,
   ScrollView, ActivityIndicator, Alert, Animated, Easing,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { resendWithAlert } from '@/components/auth/ResendConfirmation';
 import { router, useLocalSearchParams } from 'expo-router';
 import { safeReturnTo } from '@shared/deep-link';
@@ -12,7 +11,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { signIn, signInWithGoogle, signInWithApple } from '@/lib/auth';
-import { colors, gradients } from '@/theme';
+import { colors, useTheme, type ThemeRoles } from '@/theme';
+import { looksLikeEmail } from '@shared/authResend';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { haptics } from '@/lib/haptics';
@@ -22,6 +22,10 @@ const MUTED_BLUE = '#8297C3';
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
+  const { scheme, roles } = useTheme();
+  const dark = scheme === 'dark';
+  const s = useMemo(() => makeStyles(roles, dark), [roles, dark]);
+  const placeholderColor = dark ? s.placeholderDark.color : MUTED_BLUE;
   const params = useLocalSearchParams<{ returnTo?: string }>();
   // In-app paths only: an outside URL here would be opened after login (see safeReturnTo).
   const returnTo = safeReturnTo(params.returnTo);
@@ -52,9 +56,16 @@ export default function SignInScreen() {
   }, [ctaGlow, loading]);
 
   async function handleSignIn() {
+    // The button is never disabled for empty fields (2026-12-11): it stays
+    // solid and readable on the photo, and says what's wrong when tapped.
     if (!email.trim() || !password) {
       haptics.error();
       Alert.alert('Missing fields', 'Please enter your email and password.');
+      return;
+    }
+    if (!looksLikeEmail(email)) {
+      haptics.error();
+      Alert.alert('Check your email', 'Please enter a valid email address.');
       return;
     }
     haptics.medium();
@@ -159,16 +170,19 @@ export default function SignInScreen() {
   const glowScale = ctaGlow.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1.035] });
 
   return (
-    <LinearGradient colors={gradients.appLight} style={s.gradientRoot}>
-      <KeyboardAvoidingView
+    <KeyboardAvoidingView
       style={s.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
-        contentContainerStyle={[s.container, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 28 }]}
+        contentContainerStyle={[s.container, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 20 }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {/* Equal flexible space above the form and above the footer centres
+            the form; on a short screen both shrink to nothing and the form
+            starts at the top, scrolling as before. */}
+        <View style={s.spacer} />
         <View style={s.content}>
           <View style={s.heroBlock}>
             <Text style={s.heading}>Welcome back</Text>
@@ -183,7 +197,7 @@ export default function SignInScreen() {
                 value={email}
                 onChangeText={setEmail}
                 placeholder="you@email.com"
-                placeholderTextColor={MUTED_BLUE}
+                placeholderTextColor={placeholderColor}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 autoComplete="email"
@@ -199,7 +213,7 @@ export default function SignInScreen() {
                   value={password}
                   onChangeText={setPassword}
                   placeholder="Password"
-                  placeholderTextColor={MUTED_BLUE}
+                  placeholderTextColor={placeholderColor}
                   secureTextEntry={!showPassword}
                   autoComplete="password"
                   returnKeyType="done"
@@ -211,7 +225,7 @@ export default function SignInScreen() {
                   activeOpacity={0.7}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 >
-                  <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={21} color={MUTED_BLUE} />
+                  <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={21} color={placeholderColor} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -251,7 +265,7 @@ export default function SignInScreen() {
             ) : (
               <AppleAuthentication.AppleAuthenticationButton
                 buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                buttonStyle={dark ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
                 cornerRadius={shape.card}
                 style={s.appleBtn}
                 onPress={handleAppleSignIn}
@@ -266,7 +280,7 @@ export default function SignInScreen() {
             activeOpacity={0.85}
           >
             {googleLoading ? (
-              <ActivityIndicator color={colors.navy} />
+              <ActivityIndicator color={s.googleBtnText.color} />
             ) : (
               <View style={s.googleBtnContent}>
                 <Ionicons name="logo-google" size={20} color="#4285F4" />
@@ -274,6 +288,8 @@ export default function SignInScreen() {
               </View>
             )}
           </TouchableOpacity>
+        </View>
+        <View style={s.spacer} />
 
           {/* Onboarding, not /sign-up. That screen asks Full name, then creates
               a profile with ONLY a name -- which cannot satisfy
@@ -284,22 +300,23 @@ export default function SignInScreen() {
           <TouchableOpacity style={s.linkBtn} onPress={() => router.push({ pathname: '/onboarding/welcome', params: returnTo ? { returnTo } : {} })} activeOpacity={0.7}>
             <Text style={s.linkText}>{"Don't have an account?"} <Text style={s.linkAccent}>Create one</Text></Text>
           </TouchableOpacity>
-        </View>
       </ScrollView>
-      </KeyboardAvoidingView>
-    </LinearGradient>
+    </KeyboardAvoidingView>
   );
 }
 
-const s = StyleSheet.create({
-  gradientRoot: { flex: 1 },
+// Over the photo (see AuthBackground): text from the theme roles, secondary
+// text as primary at reduced opacity because textSecondary is too faint on the
+// tinted photo.
+const makeStyles = (r: ThemeRoles, dark: boolean) => StyleSheet.create({
   flex: { flex: 1, backgroundColor: 'transparent' },
   container: {
     flexGrow: 1,
-    justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
   },
+  spacer: { flexGrow: 1, flexShrink: 1, minHeight: 0 },
+  placeholderDark: { color: r.textSecondary },
   content: {
     width: '100%',
     maxWidth: 460,
@@ -311,14 +328,15 @@ const s = StyleSheet.create({
     marginBottom: 30,
   },
   heading: {
-    color: colors.navy,
+    color: r.textPrimary,
     fontSize: text.pageTitle.size,
     lineHeight: 36,
     fontWeight: '900',
     textAlign: 'center',
   },
   sub: {
-    color: MUTED_BLUE,
+    color: r.textPrimary,
+    opacity: 0.78,
     fontSize: text.body.size, fontWeight: '500',
     lineHeight: 22,
     marginTop: 5,
@@ -330,18 +348,18 @@ const s = StyleSheet.create({
   forgotBtn: { alignSelf: 'flex-end', marginTop: -6 },
   forgotText: { color: colors.gold, fontSize: text.link.size, fontWeight: '700' },
   label: {
-    color: colors.navy,
+    color: r.textPrimary,
     fontSize: text.fieldLabel.size,
     fontWeight: '800',
   },
   input: {
     minHeight: 48,
-    backgroundColor: INPUT_BG,
+    backgroundColor: dark ? r.surfaceElevated : INPUT_BG,
     borderWidth: 1,
-    borderColor: 'rgba(130,151,195,0.08)',
+    borderColor: dark ? r.border : 'rgba(130,151,195,0.18)',
     borderRadius: shape.panel,
     paddingHorizontal: 15,
-    color: colors.navy,
+    color: r.textPrimary,
     fontSize: text.body.size,
     fontWeight: '500',
   },
@@ -402,8 +420,9 @@ const s = StyleSheet.create({
     marginTop: 30,
     marginBottom: 26,
   },
-  dividerLine: { flex: 1, height: 1, backgroundColor: '#E4E9F4' },
-  dividerText: { color: MUTED_BLUE, fontSize: text.controlLabel.size, fontWeight: '700' },
+  // Stronger than the old #E4E9F4 hairline, which vanished on the photo.
+  dividerLine: { flex: 1, height: 1, backgroundColor: r.textMuted },
+  dividerText: { color: r.textPrimary, opacity: 0.78, fontSize: text.controlLabel.size, fontWeight: '700' },
 
   appleBtn: {
     height: 54,
@@ -416,9 +435,9 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E7DED0',
+    borderColor: dark ? r.border : '#E7DED0',
     borderRadius: shape.card,
-    backgroundColor: 'rgba(255,255,255,0.86)',
+    backgroundColor: dark ? r.surface : 'rgba(255,255,255,0.86)',
     marginBottom: 20,
   },
   googleBtnContent: {
@@ -427,9 +446,14 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  googleBtnText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  googleBtnText: { color: r.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
-  linkBtn: { alignItems: 'center' },
-  linkText: { color: MUTED_BLUE, fontSize: text.link.size, fontWeight: '700' },
-  linkAccent: { color: colors.gold, fontWeight: '900' },
+  // White in both themes, over the bottom of the photo (the light tint shades
+  // it there for exactly this); the shadow keeps it legible on bright spots.
+  linkBtn: { alignItems: 'center', paddingTop: 12 },
+  linkText: {
+    color: colors.white, fontSize: text.link.size, fontWeight: '700',
+    textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6,
+  },
+  linkAccent: { color: colors.white, fontWeight: '900', textDecorationLine: 'underline' },
 });

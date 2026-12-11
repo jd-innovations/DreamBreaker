@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, KeyboardAvoidingView, Platform,
@@ -8,12 +8,14 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { requestPasswordReset } from '@/lib/auth';
-import { colors } from '@/theme';
+import { colors, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
 export default function ForgotPasswordScreen() {
   const insets = useSafeAreaInsets();
+  const { roles, scheme } = useTheme();
+  const s = useMemo(() => makeStyles(roles, scheme === 'dark'), [roles, scheme]);
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -45,7 +47,7 @@ export default function ForgotPasswordScreen() {
         showsVerticalScrollIndicator={false}
       >
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={26} color={colors.navy} />
+          <Ionicons name="chevron-back" size={26} color={roles.textPrimary} />
         </TouchableOpacity>
 
         {sent ? (
@@ -81,7 +83,7 @@ export default function ForgotPasswordScreen() {
                 value={email}
                 onChangeText={setEmail}
                 placeholder="you@email.com"
-                placeholderTextColor={colors.textSub}
+                placeholderTextColor={roles.textSecondary}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 autoComplete="email"
@@ -106,21 +108,22 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.page },
+// Transparent over the shared photo background ((auth)/_layout.tsx).
+const makeStyles = (r: ThemeRoles, dark: boolean) => StyleSheet.create({
+  flex: { flex: 1, backgroundColor: 'transparent' },
   container: { flexGrow: 1, paddingHorizontal: 24 },
 
   backBtn: { width: 36, height: 36, justifyContent: 'center', marginBottom: 12 },
 
-  heading: { color: colors.navy, fontSize: text.pageTitle.size, fontWeight: '900', marginBottom: 8 },
-  sub: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, marginBottom: 32, lineHeight: 21 },
+  heading: { color: r.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', marginBottom: 8 },
+  sub: { fontSize: text.body.size, fontWeight: '500', color: r.textPrimary, opacity: 0.78, marginBottom: 32, lineHeight: 21 },
 
   field: { marginBottom: 20 },
-  label: { color: colors.text, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6 },
+  label: { color: r.textPrimary, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6 },
   input: {
-    backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: dark ? r.surfaceElevated : colors.bg, borderWidth: 1, borderColor: r.border,
     borderRadius: shape.panel, paddingHorizontal: 14, paddingVertical: 13,
-    color: colors.text, fontSize: text.body.size, fontWeight: '500',
+    color: r.textPrimary, fontSize: text.body.size, fontWeight: '500',
   },
 
   btn: {
@@ -130,7 +133,7 @@ const s = StyleSheet.create({
   btnText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   linkBtn: { alignItems: 'center', marginTop: 24 },
-  linkText: { color: colors.textSub, fontSize: text.link.size, fontWeight: '700' },
+  linkText: { color: r.textPrimary, opacity: 0.85, fontSize: text.link.size, fontWeight: '700' },
   linkAccent: { color: colors.gold, fontWeight: '700' },
 
   sentBlock: { alignItems: 'center', paddingTop: 40 },

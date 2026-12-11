@@ -12,6 +12,7 @@ export { typography, displayText, displayFontFamily } from './typography';
 export { spacing } from './spacing';
 export { radius, iconCircle } from './radius';
 export { gradients } from './gradients';
+export { motion } from './motion';
 
 export { lightRoles, darkRoles, themes } from './roles';
 export {
@@ -27,5 +28,6 @@ export type { TypographyToken } from './typography';
 export type { SpacingToken } from './spacing';
 export type { RadiusToken } from './radius';
 export type { GradientToken } from './gradients';
+export type { MotionToken } from './motion';
 export type { ThemeName, ThemeRole, ThemeRoles } from './roles';
 export type { ThemeSetting } from './ThemeProvider';

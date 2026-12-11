@@ -15,7 +15,7 @@
 // `pickleballapp://reset-password` custom scheme, which mail clients will not
 // linkify -- so this screen was unreachable from a real email.
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, KeyboardAvoidingView, Platform,
@@ -27,7 +27,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { completePasswordRecovery, describeAuthLink, updatePassword } from '@/lib/auth';
 import { isPasswordLongEnough, PASSWORD_PLACEHOLDER, PASSWORD_TOO_SHORT_MESSAGE } from '@/lib/authPolicy';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, useTheme, type ThemeRoles } from '@/theme';
 import { supabase } from '@/lib/supabase';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -36,6 +36,8 @@ type Status = 'verifying' | 'ready' | 'invalid';
 
 export default function ResetPasswordScreen() {
   const insets = useSafeAreaInsets();
+  const { roles, scheme } = useTheme();
+  const s = useMemo(() => makeStyles(roles, scheme === 'dark'), [roles, scheme]);
   const url = Linking.useLinkingURL();
   // Arriving from the code screen (2026-10-04): verifyOtp has already created
   // the recovery session, and there is no link to redeem. Only that screen
@@ -136,7 +138,7 @@ export default function ResetPasswordScreen() {
                   value={password}
                   onChangeText={setPassword}
                   placeholder={PASSWORD_PLACEHOLDER}
-                  placeholderTextColor={colors.textSub}
+                  placeholderTextColor={roles.textSecondary}
                   secureTextEntry={!showPassword}
                   autoComplete="new-password"
                   returnKeyType="done"
@@ -147,7 +149,7 @@ export default function ResetPasswordScreen() {
                   onPress={() => setShowPassword(v => !v)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textSub} />
+                  <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={roles.textSecondary} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -164,19 +166,20 @@ export default function ResetPasswordScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.page },
+// Transparent over the shared photo background ((auth)/_layout.tsx).
+const makeStyles = (r: ThemeRoles, dark: boolean) => StyleSheet.create({
+  flex: { flex: 1, backgroundColor: 'transparent' },
   container: { flexGrow: 1, paddingHorizontal: 24, justifyContent: 'center' },
 
-  heading: { color: colors.navy, fontSize: text.pageTitle.size, fontWeight: '900', marginBottom: 8, textAlign: 'center' },
-  sub: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, marginBottom: 32, lineHeight: 21, textAlign: 'center' },
+  heading: { color: r.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', marginBottom: 8, textAlign: 'center' },
+  sub: { fontSize: text.body.size, fontWeight: '500', color: r.textPrimary, opacity: 0.78, marginBottom: 32, lineHeight: 21, textAlign: 'center' },
 
   field: { marginBottom: 20 },
-  label: { color: colors.text, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6 },
+  label: { color: r.textPrimary, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6 },
   input: {
-    backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: dark ? r.surfaceElevated : colors.bg, borderWidth: 1, borderColor: r.border,
     borderRadius: shape.panel, paddingHorizontal: 14, paddingVertical: 13,
-    color: colors.text, fontSize: text.body.size, fontWeight: '500',
+    color: r.textPrimary, fontSize: text.body.size, fontWeight: '500',
   },
   inputRow: { position: 'relative', flexDirection: 'row', alignItems: 'center' },
   inputFlex: { flex: 1, paddingRight: 44 },
@@ -193,7 +196,7 @@ const s = StyleSheet.create({
   btnText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   detail: {
-    color: colors.textSub, fontSize: text.caption.size, fontWeight: '500',
+    color: r.textPrimary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', marginTop: 16, opacity: 0.8,
   },
 

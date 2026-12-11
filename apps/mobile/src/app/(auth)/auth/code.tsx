@@ -12,7 +12,7 @@
 // resolveAuthGate() routes, recovery to /auth/reset with the session already
 // established.
 
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView,
   Platform, ScrollView, ActivityIndicator,
@@ -21,7 +21,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, useTheme, type ThemeRoles } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import {
   CODE_MAX_LENGTH, codeErrorMessage, isCompleteCode, normalizeCode, type CodePurpose,
@@ -33,6 +33,8 @@ import { haptics } from '@/lib/haptics';
 
 export default function EnterCodeScreen() {
   const insets = useSafeAreaInsets();
+  const { roles, scheme, statusBarStyle } = useTheme();
+  const s = useMemo(() => makeStyles(roles, scheme === 'dark'), [roles, scheme]);
   const params = useLocalSearchParams<{ purpose?: string; email?: string }>();
   const purpose: CodePurpose = params.purpose === 'recovery' ? 'recovery' : 'signup';
   const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
@@ -85,8 +87,8 @@ export default function EnterCodeScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar style="dark" />
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: 'transparent' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <StatusBar style={statusBarStyle} />
       <ScrollView
         contentContainerStyle={[s.container, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
@@ -98,7 +100,7 @@ export default function EnterCodeScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="chevron-back" size={26} color={colors.navy} />
+          <Ionicons name="chevron-back" size={26} color={roles.textPrimary} />
         </TouchableOpacity>
 
         <Text style={s.heading}>Enter your code</Text>
@@ -114,7 +116,7 @@ export default function EnterCodeScreen() {
           value={email}
           onChangeText={t => { setEmail(t); setMessage(null); }}
           placeholder="you@email.com"
-          placeholderTextColor={colors.textSub}
+          placeholderTextColor={roles.textSecondary}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
@@ -131,7 +133,7 @@ export default function EnterCodeScreen() {
           value={code}
           onChangeText={t => { setCode(normalizeCode(t)); setMessage(null); }}
           placeholder="123456"
-          placeholderTextColor={colors.textSub}
+          placeholderTextColor={roles.textSecondary}
           keyboardType="number-pad"
           // iOS offers the code from Mail above the keyboard.
           textContentType="oneTimeCode"
@@ -175,16 +177,17 @@ export default function EnterCodeScreen() {
   );
 }
 
-const s = StyleSheet.create({
+// Transparent over the shared photo background ((auth)/_layout.tsx).
+const makeStyles = (r: ThemeRoles, dark: boolean) => StyleSheet.create({
   container: { flexGrow: 1, paddingHorizontal: spacing.xl, gap: spacing.sm },
   back: { alignSelf: 'flex-start', marginBottom: spacing.md },
-  heading: { color: colors.text, fontSize: text.titleSm.size, fontWeight: '800' },
-  sub: { color: colors.textSub, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, marginBottom: spacing.md },
-  label: { color: colors.text, fontSize: text.caption.size, fontWeight: '700', marginTop: spacing.sm },
+  heading: { color: r.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  sub: { color: r.textPrimary, opacity: 0.78, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, marginBottom: spacing.md },
+  label: { color: r.textPrimary, fontSize: text.caption.size, fontWeight: '700', marginTop: spacing.sm },
   input: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: r.border, borderRadius: shape.panel,
     paddingHorizontal: spacing.md, paddingVertical: 12,
-    color: colors.text, fontSize: text.body.size, backgroundColor: colors.bg,
+    color: r.textPrimary, fontSize: text.body.size, backgroundColor: dark ? r.surfaceElevated : colors.bg,
   },
   codeInput: { fontSize: 24, fontWeight: '800', letterSpacing: 6, textAlign: 'center' },
   btn: {
@@ -193,8 +196,8 @@ const s = StyleSheet.create({
   },
   btnDisabled: { opacity: 0.5 },
   btnText: { color: colors.navy, fontSize: text.action.size, fontWeight: '800' },
-  message: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.sm },
+  message: { color: r.textPrimary, opacity: 0.85, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.sm },
   messageError: { color: colors.danger },
   linkBtn: { alignSelf: 'center', paddingVertical: spacing.md },
-  linkText: { color: colors.navy, fontSize: text.body.size, fontWeight: '700' },
+  linkText: { color: r.textPrimary, fontSize: text.body.size, fontWeight: '700' },
 });

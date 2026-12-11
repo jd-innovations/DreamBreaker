@@ -100,10 +100,10 @@ function RootLayout() {
           animation: 'slide_from_right',
         }}
       >
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        {/* sign-in, forgot-password, auth/code and auth/reset: one shared
+            photo background, see (auth)/_layout.tsx. */}
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="sign-up" options={{ headerShown: false }} />
-        <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
-        <Stack.Screen name="auth/reset" options={{ headerShown: false }} />
         <Stack.Screen name="auth/confirm" options={{ headerShown: false }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
