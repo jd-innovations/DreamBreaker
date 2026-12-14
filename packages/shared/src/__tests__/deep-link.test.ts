@@ -65,7 +65,7 @@ function legacyResolve(rawUrl: string): { type: string; id: string; requiresAuth
 
 // Entity roots added after the move from externalRouting.ts. Kept out of the
 // parity list above, which must keep matching the legacy switch exactly.
-const ADDED_ENTITY_ROOTS = ["facility"];
+const ADDED_ENTITY_ROOTS = ["facility", "lessons"];
 
 const UUID = "3f2b8c1e-9d4a-4e6b-8f1a-2c3d4e5f6a7b";
 
@@ -84,7 +84,9 @@ const CORPUS = [
     `https://pickleballapp.app/${r}`,
   ]),
   // coach
-  `/coach/offers/${UUID}`, "/coach/offers", `/coach/${UUID}`, `pickleballapp://coach/offers/${UUID}`,
+  // (/coach/<id> left the parity list 2026-12-14: it now resolves to the coach
+  // profile on purpose — asserted in its own test below.)
+  `/coach/offers/${UUID}`, "/coach/offers", `pickleballapp://coach/offers/${UUID}`,
   `https://pickleballapp.app/coach/offers/${UUID}/extra`,
   // encoding
   "/tournament/a%20b", "/tournament/%E0%A4%A", "/review/tok%2Fen", "/%74ournament/1",
@@ -113,6 +115,23 @@ describe("resolveDeepLink — behaviour preserved from externalRouting.ts", () =
     expect(entityRoots).toEqual(
       ["booking", "claim", "coach", "community", "conversation", "groups", "marketplace", "review", "tournament"],
     );
+  });
+
+  it("resolves /coach/<id> to the coach profile (added 2026-12-14)", () => {
+    expect(resolveDeepLink(`/coach/${UUID}`)).toEqual({ type: "coach", id: UUID, requiresAuth: true });
+    expect(resolveDeepLink(`https://pickleballapp.app/coach/${UUID}`)).toEqual({ type: "coach", id: UUID, requiresAuth: true });
+    expect(resolveDeepLink("/coach")).toBeNull();
+    expect(resolveDeepLink(`/coach/${UUID}/extra`)).toBeNull();
+    // The lesson spelling is unchanged.
+    expect(resolveDeepLink(`/coach/offers/${UUID}`)).toEqual({ type: "coach_offer", id: UUID, requiresAuth: true });
+    expect(resolveDeepLink("/coach/offers")).toBeNull();
+  });
+
+  it("resolves /lessons/<id> to the lesson (added 2026-12-14)", () => {
+    expect(resolveDeepLink(`https://pickleballapp.app/lessons/${UUID}`)).toEqual({ type: "coach_offer", id: UUID, requiresAuth: true });
+    expect(resolveDeepLink("/lessons")).toBeNull();
+    // Not a broadcast root: the composer keeps its coach/offers spelling.
+    expect(validateBroadcastDestination(`https://pickleballapp.app/lessons/${UUID}`).ok).toBe(false);
   });
 
   it("resolves /facility/<id> to the public court page (added 2026-12-05)", () => {

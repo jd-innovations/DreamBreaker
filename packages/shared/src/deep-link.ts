@@ -26,6 +26,7 @@ export type DeepLinkType =
   | "marketplace"
   | "booking"
   | "coach_offer"
+  | "coach"
   | "claim"
   | "review"
   | "facility"
@@ -75,8 +76,16 @@ export const DEEP_LINK_ROOTS: Readonly<Record<string, RootSpec>> = {
   community: { type: "community", requiresAuth: false, broadcastable: true, idMode: "required" },
   marketplace: { type: "marketplace", requiresAuth: false, broadcastable: true, idMode: "required" },
   booking: { type: "booking", requiresAuth: true, broadcastable: false, idMode: "required" },
-  // Only /coach/offers/<id>. A bare /coach/<id> does not resolve.
+  // /coach/offers/<id> is a lesson (coach_offer); a bare /coach/<id> is the
+  // coach's profile (type "coach", resolved in resolveDeepLink below). The
+  // profile spelling was added 2026-12-14: the app's Share button on a coach
+  // profile sent /coach/<id>, the AASA file claims '/coach/*', and so iOS
+  // opened the app on a link this resolver refused — a dead tap.
   coach: { type: "coach_offer", requiresAuth: true, broadcastable: true, idMode: "required" },
+  // /lessons/<id>: the canonical lesson URL on web and the app's own route
+  // (2026-12-14). Lesson Share links use it, so the preview card comes from
+  // the page itself rather than through /coach/offers' redirect.
+  lessons: { type: "coach_offer", requiresAuth: true, broadcastable: false, idMode: "required" },
   claim: { type: "claim", requiresAuth: false, broadcastable: false, idMode: "required" },
   // requiresAuth: the invitation belongs to one person, and
   // resolve_review_invitation refuses a token that is not theirs. Sending an
@@ -169,8 +178,13 @@ export function resolveDeepLink(rawUrl: string): ResolvedDeepLink | null {
   const spec = DEEP_LINK_ROOTS[root];
 
   if (root === "coach") {
-    if (id !== "offers" || !raw[2]) return null;
-    return { type: spec.type, id: safeDecode(raw[2]), requiresAuth: spec.requiresAuth };
+    if (id === "offers") {
+      if (!raw[2]) return null;
+      return { type: spec.type, id: safeDecode(raw[2]), requiresAuth: spec.requiresAuth };
+    }
+    // A coach profile: exactly /coach/<id>, nothing after it.
+    if (!id || raw.length > 2) return null;
+    return { type: "coach", id, requiresAuth: spec.requiresAuth };
   }
 
   // A section takes no id, and a URL that supplies one is NOT that section —

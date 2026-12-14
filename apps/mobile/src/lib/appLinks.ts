@@ -30,6 +30,10 @@ export const appRoutes = {
   marketplaceListing: (id: string) => `/marketplace/${segment(id)}`,
   booking: (id: string) => `/booking/${segment(id)}`,
   coachOffer: (id: string) => `/coach/offers/${segment(id)}`,
+  // The lesson screen. A coach_offer deep link lands here: the app has no
+  // coach/offers/[id] screen (only [id]/edit), so routing one to
+  // coachOffer() above opened nothing.
+  lesson: (id: string) => `/lessons/${segment(id)}`,
   coach: (id: string) => `/coach/${segment(id)}`,
   claim: (token: string) => `/claim/${segment(token)}`,
   review: (token: string) => `/review/${segment(token)}`,
@@ -61,6 +65,9 @@ export const appLinks = {
   marketplaceListing: (id: string) => absolute(appRoutes.marketplaceListing(id)),
   booking: (id: string) => absolute(appRoutes.booking(id)),
   coachOffer: (id: string) => absolute(appRoutes.coachOffer(id)),
+  // What a lesson Share sends: the canonical web page, which opens the app
+  // where it is installed (AASA '/lessons/*').
+  lesson: (id: string) => absolute(appRoutes.lesson(id)),
   coach: (id: string) => absolute(appRoutes.coach(id)),
   review: (token: string) => absolute(appRoutes.review(token)),
   claim: (token: string) => absolute(appRoutes.claim(token)),

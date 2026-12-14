@@ -15,6 +15,8 @@ import {
 import { draftCoachOfferId } from '@/lib/coach/offerPhotos';
 import { OFFER_TYPE_OPTIONS, formatPriceCents, discountPercent } from '@/lib/coach/constants';
 import { coachOfferErrorMessage } from '@/lib/coach/offerErrors';
+import { useProfile } from '@/hooks/useProfile';
+import { shareEntity } from '@/lib/share';
 
 const L = {
   navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
@@ -33,6 +35,7 @@ const STATUS_COLOR: Record<CoachOfferWithImages['status'], string> = {
 export default function CoachOffersScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useSession();
+  const { profile } = useProfile();
   const [offers, setOffers] = useState<CoachOfferWithImages[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -79,6 +82,19 @@ export default function CoachOffersScreen() {
     } finally {
       setBusyId(null);
     }
+  }
+
+  async function handleShare(offer: CoachOfferWithImages) {
+    try {
+      await shareEntity({
+        type: 'lesson',
+        id: offer.id,
+        title: offer.title,
+        coachName: profile?.full_name ?? null,
+        priceCents: offer.discounted_price_cents,
+        percentOff: discountPercent(offer.regular_price_cents, offer.discounted_price_cents),
+      });
+    } catch { /* dismissed */ }
   }
 
   const typeLabel = (t: CoachOfferWithImages['offer_type']) => OFFER_TYPE_OPTIONS.find((o) => o.value === t)?.label ?? t;
@@ -154,6 +170,13 @@ export default function CoachOffersScreen() {
                   <TouchableOpacity style={s.actionBtn} onPress={() => handleDuplicate(item)}>
                     <Text style={s.actionText}>Duplicate</Text>
                   </TouchableOpacity>
+                  {/* Live offers only: anyone else opening a draft or paused
+                      offer's link would get "not found". */}
+                  {item.status === 'active' && (
+                    <TouchableOpacity style={s.actionBtn} onPress={() => handleShare(item)}>
+                      <Text style={s.actionText}>Share</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               )}
             </TouchableOpacity>

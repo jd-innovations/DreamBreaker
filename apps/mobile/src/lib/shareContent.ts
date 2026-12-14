@@ -26,6 +26,9 @@ export type ShareEntityInput =
   | { type: 'marketplace'; id: string; title: string; priceCents: number }
   | { type: 'group'; id: string; name: string }
   | { type: 'coach'; id: string; fullName: string }
+  // A coach's lesson deal. Price is the public (non-member) price — the one
+  // every recipient sees — and the percentage is left out when there is none.
+  | { type: 'lesson'; id: string; title: string; coachName: string | null; priceCents: number; percentOff: number }
   | { type: 'facility'; id: string; name: string };
 
 export interface EntityShareContent {
@@ -59,6 +62,12 @@ export function buildEntityShareContent(input: ShareEntityInput): EntityShareCon
     case 'coach': {
       const url = appLinks.coach(input.id);
       return { title: input.fullName, url, message: `${input.fullName} coaches on Pickleball App: ${url}` };
+    }
+    case 'lesson': {
+      const url = appLinks.lesson(input.id);
+      const price = formatPriceCents(input.priceCents) + (input.percentOff > 0 ? ` (${input.percentOff}% off)` : '');
+      const coach = input.coachName?.trim() ? ` with ${input.coachName.trim()}` : '';
+      return { title: input.title, url, message: `${input.title}${coach}, ${price} on Pickleball App: ${url}` };
     }
     case 'facility': {
       const url = appLinks.facility(input.id);

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import * as ImagePicker from 'expo-image-picker';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Image, ActivityIndicator, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,8 +9,10 @@ import { colors } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import {
   fetchCoachOfferDetail, updateCoachOffer, publishCoachOffer, pauseCoachOffer,
-  resumeCoachOffer, archiveCoachOffer, type CoachOfferWithImages,
+  resumeCoachOffer, archiveCoachOffer, setCoachOfferCover, type CoachOfferWithImages,
 } from '@/lib/coach/offers';
+import { uploadCoachOfferPhoto, cleanupAbandonedCoachOfferPhotos } from '@/lib/coach/offerPhotos';
+import { useSession } from '@/hooks/useSession';
 import { OFFER_TYPE_OPTIONS, formatPriceCents, discountPercent } from '@/lib/coach/constants';
 import { coachOfferErrorMessage } from '@/lib/coach/offerErrors';
 import {
@@ -23,8 +26,10 @@ import { useProfile } from '@/hooks/useProfile';
 // price/terms changes here structurally cannot mutate an already-purchased
 // voucher. See lib/coach/offers.ts's UpdateCoachOfferInput comment.
 //
-// Photo re-management is not in this pass (create-time photos only) —
-// scoped out deliberately, not an oversight; flagged in the Phase 2 report.
+// Photos: the cover (first photo) can be replaced here since 2026-12-14. The
+// new image uploads when picked but only becomes the cover on Save/Publish,
+// like every other field; leaving without saving deletes the unused upload.
+// Adding, removing or reordering the other photos is still create-time only.
 
 const L = {
   navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
@@ -46,7 +51,43 @@ export default function EditCoachOfferScreen() {
   const [terms, setTerms] = useState('');
   const [location, setLocation] = useState<LessonLocationValue>({ facility: null, travel: null });
   const { profile } = useProfile();
+  const { user } = useSession();
   const [saving, setSaving] = useState(false);
+  // An uploaded replacement cover not yet saved to the offer.
+  const [pendingCoverUrl, setPendingCoverUrl] = useState<string | null>(null);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const pendingCoverRef = useRef<string | null>(null);
+  pendingCoverRef.current = pendingCoverUrl;
+
+  // Leaving with an unsaved upload: it is referenced by nothing, so remove it.
+  useEffect(() => () => {
+    if (pendingCoverRef.current && user?.id) {
+      void cleanupAbandonedCoachOfferPhotos([pendingCoverRef.current], user.id);
+    }
+  }, [user?.id]);
+
+  async function pickCover() {
+    if (!id) return;
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [16, 9],
+      quality: 0.9,
+    });
+    if (result.canceled || !result.assets.length) return;
+
+    setUploadingCover(true);
+    try {
+      const url = await uploadCoachOfferPhoto(result.assets[0].uri, id);
+      // A second pick before saving replaces the first upload, which nothing uses.
+      if (pendingCoverUrl && user?.id) void cleanupAbandonedCoachOfferPhotos([pendingCoverUrl], user.id);
+      setPendingCoverUrl(url);
+    } catch (err) {
+      Alert.alert('Upload Failed', err instanceof Error ? err.message : 'Please try again.');
+    } finally {
+      setUploadingCover(false);
+    }
+  }
 
   const load = useCallback(() => {
     if (!id) return;
@@ -95,6 +136,12 @@ export default function EditCoachOfferScreen() {
         terms: terms.trim() || null,
         ...lessonLocationColumns(location),
       });
+      if (pendingCoverUrl) {
+        await setCoachOfferCover(id, pendingCoverUrl, offer?.images[0]);
+        // Saved: it is the cover now, so unmount must not delete it.
+        pendingCoverRef.current = null;
+        setPendingCoverUrl(null);
+      }
       return true;
     } catch (err) {
       Alert.alert('Could Not Save', coachOfferErrorMessage(err));
@@ -157,6 +204,7 @@ export default function EditCoachOfferScreen() {
   }
 
   const typeLabel = OFFER_TYPE_OPTIONS.find((o) => o.value === offer.offer_type)?.label ?? offer.offer_type;
+  const coverUrl = pendingCoverUrl ?? offer.images[0]?.url ?? null;
 
   return (
     <View style={s.root}>
@@ -173,7 +221,32 @@ export default function EditCoachOfferScreen() {
       <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: insets.bottom + 140 }]} showsVerticalScrollIndicator={false}>
         <Text style={s.typeLabel}>{typeLabel} · {offer.status.toUpperCase()}</Text>
 
-        {offer.images[0] && <Image source={{ uri: offer.images[0].url }} style={s.hero} />}
+        <Text style={s.sectionLabel}>Cover Photo</Text>
+        <TouchableOpacity
+          style={s.coverWrap}
+          onPress={pickCover}
+          disabled={uploadingCover || saving}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={coverUrl ? 'Change cover photo' : 'Add cover photo'}
+        >
+          {coverUrl
+            ? <Image source={{ uri: coverUrl }} style={s.hero} />
+            : (
+              <View style={[s.hero, s.coverEmpty]}>
+                <Ionicons name="image-outline" size={28} color={L.textSub} />
+              </View>
+            )}
+          <View style={s.coverChip}>
+            {uploadingCover
+              ? <ActivityIndicator size="small" color={L.bg} />
+              : <Ionicons name="camera-outline" size={14} color={L.bg} />}
+            <Text style={s.coverChipText}>{coverUrl ? 'Change cover' : 'Add cover'}</Text>
+          </View>
+        </TouchableOpacity>
+        {pendingCoverUrl && (
+          <Text style={s.coverHint}>New cover. Tap Save to apply it.</Text>
+        )}
 
         <Text style={s.sectionLabel}>Title</Text>
         <TextInput style={s.input} value={title} onChangeText={setTitle} placeholderTextColor={L.textSub} />
@@ -255,7 +328,15 @@ const s = StyleSheet.create({
 
   scroll: { paddingHorizontal: 20, paddingTop: 16 },
   typeLabel: { color: L.textSub, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 12 },
-  hero: { width: '100%', height: 140, borderRadius: shape.card, marginBottom: 12 },
+  coverWrap: { marginBottom: 4 },
+  hero: { width: '100%', height: 140, borderRadius: shape.card },
+  coverEmpty: { backgroundColor: L.bg, borderWidth: 1, borderColor: L.border, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  coverChip: {
+    position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: 'rgba(10,18,40,0.75)', borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 6,
+  },
+  coverChipText: { color: L.bg, fontSize: text.caption.size, fontWeight: '800' },
+  coverHint: { color: colors.gold, fontSize: text.caption.size, fontWeight: '500', marginTop: 6 },
   sectionLabel: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginTop: 14, marginBottom: 6 },
   discountHint: { color: colors.gold, fontSize: text.caption.size, fontWeight: '500', marginTop: 6, lineHeight: 17 },
 

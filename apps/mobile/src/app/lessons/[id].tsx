@@ -15,6 +15,7 @@ import { useCoachOfferPayment } from '@/lib/payments/useCoachOfferPayment';
 import { coachOfferPaymentErrorMessage } from '@/lib/payments/coachOfferPaymentIntent';
 import { CourtArt, lessonTint } from '@/components/coach/CourtArt';
 import { useCoachServiceFee } from '@/lib/coach/serviceFee';
+import { shareEntity } from '@/lib/share';
 
 // Offer detail + checkout.
 //
@@ -130,6 +131,20 @@ export default function LessonOfferDetailScreen() {
   // transaction. The server computes this identically and snapshots it.
   const feeCents = serviceFee.feeFor(unitPriceCents, quantity);
 
+  async function handleShare() {
+    if (!offer) return;
+    try {
+      await shareEntity({
+        type: 'lesson',
+        id: offer.id,
+        title: offer.title,
+        coachName: offer.coach?.full_name ?? null,
+        priceCents: offer.discounted_price_cents,
+        percentOff: discountPercent(offer.regular_price_cents, offer.discounted_price_cents),
+      });
+    } catch { /* dismissed */ }
+  }
+
   const travel = travelAreaLabel(offer);
   const nameParts = (offer.coach?.full_name ?? '').trim().split(/\s+/).filter(Boolean);
   const initials = ((nameParts[0]?.[0] ?? '') + (nameParts.length > 1 ? nameParts[nameParts.length - 1][0] : '')).toUpperCase();
@@ -154,6 +169,19 @@ export default function LessonOfferDetailScreen() {
           >
             <Ionicons name="chevron-back" size={22} color={colors.white} />
           </TouchableOpacity>
+          {/* Only a live offer: a draft or paused one is hidden from everyone
+              but its coach, so its link would open "not found". */}
+          {offer.status === 'active' && (
+            <TouchableOpacity
+              style={[s.backBtn, s.shareBtn, { top: insets.top + 8 }]}
+              onPress={handleShare}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Share this lesson"
+            >
+              <Ionicons name="share-outline" size={20} color={colors.white} />
+            </TouchableOpacity>
+          )}
           <View style={[s.typeBadge, { top: insets.top + 14 }]}>
             <Text style={s.typeBadgeText}>{typeLabel}</Text>
           </View>
@@ -334,6 +362,7 @@ const s = StyleSheet.create({
     position: 'absolute', left: 16, width: 40, height: 40, borderRadius: 20,
     backgroundColor: 'rgba(10,18,40,0.55)', alignItems: 'center', justifyContent: 'center',
   },
+  shareBtn: { left: undefined, right: 16 },
   typeBadge: {
     position: 'absolute', alignSelf: 'center',
     backgroundColor: 'rgba(10,18,40,0.85)', borderRadius: shape.pill, paddingHorizontal: 12, paddingVertical: 6,

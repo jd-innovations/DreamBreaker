@@ -25,7 +25,10 @@ const HREF: Record<DeepLinkType, (id: string) => string> = {
   // explicitly here so it no longer depends on that (2026-10-02).
   marketplace: (id) => (id === MY_LISTINGS ? '/marketplace/my-listings' : appRoutes.marketplaceListing(id)),
   booking: appRoutes.booking,
-  coach_offer: appRoutes.coachOffer,
+  // Lands on the lesson screen. Was appRoutes.coachOffer, a path the app has
+  // no screen for, so a coach_offer push or broadcast opened nothing.
+  coach_offer: appRoutes.lesson,
+  coach: appRoutes.coach,
   claim: appRoutes.claim,
   review: appRoutes.review,
   facility: appRoutes.facility,

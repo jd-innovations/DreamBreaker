@@ -80,6 +80,23 @@ describe('buildEntityShareContent', () => {
     expect(message).toContain('Jamie Rivera');
   });
 
+  it('lesson: uses /lessons/{id}, names the coach and the deal', () => {
+    const { message, url } = buildEntityShareContent({
+      type: 'lesson', id: 'off-1', title: 'Beginner Clinic', coachName: 'Jamie Rivera', priceCents: 4500, percentOff: 25,
+    });
+    expect(url).toBe(`${APP_LINK_ORIGIN}/lessons/off-1`);
+    expect(message).toContain('Beginner Clinic with Jamie Rivera');
+    expect(message).toContain('(25% off)');
+  });
+
+  it('lesson: leaves out a missing coach name and a zero discount', () => {
+    const { message } = buildEntityShareContent({
+      type: 'lesson', id: 'off-1', title: 'Drills', coachName: null, priceCents: 4500, percentOff: 0,
+    });
+    expect(message).not.toContain(' with ');
+    expect(message).not.toContain('% off');
+  });
+
   it('facility: uses /facility/{id}', () => {
     const { message, url } = buildEntityShareContent({ type: 'facility', id: 'fac-1', name: 'Riverside Courts' });
     expect(url).toBe(`${APP_LINK_ORIGIN}/facility/fac-1`);
@@ -92,6 +109,7 @@ describe('buildEntityShareContent', () => {
       buildEntityShareContent({ type: 'marketplace', id: 'x', title: 't', priceCents: 100 }),
       buildEntityShareContent({ type: 'group', id: 'x', name: 'n' }),
       buildEntityShareContent({ type: 'coach', id: 'x', fullName: 'n' }),
+      buildEntityShareContent({ type: 'lesson', id: 'x', title: 't', coachName: 'c', priceCents: 100, percentOff: 0 }),
       buildEntityShareContent({ type: 'facility', id: 'x', name: 'n' }),
     ];
     for (const c of cases) {

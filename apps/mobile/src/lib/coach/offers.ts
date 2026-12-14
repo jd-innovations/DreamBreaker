@@ -231,6 +231,34 @@ export async function updateCoachOffer(id: string, updates: UpdateCoachOfferInpu
   if (error) throw error;
 }
 
+// ── Cover image ──────────────────────────────────────────────────────────────
+// The cover is the lowest-sort_order coach_offer_images row (what browse, the
+// lesson screen and a new voucher's hero all read). Replacing it rewrites that
+// row's url in place, so the other photos keep their order; an offer with no
+// photos gets one at sort_order 0.
+//
+// The previous file is deliberately NOT deleted from storage: a duplicated
+// offer shares the same URL (duplicateCoachOffer copies urls, not files), and
+// every voucher already sold snapshotted it as metadata.heroImageUrl.
+// Owner-only by RLS ("coach_offer_images: owner write own").
+export async function setCoachOfferCover(
+  offerId: string,
+  url: string,
+  currentCover: CoachOfferImage | undefined,
+): Promise<void> {
+  if (!currentCover) {
+    const { error } = await supabase.from('coach_offer_images').insert({ coach_offer_id: offerId, url, sort_order: 0 });
+    if (error) throw error;
+    return;
+  }
+  // An UPDATE that RLS filters out reports success with zero rows, so the
+  // row count is checked rather than trusting the absence of an error.
+  const { data, error } = await supabase
+    .from('coach_offer_images').update({ url }).eq('id', currentCover.id).select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('The cover photo could not be updated.');
+}
+
 // ── Status transitions ───────────────────────────────────────────────────────
 // publish()/resume() both set status='active', which re-runs
 // trg_enforce_coach_offer_publish_rules server-side (minimum discount +

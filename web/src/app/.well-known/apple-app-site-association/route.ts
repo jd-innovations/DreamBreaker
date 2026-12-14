@@ -51,6 +51,9 @@ const TEAM_ID = process.env.APPLE_TEAM_ID ?? process.env.APPLE_DEVELOPER_TEAM_ID
 // Exact paths, not '/auth/*': not everything under /auth has an app screen.
 // '/auth/callback' in particular is the web OAuth handler and MUST stay with
 // the browser -- claiming it would hand a web sign-in to the app mid-flow.
+// Added 2026-12-14: '/lessons/*'. Web page web/src/app/lessons/[id] AND app
+// screen apps/mobile/src/app/lessons/[id].tsx both exist; lesson Share links
+// use this spelling. Bare '/lessons' (the browse page) is not matched by it.
 const PATHS = [
   '/auth/confirm',
   '/auth/reset',
@@ -63,6 +66,7 @@ const PATHS = [
   'NOT /coach/offers/*',
   '/coach/*',
   '/facility/*',
+  '/lessons/*',
 ];
 
 export const dynamic = 'force-dynamic';
