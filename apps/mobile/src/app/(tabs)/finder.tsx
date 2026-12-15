@@ -524,9 +524,6 @@ export default function PartnerFinderScreen() {
           StyleSheet.absoluteFill,
           { transform: [{ translateX: cardX }, { rotate: cardRotation }] },
         ]}
-        // Cache the card as a texture so Android does not redraw the rotated
-        // photo and its overlays every frame of a drag.
-        renderToHardwareTextureAndroid
         {...panResponder.panHandlers}
       >
         {/* Photo. Today a profile has at most one (its avatar); Plus may allow up
