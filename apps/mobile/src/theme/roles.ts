@@ -163,9 +163,11 @@ export const lightRoles: ThemeRoles = {
 };
 
 export const darkRoles: ThemeRoles = {
-  background: '#07091A',
-  surface: '#0F1628',
-  surfaceElevated: '#131D35',
+  // Warm charcoal, not navy (owner 2026-12-15: "charcoal is better"). The navy
+  // values came from the pre-light dark palette; this matches onboarding.
+  background: '#14120E',
+  surface: '#1E1B16',
+  surfaceElevated: '#26221C',
   // Proposed 2026-12-15, to be checked by eye on the onboarding pilot.
   backgroundWarm: '#14120E',
   borderWarm: '#2C2820',
@@ -173,18 +175,19 @@ export const darkRoles: ThemeRoles = {
   // Lifted from the old dark palette's #1C2B4A (1.41:1 against the ground).
   // Cards were dissolving into the page on the phase 2 pilot; this carries the
   // card edge at 1.61:1 without lifting every surface.
-  border: '#243459',
-  borderSubtle: '#152039',
-  borderStrong: '#3A4A6B',
+  border: '#332E25',
+  borderSubtle: '#221F19',
+  borderStrong: '#4A4336',
 
-  textPrimary: '#F0F4FF',
-  textBody: '#B8C4DE',
-  textSecondary: '#7A92C4',
+  textPrimary: '#F4F1EA',
+  textBody: '#CFC9BE',
+  textSecondary: '#A39E94',
   // Was #3D506E, inherited from the old dark palette — 2.21:1 on surface, well
   // under the 4.5:1 WCAG floor, and unreadable for listing metadata on the
   // phase 2 pilot. #6B80A6 is 4.52:1: the least change that passes, so muted
   // text still reads as muted.
-  textMuted: '#6B80A6',
+  // Warm grey at ~4.9:1 on surface (was #6B80A6 on the navy ground).
+  textMuted: '#8F897F',
   textInverse: '#0A1228',
 
   // #2563EB is too dark to read on the dark ground; blue-400 is.
@@ -193,7 +196,7 @@ export const darkRoles: ThemeRoles = {
   infoBorder: 'rgba(96,165,250,0.35)',
 
   // Decision 1 (2026-09-02): gold, not navy. Navy #0A1228 sits at ~1.6:1
-  // against the #07091A ground — a primary CTA that reads as part of the page.
+  // against a dark ground — a primary CTA that reads as part of the page.
   primary: '#EAC96A',
   onPrimary: '#0A1228',
   // Gold brightens in dark for the same reason the old dark theme brightened
@@ -208,9 +211,9 @@ export const darkRoles: ThemeRoles = {
   onGold: '#0A1228',
   accentSurface: 'rgba(234,201,106,0.14)',
 
-  softFillTop: '#16203A',
-  softFillBottom: '#0F1628',
-  handle: '#3A4A6B',
+  softFillTop: '#26221C',
+  softFillBottom: '#1E1B16',
+  handle: '#4A4336',
   shadow: '#000000',
 
   success: '#34D399',
@@ -224,7 +227,7 @@ export const darkRoles: ThemeRoles = {
   warningBg: 'rgba(245,158,11,0.12)',
   warningBorder: 'rgba(245,158,11,0.35)',
 
-  overlay: 'rgba(7,9,26,0.85)',
+  overlay: 'rgba(20,18,14,0.85)',
   // Text over a photo needs a dark scrim in BOTH themes — the photo does not
   // get lighter when the app does. These roles deliberately do not flip.
   scrimMedia: 'rgba(0,0,0,0.45)',
