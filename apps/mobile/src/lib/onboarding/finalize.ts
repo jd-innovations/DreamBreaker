@@ -1,6 +1,7 @@
 import { getSession, signUp, probeExistingAccount } from '@/lib/auth';
 import { track } from '@/lib/analytics';
 import { updateProfile } from '@/lib/services/profile';
+import { notifyProfileUpdated } from '@/lib/profileEvents';
 import { supabase } from '@/lib/supabase';
 import { AVAILABILITY_OPTIONS } from './mockData';
 import type { OnboardingDraft } from './state';
@@ -144,6 +145,10 @@ export async function finalizeOnboarding(draft: OnboardingDraft): Promise<Finali
 
     if (session?.user) {
       await updateProfile(session.user.id, { ...fields, full_name: fullName || undefined });
+      // Refresh the cached profile now. useProfile skips re-reads for 30s, so
+      // the entry gate kept the pre-onboarding copy (no name) and sent a
+      // finished user back to the Welcome screen (2026-12-15).
+      notifyProfileUpdated();
       // A session existed, so the profile was actually written.
       track('profile_completed', { source: 'onboarding', method: draft.authMethod ?? 'email' });
       return { ok: true, needsEmailConfirmation: false };
@@ -177,6 +182,10 @@ export async function finalizeOnboarding(draft: OnboardingDraft): Promise<Finali
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         await updateProfile(user.id, { ...fields, full_name: fullName || undefined });
+        // Refresh the cached profile now. useProfile skips re-reads for 30s, so
+        // the entry gate kept the pre-onboarding copy (no name) and sent a
+        // finished user back to the Welcome screen (2026-12-15).
+        notifyProfileUpdated();
         track('profile_completed', { source: 'onboarding', method: draft.authMethod ?? 'email' });
         return { ok: true, needsEmailConfirmation: false };
       }
