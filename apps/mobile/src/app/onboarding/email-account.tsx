@@ -117,10 +117,15 @@ export default function EmailAccountScreen() {
                 <TextInput
                   style={s.input}
                   value={draft.profileEmail}
-                  onChangeText={value => update('profileEmail', value)}
+                  // An email never contains whitespace. Android keyboards autocorrect
+                  // email fields (iOS does not) and can slip in a space, which kept
+                  // Continue disabled with a valid-looking address (2026-12-15).
+                  onChangeText={value => update('profileEmail', value.replace(/\s/g, ''))}
                   placeholder="you@email.com"
                   placeholderTextColor={t.textSecondary}
                   autoCapitalize="none"
+                  autoCorrect={false}
+                  spellCheck={false}
                   keyboardType="email-address"
                   autoComplete="email"
                   returnKeyType="next"

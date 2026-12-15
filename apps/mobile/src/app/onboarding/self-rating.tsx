@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { gradients, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { OnboardingCTA, OnboardingProgressBar, selectWithHaptic } from '@/lib/onboarding/components';
@@ -17,13 +17,13 @@ import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from 
 // lightweight while still letting players tune their matching profile up front.
 export default function SelfRatingScreen() {
   const s = useOnboardingStyles(styles);
-  const { t } = useOnboardingColors();
+  const { t, o } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const { draft, update } = useOnboarding();
   const canContinue = validators.selfRating(draft);
 
   return (
-    <LinearGradient colors={gradients.appLight} style={s.root}>
+    <LinearGradient colors={o.pageGradient} style={s.root}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[s.scrollContent, { paddingTop: insets.top + 24, paddingBottom: 180 + insets.bottom }]}

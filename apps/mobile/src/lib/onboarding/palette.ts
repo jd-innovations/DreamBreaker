@@ -24,6 +24,8 @@ export type OnboardingPalette = {
   marker: string;
   /** Pale-gold ring around the marker (was #F4E6BC). */
   markerRing: string;
+  /** Page gradient, top to bottom (Profile setup screen; was gradients.appLight). */
+  pageGradient: readonly [string, string, string];
   /** Near-opaque frosted card (selected chips). */
   glassSolid: string;
   /** Selected court card. */
@@ -136,6 +138,7 @@ const light: OnboardingPalette = {
   track: '#E8E3D9',
   marker: 'rgba(0,0,0,0.9)',
   markerRing: '#F4E6BC',
+  pageGradient: ['#FFFFFF', '#FFFDF9', '#F9F6EE'],
   glassSolid: 'rgba(255,255,255,0.98)',
   glassBright: 'rgba(255,255,255,0.94)',
   glassHigh: 'rgba(255,255,255,0.9)',
@@ -177,6 +180,7 @@ const dark: OnboardingPalette = {
   track: '#2C2820',
   marker: 'rgba(0,0,0,0.9)',
   markerRing: '#8C7840',
+  pageGradient: ['#14120E', '#16130F', '#1A1712'],
   glassSolid: 'rgba(20,18,14,0.96)',
   glassBright: 'rgba(20,18,14,0.92)',
   glassHigh: 'rgba(20,18,14,0.9)',
