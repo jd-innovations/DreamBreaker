@@ -1,23 +1,28 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text as type } from '@shared/tokens';
 
 export type StatusVariant = 'gold' | 'green' | 'gray' | 'navy' | 'red';
 
-const VARIANTS: Record<StatusVariant, { bg: string; border: string; fg: string }> = {
-  gold:  { bg: colors.goldBg,    border: colors.goldBorder,        fg: colors.gold    },
-  green: { bg: colors.successBg, border: 'rgba(34,197,94,0.35)',   fg: colors.success },
-  gray:  { bg: '#EEF2F9',        border: colors.border,            fg: colors.textSub },
-  navy:  { bg: colors.navy,      border: colors.navy,              fg: colors.white   },
-  red:   { bg: colors.dangerBg,  border: 'rgba(239,68,68,0.35)',   fg: colors.danger  },
-};
+// Built from the theme at render time. `gray` was #EEF2F9, a one-off grey a
+// shade off surfaceElevated (#F0F4FA); it takes the role. `navy` is the
+// strong chip: primary/onPrimary, so it turns gold in dark like the CTA.
+function variants(t: ThemeRoles): Record<StatusVariant, { bg: string; border: string; fg: string }> {
+  return {
+    gold:  { bg: t.accentBg,        border: t.accentBorder,  fg: t.accent },
+    green: { bg: t.successBg,       border: t.successBorder, fg: t.success },
+    gray:  { bg: t.surfaceElevated, border: t.border,        fg: t.textSecondary },
+    navy:  { bg: t.primary,         border: t.primary,       fg: t.onPrimary },
+    red:   { bg: t.dangerBg,        border: t.dangerBorder,  fg: t.danger },
+  };
+}
 
 /**
  * StatusChip — pill used for invite/event/player statuses.
- * Variants: gold | green | gray | navy.
+ * Variants: gold | green | gray | navy | red.
  */
 export function StatusChip({
   label, variant = 'gray', icon, style,
@@ -27,7 +32,8 @@ export function StatusChip({
   icon?: keyof typeof Ionicons.glyphMap;
   style?: ViewStyle;
 }) {
-  const v = VARIANTS[variant];
+  const { roles } = useTheme();
+  const v = variants(roles)[variant];
   return (
     <View style={[s.chip, { backgroundColor: v.bg, borderColor: v.border }, style]}>
       {icon && <Ionicons name={icon} size={13} color={v.fg} />}
@@ -36,6 +42,7 @@ export function StatusChip({
   );
 }
 
+// Layout only — colours come from variants() above.
 const s = StyleSheet.create({
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,

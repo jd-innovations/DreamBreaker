@@ -20,20 +20,21 @@
  */
 
 import { StyleSheet, Text } from 'react-native';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 
-const s = StyleSheet.create({
+const styles = (t: ThemeRoles) => StyleSheet.create({
   label: {
     fontSize: text.fieldLabel.size,
     fontWeight: '800',
-    color: colors.textSub,
+    color: t.textSecondary,
     letterSpacing: 0.3,
     marginBottom: spacing.xs,
   },
 });
 
 export function FieldLabel({ children }: { children: string }) {
+  const s = useThemedStyles(styles);
   return <Text style={s.label}>{children}</Text>;
 }

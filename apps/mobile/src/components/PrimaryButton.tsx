@@ -3,13 +3,14 @@ import {
   Text, StyleSheet, TouchableOpacity, ViewStyle, TextStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text as type } from '@shared/tokens';
 
 /**
- * PrimaryButton — navy background, white text, radius 10 (shape.cta).
- * The single canonical primary call-to-action.
+ * PrimaryButton — the single canonical primary call-to-action, radius 10
+ * (shape.cta). Theme roles: `primary` fill with `onPrimary` text — navy/white
+ * in light, gold/navy in dark (THEMING_PLAN.md decision 1).
  */
 export function PrimaryButton({
   label, onPress, icon, disabled, style, textStyle,
@@ -21,6 +22,8 @@ export function PrimaryButton({
   style?: ViewStyle;
   textStyle?: TextStyle;
 }) {
+  const s = useThemedStyles(styles);
+  const { roles: t } = useTheme();
   return (
     <TouchableOpacity
       style={[s.btn, disabled && s.disabled, style]}
@@ -28,20 +31,20 @@ export function PrimaryButton({
       disabled={disabled}
       activeOpacity={0.88}
     >
-      {icon && <Ionicons name={icon} size={18} color={colors.white} />}
+      {icon && <Ionicons name={icon} size={18} color={t.onPrimary} />}
       <Text style={[s.text, textStyle]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
-const s = StyleSheet.create({
+const styles = (t: ThemeRoles) => StyleSheet.create({
   btn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: colors.navy, borderRadius: shape.cta,
+    backgroundColor: t.primary, borderRadius: shape.cta,
     paddingHorizontal: 24, paddingVertical: 15,
   },
   disabled: { opacity: 0.5 },
-  text: { color: colors.white, fontSize: type.actionLarge.size, fontWeight: '800' },
+  text: { color: t.onPrimary, fontSize: type.actionLarge.size, fontWeight: '800' },
 });
 
 export default PrimaryButton;

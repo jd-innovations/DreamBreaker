@@ -25,6 +25,7 @@ import {
   type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 
 export type SheetSnap = 'collapsed' | 'half' | 'full';
 
@@ -42,7 +43,7 @@ type Props = {
   halfHeight: number;
   fullHeight?: number; // defaults to ~92% of screen height
   bottomInset?: number;
-  // Collapsed defaults to solid white; pass an rgba string (e.g. an image-backed
+  // Collapsed defaults to the theme's solid surface; pass an rgba string (e.g. an image-backed
   // Listing Detail wanting to see the photo through the card) to make only the
   // collapsed stage translucent. Half/full are always solid — they're where
   // scrollable text needs to stay legible regardless of what's behind them.
@@ -63,8 +64,10 @@ function isVerticalDrag(dx: number, dy: number): boolean {
 
 export function DraggableSheet({
   snap, onSnapChange, collapsedHeight, halfHeight, fullHeight = SCREEN_H * 0.92,
-  bottomInset = 0, collapsedBackgroundColor = '#FFFFFF', renderCollapsed, renderHalf, renderFull,
+  bottomInset = 0, collapsedBackgroundColor, renderCollapsed, renderHalf, renderFull,
 }: Props) {
+  const styles = useThemedStyles(makeStyles);
+  const { roles: t } = useTheme();
   const heights: Record<SheetSnap, number> = { collapsed: collapsedHeight, half: halfHeight, full: fullHeight };
   const order = ORDER.filter((s) => s === 'collapsed' || (s === 'half' ? !!renderHalf : !!renderFull));
 
@@ -153,7 +156,7 @@ export function DraggableSheet({
     : renderedSnap === 'half' && renderHalf ? renderHalf()
     : renderCollapsed();
 
-  const backgroundColor = renderedSnap === 'collapsed' ? collapsedBackgroundColor : '#FFFFFF';
+  const backgroundColor = renderedSnap === 'collapsed' ? (collapsedBackgroundColor ?? t.surface) : t.surface;
 
   return (
     <Animated.View
@@ -177,7 +180,7 @@ export function DraggableSheet({
           accessibilityRole="button"
           accessibilityLabel="Close details"
         >
-          <Ionicons name="close" size={22} color="#0A1228" />
+          <Ionicons name="close" size={22} color={t.textPrimary} />
         </Pressable>
       )}
       <View style={styles.body}>{content}</View>
@@ -185,17 +188,17 @@ export function DraggableSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: ThemeRoles) => StyleSheet.create({
   sheet: {
     position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 15,
-    backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    shadowColor: '#000', shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.12, shadowRadius: 16,
+    backgroundColor: t.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    shadowColor: t.shadow, shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.12, shadowRadius: 16,
     elevation: 20, overflow: 'hidden',
   },
   // 32pt tall (plus the side hitSlop) instead of 20: the handle is now a tap
   // target as well as the obvious place to grab.
   handleZone: { alignItems: 'center', justifyContent: 'center', height: 32, alignSelf: 'center', width: 120 },
-  handle: { width: 44, height: 5, borderRadius: 3, backgroundColor: '#B8C4D9' },
+  handle: { width: 44, height: 5, borderRadius: 3, backgroundColor: t.handle },
   // Sits in the handle row, so it never covers the content below.
   closeBtn: { position: 'absolute', top: 0, right: 8, width: 40, height: 32, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, paddingHorizontal: 20 },

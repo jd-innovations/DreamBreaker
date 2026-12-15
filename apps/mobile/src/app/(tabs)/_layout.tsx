@@ -6,13 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { SlideMenuProvider } from '@/components/SlideMenu';
 import { TAB_BAR_HEIGHT, TAB_BAR_MIN_GAP } from '@/constants/tabBar';
-import { colors } from '@/theme';
+import { useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { NAV } from '@shared/navLabels';
-
-const ACTIVE = colors.navy;
-const MUTED  = colors.textSub;
 
 /**
  * The visible tabs, in bar order. Routes not listed here (the `href: null`
@@ -33,6 +30,8 @@ const TABS: { name: string; label: string; icon: keyof typeof Ionicons.glyphMap 
  */
 function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const s = useThemedStyles(styles);
+  const { roles: t } = useTheme();
 
   // Partner Finder is a full-bleed swipe deck — the bar would sit on top of the
   // cards. The screen's own close button is the way out.
@@ -45,7 +44,7 @@ function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
         if (!tab) return null;
 
         const focused = state.index === index;
-        const color = focused ? ACTIVE : MUTED;
+        const color = focused ? t.textPrimary : t.textSecondary;
 
         const onPress = () => {
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -104,19 +103,19 @@ export default function TabLayout() {
   );
 }
 
-const s = StyleSheet.create({
+const styles = (t: ThemeRoles) => StyleSheet.create({
   bar: {
     position: 'absolute',
     left: 12,
     right: 12,
     height: TAB_BAR_HEIGHT,
     borderRadius: TAB_BAR_HEIGHT / 2,
-    backgroundColor: colors.bg,
+    backgroundColor: t.surface,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 6,
     elevation: 8,
-    shadowColor: '#0A1228',
+    shadowColor: t.shadow,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.1,
     shadowRadius: 18,
@@ -129,7 +128,7 @@ const s = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: shape.pill,
   },
-  pillActive: { backgroundColor: colors.page },
+  pillActive: { backgroundColor: t.background },
   label: { fontSize: text.caption.size, fontWeight: '500', marginTop: 3 },
   labelActive: { fontWeight: '700' },
 });

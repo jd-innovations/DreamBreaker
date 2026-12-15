@@ -3,13 +3,13 @@ import {
   Text, StyleSheet, TouchableOpacity, ViewStyle, TextStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text as type } from '@shared/tokens';
 
 /**
- * SecondaryButton — white background, gold border, navy text, radius 10 (shape.cta).
- * The single canonical secondary action.
+ * SecondaryButton — surface fill, gold (`accent`) border, primary text,
+ * radius 10 (shape.cta). The single canonical secondary action.
  */
 export function SecondaryButton({
   label, onPress, icon, disabled, style, textStyle,
@@ -21,6 +21,8 @@ export function SecondaryButton({
   style?: ViewStyle;
   textStyle?: TextStyle;
 }) {
+  const s = useThemedStyles(styles);
+  const { roles: t } = useTheme();
   return (
     <TouchableOpacity
       style={[s.btn, disabled && s.disabled, style]}
@@ -28,20 +30,20 @@ export function SecondaryButton({
       disabled={disabled}
       activeOpacity={0.85}
     >
-      {icon && <Ionicons name={icon} size={18} color={colors.navy} />}
+      {icon && <Ionicons name={icon} size={18} color={t.textPrimary} />}
       <Text style={[s.text, textStyle]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
-const s = StyleSheet.create({
+const styles = (t: ThemeRoles) => StyleSheet.create({
   btn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: colors.bg, borderWidth: 1.5, borderColor: colors.gold,
+    backgroundColor: t.surface, borderWidth: 1.5, borderColor: t.accent,
     borderRadius: shape.cta, paddingHorizontal: 24, paddingVertical: 13.5,
   },
   disabled: { opacity: 0.5 },
-  text: { color: colors.navy, fontSize: type.actionLarge.size, fontWeight: '800' },
+  text: { color: t.textPrimary, fontSize: type.actionLarge.size, fontWeight: '800' },
 });
 
 export default SecondaryButton;

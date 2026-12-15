@@ -67,6 +67,16 @@ export type ThemeRoles = {
   onAccent: string;
   accentBg: string;
   accentBorder: string;
+  /** Deep gold for icons on a light control (v1 `goldDeep`). */
+  accentDeep: string;
+
+  /** SoftButton's top-to-bottom fill (v1 `gradients.ctaSoft`). */
+  softFillTop: string;
+  softFillBottom: string;
+  /** Grab handle on bottom sheets. */
+  handle: string;
+  /** shadowColor. Shadows barely read on a dark ground; black is the honest value there. */
+  shadow: string;
 
   // Status
   success: string;
@@ -80,6 +90,8 @@ export type ThemeRoles = {
    */
   successBorder: string;
   danger: string;
+  /** Text/icons on a solid `danger` fill (the offline banner). */
+  onDanger: string;
   dangerBg: string;
   dangerBorder: string;
   warning: string;
@@ -118,11 +130,18 @@ export const lightRoles: ThemeRoles = {
   onAccent: '#0A1228',
   accentBg: 'rgba(201,168,76,0.12)',
   accentBorder: 'rgba(201,168,76,0.35)',
+  accentDeep: '#7A6428',
+
+  softFillTop: '#FFFFFF',
+  softFillBottom: '#F3F5F9',
+  handle: '#B8C4D9',
+  shadow: '#0A1228',
 
   success: '#22C55E',
   successBg: '#F0FDF4',
   successBorder: 'rgba(34,197,94,0.35)',
   danger: '#EF4444',
+  onDanger: '#FFFFFF',
   dangerBg: '#FEF2F2',
   dangerBorder: 'rgba(239,68,68,0.35)',
   warning: '#CA8A04',
@@ -173,11 +192,20 @@ export const darkRoles: ThemeRoles = {
   onAccent: '#0A1228',
   accentBg: 'rgba(201,168,76,0.18)',
   accentBorder: 'rgba(201,168,76,0.35)',
+  // Deep gold disappears on a dark control; a mid gold reads without
+  // competing with the brighter accent.
+  accentDeep: '#D9B95A',
+
+  softFillTop: '#16203A',
+  softFillBottom: '#0F1628',
+  handle: '#3A4A6B',
+  shadow: '#000000',
 
   success: '#34D399',
   successBg: 'rgba(52,211,153,0.12)',
   successBorder: 'rgba(52,211,153,0.35)',
   danger: '#EF4444',
+  onDanger: '#FFFFFF',
   dangerBg: 'rgba(239,68,68,0.12)',
   dangerBorder: 'rgba(239,68,68,0.35)',
   warning: '#F59E0B',

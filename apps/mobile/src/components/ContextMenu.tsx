@@ -29,7 +29,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors as L } from '@/theme';
+import { useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 
@@ -44,6 +44,7 @@ export type MenuItem = { icon: string; label: string; danger?: boolean };
  */
 export function useContextMenu() {
   const anim = useRef(new Animated.Value(0)).current;
+  const { scheme } = useTheme();
   const [visible, setVisible] = useState(false);
 
   const close = useCallback(
@@ -86,7 +87,7 @@ export function useContextMenu() {
           options: [...labels, "Cancel"],
           cancelButtonIndex: labels.length,
           ...(destructiveButtonIndex >= 0 ? { destructiveButtonIndex } : {}),
-          userInterfaceStyle: "light",
+          userInterfaceStyle: scheme,
         },
         (index) => {
           if (index === labels.length) return; // Cancel
@@ -94,7 +95,7 @@ export function useContextMenu() {
         },
       );
     },
-    [openPopover],
+    [openPopover, scheme],
   );
 
   return {
@@ -123,6 +124,8 @@ export function ContextMenu({
   caretRight?: number;
   onItemPress?: (label: string) => void;
 }) {
+  const cm = useThemedStyles(styles);
+  const { roles: t } = useTheme();
   const mainItems = items.filter((i) => !i.danger);
   const dangerItems = items.filter((i) => i.danger);
 
@@ -138,7 +141,7 @@ export function ContextMenu({
           activeOpacity={0.7}
         >
           <View style={cm.iconWrap}>
-            <Ionicons name={item.icon as never} size={17} color={L.navy} />
+            <Ionicons name={item.icon as never} size={17} color={t.textPrimary} />
           </View>
           <Text style={cm.label}>{item.label}</Text>
         </TouchableOpacity>
@@ -155,7 +158,7 @@ export function ContextMenu({
               activeOpacity={0.7}
             >
               <View style={[cm.iconWrap, cm.iconWrapDanger]}>
-                <Ionicons name={item.icon as never} size={17} color={L.danger} />
+                <Ionicons name={item.icon as never} size={17} color={t.danger} />
               </View>
               <Text style={[cm.label, cm.labelDanger]}>{item.label}</Text>
             </TouchableOpacity>
@@ -166,15 +169,15 @@ export function ContextMenu({
   );
 }
 
-const cm = StyleSheet.create({
+const styles = (t: ThemeRoles) => StyleSheet.create({
   popover: {
     position: 'absolute',
     width: 252,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: t.surface,
     borderRadius: 22,
     paddingVertical: 5,
     zIndex: 41,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.13,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -185,7 +188,7 @@ const cm = StyleSheet.create({
     width: 0, height: 0,
     borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 8,
     borderLeftColor: 'transparent', borderRightColor: 'transparent',
-    borderBottomColor: '#FFFFFF',
+    borderBottomColor: t.surface,
   },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -196,15 +199,15 @@ const cm = StyleSheet.create({
   rowLast: { marginBottom: 4 },
   iconWrap: {
     width: 32, height: 32, borderRadius: 9,
-    backgroundColor: '#F3F6FC',
+    backgroundColor: t.background,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  iconWrapDanger: { backgroundColor: L.dangerBg },
-  label: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  labelDanger: { color: L.danger },
+  iconWrapDanger: { backgroundColor: t.dangerBg },
+  label: { color: t.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  labelDanger: { color: t.danger },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: L.border,
+    backgroundColor: t.border,
     marginHorizontal: 10, marginVertical: 3,
   },
 });

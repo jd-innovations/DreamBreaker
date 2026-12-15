@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '@/theme';
+import { useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 import { useNetworkStatus } from '@/lib/network';
@@ -32,12 +32,14 @@ import { useNetworkStatus } from '@/lib/network';
 export function OfflineBanner() {
   const insets = useSafeAreaInsets();
   const { isOnline } = useNetworkStatus();
+  const s = useThemedStyles(styles);
+  const { roles: t } = useTheme();
 
   if (isOnline) return null;
 
   return (
     <View style={[s.wrap, { paddingTop: insets.top + 8 }]} accessibilityRole="alert">
-      <Ionicons name="cloud-offline-outline" size={16} color="#FFFFFF" />
+      <Ionicons name="cloud-offline-outline" size={16} color={t.onDanger} />
       <Text style={s.text} accessibilityLabel="You are offline. Some actions are unavailable.">
         You&apos;re offline — some actions are unavailable
       </Text>
@@ -45,7 +47,7 @@ export function OfflineBanner() {
   );
 }
 
-const s = StyleSheet.create({
+const styles = (t: ThemeRoles) => StyleSheet.create({
   wrap: {
     // Above everything, including modals and the tab bar: a payment sheet that
     // is about to fail is exactly when this needs to be readable.
@@ -60,7 +62,7 @@ const s = StyleSheet.create({
     gap: 8,
     paddingBottom: 8,
     paddingHorizontal: 16,
-    backgroundColor: colors.danger,
+    backgroundColor: t.danger,
   },
-  text: { color: '#FFFFFF', fontSize: text.controlLabel.size, fontWeight: '700' },
+  text: { color: t.onDanger, fontSize: text.controlLabel.size, fontWeight: '700' },
 });

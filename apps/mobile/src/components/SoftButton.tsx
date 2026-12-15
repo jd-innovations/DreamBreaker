@@ -2,14 +2,14 @@ import React from 'react';
 import { ActivityIndicator, Pressable, Text, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, gradients } from '@/theme';
+import { useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 import { haptics } from '@/lib/haptics';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text as type } from '@shared/tokens';
 
 /**
- * SoftButton — a quiet utility action: white-to-light-grey fill, hairline grey
- * border, navy label, deep-gold icon, standard CTA radius (shape.cta).
+ * SoftButton — a quiet utility action: soft fill (softFillTop → softFillBottom), hairline
+ * border, primary-text label, deep-gold (accentDeep) icon, standard CTA radius (shape.cta).
  * First used for the location actions (Get Directions, View Facility),
  * owner's choice 2026-09-30.
  *
@@ -37,6 +37,8 @@ export function SoftButton({
   accessibilityLabel?: string;
 }) {
   const large = size === 'large';
+  const s = useThemedStyles(styles);
+  const { roles: t } = useTheme();
   return (
     <Pressable
       onPressIn={() => { if (!disabled && !loading) haptics.light(); }}
@@ -46,11 +48,11 @@ export function SoftButton({
       accessibilityLabel={accessibilityLabel ?? label}
       style={({ pressed }) => [s.box, pressed && s.pressed, disabled && s.disabled, style]}
     >
-      <LinearGradient colors={[...gradients.ctaSoft]} style={[s.fill, large && s.fillLarge]}>
+      <LinearGradient colors={[t.softFillTop, t.softFillBottom]} style={[s.fill, large && s.fillLarge]}>
         <View style={s.row}>
           {loading
-            ? <ActivityIndicator size="small" color={colors.navy} />
-            : icon && <Ionicons name={icon} size={large ? 18 : 16} color={colors.goldDeep} />}
+            ? <ActivityIndicator size="small" color={t.textPrimary} />
+            : icon && <Ionicons name={icon} size={large ? 18 : 16} color={t.accentDeep} />}
           <Text
             style={[s.label, large && s.labelLarge]}
             numberOfLines={1}
@@ -65,17 +67,17 @@ export function SoftButton({
   );
 }
 
-const s = StyleSheet.create({
+const styles = (t: ThemeRoles) => StyleSheet.create({
   box: {
     borderRadius: shape.cta,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: t.border,
     overflow: 'hidden',
   },
   fill: { paddingHorizontal: 12, paddingVertical: 12 },
   fillLarge: { paddingHorizontal: 16, paddingVertical: 13 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  label: { color: colors.navy, fontSize: type.action.size, fontWeight: '800', flexShrink: 1 },
+  label: { color: t.textPrimary, fontSize: type.action.size, fontWeight: '800', flexShrink: 1 },
   labelLarge: { fontSize: type.actionLarge.size },
   pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.5 },

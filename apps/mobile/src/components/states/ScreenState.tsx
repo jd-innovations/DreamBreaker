@@ -44,7 +44,7 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 
@@ -54,13 +54,15 @@ const ICON_SIZE = 44;
 
 // `paddingTop: 60` matches the spacing the screens already used, so adopting
 // these components does not visibly shift any existing layout.
-const s = StyleSheet.create({
+// colors.textMuted was #8A9DC0, which is the textSecondary role (roles.textMuted
+// is a lighter third tier), so these take textSecondary to look the same.
+const styles = (t: ThemeRoles) => StyleSheet.create({
   wrap: { alignItems: 'center', paddingTop: 60, paddingHorizontal: spacing.xxl, gap: spacing.md },
   inline: { alignItems: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.xxl, gap: spacing.sm },
-  title: { color: colors.textMuted, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
-  message: { color: colors.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', opacity: 0.85 },
+  title: { color: t.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
+  message: { color: t.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', opacity: 0.85 },
   action: { marginTop: spacing.sm },
-  actionText: { color: colors.gold, fontWeight: '800', fontSize: text.actionLarge.size },
+  actionText: { color: t.accent, fontWeight: '800', fontSize: text.actionLarge.size },
 });
 
 export type ScreenStateAction = {
@@ -80,9 +82,11 @@ export function LoadingState({
   inline?: boolean;
   style?: ViewStyle;
 }) {
+  const s = useThemedStyles(styles);
+  const { roles: t } = useTheme();
   return (
     <View style={[inline ? s.inline : s.wrap, style]} accessibilityRole="progressbar">
-      <ActivityIndicator size="large" color={colors.gold} />
+      <ActivityIndicator size="large" color={t.accent} />
       {label ? <Text style={s.title}>{label}</Text> : null}
     </View>
   );
@@ -108,9 +112,11 @@ export function EmptyState({
   inline?: boolean;
   style?: ViewStyle;
 }) {
+  const s = useThemedStyles(styles);
+  const { roles: t } = useTheme();
   return (
     <View style={[inline ? s.inline : s.wrap, style]}>
-      <Ionicons name={icon} size={ICON_SIZE} color={colors.textMuted} />
+      <Ionicons name={icon} size={ICON_SIZE} color={t.textSecondary} />
       <Text style={s.title}>{title}</Text>
       {message ? <Text style={s.message}>{message}</Text> : null}
       {action ? (
@@ -152,9 +158,11 @@ export function ErrorState({
   inline?: boolean;
   style?: ViewStyle;
 }) {
+  const s = useThemedStyles(styles);
+  const { roles: t } = useTheme();
   return (
     <View style={[inline ? s.inline : s.wrap, style]}>
-      <Ionicons name="alert-circle-outline" size={ICON_SIZE} color={colors.textMuted} />
+      <Ionicons name="alert-circle-outline" size={ICON_SIZE} color={t.textSecondary} />
       <Text style={s.title}>{title}</Text>
       {message ? <Text style={s.message}>{message}</Text> : null}
       {onRetry ? (

@@ -3,7 +3,7 @@ import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 import { useProfile } from '@/hooks/useProfile';
 import { useUnreadCounts } from '@/hooks/useUnreadCounts';
 import { getProfileCompletion } from '@/lib/profileCompletion';
@@ -17,6 +17,7 @@ function readAuthAvatarUrl(metadata: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 function CountBadge({ count }: { count: number }) {
+  const s = useThemedStyles(styles);
   if (count <= 0) return null;
   return (
     <View style={s.badge}>
@@ -48,6 +49,8 @@ export function AppHeader({
   showShare = false,
 }: { hideProfile?: boolean; showShare?: boolean } = {}) {
   const insets = useSafeAreaInsets();
+  const s = useThemedStyles(styles);
+  const { roles: t } = useTheme();
   const { profile, user } = useProfile();
   const completion = getProfileCompletion(profile);
   const { unreadMessages, unreadNotifications } = useUnreadCounts();
@@ -67,7 +70,7 @@ export function AppHeader({
                 <Image source={{ uri: displayAvatarUrl }} style={s.profileImg} />
               ) : (
                 <View style={s.profileCircle}>
-                  <Ionicons name="person-outline" size={19} color={colors.white} />
+                  <Ionicons name="person-outline" size={19} color={t.onPrimary} />
                 </View>
               )}
             </ProfileCompletionRing>
@@ -88,21 +91,21 @@ export function AppHeader({
           >
             {/* qr-code rather than a share glyph: the sheet leads with a code
                 to scan, and the icon should say what opens. */}
-            <Ionicons name="qr-code-outline" size={29} color={colors.navy} />
+            <Ionicons name="qr-code-outline" size={29} color={t.textPrimary} />
           </TouchableOpacity>
         )}
         <TouchableOpacity
           style={s.iconBtn}
           onPress={() => router.push('/invites' as never)}
         >
-          <Ionicons name="notifications-outline" size={34} color={colors.navy} />
+          <Ionicons name="notifications-outline" size={34} color={t.textPrimary} />
           <CountBadge count={unreadNotifications} />
         </TouchableOpacity>
         <TouchableOpacity
           style={s.iconBtn}
           onPress={() => router.push('/(tabs)/chat' as never)}
         >
-          <Ionicons name="chatbubble-outline" size={32} color={colors.navy} />
+          <Ionicons name="chatbubble-outline" size={32} color={t.textPrimary} />
           <CountBadge count={unreadMessages} />
         </TouchableOpacity>
       </View>
@@ -114,7 +117,7 @@ export function AppHeader({
   );
 }
 
-const s = StyleSheet.create({
+const styles = (t: ThemeRoles) => StyleSheet.create({
   // Absolutely positioned with no background: screen content scrolls underneath
   // the floating circular icon buttons. Screens reserve room with
   // APP_HEADER_HEIGHT + insets.top of top padding.
@@ -133,22 +136,23 @@ const s = StyleSheet.create({
   rightWide: { width: 137 },
   profileCircle: {
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center',
   },
   profileImg: { width: 32, height: 32, borderRadius: 16 },
   iconBtn: {
     width: 46, height: 46, borderRadius: 23,
     alignItems: 'center', justifyContent: 'center', position: 'relative',
-    borderWidth: 1, borderColor: colors.goldBorder, backgroundColor: colors.white,
+    borderWidth: 1, borderColor: t.accentBorder, backgroundColor: t.surface,
   },
   center: { flex: 1 },
   badge: {
     position: 'absolute', top: -3, right: -3,
     minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 3,
-    backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1.5, borderColor: colors.bg,
+    backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1.5, borderColor: t.surface,
   },
-  badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800' },
+  // textInverse: white on gold in light (as before), navy on bright gold in dark.
+  badgeText: { color: t.textInverse, fontSize: 9, fontWeight: '800' },
 });
 
 export default AppHeader;
