@@ -465,6 +465,11 @@ const s = StyleSheet.create({
   chipDisabled: { opacity: 0.4 },
   chipText: { fontSize: text.controlLabel.size, fontWeight: '700', color: L.textSub },
   chipTextSelected: { color: L.navy },
+  // No `elevation` on translucent cards, here or on the onboarding screens.
+  // Android draws the elevation shadow as an opaque box that shows THROUGH an
+  // rgba background (seen as a white slab behind the options on the first
+  // Android build, 2026-12-14). elevation is Android-only, so iOS is unchanged;
+  // the shadow* props above it still render there.
   progressCard: {
     backgroundColor: 'rgba(255,255,255,0.82)',
     borderRadius: 22,
@@ -474,7 +479,6 @@ const s = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
-    elevation: 5,
   },
   progressTrack: {
     height: 8,
@@ -504,6 +508,5 @@ const s = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
   },
 });

@@ -175,7 +175,6 @@ const s = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
   },
   optionCardSelected: { borderColor: L.gold, backgroundColor: 'rgba(255,255,255,0.9)' },
   optionLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1 },

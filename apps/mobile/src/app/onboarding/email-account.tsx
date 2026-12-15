@@ -227,7 +227,6 @@ const s = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 5 },
-    elevation: 2,
   },
   field: {
     marginBottom: spacing.lg,

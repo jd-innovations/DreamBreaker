@@ -242,7 +242,7 @@ const s = StyleSheet.create({
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
     backgroundColor: 'rgba(255,255,255,0.82)',
     shadowColor: '#000', shadowOpacity: 0.07, shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 }, elevation: 2,
+    shadowOffset: { width: 0, height: 5 },
   },
   cardSelected: { borderColor: L.gold, backgroundColor: 'rgba(255,255,255,0.94)' },
   homeBadge: {
@@ -282,7 +282,7 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.82)', borderRadius: 22,
     paddingHorizontal: spacing.xxxl, paddingVertical: spacing.lg,
     shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 }, elevation: 5,
+    shadowOffset: { width: 0, height: 8 },
   },
   progressTrack: { height: 8, borderRadius: 999, backgroundColor: '#E8E3D9', justifyContent: 'center' },
   progressFill: { position: 'absolute', left: 0, width: '45%', height: 8, borderRadius: 999, backgroundColor: L.gold },
