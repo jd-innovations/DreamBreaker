@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useLayoutEffect } from 'react';
 import { Alert, ActivityIndicator } from 'react-native';
 import { Tabs, router, useFocusEffect } from 'expo-router';
 import { useSlideMenu } from '@/components/SlideMenu';
@@ -53,6 +53,11 @@ const REPORT_REASONS = [
 ];
 
 type Player = FinderCandidate;
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}
 
 // ─── Tag pill ─────────────────────────────────────────────────────────────────
 
@@ -143,7 +148,6 @@ export default function PartnerFinderScreen() {
     }, [setSwipeEnabled, setTriggerVisible]),
   );
 
-  const [idx, setIdx]                   = useState(0);
   const [photoIdx, setPhotoIdx]         = useState(0);
   const [passedIds, setPassedIds]       = useState<string[]>([]);
   const [connectedIds, setConnectedIds] = useState<string[]>([]);
@@ -152,8 +156,59 @@ export default function PartnerFinderScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuAnim = useRef(new Animated.Value(0)).current;
 
-  const { candidates, loading } = useFinderCandidates();
-  const player = candidates.length > 0 ? candidates[idx % candidates.length] : null;
+  const { candidates, loading, error, reload } = useFinderCandidates({ excludeLiked: true });
+
+  // The deck is a snapshot taken each time a load finishes, so a late GPS
+  // fix or a background refresh never reorders or swaps the card on screen.
+  // It used to index the live list (`idx % length`), which shifted under the
+  // viewer when location arrived and wrapped back to the first player.
+  const [deck, setDeck] = useState<Player[] | null>(null);
+  const candidatesRef = useRef(candidates);
+  candidatesRef.current = candidates;
+  const seenIds = React.useMemo(
+    () => new Set([...passedIds, ...connectedIds]),
+    [passedIds, connectedIds],
+  );
+  const remaining = React.useMemo(
+    () => (deck ?? []).filter(p => !seenIds.has(p.id)),
+    [deck, seenIds],
+  );
+  const player = remaining[0] ?? null;
+  const playerIdRef = useRef<string | null>(null);
+  playerIdRef.current = player?.id ?? null;
+
+  useEffect(() => {
+    if (loading || error) return;
+    const next = candidatesRef.current;
+    setDeck(prev => {
+      // On a refresh, keep the card being looked at in front.
+      const current = prev ? next.find(p => p.id === playerIdRef.current) : undefined;
+      return current ? [current, ...next.filter(p => p.id !== current.id)] : next;
+    });
+  }, [loading, error]);
+
+  // Refresh each time the Finder regains focus. The first focus is skipped:
+  // the hook has just loaded on mount.
+  const focusedOnce = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (focusedOnce.current) reload();
+      focusedOnce.current = true;
+    }, [reload]),
+  );
+
+  // Fetch the next few photos before their cards appear, so a swipe lands
+  // on a loaded image rather than an empty frame.
+  const prefetched = useRef(new Set<string>());
+  useEffect(() => {
+    for (const p of remaining.slice(1, 4)) {
+      const uri = p.photos[0];
+      if (uri && !prefetched.current.has(uri)) {
+        prefetched.current.add(uri);
+        Image.prefetch(uri).catch(() => prefetched.current.delete(uri));
+      }
+    }
+  }, [remaining]);
 
   // Live count of mutual matches — powers the badge on the Connections icon.
   // Refreshed whenever the Finder regains focus (e.g. after a new match).
@@ -252,11 +307,15 @@ export default function PartnerFinderScreen() {
         setConnectedIds(prev => [...prev, p.id]);
         persistLike(p.id, 'like', p.name);
       }
-      cardX.setValue(0);
-      setIdx(i => i + 1);
+      // cardX is reset in the layout effect below, once the next player has
+      // rendered. Resetting it here snapped the old card back for a frame.
       setPhotoIdx(0);
     });
   };
+
+  useLayoutEffect(() => {
+    cardX.setValue(0);
+  }, [player?.id, cardX]);
 
   // ── PanResponder ──────────────────────────────────────────────────────────
   const panResponder = useRef(
@@ -391,7 +450,9 @@ export default function PartnerFinderScreen() {
   const handlePass    = () => swipeOut('left');
   const handleConnect = () => { closeSheet(); swipeOut('right'); };
 
-  if (loading) {
+  // Spinner only before the first deck exists; later refreshes run behind
+  // the card on screen.
+  if (deck === null && !error) {
     return (
       <>
         <Tabs.Screen options={{ tabBarStyle: { display: 'none' } }} />
@@ -403,16 +464,45 @@ export default function PartnerFinderScreen() {
   }
 
   if (!player) {
+    // Three cases: the first load failed, nobody matched, or every player in
+    // the deck has been passed or connected this visit.
+    const failed = deck === null;
+    const seenAll = !failed && deck.length > 0;
+    const title = failed ? "Couldn't load players" : seenAll ? "You've seen everyone nearby" : 'No partners found';
+    const body = failed
+      ? 'Check your connection and try again.'
+      : seenAll
+        ? 'New players show up as they join. Check again later or widen your preferences.'
+        : 'Check back later or update your preferences.';
     return (
       <>
         <Tabs.Screen options={{ tabBarStyle: { display: 'none' } }} />
         <View style={[s.root, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }]}>
+          <TouchableOpacity
+            style={[s.topBtn, s.stateClose, { top: insets.top + 36 }]}
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+          >
+            <Ionicons name="close" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
           <Text style={{ color: L.gold, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center', marginBottom: 8 }}>
-            No partners found
+            {title}
           </Text>
           <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' }}>
-            Check back later or update your preferences.
+            {body}
           </Text>
+          <TouchableOpacity
+            style={s.stateBtn}
+            onPress={reload}
+            disabled={loading}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+          >
+            {loading
+              ? <ActivityIndicator size="small" color={L.navy} />
+              : <Text style={s.stateBtnText}>{failed ? 'Retry' : 'Check again'}</Text>}
+          </TouchableOpacity>
         </View>
       </>
     );
@@ -435,11 +525,19 @@ export default function PartnerFinderScreen() {
         {/* Photo. Today a profile has at most one (its avatar); Plus may allow up
             to three later. With none, a placeholder instead of an empty frame. */}
         {player.photos.length > 0 ? (
-          <Image
-            source={{ uri: player.photos[photoIdx] }}
-            style={StyleSheet.absoluteFill}
-            resizeMode="cover"
-          />
+          <>
+            {/* Initials while the photo downloads (and if it never does). */}
+            <View style={s.noPhoto}>
+              <Text style={s.initials}>{initialsOf(player.name)}</Text>
+            </View>
+            {/* Keyed by player so a new card never shows the last one's photo. */}
+            <Image
+              key={`${player.id}:${photoIdx}`}
+              source={{ uri: player.photos[photoIdx] }}
+              style={StyleSheet.absoluteFill}
+              resizeMode="cover"
+            />
+          </>
         ) : (
           <View style={s.noPhoto}>
             <Ionicons name="person-outline" size={72} color="rgba(255,255,255,0.28)" />
@@ -857,6 +955,14 @@ const s = StyleSheet.create({
     paddingBottom: 220, // sit above the info card, not behind it
   },
   noPhotoText: { color: 'rgba(255,255,255,0.4)', fontSize: text.caption.size, fontWeight: '600', letterSpacing: 0.3 },
+  initials: { color: 'rgba(255,255,255,0.28)', fontSize: 72, fontWeight: '800', letterSpacing: 2 },
+  stateClose: { position: 'absolute', left: 16 },
+  stateBtn: {
+    marginTop: 20, minWidth: 140, height: 44, paddingHorizontal: 22,
+    borderRadius: shape.pill, backgroundColor: L.gold,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  stateBtnText: { color: L.navy, fontSize: text.controlLabel.size, fontWeight: '800' },
   photoCount: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: shape.cta,
