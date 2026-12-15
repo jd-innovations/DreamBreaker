@@ -25,6 +25,14 @@ export type ThemeRoles = {
   background: string;
   surface: string;
   surfaceElevated: string;
+  /**
+   * Onboarding's warm neutral page (decision 3, 2026-12-15: owner kept it —
+   * "it is a neutral experience"). Light is the existing #F8F5EF / #E7DED0;
+   * dark is a warm charcoal so the flow stays warm-neutral in both themes.
+   * Onboarding only — the rest of the app uses background/surface.
+   */
+  backgroundWarm: string;
+  borderWarm: string;
 
   // Lines
   border: string;
@@ -32,9 +40,25 @@ export type ThemeRoles = {
 
   // Text
   textPrimary: string;
+  /**
+   * Paragraph text (decision 4, 2026-12-15). textSecondary #8A9DC0 is fine
+   * for short labels but under the 4.5:1 floor on white for running copy;
+   * onboarding's #39415A was the screens finding that out first.
+   */
+  textBody: string;
   textSecondary: string;
   textMuted: string;
   textInverse: string;
+
+  /**
+   * Links and informational badges (decision 2, 2026-12-15). Replaces the two
+   * off-palette blues: #2563EB stays as the light value; iOS system blue
+   * #007AFF is retired. Back/close chevrons are NOT info — they use
+   * textPrimary.
+   */
+  info: string;
+  infoBg: string;
+  infoBorder: string;
 
   // Action
   primary: string;
@@ -72,14 +96,21 @@ export const lightRoles: ThemeRoles = {
   background: '#F3F6FC',
   surface: '#FFFFFF',
   surfaceElevated: '#F0F4FA',
+  backgroundWarm: '#F8F5EF',
+  borderWarm: '#E7DED0',
 
   border: '#E0E8F5',
   borderSubtle: '#F0F4FA',
 
   textPrimary: '#0A1228',
+  textBody: '#39415A',
   textSecondary: '#8A9DC0',
   textMuted: '#9AAABF',
   textInverse: '#FFFFFF',
+
+  info: '#2563EB',
+  infoBg: '#EFF6FF',
+  infoBorder: 'rgba(37,99,235,0.35)',
 
   primary: '#0A1228',
   onPrimary: '#FFFFFF',
@@ -107,6 +138,9 @@ export const darkRoles: ThemeRoles = {
   background: '#07091A',
   surface: '#0F1628',
   surfaceElevated: '#131D35',
+  // Proposed 2026-12-15, to be checked by eye on the onboarding pilot.
+  backgroundWarm: '#14120E',
+  borderWarm: '#2C2820',
 
   // Lifted from the old dark palette's #1C2B4A (1.41:1 against the ground).
   // Cards were dissolving into the page on the phase 2 pilot; this carries the
@@ -115,6 +149,7 @@ export const darkRoles: ThemeRoles = {
   borderSubtle: '#152039',
 
   textPrimary: '#F0F4FF',
+  textBody: '#B8C4DE',
   textSecondary: '#7A92C4',
   // Was #3D506E, inherited from the old dark palette — 2.21:1 on surface, well
   // under the 4.5:1 WCAG floor, and unreadable for listing metadata on the
@@ -122,6 +157,11 @@ export const darkRoles: ThemeRoles = {
   // text still reads as muted.
   textMuted: '#6B80A6',
   textInverse: '#0A1228',
+
+  // #2563EB is too dark to read on the dark ground; blue-400 is.
+  info: '#60A5FA',
+  infoBg: 'rgba(96,165,250,0.12)',
+  infoBorder: 'rgba(96,165,250,0.35)',
 
   // Decision 1 (2026-09-02): gold, not navy. Navy #0A1228 sits at ~1.6:1
   // against the #07091A ground — a primary CTA that reads as part of the page.
@@ -160,3 +200,15 @@ export const themes: Record<ThemeName, ThemeRoles> = {
 };
 
 export type ThemeRole = keyof ThemeRoles;
+
+/**
+ * Per-person identity colours (avatars without a photo). Categorical data,
+ * not a semantic role, so it lives beside the ramps rather than in them.
+ * Decision 5 (2026-12-15): dark gets a brightened set with the same hues, in
+ * the same order, so a person keeps "their" colour across themes. The light
+ * set is AVATAR_COLORS from (tabs)/chat.tsx, which migrates onto this.
+ */
+export const avatarPalettes: Record<ThemeName, readonly string[]> = {
+  light: ['#4A8C6F', '#3A6B9A', '#1A3A5C', '#B07A5A', '#2A7A4B', '#C9A84C'],
+  dark:  ['#5FA886', '#5A8FC4', '#4A7AAE', '#C9926F', '#3FA066', '#EAC96A'],
+};

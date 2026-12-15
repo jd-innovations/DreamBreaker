@@ -1,7 +1,7 @@
 # Theming Plan — light / dark / system
 
-Status (2026-12-15): **Phases 1-2 done; decisions 1 and 6 made; Android goes
-first** — see "Android first" below. Decisions 2-5 are still open. The role
+Status (2026-12-15): **Phases 1-2 done; all six decisions made; Android goes
+first** — see "Android first" below. Screen migration (Phase 3) can start. The role
 table below is a proposal derived from measurement, not an invention.
 
 Companion to [`DESIGN_TOKENS.md`](DESIGN_TOKENS.md) (the v1 system, still the
@@ -184,20 +184,32 @@ ended up carrying a comment explaining why it could not be fixed.
    either accent highlights lose their gold in dark, or the CTA gets a
    distinguishing weight. Do not resolve it on paper; look at the screen.
 
-2. **The blues.** `#007AFF` (35 uses, iOS system blue) and `#2563EB` (21 uses,
+2. ~~**The blues.**~~ **DECIDED 2026-12-15: one `info` role, iOS blue
+   retired.** `info` = `#2563EB` light / `#60A5FA` dark (+ `infoBg`,
+   `infoBorder`) for links and informational badges. `#007AFF` (35 uses, 22
+   files) goes away; back and close chevrons use `textPrimary`. Original
+   question: `#007AFF` (35 uses, iOS system blue) and `#2563EB` (21 uses,
    Tailwind blue-600) are the two most common off-palette colours, in an app
    whose brand is navy and gold. Do they become `primary`, a sanctioned `info`
    role, or get eliminated? Raised in `DESIGN_TOKENS_2.md`, still open.
 
-3. **Onboarding's warm sub-theme.** `#F8F5EF` / `#E7DED0` across ~12 onboarding
+3. ~~**Onboarding's warm sub-theme.**~~ **DECIDED 2026-12-15: kept**
+   (owner: "it is a neutral experience"). Sanctioned as `backgroundWarm`
+   `#F8F5EF` / `borderWarm` `#E7DED0`, onboarding only; proposed dark values
+   `#14120E` / `#2C2820`, to be checked by eye. Original question: `#F8F5EF` / `#E7DED0` across ~12 onboarding
    screens. Either it is a sanctioned alternate surface family with dark values
    of its own, or onboarding folds into `background`/`surface`. Visible today,
    worth settling regardless of dark mode.
 
-4. **The fourth text tier.** `#39415A` appears only in onboarding body copy.
+4. ~~**The fourth text tier.**~~ **DECIDED 2026-12-15: a real role,
+   `textBody`** — `#39415A` light / `#B8C4DE` dark, for paragraphs.
+   `textSecondary` `#8A9DC0` is under 4.5:1 on white, fine for labels, not for
+   running copy. Original question: `#39415A` appears only in onboarding body copy.
    Fold into `textSecondary`, or is it a real role?
 
-5. **Avatar palette in dark.** Do the six identity colours keep fixed values, or
+5. ~~**Avatar palette in dark.**~~ **DECIDED 2026-12-15: brightened, same
+   hues, same order** — `avatarPalettes` in `theme/roles.ts`. Original
+   question: Do the six identity colours keep fixed values, or
    get a brightened dark set? Fixed is simpler; brightened reads better.
 
 6. **Theme preference storage.** `light` / `dark` / `system`, persisted per
@@ -261,7 +273,8 @@ is migrated on both platforms. Only *who can turn it on* differs.
 
 ### Steps
 
-1. **Decide 2-5** (below). They block screen work, not the native step.
+1. ~~**Decide 2-5**~~ — done 2026-12-15; the new roles (`info*`, `textBody`,
+   `backgroundWarm`/`borderWarm`, `avatarPalettes`) are in `theme/roles.ts`.
 2. **Migrate shared chrome first**: floating tab bar, headers, cards, sheets,
    buttons, empty/loading states. One change themes a lot of screens.
 3. **Migrate flow by flow, in the order Android testers will hit them**:

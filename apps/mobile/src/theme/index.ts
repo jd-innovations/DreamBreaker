@@ -14,7 +14,7 @@ export { radius, iconCircle } from './radius';
 export { gradients } from './gradients';
 export { motion } from './motion';
 
-export { lightRoles, darkRoles, themes } from './roles';
+export { lightRoles, darkRoles, themes, avatarPalettes } from './roles';
 export {
   ThemeProvider,
   useTheme,
