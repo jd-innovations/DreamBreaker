@@ -245,7 +245,7 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   spokeC: { transform: [{ rotate: '330deg' }] },
   callout: {
     position: 'absolute', top: 6,
-    backgroundColor: t.surface,
+    backgroundColor: o.surface,
     borderRadius: 18,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
@@ -256,7 +256,7 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   calloutTip: {
     position: 'absolute', bottom: -8, alignSelf: 'center',
     width: 0, height: 0, borderLeftWidth: 8, borderRightWidth: 8, borderTopWidth: 9,
-    borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: t.surface,
+    borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: o.surface,
   },
   courtCore: {
     position: 'absolute',

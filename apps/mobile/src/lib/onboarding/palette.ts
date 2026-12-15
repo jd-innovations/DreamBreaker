@@ -24,6 +24,12 @@ export type OnboardingPalette = {
   marker: string;
   /** Pale-gold ring around the marker (was #F4E6BC). */
   markerRing: string;
+  /** Page behind onboarding screens and their footer: white in light, the warm charcoal page in dark. */
+  page: string;
+  /** Inputs, cards and chips: white in light, a raised warm charcoal in dark (the app's navy surface clashed). */
+  surface: string;
+  /** Input, card and chip borders; also the disabled button fill. */
+  border: string;
   /** Flash behind the all-set celebration: navy over cream, near-black over charcoal. */
   celebrationShade: string;
   /** Page gradient, top to bottom (Profile setup screen; was gradients.appLight). */
@@ -137,6 +143,9 @@ const light: OnboardingPalette = {
   track: '#E8E3D9',
   marker: 'rgba(0,0,0,0.9)',
   markerRing: '#F4E6BC',
+  page: '#FFFFFF',
+  surface: '#FFFFFF',
+  border: '#E0E8F5',
   celebrationShade: '#031225',
   pageGradient: ['#FFFFFF', '#FFFDF9', '#F9F6EE'],
   glassSolid: 'rgba(255,255,255,0.98)',
@@ -180,6 +189,9 @@ const dark: OnboardingPalette = {
   track: '#2C2820',
   marker: 'rgba(0,0,0,0.9)',
   markerRing: '#8C7840',
+  page: '#14120E',
+  surface: '#1E1B16',
+  border: '#332E25',
   celebrationShade: '#050403',
   pageGradient: ['#14120E', '#16130F', '#1A1712'],
   glassSolid: 'rgba(20,18,14,0.96)',

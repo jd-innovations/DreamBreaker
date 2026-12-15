@@ -256,7 +256,7 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: t.borderWarm,
     borderRadius: shape.cta,
-    backgroundColor: t.surface,
+    backgroundColor: o.surface,
     paddingHorizontal: spacing.md,
   },
   input: {

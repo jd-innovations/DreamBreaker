@@ -143,9 +143,9 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   sub: { color: t.textSecondary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, marginBottom: spacing.md },
   email: { color: t.textPrimary, fontWeight: '700' },
   input: {
-    borderWidth: 1, borderColor: t.border, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: o.border, borderRadius: shape.panel,
     paddingHorizontal: spacing.md, paddingVertical: 12,
-    color: t.textPrimary, fontSize: text.body.size, backgroundColor: t.surface,
+    color: t.textPrimary, fontSize: text.body.size, backgroundColor: o.surface,
   },
   codeInput: { fontSize: 24, fontWeight: '800', letterSpacing: 6, textAlign: 'center' },
   btn: { marginTop: spacing.lg, borderRadius: shape.cta, backgroundColor: t.accent, paddingVertical: spacing.md, alignItems: 'center' },

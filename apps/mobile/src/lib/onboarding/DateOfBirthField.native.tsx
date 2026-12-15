@@ -53,11 +53,11 @@ export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldP
   );
 }
 
-const styles = ({ t }: OnboardingColors) => StyleSheet.create({
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   field: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    borderWidth: 1.5, borderColor: t.border, borderRadius: shape.cta,
-    paddingHorizontal: spacing.lg, paddingVertical: 14, backgroundColor: t.surface,
+    borderWidth: 1.5, borderColor: o.border, borderRadius: shape.cta,
+    paddingHorizontal: spacing.lg, paddingVertical: 14, backgroundColor: o.surface,
   },
   fieldText: { flex: 1, fontSize: text.body.size, color: t.textPrimary, fontWeight: '500' },
   fieldPlaceholder: { color: t.textSecondary, fontWeight: '400' },

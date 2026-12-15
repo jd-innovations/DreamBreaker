@@ -401,7 +401,7 @@ export function OnboardingPressableCard({
   );
 }
 const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
-  root: { flex: 1, backgroundColor: t.surface },
+  root: { flex: 1, backgroundColor: o.page },
   header: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
@@ -411,7 +411,7 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   dot: { flex: 1, height: 4, borderRadius: 2 },
   dotDone: { backgroundColor: t.accent },
   dotActive: { backgroundColor: t.accent },
-  dotUpcoming: { backgroundColor: t.border },
+  dotUpcoming: { backgroundColor: o.border },
 
   scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
 
@@ -420,7 +420,7 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
 
   footer: {
     paddingHorizontal: spacing.lg, paddingTop: spacing.md,
-    borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.surface, gap: spacing.sm,
+    borderTopWidth: 1, borderTopColor: o.border, backgroundColor: o.page, gap: spacing.sm,
   },
 
   ctaWrap: {
@@ -445,7 +445,7 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
     backgroundColor: t.accent, borderRadius: shape.cta, paddingVertical: 15,
     shadowColor: t.accent, shadowOpacity: 0.24, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4,
   },
-  ctaDisabled: { backgroundColor: t.border },
+  ctaDisabled: { backgroundColor: o.border },
   ctaText: { color: t.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   skipLink: { alignItems: 'center', paddingVertical: spacing.sm },
@@ -453,9 +453,9 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
 
   row: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    borderWidth: 1.5, borderColor: t.border, borderRadius: shape.card,
+    borderWidth: 1.5, borderColor: o.border, borderRadius: shape.card,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, marginBottom: spacing.sm,
-    backgroundColor: t.surface,
+    backgroundColor: o.surface,
   },
   rowSelected: { borderColor: t.accent, backgroundColor: t.accentSurface },
   rowIconWrap: {
@@ -469,9 +469,9 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
 
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: t.border, borderRadius: shape.pill,
+    borderWidth: 1.5, borderColor: o.border, borderRadius: shape.pill,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
-    backgroundColor: t.surface,
+    backgroundColor: o.surface,
   },
   chipSelected: { borderColor: t.accent, backgroundColor: t.accentSurface },
   chipDisabled: { opacity: 0.4 },

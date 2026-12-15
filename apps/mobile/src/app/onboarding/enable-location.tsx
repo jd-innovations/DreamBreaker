@@ -75,8 +75,8 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   },
   benefit: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    borderWidth: 1, borderColor: t.border, borderRadius: shape.card,
-    padding: spacing.lg, marginBottom: spacing.sm, backgroundColor: t.surface,
+    borderWidth: 1, borderColor: o.border, borderRadius: shape.card,
+    padding: spacing.lg, marginBottom: spacing.sm, backgroundColor: o.surface,
   },
   benefitText: { fontSize: text.rowTitle.size, fontWeight: '700', color: t.textPrimary, flex: 1 },
 });

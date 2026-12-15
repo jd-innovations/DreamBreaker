@@ -71,8 +71,8 @@ export default function ReviewCourtScreen() {
 
 const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   card: {
-    borderWidth: 1, borderColor: t.border, borderRadius: shape.card,
-    overflow: 'hidden', backgroundColor: t.surface,
+    borderWidth: 1, borderColor: o.border, borderRadius: shape.card,
+    overflow: 'hidden', backgroundColor: o.surface,
   },
   photo: { width: '100%', height: 160, backgroundColor: t.background },
   body: { padding: spacing.lg },
@@ -86,13 +86,13 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   address: { fontSize: text.caption.size, fontWeight: '500', color: t.textSecondary, lineHeight: 19, marginBottom: spacing.md },
   statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   statChip: {
-    borderWidth: 1, borderColor: t.border, borderRadius: shape.pill,
+    borderWidth: 1, borderColor: o.border, borderRadius: shape.pill,
     paddingHorizontal: spacing.sm, paddingVertical: 4,
   },
   statChipText: { fontSize: text.chipValue.size, fontWeight: '800', color: t.textSecondary },
   emptyCard: {
     alignItems: 'center', gap: spacing.sm, padding: spacing.xxxl,
-    borderWidth: 1, borderColor: t.border, borderRadius: shape.card,
+    borderWidth: 1, borderColor: o.border, borderRadius: shape.card,
   },
   emptyText: { color: t.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
 });

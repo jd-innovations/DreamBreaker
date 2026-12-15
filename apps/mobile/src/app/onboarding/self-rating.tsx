@@ -87,7 +87,7 @@ function SetupChip({ label, selected, onPress }: { label: string; selected: bool
 }
 
 const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
-  root: { flex: 1, backgroundColor: t.surface },
+  root: { flex: 1, backgroundColor: o.page },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: spacing.xxl,
@@ -105,7 +105,7 @@ const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
     borderWidth: 1.5,
     borderColor: o.lineCool,
     borderRadius: shape.pill,
-    backgroundColor: t.surface,
+    backgroundColor: o.surface,
     paddingHorizontal: spacing.lg,
     paddingVertical: 11,
     minHeight: 44,
