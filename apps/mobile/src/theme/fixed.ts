@@ -40,9 +40,36 @@ export const fixedColors = {
   /** Small navy logo chip over a card/photo. */
   logoChip: 'rgba(10,18,40,0.85)',
 
+  /** Chat story bubbles: white icon on a brand colour. */
+  storyTiles: {
+    area: '#0A1228', games: '#2A7A4B', tournaments: '#C9A84C',
+    partners: '#B07A5A', marketplace: '#3A6B9A', courts: '#1A3A5C',
+  },
+
   // Status
+  /** Online-presence dot (iOS system green). */
+  online: '#34C759',
   /** Saved-heart coral. */
   heart: '#FF6B6B',
   /** Check or count on a green/red status fill. */
   onStatus: '#FFFFFF',
+  /** Chat swipe actions. */
+  swipeMute: '#E8A33D',
+  swipeDelete: '#D64545',
+  swipeArchive: '#A6ADBB',
+} as const;
+
+/** White at an alpha, for text and fills over photos or a fixed dark stage. */
+export const whiteA = (alpha: number) => `rgba(255,255,255,${alpha})`;
+/** Black at an alpha, for scrims over photos. */
+export const blackA = (alpha: number) => `rgba(0,0,0,${alpha})`;
+
+/**
+ * Partner Finder is a full-screen photo stage, dark in both themes.
+ */
+export const finderStage = {
+  background: '#111',
+  noPhoto: '#111827',
+  pass: '#FF4D4D',
+  connect: '#34C759',
 } as const;

@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles, fixedColors as F, whiteA, avatarPalettes } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -34,18 +34,6 @@ import { AppIcon, type AppIconName, LoadingState, EmptyState, ErrorState } from 
 import { useSlideMenu } from '@/components/SlideMenu';
 
 // Theme-backed alias — brand values resolve from @/theme.
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldLight: colors.goldLight,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  textMuted: colors.textSub,
-  border:    colors.border,
-  online:    '#34C759',
-};
 
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -71,37 +59,38 @@ function formatTime(iso: string | null): string {
   return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
-const AVATAR_COLORS = ['#4A8C6F', '#3A6B9A', '#1A3A5C', '#B07A5A', '#2A7A4B', '#C9A84C'];
-
-function avatarColor(id: string): string {
+function avatarColor(id: string, palette: readonly string[]): string {
   let hash = 0;
   for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  return palette[hash % palette.length];
 }
 
 // ─── Dynamic Stories bubble config ─────────────────────────────────────────────
 // Visual config per category — content itself comes from storyService.
 // 'marketplace'/'courts' are always-placeholder (no subsystem exists yet).
 
+// Tile colours are fixed brand tiles (white icon on colour), same in both themes.
 const STORY_BUBBLE_CONFIG: Record<StoryCategoryKey, { label: string; bg: string; icon: AppIconName }> = {
-  'your-area':    { label: 'Your\nArea',      bg: '#0A1228', icon: 'location' },
-  games:          { label: 'Games',           bg: '#2A7A4B', icon: 'pickleball' },
-  tournaments:    { label: 'Tournaments',     bg: '#C9A84C', icon: 'trophy' },
-  partners:       { label: 'Partners',        bg: '#B07A5A', icon: 'people' },
-  marketplace:    { label: 'Marketplace',     bg: '#3A6B9A', icon: 'pricetag' },
-  courts:         { label: 'Courts',          bg: '#1A3A5C', icon: 'map' },
+  'your-area':    { label: 'Your\nArea',      bg: F.storyTiles.area, icon: 'location' },
+  games:          { label: 'Games',           bg: F.storyTiles.games, icon: 'pickleball' },
+  tournaments:    { label: 'Tournaments',     bg: F.storyTiles.tournaments, icon: 'trophy' },
+  partners:       { label: 'Partners',        bg: F.storyTiles.partners, icon: 'people' },
+  marketplace:    { label: 'Marketplace',     bg: F.storyTiles.marketplace, icon: 'pricetag' },
+  courts:         { label: 'Courts',          bg: F.storyTiles.courts, icon: 'map' },
 };
 
 
 // ─── Story circle ─────────────────────────────────────────────────────────────
 
 function NewChatCircle() {
+  const st = useThemedStyles(stStyles);
+  const { roles: th } = useTheme();
   const SIZE = 57;
   return (
     <TouchableOpacity style={st.wrap} activeOpacity={0.75}>
       <View style={[st.dashedRing, { width: SIZE + 8, height: SIZE + 8, borderRadius: (SIZE + 8) / 2 }]}>
         <View style={[st.newInner, { width: SIZE, height: SIZE, borderRadius: SIZE / 2 }]}>
-          <Ionicons name="add" size={22} color={L.gold} />
+          <Ionicons name="add" size={22} color={th.accent} />
         </View>
       </View>
       <Text style={st.label} numberOfLines={2}>{'New\nChat'}</Text>
@@ -110,6 +99,8 @@ function NewChatCircle() {
 }
 
 function StoryCircle({ category }: { category: StoryCategory }) {
+  const st = useThemedStyles(stStyles);
+  const { roles: th } = useTheme();
   const router = useRouter();
   const SIZE = 57;
   const config = STORY_BUBBLE_CONFIG[category.key];
@@ -131,7 +122,7 @@ function StoryCircle({ category }: { category: StoryCategory }) {
     <TouchableOpacity style={st.wrap} activeOpacity={0.75} onPress={handlePress}>
       <View style={[ringStyle, { width: SIZE + 8, height: SIZE + 8, borderRadius: (SIZE + 8) / 2 }]}>
         <View style={[st.avatar, { width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: config.bg, opacity: isPlaceholder ? 0.5 : 1 }]}>
-          <AppIcon name={config.icon} size={22} color="#FFFFFF" />
+          <AppIcon name={config.icon} size={22} color={F.onStatus} />
         </View>
       </View>
       {!isPlaceholder && category.hasUnviewed && <View style={st.dot} />}
@@ -139,7 +130,7 @@ function StoryCircle({ category }: { category: StoryCategory }) {
           "Tournamen / ts". Only labels written with a line break ("Your\nArea")
           get two; adjustsFontSizeToFit is the safety net for a longer word. */}
       <Text
-        style={[st.label, isPlaceholder && { color: L.textMuted }]}
+        style={[st.label, isPlaceholder && { color: th.textSecondary }]}
         numberOfLines={config.label.includes('\n') ? 2 : 1}
         adjustsFontSizeToFit
         minimumFontScale={0.85}
@@ -150,48 +141,48 @@ function StoryCircle({ category }: { category: StoryCategory }) {
   );
 }
 
-const st = StyleSheet.create({
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap:      { alignItems: 'center', width: 72 },
-  goldRing:  { alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: L.gold },
-  dashedRing:{ alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#C8D4E8', borderStyle: 'dashed' },
-  mutedRing: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: L.border },
+  goldRing:  { alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: th.accent },
+  dashedRing:{ alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: th.borderStrong, borderStyle: 'dashed' },
+  mutedRing: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: th.border },
   avatar:    { alignItems: 'center', justifyContent: 'center' },
-  dbText:    { color: L.gold, fontSize: 18, fontWeight: '900', letterSpacing: -0.5 },
-  newInner:  { alignItems: 'center', justifyContent: 'center', backgroundColor: L.page },
+  dbText:    { color: th.accent, fontSize: 18, fontWeight: '900', letterSpacing: -0.5 },
+  newInner:  { alignItems: 'center', justifyContent: 'center', backgroundColor: th.background },
   dot: {
     position: 'absolute', top: 52, right: 8,
     width: 13, height: 13, borderRadius: 6.5,
-    backgroundColor: L.online, borderWidth: 2, borderColor: L.bg,
+    backgroundColor: F.online, borderWidth: 2, borderColor: th.surface,
   },
   // microLabel: the token for the label under a quick-action icon (2026-10-02;
   // caption at 12pt overflowed the 72pt column).
-  label: { color: L.text, fontSize: text.microLabel.size, fontWeight: '700', textAlign: 'center', lineHeight: 13, marginTop: 6 },
+  label: { color: th.textPrimary, fontSize: text.microLabel.size, fontWeight: '700', textAlign: 'center', lineHeight: 13, marginTop: 6 },
 });
 
 
-const cc = StyleSheet.create({
+const ccStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'flex-start',
     paddingHorizontal: 16, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: L.border,
-    backgroundColor: L.bg, gap: 14,
+    borderBottomWidth: 1, borderBottomColor: th.border,
+    backgroundColor: th.surface, gap: 14,
   },
   avatarWrap: { position: 'relative', flexShrink: 0 },
   avatar: {
     width: 58, height: 58, borderRadius: 29,
     alignItems: 'center', justifyContent: 'center',
   },
-  initials:   { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
+  initials:   { color: F.onStatus, fontSize: 18, fontWeight: '800' },
   onlineDot: {
     position: 'absolute', bottom: 0, right: -2,
     width: 13, height: 13, borderRadius: 6.5,
-    backgroundColor: L.online, borderWidth: 2, borderColor: L.bg,
+    backgroundColor: F.online, borderWidth: 2, borderColor: th.surface,
   },
   content: { flex: 1, gap: 5 },
   row1:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   nameRow: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 },
-  name:    { color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
-  time:    { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  name:    { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  time:    { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   tagRow:  { alignItems: 'flex-start' },
   tag: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
@@ -200,25 +191,25 @@ const cc = StyleSheet.create({
   },
   tagText: { fontSize: text.cardLabel.size, fontWeight: '800' },
   row3:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  preview: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', flex: 1, marginRight: 8 },
+  preview: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', flex: 1, marginRight: 8 },
   badge: {
     minWidth: 24, height: 24, borderRadius: 12,
-    backgroundColor: L.gold, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.accent, alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: 6, flexShrink: 0,
   },
-  badgeText: { color: '#FFFFFF', fontSize: text.chipValue.size, fontWeight: '800' },
+  badgeText: { color: th.onGold, fontSize: text.chipValue.size, fontWeight: '800' },
   swipeAction: {
     width: 76, alignItems: 'center', justifyContent: 'center', height: '100%',
-    backgroundColor: L.page, gap: 6,
+    backgroundColor: th.background, gap: 6,
   },
   swipeActionCircle: {
     width: 46, height: 46, borderRadius: 23,
     alignItems: 'center', justifyContent: 'center',
   },
-  swipeActionCircleMute: { backgroundColor: '#E8A33D' },
-  swipeActionCircleDelete: { backgroundColor: '#D64545' },
-  swipeActionCircleArchive: { backgroundColor: '#A6ADBB' },
-  swipeActionText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  swipeActionCircleMute: { backgroundColor: F.swipeMute },
+  swipeActionCircleDelete: { backgroundColor: F.swipeDelete },
+  swipeActionCircleArchive: { backgroundColor: F.swipeArchive },
+  swipeActionText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });
 
 // ─── Real conversation card ───────────────────────────────────────────────────
@@ -240,11 +231,13 @@ function RealConvoCard({
   onHide: (id: string) => void;
   onArchiveChange: (id: string, archivedAt: string | null) => void;
 }) {
+  const cc = useThemedStyles(ccStyles);
+  const { roles: th, scheme } = useTheme();
   const router = useRouter();
   const isGroup = c.kind === 'group';
   const displayName = isGroup ? (c.groupTitle ?? 'Group Chat') : (c.partner?.full_name ?? 'Unknown');
   const initials = getInitials(displayName);
-  const bg = avatarColor(c.partner?.id ?? c.id);
+  const bg = avatarColor(c.partner?.id ?? c.id, avatarPalettes[scheme]);
   const muted = isMuted(c);
   const archived = !!c.archived_at;
 
@@ -316,19 +309,19 @@ function RealConvoCard({
       <View style={{ flexDirection: 'row' }}>
         <TouchableOpacity style={cc.swipeAction} onPress={handleToggleMute} activeOpacity={0.7}>
           <View style={[cc.swipeActionCircle, cc.swipeActionCircleMute]}>
-            <Ionicons name={muted ? 'notifications' : 'notifications-off'} size={20} color="#FFFFFF" />
+            <Ionicons name={muted ? 'notifications' : 'notifications-off'} size={20} color={F.onStatus} />
           </View>
           <Text style={cc.swipeActionText}>{muted ? 'Unmute' : 'Mute'}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={cc.swipeAction} onPress={handleDelete} activeOpacity={0.7}>
           <View style={[cc.swipeActionCircle, cc.swipeActionCircleDelete]}>
-            <Ionicons name="trash" size={20} color="#FFFFFF" />
+            <Ionicons name="trash" size={20} color={F.onStatus} />
           </View>
           <Text style={cc.swipeActionText}>Delete</Text>
         </TouchableOpacity>
         <TouchableOpacity style={cc.swipeAction} onPress={handleToggleArchive} activeOpacity={0.7}>
           <View style={[cc.swipeActionCircle, cc.swipeActionCircleArchive]}>
-            <Ionicons name={archived ? 'arrow-undo' : 'archive'} size={20} color="#FFFFFF" />
+            <Ionicons name={archived ? 'arrow-undo' : 'archive'} size={20} color={F.onStatus} />
           </View>
           <Text style={cc.swipeActionText}>{archived ? 'Unarchive' : 'Archive'}</Text>
         </TouchableOpacity>
@@ -353,7 +346,7 @@ function RealConvoCard({
           ) : (
             <View style={[cc.avatar, { backgroundColor: bg }]}>
               {isGroup ? (
-                <Ionicons name={c.relatedTournamentId ? 'trophy' : 'people'} size={22} color="#FFFFFF" />
+                <Ionicons name={c.relatedTournamentId ? 'trophy' : 'people'} size={22} color={F.onStatus} />
               ) : (
                 <Text style={cc.initials}>{initials}</Text>
               )}
@@ -371,7 +364,7 @@ function RealConvoCard({
                 {displayName}
               </Text>
               {muted && (
-                <Ionicons name="notifications-off" size={13} color={L.textMuted} style={{ marginLeft: 6 }} />
+                <Ionicons name="notifications-off" size={13} color={th.textSecondary} style={{ marginLeft: 6 }} />
               )}
             </View>
             <Text style={cc.time}>{formatTime(c.last_message_at)}</Text>
@@ -379,9 +372,9 @@ function RealConvoCard({
 
           {/* Status tag */}
           <View style={cc.tagRow}>
-            <View style={[cc.tag, { borderColor: L.gold, backgroundColor: L.goldLight }]}>
-              <Ionicons name={tagIcon as never} size={11} color={L.gold} />
-              <Text style={[cc.tagText, { color: L.navy }]}>{tagLabel}</Text>
+            <View style={[cc.tag, { borderColor: th.accent, backgroundColor: th.accentSurface }]}>
+              <Ionicons name={tagIcon as never} size={11} color={th.accent} />
+              <Text style={[cc.tagText, { color: th.textPrimary }]}>{tagLabel}</Text>
             </View>
           </View>
 
@@ -408,6 +401,8 @@ const FILTER_TABS = ['Primary', 'Requests', 'Archived'] as const;
 type FilterTab = typeof FILTER_TABS[number];
 
 export default function ChatScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user, loading: authLoading } = useSession();
@@ -481,17 +476,17 @@ export default function ChatScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── HEADER ── */}
       <View style={s.header}>
         <Text style={s.title}>Messages</Text>
         <View style={s.headerRight}>
           <TouchableOpacity style={s.iconBtn} onPress={() => searchInputRef.current?.focus()} accessibilityRole="button" accessibilityLabel="Search">
-            <Ionicons name="search" size={24} color={L.navy} />
+            <Ionicons name="search" size={24} color={th.textPrimary} />
           </TouchableOpacity>
           <TouchableOpacity style={s.iconBtn} onPress={() => router.push('/new-message' as never)}>
-            <Ionicons name="create-outline" size={24} color={L.navy} />
+            <Ionicons name="create-outline" size={24} color={th.textPrimary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -499,17 +494,17 @@ export default function ChatScreen() {
       {/* ── SEARCH ── */}
       <View style={s.searchWrap}>
         <View style={s.searchBar}>
-          <Ionicons name="search-outline" size={16} color={L.textMuted} />
+          <Ionicons name="search-outline" size={16} color={th.textSecondary} />
           <TextInput
             ref={searchInputRef}
             style={s.searchInput}
             placeholder="Search messages or players..."
-            placeholderTextColor={L.textMuted}
+            placeholderTextColor={th.textSecondary}
             value={search}
             onChangeText={setSearch}
           />
           <TouchableOpacity>
-            <Ionicons name="options-outline" size={20} color={L.textMuted} />
+            <Ionicons name="options-outline" size={20} color={th.textSecondary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -596,44 +591,44 @@ export default function ChatScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingLeft: 16, paddingRight: 16, paddingVertical: 12, backgroundColor: L.bg,
+    paddingLeft: 16, paddingRight: 16, paddingVertical: 12, backgroundColor: th.surface,
   },
-  title:       { flex: 1, color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900' },
+  title:       { flex: 1, color: th.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   iconBtn:     { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   composeBtn: {
     width: 40, height: 40, borderRadius: shape.panel,
-    backgroundColor: L.gold, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.accent, alignItems: 'center', justifyContent: 'center',
   },
 
   // Search
-  searchWrap: { paddingHorizontal: 16, paddingBottom: 14, backgroundColor: L.bg },
+  searchWrap: { paddingHorizontal: 16, paddingBottom: 14, backgroundColor: th.surface },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#F0F4FA', borderRadius: shape.cta,
+    backgroundColor: th.surfaceElevated, borderRadius: shape.cta,
     paddingHorizontal: 14, paddingVertical: 11,
   },
-  searchInput: { flex: 1, color: L.text, fontSize: text.body.size, padding: 0 },
+  searchInput: { flex: 1, color: th.textPrimary, fontSize: text.body.size, padding: 0 },
 
   // Stories — flexShrink:0 stops the column from compressing this strip (which clipped the
   // labels); flexGrow:0 makes it hug its content height. No magic pixel height needed.
-  storiesStrip: { backgroundColor: L.bg, flexGrow: 0, flexShrink: 0 },
+  storiesStrip: { backgroundColor: th.surface, flexGrow: 0, flexShrink: 0 },
   storiesRow:   { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12 },
 
   // Separator
-  separator: { height: 1, backgroundColor: L.border },
+  separator: { height: 1, backgroundColor: th.border },
 
   // List — owns the remaining space below the fixed strips and scrolls internally.
   list: { flex: 1 },
 
   // Filter tabs — same flex guard so the strip can't be compressed by the column.
-  filterStrip: { backgroundColor: L.bg, flexGrow: 0, flexShrink: 0 },
+  filterStrip: { backgroundColor: th.surface, flexGrow: 0, flexShrink: 0 },
   filterRow: {
     flexDirection: 'row', gap: 8,
     paddingHorizontal: 16, paddingVertical: 12,
@@ -641,21 +636,21 @@ const s = StyleSheet.create({
   filterTab: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 18, paddingVertical: 9,
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
   },
-  filterTabActive:      { backgroundColor: L.navy, borderColor: L.navy },
-  filterLabel:          { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  filterLabelActive:    { color: '#FFFFFF' },
+  filterTabActive:      { backgroundColor: th.primary, borderColor: th.textPrimary },
+  filterLabel:          { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  filterLabelActive:    { color: th.onPrimary },
   reqBadge: {
     minWidth: 20, height: 20, borderRadius: 10,
-    backgroundColor: L.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5,
+    backgroundColor: th.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5,
   },
-  reqBadgeActive:     { backgroundColor: 'rgba(255,255,255,0.2)' },
-  reqBadgeText:       { color: L.navy, fontSize: text.cardLabel.size, fontWeight: '800' },
-  reqBadgeTextActive: { color: '#FFFFFF' },
+  reqBadgeActive:     { backgroundColor: whiteA(0.2) },
+  reqBadgeText:       { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800' },
+  reqBadgeTextActive: { color: th.onPrimary },
 
   // Empty
   empty:     { alignItems: 'center', paddingTop: 60, gap: 12 },
-  emptyText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });

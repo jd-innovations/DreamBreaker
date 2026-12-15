@@ -20,7 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import EmojiPicker from 'rn-emoji-keyboard';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles, fixedColors as F } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { resolvePlayerRating, formatPlayerRating, type PlayerRating } from '@/lib/playerRating';
@@ -54,21 +54,6 @@ import {
 const { width: SW } = Dimensions.get('window');
 
 // Theme-backed alias — brand values resolve from @/theme.
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldLight: colors.goldLight,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  textMuted: colors.textSub,
-  border:    colors.border,
-  online:    '#34C759',
-  received:  '#F0F4FA',
-  green:     colors.success,
-  greenBg:   colors.successBg,
-};
 
 function ChatKeyboardAvoidingView({
   children,
@@ -144,6 +129,8 @@ const EVENT_CHATS: Record<string, EventChat> = {
 // ─── Attendees slide card ─────────────────────────────────────────────────────
 
 function AttendeesCard({ members, total }: { members: Member[]; total: number }) {
+  const ac = useThemedStyles(acStyles);
+  const { roles: th } = useTheme();
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -159,7 +146,7 @@ function AttendeesCard({ members, total }: { members: Member[]; total: number })
           {members.slice(0, 5).map((m, i) => (
             <View key={m.id} style={[ac.avatar, { backgroundColor: m.bg, marginLeft: i === 0 ? 0 : -10, zIndex: 5 - i }]}>
               {m.isMe ? (
-                <Ionicons name="person" size={14} color="#FFF" />
+                <Ionicons name="person" size={14} color={F.onStatus} />
               ) : (
                 <Text style={ac.avatarText}>{m.initials}</Text>
               )}
@@ -177,7 +164,7 @@ function AttendeesCard({ members, total }: { members: Member[]; total: number })
         </View>
 
         <View style={[ac.chevronWrap, expanded && { transform: [{ rotate: '180deg' }] }]}>
-          <Ionicons name="chevron-down" size={16} color={L.textSub} />
+          <Ionicons name="chevron-down" size={16} color={th.textSecondary} />
         </View>
       </TouchableOpacity>
 
@@ -189,7 +176,7 @@ function AttendeesCard({ members, total }: { members: Member[]; total: number })
             <View key={m.id} style={[ac.memberRow, i < members.length - 1 && ac.memberRowBorder]}>
               <View style={[ac.memberAvatar, { backgroundColor: m.bg }]}>
                 {m.isMe ? (
-                  <Ionicons name="person" size={16} color="#FFF" />
+                  <Ionicons name="person" size={16} color={F.onStatus} />
                 ) : (
                   <Text style={ac.memberInitials}>{m.initials}</Text>
                 )}
@@ -200,13 +187,13 @@ function AttendeesCard({ members, total }: { members: Member[]; total: number })
               </View>
               {m.role === 'Organizer' && (
                 <View style={ac.organizerBadge}>
-                  <Ionicons name="shield-checkmark" size={11} color={L.gold} />
+                  <Ionicons name="shield-checkmark" size={11} color={th.accent} />
                   <Text style={ac.organizerText}>Organizer</Text>
                 </View>
               )}
               {m.isMe && (
-                <View style={[ac.organizerBadge, { backgroundColor: L.greenBg, borderColor: L.green }]}>
-                  <Text style={[ac.organizerText, { color: L.green }]}>You</Text>
+                <View style={[ac.organizerBadge, { backgroundColor: th.successBg, borderColor: th.success }]}>
+                  <Text style={[ac.organizerText, { color: th.success }]}>You</Text>
                 </View>
               )}
             </View>
@@ -217,8 +204,8 @@ function AttendeesCard({ members, total }: { members: Member[]; total: number })
   );
 }
 
-const ac = StyleSheet.create({
-  wrap: { backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border },
+const acStyles = (th: ThemeRoles) => StyleSheet.create({
+  wrap: { backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 12, gap: 12,
@@ -227,39 +214,41 @@ const ac = StyleSheet.create({
   avatar: {
     width: 32, height: 32, borderRadius: 16,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2, borderColor: L.bg,
+    borderWidth: 2, borderColor: th.surface,
   },
-  avatarText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
-  moreAvatar: { backgroundColor: L.border },
-  moreText: { color: L.textSub, fontSize: 10, fontWeight: '800' },
-  countText: { color: L.navy, fontSize: text.link.size, fontWeight: '700' },
+  avatarText: { color: F.onStatus, fontSize: 11, fontWeight: '800' },
+  moreAvatar: { backgroundColor: th.border },
+  moreText: { color: th.textSecondary, fontSize: 10, fontWeight: '800' },
+  countText: { color: th.textPrimary, fontSize: text.link.size, fontWeight: '700' },
   chevronWrap: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
 
   memberList: { paddingBottom: 4 },
-  listDivider: { height: 1, backgroundColor: L.border, marginHorizontal: 16 },
+  listDivider: { height: 1, backgroundColor: th.border, marginHorizontal: 16 },
   memberRow: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingHorizontal: 16, paddingVertical: 10,
   },
-  memberRowBorder: { borderBottomWidth: 1, borderBottomColor: L.border },
+  memberRowBorder: { borderBottomWidth: 1, borderBottomColor: th.border },
   memberAvatar: {
     width: 38, height: 38, borderRadius: 19,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  memberInitials: { color: '#FFF', fontSize: 13, fontWeight: '800' },
-  memberName: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  memberRating: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  memberInitials: { color: F.onStatus, fontSize: 13, fontWeight: '800' },
+  memberName: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  memberRating: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
   organizerBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
-    backgroundColor: L.goldLight, borderRadius: 20, borderWidth: 1, borderColor: '#E8D9B0',
+    backgroundColor: th.accentSurface, borderRadius: 20, borderWidth: 1, borderColor: th.accentBorder,
     paddingHorizontal: 8, paddingVertical: 4,
   },
-  organizerText: { color: L.navy, fontSize: 11, fontWeight: '700' },
+  organizerText: { color: th.textPrimary, fontSize: 11, fontWeight: '700' },
 });
 
 // ─── Event Group Chat screen ──────────────────────────────────────────────────
 
 function EventGroupChat({ chatData }: { chatData: EventChat }) {
+  const eg = useThemedStyles(egStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const router    = useRouter();
   const insets    = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
@@ -274,22 +263,22 @@ function EventGroupChat({ chatData }: { chatData: EventChat }) {
 
   return (
     <ChatKeyboardAvoidingView style={[eg.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Header */}
       <View style={eg.header}>
         <TouchableOpacity style={eg.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={26} color={L.navy} />
+          <Ionicons name="chevron-back" size={26} color={th.textPrimary} />
         </TouchableOpacity>
 
         <View style={eg.iconCircle}>
-          <PickleballIcon size={22} color={L.navy} />
+          <PickleballIcon size={22} color={th.textPrimary} />
         </View>
 
         <View style={eg.headerInfo}>
           <Text style={eg.hdrName} numberOfLines={1}>{chatData.name}</Text>
           <View style={eg.hdrMeta}>
-            <Ionicons name="location-outline" size={11} color={L.textMuted} />
+            <Ionicons name="location-outline" size={11} color={th.textSecondary} />
             <Text style={eg.hdrMetaText} numberOfLines={1}>{chatData.venue}</Text>
             <View style={eg.hdrDot} />
             <Text style={eg.hdrMetaText}>{chatData.datetime}</Text>
@@ -298,7 +287,7 @@ function EventGroupChat({ chatData }: { chatData: EventChat }) {
 
         <View style={eg.hdrActions}>
           <TouchableOpacity style={eg.hdrActionCircle} activeOpacity={0.7}>
-            <Ionicons name="ellipsis-horizontal" size={18} color={L.textSub} />
+            <Ionicons name="ellipsis-horizontal" size={18} color={th.textSecondary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -363,7 +352,7 @@ function EventGroupChat({ chatData }: { chatData: EventChat }) {
                   <View style={eg.sentMeta}>
                     <Text style={eg.msgTime}>{msg.time}</Text>
                     {msg.read && (
-                      <Ionicons name="checkmark-done" size={15} color={L.navy} style={{ marginLeft: 4 }} />
+                      <Ionicons name="checkmark-done" size={15} color={th.textPrimary} style={{ marginLeft: 4 }} />
                     )}
                   </View>
                 </View>
@@ -379,30 +368,30 @@ function EventGroupChat({ chatData }: { chatData: EventChat }) {
       <View style={[eg.inputArea, { paddingBottom: insets.bottom + 6 }]}>
         <View style={eg.inputRow}>
           <TouchableOpacity style={eg.inputIcon}>
-            <Ionicons name="camera-outline" size={24} color={L.textMuted} />
+            <Ionicons name="camera-outline" size={24} color={th.textSecondary} />
           </TouchableOpacity>
           <View style={eg.inputBox}>
             <TextInput
               style={eg.inputText}
               placeholder="Message the group..."
-              placeholderTextColor={L.textMuted}
+              placeholderTextColor={th.textSecondary}
               value={message}
               onChangeText={setMessage}
               multiline
             />
           </View>
           <TouchableOpacity style={eg.inputIcon}>
-            <Ionicons name="happy-outline" size={24} color={L.textMuted} />
+            <Ionicons name="happy-outline" size={24} color={th.textSecondary} />
           </TouchableOpacity>
           <TouchableOpacity style={[eg.inputIcon, eg.sendBtn, message.length > 0 && eg.sendBtnActive]}>
-            <Ionicons name="send" size={18} color={message.length > 0 ? L.navy : L.textMuted} />
+            <Ionicons name="send" size={18} color={message.length > 0 ? th.textPrimary : th.textSecondary} />
           </TouchableOpacity>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={eg.quickRow}>
           {GROUP_QUICK_ACTIONS.map((a) => (
             <TouchableOpacity key={a.id} style={eg.quickPill} activeOpacity={0.75}>
-              <AppIcon name={a.icon as AppIconName} size={14} color={L.textSub} />
+              <AppIcon name={a.icon as AppIconName} size={14} color={th.textSecondary} />
               <Text style={eg.quickLabel}>{a.label}</Text>
             </TouchableOpacity>
           ))}
@@ -412,42 +401,42 @@ function EventGroupChat({ chatData }: { chatData: EventChat }) {
   );
 }
 
-const eg = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const egStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 12, paddingVertical: 10, gap: 8,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
   backBtn: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
   iconCircle: {
     width: 44, height: 44, borderRadius: 22,
-    backgroundColor: L.gold, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    backgroundColor: th.accent, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   headerInfo: { flex: 1, gap: 2 },
-  hdrName: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  hdrName: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   hdrMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  hdrMetaText: { color: L.textMuted, fontSize: 11, fontWeight: '500' },
-  hdrDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: L.textMuted },
+  hdrMetaText: { color: th.textSecondary, fontSize: 11, fontWeight: '500' },
+  hdrDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: th.textSecondary },
   hdrActions: { flexDirection: 'row', gap: 6, flexShrink: 0 },
   hdrActionCircle: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  headerBorder: { height: 1, backgroundColor: L.border },
+  headerBorder: { height: 1, backgroundColor: th.border },
 
-  messageList: { flex: 1, backgroundColor: L.bg },
+  messageList: { flex: 1, backgroundColor: th.surface },
   messageContent: { paddingTop: 16, paddingHorizontal: 16 },
 
   dateSep: { alignItems: 'center', marginBottom: 16 },
-  dateSepText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  dateSepText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   systemRow: { alignItems: 'center', marginBottom: 14 },
   systemText: {
-    color: L.textMuted, fontSize: 11, fontWeight: '500',
-    backgroundColor: L.page, borderRadius: 20,
+    color: th.textSecondary, fontSize: 11, fontWeight: '500',
+    backgroundColor: th.background, borderRadius: 20,
     paddingHorizontal: 12, paddingVertical: 4,
   },
 
@@ -456,22 +445,22 @@ const eg = StyleSheet.create({
     width: 32, height: 32, borderRadius: 16,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  msgAvatarText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
+  msgAvatarText: { color: F.onStatus, fontSize: 11, fontWeight: '800' },
   receivedGroup: { flex: 1, maxWidth: SW * 0.70, gap: 3 },
-  authorName: { color: L.textSub, fontSize: 11, fontWeight: '700', marginBottom: 1 },
+  authorName: { color: th.textSecondary, fontSize: 11, fontWeight: '700', marginBottom: 1 },
   receivedBubble: {
-    backgroundColor: L.received, borderRadius: shape.card, borderTopLeftRadius: 4,
+    backgroundColor: th.surfaceElevated, borderRadius: shape.card, borderTopLeftRadius: 4,
     paddingHorizontal: 14, paddingVertical: 10, alignSelf: 'flex-start',
   },
   receivedBubblePhoto: {
     borderRadius: shape.card, borderTopLeftRadius: 4, overflow: 'hidden', alignSelf: 'flex-start',
   },
-  receivedText: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
+  receivedText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
 
   sentRow: { alignItems: 'flex-end', marginBottom: 10 },
   sentGroup: { maxWidth: SW * 0.70, gap: 3 },
   sentBubble: {
-    backgroundColor: L.navy, borderRadius: shape.card, borderTopRightRadius: 4,
+    backgroundColor: th.primary, borderRadius: shape.card, borderTopRightRadius: 4,
     paddingHorizontal: 14, paddingVertical: 10, alignSelf: 'flex-end',
   },
   sentBubblePhoto: {
@@ -479,14 +468,14 @@ const eg = StyleSheet.create({
   },
   // No fixed height: aspectRatio comes from ChatPhoto once the image reports
   // its real dimensions. backgroundColor fills the reserved box during load.
-  msgPhoto: { width: SW * 0.55, backgroundColor: L.page },
-  sentText: { color: '#FFFFFF', fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
+  msgPhoto: { width: SW * 0.55, backgroundColor: th.background },
+  sentText: { color: th.onPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
   sentMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
-  msgTime: { color: L.textMuted, fontSize: 11, fontWeight: '400', marginTop: 2 },
+  msgTime: { color: th.textSecondary, fontSize: 11, fontWeight: '400', marginTop: 2 },
 
   inputArea: {
-    backgroundColor: L.bg,
-    borderTopWidth: 1, borderTopColor: L.border,
+    backgroundColor: th.surface,
+    borderTopWidth: 1, borderTopColor: th.border,
     paddingTop: 10,
   },
   inputRow: {
@@ -495,79 +484,79 @@ const eg = StyleSheet.create({
   },
   inputIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   inputBox: {
-    flex: 1, backgroundColor: L.page,
-    borderRadius: 22, borderWidth: 1, borderColor: L.border,
+    flex: 1, backgroundColor: th.background,
+    borderRadius: 22, borderWidth: 1, borderColor: th.border,
     paddingHorizontal: 14, paddingVertical: 9, minHeight: 40, maxHeight: 120,
   },
-  inputText: { color: L.text, fontSize: text.body.size, fontWeight: '500', padding: 0, lineHeight: 20 },
-  sendBtn: { backgroundColor: L.page, borderRadius: 18, borderWidth: 1, borderColor: L.border },
-  sendBtnActive: { backgroundColor: L.gold, borderColor: L.gold },
+  inputText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', padding: 0, lineHeight: 20 },
+  sendBtn: { backgroundColor: th.background, borderRadius: 18, borderWidth: 1, borderColor: th.border },
+  sendBtnActive: { backgroundColor: th.accent, borderColor: th.accent },
   quickRow: { paddingHorizontal: 12, gap: 8, paddingBottom: 4 },
   quickPill: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  quickLabel: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
+  quickLabel: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
 });
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, gap: 8, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, gap: 8, backgroundColor: th.surface },
   backBtn: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
   avatarWrap: { position: 'relative', flexShrink: 0 },
   avatar: { width: 52, height: 52, borderRadius: 26 },
   onlineDot: {
     position: 'absolute', bottom: 1, right: 1,
     width: 13, height: 13, borderRadius: 7,
-    backgroundColor: L.online, borderWidth: 2, borderColor: L.bg,
+    backgroundColor: F.online, borderWidth: 2, borderColor: th.surface,
   },
   headerInfo: { flex: 1, gap: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'center' },
-  hdrName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  hdrName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   hdrMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  hdrMetaText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  hdrDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: L.textMuted },
-  onlinePip: { width: 8, height: 8, borderRadius: 4, backgroundColor: L.online },
-  hdrOnline: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  hdrMetaText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  hdrDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: th.textSecondary },
+  onlinePip: { width: 8, height: 8, borderRadius: 4, backgroundColor: F.online },
+  hdrOnline: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   partnerScorePill: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.goldLight, borderRadius: 20, borderWidth: 1, borderColor: '#E8D9B0',
+    backgroundColor: th.accentSurface, borderRadius: 20, borderWidth: 1, borderColor: th.accentBorder,
     paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start',
   },
-  partnerScoreBar: { width: 3, height: 12, borderRadius: 1.5, backgroundColor: L.gold },
-  partnerScoreText: { color: L.textSub, fontSize: 11, fontWeight: '600' },
-  partnerScoreNum: { color: L.navy,    fontSize: 11, fontWeight: '900' },
+  partnerScoreBar: { width: 3, height: 12, borderRadius: 1.5, backgroundColor: th.accent },
+  partnerScoreText: { color: th.textSecondary, fontSize: 11, fontWeight: '600' },
+  partnerScoreNum: { color: th.textPrimary,    fontSize: 11, fontWeight: '900' },
   hdrActions: { flexDirection: 'row', gap: 6, flexShrink: 0 },
   hdrAction: { alignItems: 'center', gap: 4 },
   hdrActionCircle: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  hdrActionLabel: { color: L.textMuted, fontSize: 10, fontWeight: '500' },
-  headerBorder: { height: 1, backgroundColor: L.border },
-  messageList: { flex: 1, backgroundColor: L.bg },
+  hdrActionLabel: { color: th.textSecondary, fontSize: 10, fontWeight: '500' },
+  headerBorder: { height: 1, backgroundColor: th.border },
+  messageList: { flex: 1, backgroundColor: th.surface },
   messageContent: { paddingTop: 16, paddingHorizontal: 16 },
   dateSep: { alignItems: 'center', marginBottom: 16 },
-  dateSepText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  dateSepText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   receivedRow: { flexDirection: 'row', marginBottom: 12, gap: 8 },
   receivedAvatarSlot: { width: 34, flexShrink: 0, justifyContent: 'flex-end' },
   msgAvatar: { width: 34, height: 34, borderRadius: 17 },
   receivedGroup: { flex: 1, maxWidth: SW * 0.72, gap: 4 },
   receivedBubble: {
-    backgroundColor: L.received, borderRadius: shape.card, borderTopLeftRadius: 4,
+    backgroundColor: th.surfaceElevated, borderRadius: shape.card, borderTopLeftRadius: 4,
     paddingHorizontal: 14, paddingVertical: 10, alignSelf: 'flex-start',
   },
   receivedBubblePhoto: {
     borderRadius: shape.card, borderTopLeftRadius: 4, overflow: 'hidden', alignSelf: 'flex-start',
   },
-  receivedText: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
+  receivedText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
   sentRow: { alignItems: 'flex-end', marginBottom: 12 },
   sentGroup: { maxWidth: SW * 0.72, gap: 4 },
   sentBubble: {
-    backgroundColor: L.navy, borderRadius: shape.card, borderTopRightRadius: 4,
+    backgroundColor: th.primary, borderRadius: shape.card, borderTopRightRadius: 4,
     paddingHorizontal: 14, paddingVertical: 10, alignSelf: 'flex-end',
   },
   sentBubblePhoto: {
@@ -575,13 +564,13 @@ const s = StyleSheet.create({
   },
   // No fixed height: aspectRatio comes from ChatPhoto once the image reports
   // its real dimensions. backgroundColor fills the reserved box during load.
-  msgPhoto: { width: SW * 0.55, backgroundColor: L.page },
-  sentText: { color: '#FFFFFF', fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
+  msgPhoto: { width: SW * 0.55, backgroundColor: th.background },
+  sentText: { color: th.onPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
   sentMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
-  msgTime: { color: L.textMuted, fontSize: 11, fontWeight: '400', marginTop: 2 },
+  msgTime: { color: th.textSecondary, fontSize: 11, fontWeight: '400', marginTop: 2 },
   tournamentWrap: { marginBottom: 12, gap: 4 },
   inputArea: {
-    backgroundColor: L.bg, borderTopWidth: 1, borderTopColor: L.border, paddingTop: 10,
+    backgroundColor: th.surface, borderTopWidth: 1, borderTopColor: th.border, paddingTop: 10,
   },
   inputRow: {
     flexDirection: 'row', alignItems: 'flex-end',
@@ -589,19 +578,19 @@ const s = StyleSheet.create({
   },
   inputIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   inputBox: {
-    flex: 1, backgroundColor: L.page,
-    borderRadius: 22, borderWidth: 1, borderColor: L.border,
+    flex: 1, backgroundColor: th.background,
+    borderRadius: 22, borderWidth: 1, borderColor: th.border,
     paddingHorizontal: 14, paddingVertical: 9, minHeight: 40, maxHeight: 120,
   },
-  inputText: { color: L.text, fontSize: text.body.size, fontWeight: '500', padding: 0, lineHeight: 20 },
+  inputText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', padding: 0, lineHeight: 20 },
   quickRow: { paddingHorizontal: 12, gap: 8, paddingBottom: 4 },
   quickPill: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  quickLabel: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
+  quickLabel: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
 });
 
 // ─── Generic DM (director / organizer) ───────────────────────────────────────
@@ -669,18 +658,21 @@ const GENERIC_DMS: Record<string, GenericDmConfig> = {
 };
 
 function GenericDMConversation({ config }: { config: GenericDmConfig }) {
+  const s = useThemedStyles(sStyles);
+  const gd = useThemedStyles(gdStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets    = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
   const [message, setMessage] = useState('');
 
   return (
     <ChatKeyboardAvoidingView style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Header */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={26} color={L.navy} />
+          <Ionicons name="chevron-back" size={26} color={th.textPrimary} />
         </TouchableOpacity>
 
         {/* Initials avatar */}
@@ -691,11 +683,11 @@ function GenericDMConversation({ config }: { config: GenericDmConfig }) {
         <View style={s.headerInfo}>
           <Text style={s.hdrName}>{config.name}</Text>
           <View style={s.hdrMeta}>
-            <Ionicons name="shield-checkmark-outline" size={12} color={L.gold} />
+            <Ionicons name="shield-checkmark-outline" size={12} color={th.accent} />
             <Text style={s.hdrMetaText}>{config.role}</Text>
           </View>
           <View style={gd.contextPill}>
-            <PickleballIcon size={11} color={L.gold} />
+            <PickleballIcon size={11} color={th.accent} />
             <Text style={gd.contextText}>{config.context}</Text>
           </View>
         </View>
@@ -703,7 +695,7 @@ function GenericDMConversation({ config }: { config: GenericDmConfig }) {
         <View style={s.hdrActions}>
           <TouchableOpacity style={s.hdrAction} activeOpacity={0.7}>
             <View style={s.hdrActionCircle}>
-              <Ionicons name="ellipsis-horizontal" size={18} color={L.textSub} />
+              <Ionicons name="ellipsis-horizontal" size={18} color={th.textSecondary} />
             </View>
             <Text style={s.hdrActionLabel}>More</Text>
           </TouchableOpacity>
@@ -755,7 +747,7 @@ function GenericDMConversation({ config }: { config: GenericDmConfig }) {
                   </View>
                   <View style={s.sentMeta}>
                     <Text style={s.msgTime}>{msg.time}</Text>
-                    {msg.read && <Ionicons name="checkmark-done" size={15} color={L.navy} style={{ marginLeft: 4 }} />}
+                    {msg.read && <Ionicons name="checkmark-done" size={15} color={th.textPrimary} style={{ marginLeft: 4 }} />}
                   </View>
                 </View>
               </View>
@@ -769,29 +761,29 @@ function GenericDMConversation({ config }: { config: GenericDmConfig }) {
       <View style={[s.inputArea, { paddingBottom: insets.bottom + 6 }]}>
         <View style={s.inputRow}>
           <TouchableOpacity style={s.inputIcon}>
-            <Ionicons name="camera-outline" size={24} color={L.textMuted} />
+            <Ionicons name="camera-outline" size={24} color={th.textSecondary} />
           </TouchableOpacity>
           <View style={s.inputBox}>
             <TextInput
               style={s.inputText}
               placeholder={config.inputPlaceholder}
-              placeholderTextColor={L.textMuted}
+              placeholderTextColor={th.textSecondary}
               value={message}
               onChangeText={setMessage}
               multiline
             />
           </View>
           <TouchableOpacity style={s.inputIcon}>
-            <Ionicons name="happy-outline" size={24} color={L.textMuted} />
+            <Ionicons name="happy-outline" size={24} color={th.textSecondary} />
           </TouchableOpacity>
           <TouchableOpacity style={s.inputIcon}>
-            <Ionicons name="mic-outline" size={24} color={L.textMuted} />
+            <Ionicons name="mic-outline" size={24} color={th.textSecondary} />
           </TouchableOpacity>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.quickRow}>
           {config.quickActions.map((a) => (
             <TouchableOpacity key={a.id} style={s.quickPill} activeOpacity={0.75}>
-              <AppIcon name={a.icon} size={14} color={L.textSub} />
+              <AppIcon name={a.icon} size={14} color={th.textSecondary} />
               <Text style={s.quickLabel}>{a.label}</Text>
             </TouchableOpacity>
           ))}
@@ -801,23 +793,23 @@ function GenericDMConversation({ config }: { config: GenericDmConfig }) {
   );
 }
 
-const gd = StyleSheet.create({
+const gdStyles = (th: ThemeRoles) => StyleSheet.create({
   avatar: {
     width: 52, height: 52, borderRadius: 26,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  avatarText: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  avatarText: { color: F.onStatus, fontSize: 17, fontWeight: '900' },
   contextPill: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.goldLight, borderRadius: 20, borderWidth: 1, borderColor: '#E8D9B0',
+    backgroundColor: th.accentSurface, borderRadius: 20, borderWidth: 1, borderColor: th.accentBorder,
     paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start',
   },
-  contextText: { color: L.textSub, fontSize: 11, fontWeight: '600' },
+  contextText: { color: th.textSecondary, fontSize: 11, fontWeight: '600' },
   msgAvatar: {
     width: 34, height: 34, borderRadius: 17,
     alignItems: 'center', justifyContent: 'center',
   },
-  msgAvatarText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
+  msgAvatarText: { color: F.onStatus, fontSize: 12, fontWeight: '800' },
 });
 
 // ─── Real partner DM (Supabase-backed conversation UUID) ─────────────────────
@@ -830,6 +822,9 @@ function fmtTime(iso: string): string {
 }
 
 function RealDMScreen({ conversationId }: { conversationId: string }) {
+  const s = useThemedStyles(sStyles);
+  const rd = useThemedStyles(rdStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const router    = useRouter();
   const insets    = useSafeAreaInsets();
   // F4 fix (PERFORMANCE_REGRESSION_AUDIT.md): FlatList, not ScrollView — see
@@ -1032,18 +1027,18 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
 
   return (
     <ChatKeyboardAvoidingView style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={26} color={L.navy} />
+          <Ionicons name="chevron-back" size={26} color={th.textPrimary} />
         </TouchableOpacity>
 
         <View style={s.avatarWrap}>
           {partner?.photoUri
             ? <Image source={{ uri: partner.photoUri }} style={s.avatar} />
-            : <View style={[s.avatar, { backgroundColor: L.page, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: L.border }]}>
-                <Ionicons name="person" size={24} color={L.textSub} />
+            : <View style={[s.avatar, { backgroundColor: th.background, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: th.border }]}>
+                <Ionicons name="person" size={24} color={th.textSecondary} />
               </View>
           }
         </View>
@@ -1056,7 +1051,7 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
               a chat header is not the place to label someone. */}
           {partner?.rating != null && partner.rating.source !== 'none' && (
             <View style={s.hdrMeta}>
-              <Ionicons name="speedometer-outline" size={13} color={L.gold} />
+              <Ionicons name="speedometer-outline" size={13} color={th.accent} />
               <Text style={s.hdrMetaText}>{formatPlayerRating(partner.rating)}</Text>
             </View>
           )}
@@ -1069,7 +1064,7 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
             onPress={() => partner && router.push(`/match/profile/${partner.id}` as never)}
           >
             <View style={s.hdrActionCircle}>
-              <Ionicons name="person-outline" size={18} color={L.textSub} />
+              <Ionicons name="person-outline" size={18} color={th.textSecondary} />
             </View>
             <Text style={s.hdrActionLabel}>Profile</Text>
           </TouchableOpacity>
@@ -1087,7 +1082,7 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
             accessibilityLabel="Report this person"
           >
             <View style={s.hdrActionCircle}>
-              <Ionicons name="flag-outline" size={18} color={L.textSub} />
+              <Ionicons name="flag-outline" size={18} color={th.textSecondary} />
             </View>
             <Text style={s.hdrActionLabel}>Report</Text>
           </TouchableOpacity>
@@ -1112,14 +1107,14 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
 
       {loading ? (
         <View style={rd.centered}>
-          <ActivityIndicator size="large" color={L.gold} />
+          <ActivityIndicator size="large" color={th.accent} />
         </View>
       ) : msgError ? (
         <View style={rd.centered}>
-          <Ionicons name="alert-circle-outline" size={36} color={L.textMuted} />
+          <Ionicons name="alert-circle-outline" size={36} color={th.textSecondary} />
           <Text style={rd.stateText}>{msgError}</Text>
           <TouchableOpacity onPress={loadMessages} style={{ marginTop: 8 }}>
-            <Text style={{ color: L.gold, fontWeight: '600' }}>Retry</Text>
+            <Text style={{ color: th.accent, fontWeight: '600' }}>Retry</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -1144,7 +1139,7 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
           onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
           ListEmptyComponent={
             <View style={rd.centered}>
-              <Ionicons name="chatbubble-outline" size={36} color={L.textMuted} />
+              <Ionicons name="chatbubble-outline" size={36} color={th.textSecondary} />
               <Text style={rd.stateText}>Start the conversation</Text>
             </View>
           }
@@ -1182,7 +1177,7 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
                     <View style={s.sentMeta}>
                       <Text style={s.msgTime}>{fmtTime(msg.created_at)}</Text>
                       {msg.read_at && (
-                        <Ionicons name="checkmark-done" size={15} color={L.navy} style={{ marginLeft: 4 }} />
+                        <Ionicons name="checkmark-done" size={15} color={th.textPrimary} style={{ marginLeft: 4 }} />
                       )}
                     </View>
                   </View>
@@ -1194,8 +1189,8 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
                 <View style={s.receivedAvatarSlot}>
                   {partner?.photoUri
                     ? <Image source={{ uri: partner.photoUri }} style={s.msgAvatar} />
-                    : <View style={[s.msgAvatar, { backgroundColor: L.page, borderWidth: 1, borderColor: L.border, alignItems: 'center', justifyContent: 'center' }]}>
-                        <Ionicons name="person" size={16} color={L.textSub} />
+                    : <View style={[s.msgAvatar, { backgroundColor: th.background, borderWidth: 1, borderColor: th.border, alignItems: 'center', justifyContent: 'center' }]}>
+                        <Ionicons name="person" size={16} color={th.textSecondary} />
                       </View>
                   }
                 </View>
@@ -1234,15 +1229,15 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
         <View style={s.inputRow}>
           <TouchableOpacity style={s.inputIcon} onPress={() => setAttachmentSheetVisible(true)} disabled={uploadingPhoto}>
             {uploadingPhoto
-              ? <ActivityIndicator size="small" color={L.textMuted} />
-              : <Ionicons name="camera-outline" size={24} color={L.textMuted} />
+              ? <ActivityIndicator size="small" color={th.textSecondary} />
+              : <Ionicons name="camera-outline" size={24} color={th.textSecondary} />
             }
           </TouchableOpacity>
           <View style={s.inputBox}>
             <TextInput
               style={s.inputText}
               placeholder={`Message ${name}…`}
-              placeholderTextColor={L.textMuted}
+              placeholderTextColor={th.textSecondary}
               value={draft}
               onChangeText={setDraft}
               multiline
@@ -1250,7 +1245,7 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
             />
           </View>
           <TouchableOpacity style={s.inputIcon}>
-            <Ionicons name="happy-outline" size={24} color={L.textMuted} />
+            <Ionicons name="happy-outline" size={24} color={th.textSecondary} />
           </TouchableOpacity>
           <TouchableOpacity
             style={[s.inputIcon, rd.sendBtn, draft.trim().length > 0 && rd.sendBtnActive]}
@@ -1259,8 +1254,8 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
             activeOpacity={0.75}
           >
             {sending
-              ? <ActivityIndicator size="small" color={L.navy} />
-              : <Ionicons name="send" size={18} color={draft.trim() ? L.navy : L.textMuted} />
+              ? <ActivityIndicator size="small" color={th.textPrimary} />
+              : <Ionicons name="send" size={18} color={draft.trim() ? th.textPrimary : th.textSecondary} />
             }
           </TouchableOpacity>
         </View>
@@ -1287,11 +1282,11 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
   );
 }
 
-const rd = StyleSheet.create({
+const rdStyles = (th: ThemeRoles) => StyleSheet.create({
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  stateText: { color: L.textMuted, fontSize: text.body.size, fontWeight: '500' },
-  sendBtn: { backgroundColor: L.page, borderRadius: 18, borderWidth: 1, borderColor: L.border },
-  sendBtnActive: { backgroundColor: L.gold, borderColor: L.gold },
+  stateText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500' },
+  sendBtn: { backgroundColor: th.background, borderRadius: 18, borderWidth: 1, borderColor: th.border },
+  sendBtnActive: { backgroundColor: th.accent, borderColor: th.accent },
 });
 
 // ─── Real tournament group chat (Supabase-backed contextual conversation) ────
@@ -1320,6 +1315,9 @@ function RealGroupChat({
   conversationId?: string;
   initialTitle?: string;
 }) {
+  const eg = useThemedStyles(egStyles);
+  const rd = useThemedStyles(rdStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets    = useSafeAreaInsets();
   // F4 fix: FlatList, not ScrollView — see the render below.
   const scrollRef = useRef<FlatList<DbMessage>>(null);
@@ -1504,20 +1502,20 @@ function RealGroupChat({
 
   return (
     <ChatKeyboardAvoidingView style={[eg.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Header */}
       <View style={eg.header}>
         <TouchableOpacity style={eg.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={26} color={L.navy} />
+          <Ionicons name="chevron-back" size={26} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={eg.iconCircle}>
-          <Ionicons name="trophy" size={20} color={L.navy} />
+          <Ionicons name="trophy" size={20} color={th.textPrimary} />
         </View>
         <View style={eg.headerInfo}>
           <Text style={eg.hdrName} numberOfLines={1}>{title}</Text>
           <View style={eg.hdrMeta}>
-            <Ionicons name="people-outline" size={11} color={L.textMuted} />
+            <Ionicons name="people-outline" size={11} color={th.textSecondary} />
             <Text style={eg.hdrMetaText}>Tournament group chat</Text>
           </View>
         </View>
@@ -1527,19 +1525,19 @@ function RealGroupChat({
       {/* Messages */}
       {loading ? (
         <View style={rd.centered}>
-          <ActivityIndicator size="large" color={L.gold} />
+          <ActivityIndicator size="large" color={th.accent} />
         </View>
       ) : error ? (
         <View style={rd.centered}>
-          <Ionicons name="alert-circle-outline" size={36} color={L.textMuted} />
+          <Ionicons name="alert-circle-outline" size={36} color={th.textSecondary} />
           <Text style={rd.stateText}>{error}</Text>
           <TouchableOpacity onPress={load} style={{ marginTop: 8 }}>
-            <Text style={{ color: L.gold, fontWeight: '600' }}>Retry</Text>
+            <Text style={{ color: th.accent, fontWeight: '600' }}>Retry</Text>
           </TouchableOpacity>
         </View>
       ) : !user ? (
         <View style={rd.centered}>
-          <Ionicons name="lock-closed-outline" size={36} color={L.textMuted} />
+          <Ionicons name="lock-closed-outline" size={36} color={th.textSecondary} />
           <Text style={rd.stateText}>Sign in to view tournament chat</Text>
         </View>
       ) : (
@@ -1559,7 +1557,7 @@ function RealGroupChat({
           onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
           ListEmptyComponent={
             <View style={rd.centered}>
-              <Ionicons name="chatbubble-outline" size={36} color={L.textMuted} />
+              <Ionicons name="chatbubble-outline" size={36} color={th.textSecondary} />
               <Text style={rd.stateText}>No messages yet. Start the conversation.</Text>
             </View>
           }
@@ -1595,7 +1593,7 @@ function RealGroupChat({
                     <View style={eg.sentMeta}>
                       <Text style={eg.msgTime}>{fmtTime(msg.created_at)}</Text>
                       {msg.read_at && (
-                        <Ionicons name="checkmark-done" size={15} color={L.navy} style={{ marginLeft: 4 }} />
+                        <Ionicons name="checkmark-done" size={15} color={th.textPrimary} style={{ marginLeft: 4 }} />
                       )}
                     </View>
                   </View>
@@ -1645,15 +1643,15 @@ function RealGroupChat({
         <View style={eg.inputRow}>
           <TouchableOpacity style={eg.inputIcon} onPress={() => setAttachmentSheetVisible(true)} disabled={uploadingPhoto}>
             {uploadingPhoto
-              ? <ActivityIndicator size="small" color={L.textMuted} />
-              : <Ionicons name="camera-outline" size={24} color={L.textMuted} />
+              ? <ActivityIndicator size="small" color={th.textSecondary} />
+              : <Ionicons name="camera-outline" size={24} color={th.textSecondary} />
             }
           </TouchableOpacity>
           <View style={eg.inputBox}>
             <TextInput
               style={eg.inputText}
               placeholder="Message the group..."
-              placeholderTextColor={L.textMuted}
+              placeholderTextColor={th.textSecondary}
               value={draft}
               onChangeText={setDraft}
               editable={!sending}
@@ -1667,8 +1665,8 @@ function RealGroupChat({
             activeOpacity={0.75}
           >
             {sending
-              ? <ActivityIndicator size="small" color={L.navy} />
-              : <Ionicons name="send" size={18} color={draft.trim() ? L.navy : L.textMuted} />}
+              ? <ActivityIndicator size="small" color={th.textPrimary} />
+              : <Ionicons name="send" size={18} color={draft.trim() ? th.textPrimary : th.textSecondary} />}
           </TouchableOpacity>
         </View>
       </View>
@@ -1700,13 +1698,15 @@ function RealGroupChat({
 // Renders no conversation data — real or fabricated.
 
 function ConversationUnavailable({ insetsTop = 0 }: { insetsTop?: number }) {
+  const rd = useThemedStyles(rdStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   return (
-    <View style={[rd.centered, { flex: 1, backgroundColor: L.bg, paddingTop: insetsTop }]}>
-      <StatusBar style="dark" />
-      <Ionicons name="alert-circle-outline" size={36} color={L.textMuted} />
+    <View style={[rd.centered, { flex: 1, backgroundColor: th.surface, paddingTop: insetsTop }]}>
+      <StatusBar style={statusBarStyle} />
+      <Ionicons name="alert-circle-outline" size={36} color={th.textSecondary} />
       <Text style={rd.stateText}>This conversation isn&apos;t available.</Text>
       <TouchableOpacity onPress={() => goBack()} style={{ marginTop: 8 }}>
-        <Text style={{ color: L.gold, fontWeight: '600' }}>Go Back</Text>
+        <Text style={{ color: th.accent, fontWeight: '600' }}>Go Back</Text>
       </TouchableOpacity>
     </View>
   );
@@ -1727,6 +1727,8 @@ function ConversationUnavailable({ insetsTop = 0 }: { insetsTop?: number }) {
 // ids to hand ((tabs)/chat.tsx), so a deep link and an in-app tap land on the
 // same screen instead of diverging.
 function ConversationResolver({ conversationId }: { conversationId: string }) {
+  const rd = useThemedStyles(rdStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useSession();
@@ -1783,8 +1785,8 @@ function ConversationResolver({ conversationId }: { conversationId: string }) {
 
   if (state.kind === 'loading') {
     return (
-      <View style={[rd.centered, { flex: 1, backgroundColor: L.bg, paddingTop: insets.top + 80 }]}>
-        <ActivityIndicator color={L.navy} />
+      <View style={[rd.centered, { flex: 1, backgroundColor: th.surface, paddingTop: insets.top + 80 }]}>
+        <ActivityIndicator color={th.textPrimary} />
       </View>
     );
   }

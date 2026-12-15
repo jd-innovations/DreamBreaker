@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/hooks/useSession';
 import { searchPlayers, fetchFriends, type InvitablePlayer } from '@/lib/supabase/playEventInvites';
 import { getOrCreateConversation } from '@/lib/conversationService';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -16,6 +16,8 @@ function initialsFor(name: string) {
 }
 
 export default function NewMessageScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
 
@@ -72,11 +74,11 @@ export default function NewMessageScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>New Message</Text>
         <View style={{ width: 36 }} />
@@ -84,13 +86,13 @@ export default function NewMessageScreen() {
 
       <View style={styles.body}>
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color={colors.textSub} />
+          <Ionicons name="search-outline" size={18} color={th.textSecondary} />
           <TextInput
             style={styles.searchInput}
             value={query}
             onChangeText={setQuery}
             placeholder="Search players by name"
-            placeholderTextColor={colors.textSub}
+            placeholderTextColor={th.textSecondary}
             autoFocus
             autoCapitalize="words"
             returnKeyType="search"
@@ -101,7 +103,7 @@ export default function NewMessageScreen() {
 
         {loading ? (
           <View style={styles.centered}>
-            <ActivityIndicator size="small" color={colors.gold} />
+            <ActivityIndicator size="small" color={th.accent} />
           </View>
         ) : isSearching && list.length === 0 ? (
           <View style={styles.centered}>
@@ -130,8 +132,8 @@ export default function NewMessageScreen() {
                 )}
                 <Text style={styles.resultName} numberOfLines={1}>{player.full_name}</Text>
                 {openingId === player.id
-                  ? <ActivityIndicator size="small" color={colors.gold} />
-                  : <Ionicons name="chevron-forward" size={18} color={colors.textSub} />}
+                  ? <ActivityIndicator size="small" color={th.accent} />
+                  : <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />}
               </TouchableOpacity>
             ))}
           </View>
@@ -141,8 +143,8 @@ export default function NewMessageScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -151,26 +153,26 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1, paddingHorizontal: spacing.screenH, paddingTop: spacing.md },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.panel,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.md,
   },
   searchInput: {
     flex: 1,
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.body.size, fontWeight: '500',
     paddingVertical: 12,
   },
   sectionLabel: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing,
     textTransform: 'uppercase',
@@ -178,7 +180,7 @@ const styles = StyleSheet.create({
   },
   centered: { paddingVertical: spacing.xxl, alignItems: 'center' },
   hintText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center',
   },
@@ -188,7 +190,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     padding: spacing.md,
   },
@@ -199,14 +201,14 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
   },
   avatarInitials: {
-    fontWeight: '700', color: colors.gold,
+    fontWeight: '700', color: th.accent,
     fontSize: 13,
   },
   resultName: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.body.size, fontWeight: '500',
     flex: 1,
   },

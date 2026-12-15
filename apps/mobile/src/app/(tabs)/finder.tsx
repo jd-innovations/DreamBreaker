@@ -22,6 +22,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
+import { useThemedStyles, useTheme, type ThemeRoles, fixedColors as F, whiteA, blackA, finderStage } from '@/theme';
 
 const { width: SW, height: SH } = Dimensions.get('window');
 const SHEET_HEIGHT  = 300;
@@ -29,20 +30,10 @@ const REPORT_HEIGHT = 430;
 const SWIPE_THRESH  = SW * 0.34;
 const VEL_THRESH    = 0.75;
 
-const L = {
-  bg:        '#FFFFFF',
-  navy:      '#0A1228',
-  gold:      '#C9A84C',
-  text:      '#0A1228',
-  textMuted: '#9AAABF',
-  border:    '#E0E8F5',
-  online:    '#34C759',
-  danger:    '#E5343A',
-};
 
 // Swipe colours, shared by the PASS / CONNECT drag stamps and the swipe hint.
-const SWIPE_PASS = '#FF4D4D';
-const SWIPE_CONNECT = L.online;
+const SWIPE_PASS = finderStage.pass;
+const SWIPE_CONNECT = finderStage.connect;
 
 const REPORT_REASONS = [
   { id: 'inappropriate', label: 'Inappropriate images',          icon: 'image-outline'       },
@@ -62,21 +53,22 @@ function initialsOf(name: string): string {
 // ─── Tag pill ─────────────────────────────────────────────────────────────────
 
 function TagPill({ icon, label }: { icon: string; label: string }) {
+  const tp = useThemedStyles(tpStyles);
   return (
     <View style={tp.pill}>
-      <Ionicons name={icon as never} size={12} color="rgba(255,255,255,0.85)" />
+      <Ionicons name={icon as never} size={12} color={whiteA(0.85)} />
       <Text style={tp.label}>{label}</Text>
     </View>
   );
 }
-const tp = StyleSheet.create({
+const tpStyles = (th: ThemeRoles) => StyleSheet.create({
   pill: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: shape.pill,
+    backgroundColor: whiteA(0.12), borderRadius: shape.pill,
     paddingHorizontal: 10, paddingVertical: 5,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1, borderColor: whiteA(0.18),
   },
-  label: { color: '#FFFFFF', fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  label: { color: F.onMedia, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 });
 
 // ─── Action button ────────────────────────────────────────────────────────────
@@ -91,6 +83,8 @@ const ACTION_FILL: Partial<Record<ActionTone, string>> = { pass: SWIPE_PASS, con
 function ActionBtn({ icon, label, onPress, tone }: {
   icon: string; label: string; onPress: () => void; tone: ActionTone;
 }) {
+  const ab = useThemedStyles(abStyles);
+  const { roles: th } = useTheme();
   const fill = ACTION_FILL[tone];
   return (
     <TouchableOpacity
@@ -101,20 +95,20 @@ function ActionBtn({ icon, label, onPress, tone }: {
       accessibilityLabel={label}
     >
       <View style={[ab.circle, fill ? { backgroundColor: fill, borderColor: fill } : null]}>
-        <Ionicons name={icon as never} size={28} color={fill ? '#FFF' : L.gold} />
+        <Ionicons name={icon as never} size={28} color={fill ? F.onMedia : th.accent} />
       </View>
       <Text style={[ab.label, fill ? { color: fill } : null]}>{label}</Text>
     </TouchableOpacity>
   );
 }
-const ab = StyleSheet.create({
+const abStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { alignItems: 'center', gap: 8 },
   circle: {
     width: 70, height: 70, borderRadius: 35,
-    backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E0E8F5',
+    backgroundColor: th.surface, borderWidth: 1.5, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  label: { color: L.text, fontSize: text.controlLabel.size, fontWeight: '700' },
+  label: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
 });
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -130,6 +124,9 @@ const MATCH_MENU = [
 ];
 
 export default function PartnerFinderScreen() {
+  const s = useThemedStyles(sStyles);
+  const mm = useThemedStyles(mmStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const { setSwipeEnabled, setTriggerVisible } = useSlideMenu();
 
@@ -457,7 +454,7 @@ export default function PartnerFinderScreen() {
       <>
         <Tabs.Screen options={{ tabBarStyle: { display: 'none' } }} />
         <View style={[s.root, { alignItems: 'center', justifyContent: 'center' }]}>
-          <ActivityIndicator size="large" color={L.gold} />
+          <ActivityIndicator size="large" color={th.accent} />
         </View>
       </>
     );
@@ -484,12 +481,12 @@ export default function PartnerFinderScreen() {
             accessibilityRole="button"
             accessibilityLabel="Close"
           >
-            <Ionicons name="close" size={20} color="#FFFFFF" />
+            <Ionicons name="close" size={20} color={F.onMedia} />
           </TouchableOpacity>
-          <Text style={{ color: L.gold, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center', marginBottom: 8 }}>
+          <Text style={{ color: th.accent, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center', marginBottom: 8 }}>
             {title}
           </Text>
-          <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' }}>
+          <Text style={{ color: whiteA(0.5), fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' }}>
             {body}
           </Text>
           <TouchableOpacity
@@ -500,7 +497,7 @@ export default function PartnerFinderScreen() {
             accessibilityRole="button"
           >
             {loading
-              ? <ActivityIndicator size="small" color={L.navy} />
+              ? <ActivityIndicator size="small" color={th.textPrimary} />
               : <Text style={s.stateBtnText}>{failed ? 'Retry' : 'Check again'}</Text>}
           </TouchableOpacity>
         </View>
@@ -540,7 +537,7 @@ export default function PartnerFinderScreen() {
           </>
         ) : (
           <View style={s.noPhoto}>
-            <Ionicons name="person-outline" size={72} color="rgba(255,255,255,0.28)" />
+            <Ionicons name="person-outline" size={72} color={whiteA(0.28)} />
             <Text style={s.noPhotoText}>No photo yet</Text>
           </View>
         )}
@@ -584,13 +581,13 @@ export default function PartnerFinderScreen() {
             <View style={s.swipeHintWrap} pointerEvents="none">
               <View style={s.swipeHandRow}>
                 <View style={[s.swipeChip, { backgroundColor: SWIPE_PASS }]}>
-                  <Ionicons name="close" size={16} color="#FFFFFF" />
+                  <Ionicons name="close" size={16} color={F.onMedia} />
                 </View>
                 <Animated.View style={{ transform: [{ translateX: swipeX }], opacity: swipeOpacity }}>
-                  <Ionicons name="hand-left-outline" size={21} color="rgba(255,255,255,0.88)" />
+                  <Ionicons name="hand-left-outline" size={21} color={whiteA(0.88)} />
                 </Animated.View>
                 <View style={[s.swipeChip, { backgroundColor: SWIPE_CONNECT }]}>
-                  <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                  <Ionicons name="checkmark" size={16} color={F.onMedia} />
                 </View>
               </View>
               <Text style={s.swipeHintText}>Swipe left to pass · right to connect</Text>
@@ -602,7 +599,7 @@ export default function PartnerFinderScreen() {
             {/* Name + verified + pulse */}
             <View style={s.nameRow}>
               <Text style={s.playerName}>{player.name}</Text>
-              <Ionicons name="checkmark-circle" size={22} color={L.gold} style={{ marginLeft: 6, marginTop: 5 }} />
+              <Ionicons name="checkmark-circle" size={22} color={th.accent} style={{ marginLeft: 6, marginTop: 5 }} />
               <View style={s.pulseWrap}>
                 <Animated.View style={[s.pulseRing, { transform: [{ scale: pulseScale }], opacity: pulseOpacity }]} />
                 <View style={s.pulseDot} />
@@ -611,14 +608,14 @@ export default function PartnerFinderScreen() {
 
             {/* Compatibility */}
             <View style={[s.inlineRow, { marginBottom: 6 }]}>
-              <Ionicons name="pulse-outline" size={12} color={L.gold} />
+              <Ionicons name="pulse-outline" size={12} color={th.accent} />
               <Text style={s.compatText}>{player.compatibility}% Match</Text>
             </View>
 
             {/* DUPR + Location */}
             <View style={s.metaRow}>
               <View style={s.inlineRow}>
-                <Ionicons name="speedometer-outline" size={13} color={L.gold} />
+                <Ionicons name="speedometer-outline" size={13} color={th.accent} />
                 <Text style={s.duprText}>
                   {player.ratingType === 'none'
                     ? 'Unrated'
@@ -627,7 +624,7 @@ export default function PartnerFinderScreen() {
               </View>
               <View style={s.metaDot} />
               <View style={s.inlineRow}>
-                <Ionicons name="location-outline" size={12} color="rgba(255,255,255,0.70)" />
+                <Ionicons name="location-outline" size={12} color={whiteA(0.70)} />
                 <Text style={s.locationText}>
                   {player.location}{player.distance != null ? ` · ${player.distance} mi` : ''}
                 </Text>
@@ -652,12 +649,12 @@ export default function PartnerFinderScreen() {
                 style={s.infoBtn} onPress={openSheet} activeOpacity={0.8}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
-                <Ionicons name="information-circle" size={28} color="rgba(255,255,255,0.9)" />
+                <Ionicons name="information-circle" size={28} color={whiteA(0.9)} />
               </TouchableOpacity>
               {/* The real count; nothing when there are no photos (it read "1/0"). */}
               {player.photos.length > 0 && (
                 <View style={s.photoCount}>
-                  <Ionicons name="camera-outline" size={12} color="#FFF" />
+                  <Ionicons name="camera-outline" size={12} color={F.onMedia} />
                   <Text style={s.photoCountText}>{photoIdx + 1}/{player.photos.length}</Text>
                 </View>
               )}
@@ -669,12 +666,12 @@ export default function PartnerFinderScreen() {
       {/* ── PERSISTENT TOP BAR — stays fixed while cards swipe underneath ── */}
       <View style={[s.topControls, { top: insets.top + 36 }]} pointerEvents="box-none">
         <TouchableOpacity style={s.topBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close">
-          <Ionicons name="close" size={20} color="#FFFFFF" />
+          <Ionicons name="close" size={20} color={F.onMedia} />
         </TouchableOpacity>
         <View style={s.topRight} pointerEvents="box-none">
           {/* Connections — primary payoff, badged with mutual-match count */}
           <TouchableOpacity style={s.topBtn} onPress={() => router.push('/match/connections')}>
-            <Ionicons name="people" size={18} color="#FFFFFF" />
+            <Ionicons name="people" size={18} color={F.onMedia} />
             {matchCount > 0 && (
               <View style={s.topBadge}>
                 <Text style={s.topBadgeText}>{matchCount > 9 ? '9+' : matchCount}</Text>
@@ -683,15 +680,15 @@ export default function PartnerFinderScreen() {
           </TouchableOpacity>
           {/* Saved players */}
           <TouchableOpacity style={s.topBtn} onPress={() => router.push('/match/saved')}>
-            <Ionicons name="bookmark" size={16} color="#FFFFFF" />
+            <Ionicons name="bookmark" size={16} color={F.onMedia} />
           </TouchableOpacity>
           {/* Incoming/outgoing requests */}
           <TouchableOpacity style={s.topBtn} onPress={() => router.push('/match/requests')}>
-            <Ionicons name="person-add" size={16} color="#FFFFFF" />
+            <Ionicons name="person-add" size={16} color={F.onMedia} />
           </TouchableOpacity>
           {/* Overflow — Preferences + Report */}
           <TouchableOpacity style={s.topBtn} onPress={openMenu}>
-            <Ionicons name="ellipsis-horizontal" size={17} color="#FFFFFF" />
+            <Ionicons name="ellipsis-horizontal" size={17} color={F.onMedia} />
           </TouchableOpacity>
         </View>
       </View>
@@ -706,7 +703,7 @@ export default function PartnerFinderScreen() {
         <View style={s.sheetHeaderRow}>
           <Text style={s.sheetTitle}>Interested in {player.name.split(' ')[0]}?</Text>
           <TouchableOpacity onPress={closeSheet} style={s.sheetCloseBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Close">
-            <Ionicons name="close" size={20} color={L.textMuted} />
+            <Ionicons name="close" size={20} color={th.textMuted} />
           </TouchableOpacity>
         </View>
         <Text style={s.sheetSub}>Send a connect to start a conversation.</Text>
@@ -719,7 +716,7 @@ export default function PartnerFinderScreen() {
           <ActionBtn icon="checkmark"    label="Connect" onPress={handleConnect} tone="connect" />
         </View>
         <View style={s.sheetHintRow}>
-          <Ionicons name="swap-horizontal-outline" size={14} color={L.textMuted} />
+          <Ionicons name="swap-horizontal-outline" size={14} color={th.textMuted} />
           <Text style={s.sheetHintLabel}>Swipe left to pass, right to connect</Text>
         </View>
       </Animated.View>
@@ -762,7 +759,7 @@ export default function PartnerFinderScreen() {
                 activeOpacity={0.7}
               >
                 <View style={mm.iconWrap}>
-                  <Ionicons name={item.icon as never} size={19} color={L.navy} />
+                  <Ionicons name={item.icon as never} size={19} color={th.textPrimary} />
                 </View>
                 <Text style={mm.rowLabel}>{item.label}</Text>
               </TouchableOpacity>
@@ -778,7 +775,7 @@ export default function PartnerFinderScreen() {
               activeOpacity={0.7}
             >
               <View style={mm.iconWrap}>
-                <Ionicons name="flag-outline" size={19} color={L.danger} />
+                <Ionicons name="flag-outline" size={19} color={th.danger} />
               </View>
               <Text style={[mm.rowLabel, mm.rowLabelDanger]}>Report Profile</Text>
             </TouchableOpacity>
@@ -798,7 +795,7 @@ export default function PartnerFinderScreen() {
           /* ── Confirmation state ── */
           <View style={s.reportConfirm}>
             <View style={s.reportConfirmIcon}>
-              <Ionicons name="checkmark-circle" size={52} color={L.gold} />
+              <Ionicons name="checkmark-circle" size={52} color={th.accent} />
             </View>
             <Text style={s.reportConfirmTitle}>Report Submitted</Text>
             <Text style={s.reportConfirmSub}>
@@ -813,14 +810,14 @@ export default function PartnerFinderScreen() {
           <>
             <View style={s.reportHeader}>
               <View style={s.reportIconCircle}>
-                <Ionicons name="flag" size={20} color={L.danger} />
+                <Ionicons name="flag" size={20} color={th.danger} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.reportTitle}>Report Profile</Text>
                 <Text style={s.reportSub}>Help keep Pickleball App safe</Text>
               </View>
               <TouchableOpacity onPress={closeReport} style={s.reportCloseBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Close">
-                <Ionicons name="close" size={22} color={L.textMuted} />
+                <Ionicons name="close" size={22} color={th.textMuted} />
               </TouchableOpacity>
             </View>
 
@@ -835,11 +832,11 @@ export default function PartnerFinderScreen() {
                     activeOpacity={0.75}
                   >
                     <View style={[s.reasonIconWrap, selected && s.reasonIconSelected]}>
-                      <Ionicons name={r.icon as never} size={16} color={selected ? '#FFF' : L.textMuted} />
+                      <Ionicons name={r.icon as never} size={16} color={selected ? th.onPrimary : th.textMuted} />
                     </View>
                     <Text style={[s.reasonLabel, selected && s.reasonLabelSelected]}>{r.label}</Text>
                     {selected && (
-                      <Ionicons name="checkmark-circle" size={18} color={L.navy} style={{ marginLeft: 'auto' }} />
+                      <Ionicons name="checkmark-circle" size={18} color={th.textPrimary} style={{ marginLeft: 'auto' }} />
                     )}
                   </TouchableOpacity>
                 );
@@ -868,8 +865,8 @@ export default function PartnerFinderScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#111' },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: finderStage.background },
 
   // Tap zones
   tapZones: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row', zIndex: 4 },
@@ -877,8 +874,8 @@ const s = StyleSheet.create({
 
   // Progress bar
   progressRow: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', gap: 4, zIndex: 10 },
-  progressSeg: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.28)' },
-  progressActive: { backgroundColor: L.gold },
+  progressSeg: { flex: 1, height: 3, borderRadius: 2, backgroundColor: whiteA(0.28) },
+  progressActive: { backgroundColor: th.accent },
 
   // Top controls
   topControls: {
@@ -888,18 +885,18 @@ const s = StyleSheet.create({
   topRight: { flexDirection: 'row', gap: 8 },
   topBtn: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: 'rgba(0,0,0,0.38)',
+    backgroundColor: blackA(0.38),
     alignItems: 'center', justifyContent: 'center',
   },
   topBadge: {
     position: 'absolute', top: -4, right: -4,
     minWidth: 18, height: 18, borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: L.gold,
+    backgroundColor: th.accent,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1.5, borderColor: L.navy,
+    borderWidth: 1.5, borderColor: th.textPrimary,
   },
-  topBadgeText: { color: L.navy, fontSize: 10, fontWeight: '800' },
+  topBadgeText: { color: th.textPrimary, fontSize: 10, fontWeight: '800' },
 
   // Swipe badges
   swipeBadge: {
@@ -920,97 +917,97 @@ const s = StyleSheet.create({
 
   // Card with 30% opacity — extends to safe-area bottom via dynamic paddingBottom
   infoCard: {
-    backgroundColor: 'rgba(0,0,0,0.30)',
+    backgroundColor: blackA(0.30),
     borderTopLeftRadius: 20, borderTopRightRadius: 20,
     paddingHorizontal: 16, paddingTop: 14,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)',
+    borderWidth: 1, borderColor: whiteA(0.10),
     borderBottomWidth: 0,
   },
 
   nameRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 4 },
-  playerName: { color: '#FFF', fontSize: text.heroTitle.size, fontWeight: '800', letterSpacing: -0.5 },
+  playerName: { color: F.onMedia, fontSize: text.heroTitle.size, fontWeight: '800', letterSpacing: -0.5 },
 
   pulseWrap: { position: 'relative', width: 14, height: 14, marginLeft: 10, marginTop: 11 },
-  pulseRing: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: L.online },
-  pulseDot: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: L.online, margin: 2.5 },
+  pulseRing: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: F.online },
+  pulseDot: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: F.online, margin: 2.5 },
 
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 5 },
-  metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: 'rgba(255,255,255,0.35)' },
+  metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: whiteA(0.35) },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 
-  duprText: { color: '#FFF',                      fontSize: text.chipValue.size, fontWeight: '800' },
-  compatText: { color: L.gold,                      fontSize: text.chipValue.size, fontWeight: '800' },
-  locationText: { color: 'rgba(255,255,255,0.75)',    fontSize: text.caption.size, fontWeight: '500' },
-  lookingLabel: { color: 'rgba(255,255,255,0.60)',    fontSize: text.caption.size, fontWeight: '500' },
-  lookingValue: { color: '#FFF',                      fontSize: text.chipValue.size, fontWeight: '800' },
-  skillRange: { color: L.gold,                      fontSize: text.chipValue.size, fontWeight: '800' },
+  duprText: { color: F.onMedia,                      fontSize: text.chipValue.size, fontWeight: '800' },
+  compatText: { color: th.accent,                      fontSize: text.chipValue.size, fontWeight: '800' },
+  locationText: { color: whiteA(0.75),    fontSize: text.caption.size, fontWeight: '500' },
+  lookingLabel: { color: whiteA(0.60),    fontSize: text.caption.size, fontWeight: '500' },
+  lookingValue: { color: F.onMedia,                      fontSize: text.chipValue.size, fontWeight: '800' },
+  skillRange: { color: th.accent,                      fontSize: text.chipValue.size, fontWeight: '800' },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginBottom: 10 },
 
   cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   infoBtn: { padding: 2 },
   noPhoto: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#111827',
+    backgroundColor: finderStage.noPhoto,
     alignItems: 'center', justifyContent: 'center', gap: 10,
     paddingBottom: 220, // sit above the info card, not behind it
   },
-  noPhotoText: { color: 'rgba(255,255,255,0.4)', fontSize: text.caption.size, fontWeight: '600', letterSpacing: 0.3 },
-  initials: { color: 'rgba(255,255,255,0.28)', fontSize: 72, fontWeight: '800', letterSpacing: 2 },
+  noPhotoText: { color: whiteA(0.4), fontSize: text.caption.size, fontWeight: '600', letterSpacing: 0.3 },
+  initials: { color: whiteA(0.28), fontSize: 72, fontWeight: '800', letterSpacing: 2 },
   stateClose: { position: 'absolute', left: 16 },
   stateBtn: {
     marginTop: 20, minWidth: 140, height: 44, paddingHorizontal: 22,
-    borderRadius: shape.pill, backgroundColor: L.gold,
+    borderRadius: shape.pill, backgroundColor: th.accent,
     alignItems: 'center', justifyContent: 'center',
   },
-  stateBtnText: { color: L.navy, fontSize: text.controlLabel.size, fontWeight: '800' },
+  stateBtnText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '800' },
   photoCount: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: shape.cta,
+    backgroundColor: whiteA(0.12), borderRadius: shape.cta,
     paddingHorizontal: 9, paddingVertical: 4,
   },
-  photoCountText: { color: '#FFF', fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  photoCountText: { color: F.onMedia, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 
-  hintDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.10)', marginBottom: 10 },
+  hintDivider: { height: 1, backgroundColor: whiteA(0.10), marginBottom: 10 },
 
   // Swipe hint — now inside card
   swipeHintWrap: { alignItems: 'center', gap: 5, paddingTop: 15, paddingBottom: 10 },
   // The hand travels ±26px (the hint loop), so the gap keeps it clear of the chips.
   swipeHandRow: { flexDirection: 'row', alignItems: 'center', gap: 36 },
   swipeChip: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  swipeHintText: { color: 'rgba(255,255,255,0.72)', fontSize: text.caption.size, fontWeight: '500', letterSpacing: 0.2 },
+  swipeHintText: { color: whiteA(0.72), fontSize: text.caption.size, fontWeight: '500', letterSpacing: 0.2 },
 
   // ── Shared sheet styles ───────────────────────────────────────────────────
   handleWrap: { alignItems: 'center', paddingVertical: 8 },
-  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#D0D8E8' },
+  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: th.handle },
 
   // Info sheet
   sheet: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     height: SHEET_HEIGHT,
-    backgroundColor: '#F8F9FC',
+    backgroundColor: th.surfaceElevated,
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: 24, paddingTop: 10,
     zIndex: 20,
-    shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 20, shadowOffset: { width: 0, height: -4 },
+    shadowColor: th.shadow, shadowOpacity: 0.2, shadowRadius: 20, shadowOffset: { width: 0, height: -4 },
     elevation: 12,
   },
   sheetHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  sheetTitle: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900', textAlign: 'center', flex: 1 },
+  sheetTitle: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900', textAlign: 'center', flex: 1 },
   sheetCloseBtn: { position: 'absolute', right: 0, width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  sheetSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginBottom: 20 },
+  sheetSub: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginBottom: 20 },
   actionRow: { flexDirection: 'row', justifyContent: 'center', gap: 28, marginBottom: 16 },
   sheetHintRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 },
-  sheetHintLabel: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  sheetHintLabel: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500' },
 
   // ── Report sheet ──────────────────────────────────────────────────────────
   reportSheet: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     height: REPORT_HEIGHT,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: th.surface,
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: 20, paddingTop: 4,
     zIndex: 21,
-    shadowColor: '#000', shadowOpacity: 0.22, shadowRadius: 24, shadowOffset: { width: 0, height: -4 },
+    shadowColor: th.shadow, shadowOpacity: 0.22, shadowRadius: 24, shadowOffset: { width: 0, height: -4 },
     elevation: 14,
   },
 
@@ -1021,69 +1018,69 @@ const s = StyleSheet.create({
   reportCloseBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   reportIconCircle: {
     width: 44, height: 44, borderRadius: 22,
-    backgroundColor: '#FFF0F0',
+    backgroundColor: th.dangerBg,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: '#FFCCCC',
+    borderWidth: 1, borderColor: th.dangerBorder,
   },
-  reportTitle: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
-  reportSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  reportTitle: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
+  reportSub: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
 
   reasonList: { gap: 6, marginBottom: 20 },
   reasonRow: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingVertical: 11, paddingHorizontal: 14,
-    borderRadius: shape.panel, borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: '#FAFBFF',
+    borderRadius: shape.panel, borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
   },
   reasonRowSelected: {
-    borderColor: L.navy, backgroundColor: '#EEF1F8',
+    borderColor: th.textPrimary, backgroundColor: th.surfaceElevated,
   },
   reasonIconWrap: {
     width: 30, height: 30, borderRadius: 15,
-    backgroundColor: '#EEF1F8',
+    backgroundColor: th.surfaceElevated,
     alignItems: 'center', justifyContent: 'center',
   },
-  reasonIconSelected: { backgroundColor: L.navy },
-  reasonLabel: { color: L.text, fontSize: text.body.size, fontWeight: '500', flex: 1 },
+  reasonIconSelected: { backgroundColor: th.primary },
+  reasonLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', flex: 1 },
   reasonLabelSelected: { fontWeight: '700' },
 
   reportSubmitBtn: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 15, alignItems: 'center', marginBottom: 10,
   },
   reportSubmitBtnDisabled: { opacity: 0.38 },
-  reportSubmitText: { color: '#FFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  reportSubmitText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   reportCancelWrap: { alignItems: 'center', paddingVertical: 6 },
-  reportCancelText: { color: L.textMuted, fontSize: text.action.size, fontWeight: '800' },
+  reportCancelText: { color: th.textMuted, fontSize: text.action.size, fontWeight: '800' },
 
   // Confirmation
   reportConfirm: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 20 },
   reportConfirmIcon: { marginBottom: 14 },
-  reportConfirmTitle: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 8 },
-  reportConfirmSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 20, maxWidth: 280, marginBottom: 28 },
+  reportConfirmTitle: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 8 },
+  reportConfirmSub: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 20, maxWidth: 280, marginBottom: 28 },
   reportDoneBtn: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 14, paddingHorizontal: 48,
   },
-  reportDoneBtnText: { color: '#FFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  reportDoneBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
 
-const mm = StyleSheet.create({
+const mmStyles = (th: ThemeRoles) => StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#0A1228',
+    backgroundColor: th.primary,
     zIndex: 30,
   },
 
   popover: {
     position: 'absolute',
     width: 248,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: th.surface,
     borderRadius: 22,
     paddingVertical: 5,
     zIndex: 31,
-    shadowColor: '#000',
+    shadowColor: th.shadow,
     shadowOpacity: 0.13,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -1101,7 +1098,7 @@ const mm = StyleSheet.create({
     borderBottomWidth: 8,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: '#FFFFFF',
+    borderBottomColor: th.surface,
   },
 
   row: {
@@ -1117,16 +1114,16 @@ const mm = StyleSheet.create({
 
   iconWrap: {
     width: 32, height: 32, borderRadius: shape.cta,
-    backgroundColor: '#F3F6FC',
+    backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
-  rowLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', letterSpacing: 0 },
-  rowLabelDanger: { color: L.danger },
+  rowLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', letterSpacing: 0 },
+  rowLabelDanger: { color: th.danger },
 
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: L.border,
+    backgroundColor: th.border,
     marginHorizontal: 10,
     marginVertical: 3,
   },

@@ -4,7 +4,7 @@ import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { haptics } from '@/lib/haptics';
@@ -52,6 +52,8 @@ export function ReportUserSheet({
   /** Called after a successful block so the caller can leave the thread. */
   onBlocked?: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [notes, setNotes] = useState('');
   const [alsoBlock, setAlsoBlock] = useState(true);
@@ -118,7 +120,7 @@ export function ReportUserSheet({
             <View style={s.header}>
               <Text style={s.title}>Report {who}</Text>
               <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
-                <Ionicons name="close" size={24} color={colors.textMuted} />
+                <Ionicons name="close" size={24} color={th.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -139,7 +141,7 @@ export function ReportUserSheet({
                     <Ionicons
                       name={selected ? 'radio-button-on' : 'radio-button-off'}
                       size={20}
-                      color={selected ? colors.navy : colors.textMuted}
+                      color={selected ? th.textPrimary : th.textSecondary}
                     />
                     <View style={s.optionText}>
                       <Text style={s.optionLabel}>{option.label}</Text>
@@ -155,7 +157,7 @@ export function ReportUserSheet({
                 value={notes}
                 onChangeText={setNotes}
                 placeholder="Add details that would help us review this"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={th.textSecondary}
                 multiline
                 maxLength={1000}
                 textAlignVertical="top"
@@ -171,7 +173,7 @@ export function ReportUserSheet({
                 <Ionicons
                   name={alsoBlock ? 'checkbox' : 'square-outline'}
                   size={22}
-                  color={alsoBlock ? colors.navy : colors.textMuted}
+                  color={alsoBlock ? th.textPrimary : th.textSecondary}
                 />
                 <Text style={s.blockText}>
                   Also block {who} — they won&apos;t be able to message you
@@ -186,7 +188,7 @@ export function ReportUserSheet({
                 accessibilityRole="button"
               >
                 {submitting
-                  ? <ActivityIndicator color="#FFFFFF" />
+                  ? <ActivityIndicator color={th.onDanger} />
                   : <Text style={s.submitText}>Send report</Text>}
               </TouchableOpacity>
 
@@ -201,11 +203,11 @@ export function ReportUserSheet({
   );
 }
 
-const s = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: th.overlay, justifyContent: 'flex-end' },
   sheetWrap: { width: '100%' },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: th.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: '88%',
@@ -218,11 +220,11 @@ const s = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
+    borderBottomColor: th.border,
   },
-  title: { fontSize: text.modalTitle.size, fontWeight: '900', color: colors.navy, flex: 1 },
+  title: { fontSize: text.modalTitle.size, fontWeight: '900', color: th.textPrimary, flex: 1 },
   body: { padding: 20, gap: 10, paddingBottom: 36 },
-  sectionLabel: { fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, color: colors.textMuted, textTransform: 'uppercase', marginTop: 6 },
+  sectionLabel: { fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, color: th.textSecondary, textTransform: 'uppercase', marginTop: 6 },
   option: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -230,31 +232,31 @@ const s = StyleSheet.create({
     padding: 14,
     borderRadius: shape.panel,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
   },
-  optionSelected: { borderColor: colors.navy, backgroundColor: colors.page },
+  optionSelected: { borderColor: th.textPrimary, backgroundColor: th.background },
   optionText: { flex: 1 },
-  optionLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: colors.navy },
-  optionHint: { fontSize: text.caption.size, fontWeight: '500', color: colors.textMuted, marginTop: 2 },
+  optionLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  optionHint: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
   notes: {
     minHeight: 90,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.cta,
     padding: 12,
     fontSize: text.body.size, fontWeight: '500',
-    color: colors.text,
+    color: th.textPrimary,
   },
   blockRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  blockText: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: colors.text },
+  blockText: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: th.textPrimary },
   submit: {
     marginTop: 8,
-    backgroundColor: colors.danger,
+    backgroundColor: th.danger,
     borderRadius: shape.cta,
     paddingVertical: 14,
     alignItems: 'center',
   },
   submitDisabled: { opacity: 0.45 },
-  submitText: { color: '#FFFFFF', fontWeight: '800', fontSize: text.actionLarge.size },
-  footnote: { fontSize: text.caption.size, fontWeight: '500', color: colors.textMuted, textAlign: 'center', marginTop: 6, lineHeight: 17 },
+  submitText: { color: th.onDanger, fontWeight: '800', fontSize: text.actionLarge.size },
+  footnote: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center', marginTop: 6, lineHeight: 17 },
 });

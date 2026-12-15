@@ -14,7 +14,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { colors, spacing, quickActionTints } from '@/theme';
+import { colors, spacing, quickActionTints, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { NAV } from '@shared/navLabels';
@@ -161,6 +161,7 @@ export function useSlideMenu() {
 }
 
 function CountBadge({ count }: { count: number }) {
+  const styles = useThemedStyles(stylesStyles);
   if (count <= 0) return null;
   return (
     <View style={styles.badge}>
@@ -170,6 +171,8 @@ function CountBadge({ count }: { count: number }) {
 }
 
 export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { unreadNotifications } = useUnreadCounts();
@@ -263,7 +266,7 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
             // top matches AppHeader's `paddingTop: insets.top + 4` so this
             // icon's vertical center lines up with the header's icon row.
             <Pressable onPress={open} hitSlop={12} style={[styles.trigger, { top: insets.top + 4 }]}>
-              <Ionicons name="menu" size={32} color={colors.text} />
+              <Ionicons name="menu" size={32} color={th.textPrimary} />
             </Pressable>
           )}
 
@@ -333,7 +336,7 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
                     onPress={() => navigate(item.href)}
                     style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
                   >
-                    <Ionicons name={item.icon} size={24} color={colors.gold} style={styles.rowIcon} />
+                    <Ionicons name={item.icon} size={24} color={th.accent} style={styles.rowIcon} />
                     <Text style={styles.rowLabel}>{item.label}</Text>
                   </Pressable>
                 ))}
@@ -345,7 +348,7 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
                       onPress={() => navigate(item.href)}
                       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
                     >
-                      <Ionicons name={item.icon} size={24} color={colors.gold} style={styles.rowIcon} />
+                      <Ionicons name={item.icon} size={24} color={th.accent} style={styles.rowIcon} />
                       <Text style={styles.rowLabel}>{item.label}</Text>
                     </Pressable>
                   ))}
@@ -355,7 +358,7 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
                   style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
                 >
                   <View style={styles.seeMoreIcon}>
-                    <Ionicons name={showMore ? 'chevron-up' : 'chevron-down'} size={18} color={colors.navy} />
+                    <Ionicons name={showMore ? 'chevron-up' : 'chevron-down'} size={18} color={th.textPrimary} />
                   </View>
                   <Text style={styles.rowLabel}>{showMore ? 'See less' : 'See more'}</Text>
                 </Pressable>
@@ -400,7 +403,7 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
                         onPress={() => toggleSection(section.id)}
                         style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
                       >
-                        <Ionicons name={section.icon} size={24} color={colors.gold} style={styles.rowIcon} />
+                        <Ionicons name={section.icon} size={24} color={th.accent} style={styles.rowIcon} />
                         <Text style={[styles.rowLabel, { flex: 1 }]}>{section.label}</Text>
                         <Ionicons
                           name={expanded ? 'chevron-up' : 'chevron-down'}
@@ -430,10 +433,10 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
   background: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     overflow: 'hidden',
   },
   scrim: {
@@ -446,8 +449,8 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: 23,
     borderWidth: 1,
-    borderColor: colors.goldBorder,
-    backgroundColor: colors.white,
+    borderColor: th.accentBorder,
+    backgroundColor: th.surface,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
@@ -591,11 +594,11 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: shape.badge,
     paddingHorizontal: 3,
-    backgroundColor: colors.danger,
+    backgroundColor: th.danger,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: colors.navy,
+    borderColor: th.textPrimary,
   },
   badgeText: {
     color: '#FFFFFF',

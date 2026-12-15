@@ -7,23 +7,19 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
 import { useSlideMenu } from '@/components/SlideMenu';
 import { fetchMyGroups, fetchDiscoverGroups, fetchGroupUnreadCounts, joinGroup, type Group } from '@/lib/groupService';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldLight: colors.goldLight, goldBg: colors.goldBg,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-  success: colors.success, successBg: colors.successBg,
-};
 
 // ─── My Group card ─────────────────────────────────────────────────────────
 
 function MyGroupCard({ g, unread }: { g: Group; unread: number }) {
+  const gc = useThemedStyles(gcStyles);
+  const { roles: th } = useTheme();
   const FALLBACK = 'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=400&h=200&fit=crop&q=80';
   return (
     <TouchableOpacity
@@ -45,11 +41,11 @@ function MyGroupCard({ g, unread }: { g: Group; unread: number }) {
       <View style={gc.info}>
         <Text style={gc.name} numberOfLines={2}>{g.name}</Text>
         <View style={gc.metaRow}>
-          <Ionicons name="people-outline" size={12} color={L.textSub} />
+          <Ionicons name="people-outline" size={12} color={th.textSecondary} />
           <Text style={gc.meta}>{g.memberCount.toLocaleString()} Members</Text>
         </View>
         <View style={gc.statusChip}>
-          <Ionicons name="shield-checkmark-outline" size={11} color={L.gold} />
+          <Ionicons name="shield-checkmark-outline" size={11} color={th.accent} />
           <Text style={gc.statusText}>
             {g.privacy === 'public' ? 'Public' : g.privacy === 'private' ? 'Private' : 'Secret'}
           </Text>
@@ -59,11 +55,11 @@ function MyGroupCard({ g, unread }: { g: Group; unread: number }) {
   );
 }
 
-const gc = StyleSheet.create({
+const gcStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    width: 160, backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, overflow: 'hidden',
-    shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8,
+    width: 160, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden',
+    shadowColor: th.shadow, shadowOpacity: 0.06, shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 }, elevation: 3,
   },
   image: { width: '100%', height: 90 },
@@ -71,26 +67,27 @@ const gc = StyleSheet.create({
   // the app, and never wider than '9+' so a busy group cannot stretch it.
   badge: {
     position: 'absolute', top: 6, right: 6, minWidth: 20, height: 20,
-    borderRadius: 10, paddingHorizontal: 5, backgroundColor: L.navy,
+    borderRadius: 10, paddingHorizontal: 5, backgroundColor: th.primary,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: L.gold,
+    borderWidth: 1, borderColor: th.accent,
   },
-  badgeText: { color: L.gold, fontSize: text.microLabel.size, fontWeight: '800' },
+  badgeText: { color: th.accent, fontSize: text.microLabel.size, fontWeight: '800' },
   info: { padding: 10, gap: 5 },
-  name: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', lineHeight: 17 },
+  name: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', lineHeight: 17 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  meta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   statusChip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     alignSelf: 'flex-start', borderRadius: shape.badge,
-    paddingHorizontal: 6, paddingVertical: 3, backgroundColor: L.goldLight,
+    paddingHorizontal: 6, paddingVertical: 3, backgroundColor: th.accentSurface,
   },
-  statusText: { color: L.gold, fontSize: text.microLabel.size, fontWeight: '700' },
+  statusText: { color: th.accent, fontSize: text.microLabel.size, fontWeight: '700' },
 });
 
 // ─── Discover card ──────────────────────────────────────────────────────────
 
 function DiscoverCard({ g, onJoined }: { g: Group; onJoined: () => void }) {
+  const dc = useThemedStyles(dcStyles);
   const [joining, setJoining] = useState(false);
   const [joined, setJoined] = useState(false);
   const { user } = useSession();
@@ -136,7 +133,7 @@ function DiscoverCard({ g, onJoined }: { g: Group; onJoined: () => void }) {
           disabled={joining || joined}
         >
           {joining ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={th.onGold} />
           ) : (
             <Text style={[dc.joinText, joined && dc.joinTextRequested]}>{joined ? 'Joined' : 'Join'}</Text>
           )}
@@ -146,47 +143,50 @@ function DiscoverCard({ g, onJoined }: { g: Group; onJoined: () => void }) {
   );
 }
 
-const dc = StyleSheet.create({
+const dcStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    flexDirection: 'column', backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, overflow: 'hidden',
-    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6,
+    flexDirection: 'column', backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden',
+    shadowColor: th.shadow, shadowOpacity: 0.05, shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 }, elevation: 2,
   },
   image: { width: '100%', height: 120 },
   body: { padding: 12, gap: 5 },
-  name: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  name: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: L.textSub },
-  desc: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginBottom: 4 },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: th.textSecondary },
+  desc: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginBottom: 4 },
   joinBtn: {
-    backgroundColor: L.gold, borderRadius: shape.pill,
+    backgroundColor: th.accent, borderRadius: shape.pill,
     paddingHorizontal: 14, paddingVertical: 10,
     alignSelf: 'stretch', alignItems: 'center',
   },
-  joinBtnRequested: { backgroundColor: L.page, borderWidth: 1.5, borderColor: L.border },
-  joinText: { color: '#FFFFFF', fontSize: text.action.size, fontWeight: '800' },
-  joinTextRequested: { color: L.textSub },
+  joinBtnRequested: { backgroundColor: th.background, borderWidth: 1.5, borderColor: th.border },
+  joinText: { color: th.onGold, fontSize: text.action.size, fontWeight: '800' },
+  joinTextRequested: { color: th.textSecondary },
 });
 
 // ─── Section header ─────────────────────────────────────────────────────────
 
 function SectionHeader({ title }: { title: string }) {
+  const sh = useThemedStyles(shStyles);
   return (
     <View style={sh.row}>
       <Text style={sh.title}>{title}</Text>
     </View>
   );
 }
-const sh = StyleSheet.create({
+const shStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  title: { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 });
 
 // ─── Main ───────────────────────────────────────────────────────────────────
 
 export default function GroupsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { setTriggerVisible } = useSlideMenu();
@@ -223,7 +223,7 @@ export default function GroupsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
@@ -236,13 +236,13 @@ export default function GroupsScreen() {
           onPress={() => router.push('/groups/create' as never)}
           activeOpacity={0.85}
         >
-          <Ionicons name="add" size={16} color={L.gold} />
+          <Ionicons name="add" size={16} color={th.accent} />
           <Text style={s.createBtnText}>Create Group</Text>
         </TouchableOpacity>
       </View>
 
       {loading ? (
-        <View style={s.loading}><ActivityIndicator color={L.gold} /></View>
+        <View style={s.loading}><ActivityIndicator color={th.accent} /></View>
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -252,7 +252,7 @@ export default function GroupsScreen() {
             <SectionHeader title="My Groups" />
             {myGroups.length === 0 ? (
               <View style={s.emptyGroups}>
-                <Ionicons name="people-outline" size={28} color={L.border} />
+                <Ionicons name="people-outline" size={28} color={th.border} />
                 <Text style={s.emptyGroupsTitle}>No groups yet</Text>
                 <Text style={s.emptyGroupsSub}>Create a group or join one to get started.</Text>
                 <TouchableOpacity
@@ -260,7 +260,7 @@ export default function GroupsScreen() {
                   onPress={() => router.push('/groups/create' as never)}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="add" size={15} color={L.gold} />
+                  <Ionicons name="add" size={15} color={th.accent} />
                   <Text style={s.emptyCreateText}>Create Group</Text>
                 </TouchableOpacity>
               </View>
@@ -289,24 +289,24 @@ export default function GroupsScreen() {
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between',
     paddingHorizontal: spacing.screenH, paddingVertical: 16,
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
   },
   headerText: { flex: 1, marginRight: 12 },
-  pageTitle: { color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', marginBottom: 2 },
-  pageSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  pageTitle: { color: th.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', marginBottom: 2 },
+  pageSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   createBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    borderWidth: 1.5, borderColor: L.gold, borderRadius: shape.pill,
+    borderWidth: 1.5, borderColor: th.accent, borderRadius: shape.pill,
     paddingHorizontal: 12, paddingVertical: 8, marginTop: 4, flexShrink: 0,
   },
-  createBtnText: { color: L.gold, fontSize: text.action.size, fontWeight: '800' },
+  createBtnText: { color: th.accent, fontSize: text.action.size, fontWeight: '800' },
 
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 
@@ -316,20 +316,20 @@ const s = StyleSheet.create({
   hScroll: { gap: 12, paddingBottom: 4 },
 
   emptyGroups: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     padding: 24, alignItems: 'center', gap: 8,
   },
-  emptyGroupsTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  emptyGroupsSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 18 },
+  emptyGroupsTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  emptyGroupsSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 18 },
   emptyCreateBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    borderWidth: 1.5, borderColor: colors.goldBorder, borderRadius: shape.pill,
+    borderWidth: 1.5, borderColor: th.accentBorder, borderRadius: shape.pill,
     paddingHorizontal: 14, paddingVertical: 8, marginTop: 4,
   },
-  emptyCreateText: { color: L.gold, fontSize: text.action.size, fontWeight: '800' },
+  emptyCreateText: { color: th.accent, fontSize: text.action.size, fontWeight: '800' },
 
-  emptyDiscover: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingVertical: 16 },
+  emptyDiscover: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingVertical: 16 },
 
   discoverList: { gap: 12 },
 });

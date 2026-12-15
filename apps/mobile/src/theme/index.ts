@@ -15,7 +15,7 @@ export { gradients } from './gradients';
 export { motion } from './motion';
 
 export { lightRoles, darkRoles, themes, avatarPalettes } from './roles';
-export { fixedColors } from './fixed';
+export { fixedColors, whiteA, blackA, finderStage } from './fixed';
 export {
   ThemeProvider,
   useTheme,
