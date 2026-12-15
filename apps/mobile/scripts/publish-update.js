@@ -80,8 +80,12 @@ const passthrough = process.argv.slice(3).map(a => (/\s/.test(a) ? JSON.stringif
 // build. Verify by the "Environment variables ... loaded from" line the CLI
 // prints: EXPO_PUBLIC_APP_ENV must appear in it.
 const environment = build.environment ?? profile;
+// iOS by default (the only platform with store builds until Android, 2026-12).
+// Pass `--platform android` (or `all`) to override; eas rejects the flag twice.
+const platformGiven = passthrough.some(a => a === '--platform' || a.startsWith('--platform='));
 const args = [
-  'eas-cli', 'update', '--branch', channel, '--platform', 'ios',
+  'eas-cli', 'update', '--branch', channel,
+  ...(platformGiven ? [] : ['--platform', 'ios']),
   '--environment', environment,
   ...passthrough,
 ];

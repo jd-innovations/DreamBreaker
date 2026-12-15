@@ -176,6 +176,14 @@ module.exports = {
         image: './assets/images/pickleballapp-logo-light.png',
         imageWidth: 260,
         resizeMode: 'contain',
+        // Android 12+ draws the splash image as an icon masked to a circle
+        // (~192dp visible of a 288dp box). At 260dp the wordmark's ends were
+        // cropped — seen on the first Android build, 2026-12-14. A 5.35:1
+        // wordmark fits that circle at up to ~188dp wide; 180 leaves a margin.
+        // Merged over the settings above by expo-splash-screen; iOS unchanged.
+        android: {
+          imageWidth: 180,
+        },
       },
     ],
     '@react-native-community/datetimepicker',
