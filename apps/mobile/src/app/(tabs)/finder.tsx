@@ -242,7 +242,14 @@ export default function PartnerFinderScreen() {
   const pulseOpacity = useRef(new Animated.Value(0.8)).current;
   const swipeX       = useRef(new Animated.Value(0)).current;
   const swipeOpacity = useRef(new Animated.Value(0.9)).current;
-  const cardX        = useRef(new Animated.Value(0)).current;
+  // A fresh value per card, with the card view keyed by player below. Resetting
+  // one shared value after a native-driver swipe did not reach the view on
+  // Android (new architecture): every card after the first stayed off-screen,
+  // leaving a black stage. A new value on a new view needs no reset at all.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new value per player is the point
+  const cardX = React.useMemo(() => new Animated.Value(0), [player?.id]);
+  const cardXRef = useRef(cardX);
+  useLayoutEffect(() => { cardXRef.current = cardX; }, [cardX]);
 
   const cardRotation = cardX.interpolate({
     inputRange: [-SW / 2, 0, SW / 2],
@@ -293,7 +300,7 @@ export default function PartnerFinderScreen() {
   const swipeOut = (direction: 'left' | 'right') => {
     const p = playerRef.current;
     if (!p) return;
-    Animated.timing(cardX, {
+    Animated.timing(cardXRef.current, {
       toValue: direction === 'left' ? -SW * 1.5 : SW * 1.5,
       duration: 300,
       useNativeDriver: true,
@@ -304,15 +311,10 @@ export default function PartnerFinderScreen() {
         setConnectedIds(prev => [...prev, p.id]);
         persistLike(p.id, 'like', p.name);
       }
-      // cardX is reset in the layout effect below, once the next player has
-      // rendered. Resetting it here snapped the old card back for a frame.
+      // No reset: the next card mounts with its own value at 0.
       setPhotoIdx(0);
     });
   };
-
-  useLayoutEffect(() => {
-    cardX.setValue(0);
-  }, [player?.id, cardX]);
 
   // ── PanResponder ──────────────────────────────────────────────────────────
   const panResponder = useRef(
@@ -322,13 +324,13 @@ export default function PartnerFinderScreen() {
         !anySheetOpenRef.current &&
         Math.abs(gs.dx) > 8 &&
         Math.abs(gs.dx) > Math.abs(gs.dy),
-      onPanResponderMove: (_, gs) => { cardX.setValue(gs.dx); },
+      onPanResponderMove: (_, gs) => { cardXRef.current.setValue(gs.dx); },
       // Android hands a drag to another view (tab bar, screen) more readily
       // than iOS. Once the card is moving, keep it; and if the drag is taken
       // anyway, snap back instead of leaving the card stuck mid-swipe.
       onPanResponderTerminationRequest: () => false,
       onPanResponderTerminate: () => {
-        Animated.spring(cardX, { toValue: 0, useNativeDriver: true }).start();
+        Animated.spring(cardXRef.current, { toValue: 0, useNativeDriver: true }).start();
       },
       onPanResponderRelease: (_, gs) => {
         const { dx, vx } = gs;
@@ -336,7 +338,7 @@ export default function PartnerFinderScreen() {
         // to connect. Only on a committed swipe, never on a snap-back.
         if      (dx < -SWIPE_THRESH || vx < -VEL_THRESH) { haptics.light();  swipeOut('left'); }
         else if (dx >  SWIPE_THRESH || vx >  VEL_THRESH) { haptics.medium(); swipeOut('right'); }
-        else Animated.spring(cardX, { toValue: 0, useNativeDriver: true }).start();
+        else Animated.spring(cardXRef.current, { toValue: 0, useNativeDriver: true }).start();
       },
     })
   ).current;
@@ -520,6 +522,7 @@ export default function PartnerFinderScreen() {
 
       {/* ── SWIPEABLE CARD ── */}
       <Animated.View
+        key={player.id}
         style={[
           StyleSheet.absoluteFill,
           { transform: [{ translateX: cardX }, { rotate: cardRotation }] },
