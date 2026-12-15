@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabase';
 import { playStyleSummary } from '@shared/play-profile';
 import { computeMatch } from '@shared/match';
@@ -156,7 +156,19 @@ export type UseFinderCandidatesOptions = {
    * useFacilityFinderCandidates.ts.
    */
   origin?: Coordinates;
+  /**
+   * Leaves out players the viewer has already liked (partner_likes, kind
+   * 'like'). The swipe deck sets this so a Connect is not shown again on the
+   * next visit; other callers keep every match.
+   */
+  excludeLiked?: boolean;
 };
+
+// How long the list waits for a GPS fix before showing without distances.
+// Android's first fix can take several seconds; without a cap the spinner
+// would hang, and without waiting at all the list was filtered by distance
+// a moment after it appeared, swapping the card under the viewer.
+const LOCATION_WAIT_MS = 4000;
 
 export function useFinderCandidates(opts?: UseFinderCandidatesOptions) {
   const [rows, setRows] = useState<ProfileRow[]>([]);
@@ -164,9 +176,19 @@ export function useFinderCandidates(opts?: UseFinderCandidatesOptions) {
   const [mine, setMine] = useState<Mine>({ dupr: null, availability: null, schedule: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Bumped by reload(); re-runs the fetch below.
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
+  const excludeLiked = opts?.excludeLiked ?? false;
 
   const location = useCurrentLocation();
   const { settings } = useLocationSettings();
+
+  const [locationWaitOver, setLocationWaitOver] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLocationWaitOver(true), LOCATION_WAIT_MS);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -179,7 +201,7 @@ export function useFinderCandidates(opts?: UseFinderCandidatesOptions) {
         data: { user },
       } = await supabase.auth.getUser();
 
-      const [{ data, error: err }, { data: myPrefs }, { data: myProfile }] = await Promise.all([
+      const [{ data, error: err }, { data: myPrefs }, { data: myProfile }, { data: myLikes }] = await Promise.all([
         supabase
           .from('profiles')
           .select(
@@ -203,6 +225,10 @@ export function useFinderCandidates(opts?: UseFinderCandidatesOptions) {
         user?.id
           ? supabase.from('profiles').select('dupr, self_rating, availability, availability_schedule').eq('id', user.id).maybeSingle()
           : Promise.resolve({ data: null }),
+        // The viewer's own likes, readable under partner_likes' owner policy.
+        excludeLiked && user?.id
+          ? supabase.from('partner_likes').select('to_user_id').eq('from_user_id', user.id).eq('kind', 'like')
+          : Promise.resolve({ data: null }),
       ]);
 
       const mineNext: Mine = {
@@ -219,6 +245,11 @@ export function useFinderCandidates(opts?: UseFinderCandidatesOptions) {
       }
 
       let candidateRows = (data ?? []) as ProfileRow[];
+
+      if (myLikes && myLikes.length > 0) {
+        const liked = new Set((myLikes as { to_user_id: string }[]).map((l) => l.to_user_id));
+        candidateRows = candidateRows.filter((r) => !liked.has(r.id));
+      }
 
       // Only candidates who are still actively looking (defaults to true when
       // a candidate has never set preferences, per the partner_preferences
@@ -265,13 +296,19 @@ export function useFinderCandidates(opts?: UseFinderCandidatesOptions) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey, excludeLiked]);
 
   // Viewer coordinates — an explicit origin (e.g. a facility's location)
   // wins; otherwise only trusted when we have a real GPS fix (not the
   // fallback location), so we never hide people based on a guessed position.
+  // A recent last-known fix counts (location.ts caps it at 5 min / 1.5 km):
+  // waiting for the fresh fix too was what kept Android's list shifting.
   const myCoords: Coordinates | null =
-    opts?.origin ?? (!location.isFallback && !location.loading ? { lat: location.lat, lng: location.lng } : null);
+    opts?.origin ?? (!location.isFallback ? { lat: location.lat, lng: location.lng } : null);
+  // The list is ready once the rows are in AND the viewer's position is
+  // settled: an origin was given, a fix arrived, the lookup finished (denied
+  // or failed), or LOCATION_WAIT_MS passed.
+  const locationSettled = !!opts?.origin || !location.isFallback || !location.loading || locationWaitOver;
   const radiusMiles = parseRadiusMiles(settings.partnerRadius);
 
   const candidates = useMemo(() => {
@@ -291,5 +328,5 @@ export function useFinderCandidates(opts?: UseFinderCandidatesOptions) {
       .map(({ row, distance }) => mapProfile(row, mine, distance, lookingForByUser.get(row.id)));
   }, [rows, mine, myCoords?.lat, myCoords?.lng, radiusMiles, lookingForByUser]);
 
-  return { candidates, loading, error };
+  return { candidates, loading: loading || !locationSettled, error, reload };
 }
