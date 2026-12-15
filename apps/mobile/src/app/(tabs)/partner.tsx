@@ -88,6 +88,7 @@ const gcStyles = (th: ThemeRoles) => StyleSheet.create({
 
 function DiscoverCard({ g, onJoined }: { g: Group; onJoined: () => void }) {
   const dc = useThemedStyles(dcStyles);
+  const { roles: th } = useTheme();
   const [joining, setJoining] = useState(false);
   const [joined, setJoined] = useState(false);
   const { user } = useSession();

@@ -323,6 +323,13 @@ export default function PartnerFinderScreen() {
         Math.abs(gs.dx) > 8 &&
         Math.abs(gs.dx) > Math.abs(gs.dy),
       onPanResponderMove: (_, gs) => { cardX.setValue(gs.dx); },
+      // Android hands a drag to another view (tab bar, screen) more readily
+      // than iOS. Once the card is moving, keep it; and if the drag is taken
+      // anyway, snap back instead of leaving the card stuck mid-swipe.
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderTerminate: () => {
+        Animated.spring(cardX, { toValue: 0, useNativeDriver: true }).start();
+      },
       onPanResponderRelease: (_, gs) => {
         const { dx, vx } = gs;
         // Same haptics as the sheet buttons (2026-10-02): light to pass, medium
@@ -517,6 +524,9 @@ export default function PartnerFinderScreen() {
           StyleSheet.absoluteFill,
           { transform: [{ translateX: cardX }, { rotate: cardRotation }] },
         ]}
+        // Cache the card as a texture so Android does not redraw the rotated
+        // photo and its overlays every frame of a drag.
+        renderToHardwareTextureAndroid
         {...panResponder.panHandlers}
       >
         {/* Photo. Today a profile has at most one (its avatar); Plus may allow up
@@ -533,6 +543,9 @@ export default function PartnerFinderScreen() {
               source={{ uri: player.photos[photoIdx] }}
               style={StyleSheet.absoluteFill}
               resizeMode="cover"
+              // Android fades every new image in over 300ms; on a swipe deck
+              // that reads as a flash of the initials on each card.
+              fadeDuration={0}
             />
           </>
         ) : (
