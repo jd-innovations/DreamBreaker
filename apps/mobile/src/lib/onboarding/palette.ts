@@ -24,6 +24,8 @@ export type OnboardingPalette = {
   marker: string;
   /** Pale-gold ring around the marker (was #F4E6BC). */
   markerRing: string;
+  /** Flash behind the all-set celebration: navy over cream, near-black over charcoal. */
+  celebrationShade: string;
   /** Page gradient, top to bottom (Profile setup screen; was gradients.appLight). */
   pageGradient: readonly [string, string, string];
   /** Near-opaque frosted card (selected chips). */
@@ -100,8 +102,6 @@ export type OnboardingPalette = {
   mediaTextShadow: string;
   /** Google logo colour (brand). Same in both themes. */
   googleBlue: string;
-  /** Dark flash behind the all-set celebration. Same in both themes. */
-  celebrationShade: string;
   /** Celebration ball. Same in both themes. */
   neonPickle: string;
   /** Celebration ball rim. Same in both themes. */
@@ -123,7 +123,6 @@ const fixed = {
   mediaShade: 'rgba(0,0,0,0.22)',
   mediaTextShadow: 'rgba(0,0,0,0.28)',
   googleBlue: '#4285F4',
-  celebrationShade: '#031225',
   neonPickle: '#B9FF00',
   neonPickleRim: '#6CCB00',
   neonPickleDot: 'rgba(1, 28, 46, 0.28)',
@@ -138,6 +137,7 @@ const light: OnboardingPalette = {
   track: '#E8E3D9',
   marker: 'rgba(0,0,0,0.9)',
   markerRing: '#F4E6BC',
+  celebrationShade: '#031225',
   pageGradient: ['#FFFFFF', '#FFFDF9', '#F9F6EE'],
   glassSolid: 'rgba(255,255,255,0.98)',
   glassBright: 'rgba(255,255,255,0.94)',
@@ -180,6 +180,7 @@ const dark: OnboardingPalette = {
   track: '#2C2820',
   marker: 'rgba(0,0,0,0.9)',
   markerRing: '#8C7840',
+  celebrationShade: '#050403',
   pageGradient: ['#14120E', '#16130F', '#1A1712'],
   glassSolid: 'rgba(20,18,14,0.96)',
   glassBright: 'rgba(20,18,14,0.92)',
