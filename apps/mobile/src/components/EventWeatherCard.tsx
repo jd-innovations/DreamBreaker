@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, useThemedStyles, type ThemeRoles } from '@/theme';
+import { spacing, useThemedStyles, type ThemeRoles, useTheme } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import type { EventWeatherResult } from '@/lib/supabase/weather';
@@ -44,6 +44,7 @@ function forecastHourLabel(w: AvailableEventWeather): string | null {
 }
 
 function WeatherWidget({ w, style }: { w: EventWeatherResult | 'loading' | null; style?: StyleProp<ViewStyle> }) {
+  const { roles: th } = useTheme();
   const ww = useThemedStyles(wwStyles);
   if (w == null) return null;
 
@@ -75,7 +76,7 @@ function WeatherWidget({ w, style }: { w: EventWeatherResult | 'loading' | null;
   if (!w.available) {
     return (
       <View style={[ww.card, ww.centered, style]}>
-        <Ionicons name="cloud-offline-outline" size={20} color={colors.textSub} />
+        <Ionicons name="cloud-offline-outline" size={20} color={th.textSecondary} />
         <Text style={ww.unavailableText}>
           {w.reason === 'out_of_range' ? 'Forecast not available yet for this date' : 'Weather unavailable'}
         </Text>
@@ -86,7 +87,7 @@ function WeatherWidget({ w, style }: { w: EventWeatherResult | 'loading' | null;
   return (
     <View style={[ww.card, style]}>
       <View style={ww.left}>
-        <Ionicons name={w.icon as never} size={40} color={colors.gold} />
+        <Ionicons name={w.icon as never} size={40} color={th.accent} />
         <View>
           <Text style={ww.hiTemp}>{w.high != null ? `${w.high}°` : '—'}</Text>
           <Text style={ww.loTemp}>{w.low != null ? `${w.low}°` : '—'}</Text>
@@ -98,12 +99,12 @@ function WeatherWidget({ w, style }: { w: EventWeatherResult | 'loading' | null;
         <View style={ww.statRow}>
           {w.precipChance != null && (
             <View style={ww.precipPill}>
-              <Ionicons name="water" size={13} color="#2563EB" />
+              <Ionicons name="water" size={13} color={th.info} />
               <Text style={ww.precipPillText}>{w.precipChance}%</Text>
             </View>
           )}
           <View style={ww.windPill}>
-            <Ionicons name="compass-outline" size={13} color={colors.textSub} />
+            <Ionicons name="compass-outline" size={13} color={th.textSecondary} />
             <Text style={ww.windPillText}>{w.wind != null ? `${w.wind} mph` : '—'}</Text>
           </View>
         </View>
@@ -127,9 +128,9 @@ const wwStyles = (t: ThemeRoles) => StyleSheet.create({
   statRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   precipPill: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    backgroundColor: '#DBEAFE', borderRadius: shape.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs,
+    backgroundColor: t.infoBg, borderRadius: shape.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs,
   },
-  precipPillText: { color: '#2563EB', fontSize: text.chipValue.size, fontWeight: '800' },
+  precipPillText: { color: t.info, fontSize: text.chipValue.size, fontWeight: '800' },
   windPill: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
     backgroundColor: t.background, borderRadius: shape.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs,
@@ -143,6 +144,7 @@ export function EventWeatherCard({ w, locationLabel, style }: {
   /** Outer spacing is the host screen's call, not this component's. */
   style?: StyleProp<ViewStyle>;
 }) {
+  const { roles: th } = useTheme();
   const dw = useThemedStyles(dwStyles);
   if (w == null || w === 'loading' || !w.available) {
     return <WeatherWidget w={w} style={style} />;
@@ -156,7 +158,7 @@ export function EventWeatherCard({ w, locationLabel, style }: {
     <View style={[dw.card, style]}>
       <View style={dw.mainRow}>
         <View style={dw.iconPanel}>
-          <Ionicons name={w.icon as never} size={44} color={colors.gold} />
+          <Ionicons name={w.icon as never} size={44} color={th.accent} />
         </View>
 
         <View style={dw.primary}>
@@ -172,14 +174,14 @@ export function EventWeatherCard({ w, locationLabel, style }: {
         <View style={dw.details}>
           {locationLabel ? (
             <View style={dw.locationRow}>
-              <Ionicons name="location" size={14} color={colors.success} />
+              <Ionicons name="location" size={14} color={th.success} />
               <Text style={dw.locationText}>{locationLabel}</Text>
             </View>
           ) : null}
           <Text style={dw.highLow} numberOfLines={1}>H:{formatTemp(w.high)} L:{formatTemp(w.low)}</Text>
           {w.precipChance != null && (
             <View style={dw.metricRow}>
-              <Ionicons name="water" size={14} color={colors.textSub} />
+              <Ionicons name="water" size={14} color={th.textSecondary} />
               <Text style={dw.metricText}>{w.precipChance}%</Text>
             </View>
           )}
@@ -189,13 +191,13 @@ export function EventWeatherCard({ w, locationLabel, style }: {
       <View style={dw.metricGrid}>
         {w.humidity != null && (
           <View style={dw.metricPill}>
-            <Ionicons name="water-outline" size={11} color={colors.gold} />
+            <Ionicons name="water-outline" size={11} color={th.accent} />
             <Text style={dw.metricPillText}>{w.humidity}% humidity</Text>
           </View>
         )}
         {w.wind != null && (
           <View style={dw.metricPill}>
-            <Ionicons name="compass-outline" size={11} color={colors.gold} />
+            <Ionicons name="compass-outline" size={11} color={th.accent} />
             <Text style={dw.metricPillText}>{w.windDirection ? `${w.windDirection} ` : ''}{w.wind} mph wind</Text>
           </View>
         )}

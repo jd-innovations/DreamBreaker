@@ -5,14 +5,14 @@ import Animated, {
   withSequence, withRepeat, Easing, runOnJS,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 import { PickleballIcon } from './PickleballIcon';
 import { haptics } from '@/lib/haptics';
 
 const { width: SW, height: SH } = Dimensions.get('window');
-const BALL_COLORS = [colors.gold, colors.navy, '#FFFFFF'];
+const BALL_COLORS = ['#C9A84C', '#0A1228', '#FFFFFF'];
 
 type JoinCelebrationProps = {
   visible: boolean;
@@ -72,6 +72,8 @@ function FallingBall({ index, total }: { index: number; total: number }) {
 export function JoinCelebration({
   visible, onDone, title = "You're In!", subtitle = 'Get your paddle ready 🏓',
 }: JoinCelebrationProps) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const badgeScale = useSharedValue(0);
   const badgeRotate = useSharedValue(-8);
 
@@ -109,7 +111,7 @@ export function JoinCelebration({
 
         <View style={s.center}>
           <Animated.View style={[s.badge, badgeStyle]}>
-            <PickleballIcon size={55} color={colors.navy} />
+            <PickleballIcon size={55} color={th.textPrimary} />
             <View style={s.checkBubble}>
               <Ionicons name="checkmark" size={16} color="#FFFFFF" />
             </View>
@@ -122,7 +124,7 @@ export function JoinCelebration({
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   overlay: {
     flex: 1, backgroundColor: 'rgba(10,18,40,0.15)',
     alignItems: 'center', justifyContent: 'center',
@@ -130,15 +132,15 @@ const s = StyleSheet.create({
   center: { alignItems: 'center', gap: 6 },
   badge: {
     width: 84, height: 84, borderRadius: 42,
-    backgroundColor: colors.goldLight, borderWidth: 2, borderColor: colors.gold,
+    backgroundColor: th.accentSurface, borderWidth: 2, borderColor: th.accent,
     alignItems: 'center', justifyContent: 'center', marginBottom: 14,
   },
   checkBubble: {
     position: 'absolute', bottom: -2, right: -2,
     width: 26, height: 26, borderRadius: 13,
-    backgroundColor: colors.success, borderWidth: 2, borderColor: '#FFFFFF',
+    backgroundColor: th.success, borderWidth: 2, borderColor: th.surface,
     alignItems: 'center', justifyContent: 'center',
   },
-  title: { color: colors.navy, fontSize: text.cardTitle.size, fontWeight: '800' },
-  subtitle: { color: colors.textSub, fontSize: text.rowTitle.size, fontWeight: '700' },
+  title: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800' },
+  subtitle: { color: th.textSecondary, fontSize: text.rowTitle.size, fontWeight: '700' },
 });

@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, useTheme } from '@/theme';
+import { useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 
 // The one floating round button: frosted glass, no outline, icon only.
 // Used by the Help launcher (support/FloatingSupportButton) and Events ->
@@ -23,6 +23,7 @@ type Props = {
 };
 
 export function FloatingCircleButton({ icon, onPress, accessibilityLabel, accessibilityHint, minimized }: Props) {
+  const styles = useThemedStyles(stylesStyles);
   const { roles, scheme } = useTheme();
   const [reduceMotion, setReduceMotion] = useState(false);
 
@@ -79,9 +80,9 @@ export function FloatingCircleButton({ icon, onPress, accessibilityLabel, access
   );
 }
 
-const styles = StyleSheet.create({
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
   shadowLayer: {
-    shadowColor: colors.navy,
+    shadowColor: th.textPrimary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2,
     shadowRadius: 12,

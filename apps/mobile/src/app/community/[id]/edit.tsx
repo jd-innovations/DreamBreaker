@@ -8,7 +8,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { FieldLabel } from '@/components/FieldLabel';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -19,11 +19,6 @@ import {
 import { fetchFacilityById } from '@/lib/supabase/facilities';
 import { FacilityPicker, type FacilityPickerValue } from '@/components/FacilityPicker';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldLight: colors.goldLight,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-};
 
 const DURATION_OPTIONS = ['1 Hour', '2 Hours', '3 Hours', '4 Hours'];
 
@@ -50,6 +45,7 @@ function fmtTime(d: Date) {
 }
 
 function CardSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const cs = useThemedStyles(csStyles);
   return (
     <View style={cs.wrap}>
       <Text style={cs.title}>{title}</Text>
@@ -57,14 +53,17 @@ function CardSection({ title, children }: { title: string; children: React.React
     </View>
   );
 }
-const cs = StyleSheet.create({
+const csStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { marginBottom: spacing.xxl },
-  title: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: spacing.sm, marginLeft: 2 },
-  card: { backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border, overflow: 'hidden' },
+  title: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: spacing.sm, marginLeft: 2 },
+  card: { backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border, overflow: 'hidden' },
 });
 
 
 export default function EditEventScreen() {
+  const s = useThemedStyles(sStyles);
+  const gd = useThemedStyles(gdStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -173,20 +172,20 @@ export default function EditEventScreen() {
   if (loading) {
     return (
       <View style={[s.root, { alignItems: 'center', justifyContent: 'center' }]}>
-        <ActivityIndicator color={L.gold} />
+        <ActivityIndicator color={th.accent} />
       </View>
     );
   }
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.md }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.6}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={s.headerCenter}>
           <Text style={s.headerTitle}>Edit Event</Text>
@@ -202,21 +201,21 @@ export default function EditEventScreen() {
         <CardSection title="EVENT DETAILS">
           <View style={gd.field}>
             <FieldLabel>Event Name</FieldLabel>
-            <TextInput style={gd.input} value={name} onChangeText={setName} maxLength={60} placeholderTextColor={L.textSub} />
+            <TextInput style={gd.input} value={name} onChangeText={setName} maxLength={60} placeholderTextColor={th.textSecondary} />
           </View>
 
           <View style={[gd.field, gd.fieldBorder, gd.dtRow]}>
             <View style={gd.dtCell}>
               <FieldLabel>Date</FieldLabel>
               <TouchableOpacity style={gd.dtBtn} onPress={() => setActivePicker(activePicker === 'date' ? null : 'date')} activeOpacity={0.8}>
-                <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+                <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
                 <Text style={gd.dtBtnText} numberOfLines={1}>{fmtDate(date)}</Text>
               </TouchableOpacity>
             </View>
             <View style={gd.dtCell}>
               <FieldLabel>Start Time</FieldLabel>
               <TouchableOpacity style={gd.dtBtn} onPress={() => setActivePicker(activePicker === 'time' ? null : 'time')} activeOpacity={0.8}>
-                <Ionicons name="time-outline" size={13} color={L.textSub} />
+                <Ionicons name="time-outline" size={13} color={th.textSecondary} />
                 <Text style={gd.dtBtnText} numberOfLines={1}>{fmtTime(startTime)}</Text>
               </TouchableOpacity>
             </View>
@@ -224,7 +223,7 @@ export default function EditEventScreen() {
               <View style={gd.dtCell}>
                 <FieldLabel>Duration</FieldLabel>
                 <TouchableOpacity style={gd.dtBtn} onPress={pickDuration} activeOpacity={0.8}>
-                  <Ionicons name="alarm-outline" size={13} color={L.textSub} />
+                  <Ionicons name="alarm-outline" size={13} color={th.textSecondary} />
                   <Text style={gd.dtBtnText} numberOfLines={1}>{duration}</Text>
                 </TouchableOpacity>
               </View>
@@ -236,7 +235,7 @@ export default function EditEventScreen() {
               value={date}
               mode="date"
               display="spinner"
-              textColor={L.navy}
+              textColor={th.textPrimary}
               onChange={(_, selected) => { if (selected) setDate(selected); }}
             />
           )}
@@ -245,7 +244,7 @@ export default function EditEventScreen() {
               value={startTime}
               mode="time"
               display="spinner"
-              textColor={L.navy}
+              textColor={th.textPrimary}
               onChange={(_, selected) => { if (selected) setStartTime(selected); }}
             />
           )}
@@ -257,7 +256,7 @@ export default function EditEventScreen() {
               value={maxPlayers}
               onChangeText={t => setMaxPlayers(t.replace(/[^0-9]/g, ''))}
               keyboardType="number-pad"
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
             />
           </View>
         </CardSection>
@@ -277,7 +276,7 @@ export default function EditEventScreen() {
               multiline
               textAlignVertical="top"
               placeholder="Add any details about your event..."
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
             />
             <Text style={gd.charCounter}>{notes.length}/200</Text>
           </View>
@@ -286,48 +285,48 @@ export default function EditEventScreen() {
 
       <View style={[s.cta, { paddingBottom: insets.bottom + 16 }]}>
         <TouchableOpacity style={s.ctaBtn} onPress={handleSave} activeOpacity={0.85} disabled={saving}>
-          {saving ? <ActivityIndicator color={colors.white} /> : <Text style={s.ctaBtnText}>Save Changes</Text>}
+          {saving ? <ActivityIndicator color={th.onGold} /> : <Text style={s.ctaBtnText}>Save Changes</Text>}
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.screenH, paddingVertical: spacing.md,
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
   },
   backBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  headerTitle: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   scroll: { padding: spacing.screenH, paddingTop: spacing.xl },
   cta: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: L.bg, borderTopWidth: 1, borderTopColor: L.border,
+    backgroundColor: th.surface, borderTopWidth: 1, borderTopColor: th.border,
     paddingHorizontal: spacing.screenH, paddingTop: spacing.md,
-    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -3 },
+    shadowColor: th.shadow, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -3 },
     elevation: 8,
   },
-  ctaBtn: { backgroundColor: L.gold, borderRadius: shape.cta, paddingVertical: spacing.lg, alignItems: 'center' },
-  ctaBtnText: { color: colors.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  ctaBtn: { backgroundColor: th.accent, borderRadius: shape.cta, paddingVertical: spacing.lg, alignItems: 'center' },
+  ctaBtnText: { color: th.onGold, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
 
-const gd = StyleSheet.create({
+const gdStyles = (th: ThemeRoles) => StyleSheet.create({
   field: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  fieldBorder: { borderTopWidth: 1, borderTopColor: L.border },
-  input: { color: L.text, fontSize: text.body.size, fontWeight: '500', padding: 0 },
+  fieldBorder: { borderTopWidth: 1, borderTopColor: th.border },
+  input: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', padding: 0 },
   textArea: { minHeight: 90, lineHeight: 22 },
-  charCounter: { fontSize: 11, color: L.textSub, textAlign: 'right', marginTop: spacing.xs },
+  charCounter: { fontSize: 11, color: th.textSecondary, textAlign: 'right', marginTop: spacing.xs },
   dtRow: { flexDirection: 'row', gap: spacing.sm },
   dtCell: { flex: 1 },
   dtBtn: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: spacing.sm, height: 40,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  dtBtnText: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: L.navy },
+  dtBtnText: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: th.textPrimary },
 });

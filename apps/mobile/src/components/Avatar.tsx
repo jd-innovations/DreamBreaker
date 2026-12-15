@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, type ThemeRoles } from '@/theme';
 
 export type AvatarProps = {
   uri: string | null | undefined;
@@ -15,6 +15,7 @@ export type AvatarProps = {
  * wrapping View — this component only owns the circle itself.
  */
 export function Avatar({ uri, initials, bg, size = 40 }: AvatarProps) {
+  const styles = useThemedStyles(stylesStyles);
   if (uri) {
     return (
       <Image
@@ -30,7 +31,7 @@ export function Avatar({ uri, initials, bg, size = 40 }: AvatarProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
   fallback: { alignItems: 'center', justifyContent: 'center' },
-  initials: { color: colors.white, fontWeight: '800' },
+  initials: { color: fixedColors.onStatus, fontWeight: '800' },
 });

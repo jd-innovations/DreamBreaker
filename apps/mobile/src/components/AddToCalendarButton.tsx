@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, ViewStyle, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { haptics } from '@/lib/haptics';
 import { addToCalendar } from '@/lib/calendarEvents';
 import type { CalendarEventInput, AddToCalendarResult } from '@/lib/calendarEvents';
@@ -30,6 +30,8 @@ export type AddToCalendarButtonProps = {
 export function AddToCalendarButton({
   event, variant = 'button', style, iconColor, onResult,
 }: AddToCalendarButtonProps) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const [state, setState] = useState<LocalState>('idle');
 
   // expo-calendar has no web implementation -- hide the CTA outright rather
@@ -80,7 +82,7 @@ export function AddToCalendarButton({
         disabled={state === 'working'}
         accessibilityLabel={label}
       >
-        <Ionicons name={icon} size={20} color={iconColor ?? colors.navy} />
+        <Ionicons name={icon} size={20} color={iconColor ?? th.textPrimary} />
       </PressableCTA>
     );
   }
@@ -96,7 +98,7 @@ export function AddToCalendarButton({
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   iconBtn: {
     width: 36, height: 36, borderRadius: 18,
     alignItems: 'center', justifyContent: 'center',

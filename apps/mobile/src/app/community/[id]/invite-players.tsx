@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { goBack } from '@/lib/navigation';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -17,11 +17,6 @@ import {
   type InvitablePlayer,
 } from '@/lib/supabase/playEventInvites';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  goldBg: colors.goldBg, text: colors.text, textSub: colors.textSub, border: colors.border,
-  success: colors.success, successBg: colors.successBg,
-};
 
 type Tab = 'friends' | 'search';
 
@@ -38,6 +33,8 @@ function PlayerRow({
   invited: boolean;
   onInvite: () => void;
 }) {
+  const r = useThemedStyles(rStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={r.row}>
       {player.avatar_url ? (
@@ -57,7 +54,7 @@ function PlayerRow({
         disabled={invited}
         onPress={onInvite}
       >
-        {invited && <Ionicons name="checkmark" size={13} color={L.success} />}
+        {invited && <Ionicons name="checkmark" size={13} color={th.success} />}
         <Text style={[r.inviteBtnText, invited && r.invitedBtnText]}>
           {invited ? 'Invited' : 'Invite'}
         </Text>
@@ -66,31 +63,33 @@ function PlayerRow({
   );
 }
 
-const r = StyleSheet.create({
+const rStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg, borderRadius: shape.panel, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.panel, borderWidth: 1, borderColor: th.border,
     padding: 12, marginBottom: 8,
   },
   avatar: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center',
   },
   avatarImg: { width: 40, height: 40, borderRadius: 20 },
-  avatarText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
-  name: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  rating: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  avatarText: { color: th.onPrimary, fontSize: 13, fontWeight: '800' },
+  name: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  rating: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
   inviteBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 8,
-    backgroundColor: L.navy,
+    backgroundColor: th.primary,
   },
-  invitedBtn: { backgroundColor: L.successBg },
-  inviteBtnText: { color: '#FFFFFF', fontSize: text.chipValue.size, fontWeight: '800' },
-  invitedBtnText: { color: L.success },
+  invitedBtn: { backgroundColor: th.successBg },
+  inviteBtnText: { color: th.onPrimary, fontSize: text.chipValue.size, fontWeight: '800' },
+  invitedBtnText: { color: th.success },
 });
 
 export default function InvitePlayersScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useSession();
@@ -148,13 +147,13 @@ export default function InvitePlayersScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Invite Players</Text>
         <View style={{ width: 40 }} />
@@ -177,11 +176,11 @@ export default function InvitePlayersScreen() {
 
       {tab === 'search' && (
         <View style={s.searchBar}>
-          <Ionicons name="search-outline" size={16} color={L.textSub} />
+          <Ionicons name="search-outline" size={16} color={th.textSecondary} />
           <TextInput
             style={s.searchInput}
             placeholder="Search players by name"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             value={query}
             onChangeText={setQuery}
             autoCapitalize="none"
@@ -194,7 +193,7 @@ export default function InvitePlayersScreen() {
         contentContainerStyle={[s.list, { paddingBottom: insets.bottom + 24 }]}
       >
         {loading ? (
-          <ActivityIndicator size="small" color={colors.gold} style={{ marginTop: 24 }} />
+          <ActivityIndicator size="small" color={th.accent} style={{ marginTop: 24 }} />
         ) : list.length === 0 ? (
           <Text style={s.emptyText}>
             {tab === 'friends'
@@ -218,37 +217,37 @@ export default function InvitePlayersScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   tabs: {
     flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
   tab: {
     paddingHorizontal: 16, paddingVertical: 8, borderRadius: shape.pill,
-    backgroundColor: L.page,
+    backgroundColor: th.background,
   },
-  tabActive: { backgroundColor: L.goldBg },
-  tabText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  tabTextActive: { color: L.gold },
+  tabActive: { backgroundColor: th.accentBg },
+  tabText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  tabTextActive: { color: th.accent },
 
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     marginHorizontal: 16, marginTop: 10, marginBottom: 4,
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border, borderRadius: shape.panel,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
     paddingHorizontal: 12, paddingVertical: 10,
   },
-  searchInput: { flex: 1, color: L.text, fontSize: text.body.size, fontWeight: '500' },
+  searchInput: { flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
 
   list: { paddingHorizontal: 16, paddingTop: 16 },
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 32, lineHeight: 20 },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 32, lineHeight: 20 },
 });

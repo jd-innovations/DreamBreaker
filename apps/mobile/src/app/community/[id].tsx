@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, spacing, useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
+import { colors, fixedColors, spacing, useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 import { ErrorState } from '@/components/states/ScreenState';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -93,7 +93,7 @@ const EMPTY_EVENT: EventShape = {
   players: 0, maxPlayers: 0, spots: 0, pctFilled: 0,
   heroPhoto: eventCoverSource(null),
   format: '', skillLevel: '', courtType: '', fee: '',
-  organizer: { name: '', initials: '', bg: colors.navy, rating: '', events: 0, userId: null },
+  organizer: { name: '', initials: '', bg: '#0A1228', rating: '', events: 0, userId: null },
   about: '',
   participants: [],
   weather: { temp: 0, high: 0, low: 0, condition: '', icon: 'help-outline', wind: 0, humidity: 0 },
@@ -181,7 +181,7 @@ function mapPlayEvent(data: PlayEventWithOrganizer, participantCount: number): E
     organizer: {
       name: orgName,
       initials,
-      bg: colors.navy,
+      bg: '#0A1228',
       rating: '',
       events: 0,
       userId: data.organizer_id,
@@ -198,7 +198,7 @@ function mapPlayEvent(data: PlayEventWithOrganizer, participantCount: number): E
 // ─── Mock: accepted players ───────────────────────────────────────────────────
 
 const INITIAL_ACCEPTED = [
-  { id: 'a1', name: 'John D.',   initials: 'JD', bg: colors.navy, rating: '4.1 DUPR', level: 'Competitive',  userId: null as string | null },
+  { id: 'a1', name: 'John D.',   initials: 'JD', bg: '#0A1228', rating: '4.1 DUPR', level: 'Competitive',  userId: null as string | null },
   { id: 'a2', name: 'Sarah M.',  initials: 'SM', bg: '#4A8C6F', rating: '3.8 DUPR', level: 'Competitive',  userId: null as string | null },
   { id: 'a3', name: 'Jake R.',   initials: 'JR', bg: '#3A6B9A', rating: '4.0 DUPR', level: 'Competitive',  userId: null as string | null },
   { id: 'a4', name: 'Maria K.',  initials: 'MK', bg: '#7A4F3A', rating: '3.6 DUPR', level: 'Recreational', userId: null as string | null },
@@ -216,7 +216,7 @@ const INITIAL_PENDING = [
 
 const INITIAL_MESSAGES = [
   { id: 'm1', sender: 'Anna Rodriguez', initials: 'AR', bg: '#4A8C6F', time: '2:15 PM', message: 'Looking forward to another great round robin tonight! 🎾', isMe: false },
-  { id: 'm2', sender: 'John D.',        initials: 'JD', bg: colors.navy, time: '2:18 PM', message: 'Same! Will courts 3 and 4 be open again?', isMe: false },
+  { id: 'm2', sender: 'John D.',        initials: 'JD', bg: '#0A1228', time: '2:18 PM', message: 'Same! Will courts 3 and 4 be open again?', isMe: false },
   { id: 'm3', sender: 'Anna Rodriguez', initials: 'AR', bg: '#4A8C6F', time: '2:20 PM', message: 'Yes, all 4 courts reserved for us from 6 to 8:30 PM.', isMe: false },
   { id: 'm4', sender: 'Sarah M.',       initials: 'SM', bg: '#4A8C6F', time: '3:05 PM', message: "Can't wait! See everyone tonight 👋", isMe: false },
 ];
@@ -224,7 +224,7 @@ const INITIAL_MESSAGES = [
 // ─── Participant roster helpers ───────────────────────────────────────────────
 
 const PARTICIPANT_COLORS = [
-  colors.navy, '#4A8C6F', '#3A6B9A', '#7A4F3A',
+  '#0A1228', '#4A8C6F', '#3A6B9A', '#7A4F3A',
   '#2D5A3D', '#5A3A7A', '#6B4A2D', '#2D4A6B',
 ];
 
@@ -765,13 +765,13 @@ export default function CommunityEventScreen() {
 
   // Resolve a sender_id to display name/initials/colour from known participants.
   const senderMeta = useCallback((senderId: string) => {
-    if (user && senderId === user.id) return { name: 'You', initials: 'ME', bg: colors.gold };
+    if (user && senderId === user.id) return { name: 'You', initials: 'ME', bg: '#C9A84C' };
     if (liveEvent && senderId === liveEvent.organizer.userId) {
-      return { name: liveEvent.organizer.name, initials: liveEvent.organizer.initials, bg: colors.navy };
+      return { name: liveEvent.organizer.name, initials: liveEvent.organizer.initials, bg: '#0A1228' };
     }
     const p = liveParticipants.find(lp => lp.userId === senderId);
     if (p) return { name: p.name, initials: p.initials, bg: p.bg };
-    return { name: 'Player', initials: '··', bg: colors.textSub };
+    return { name: 'Player', initials: '··', bg: '#8A9DC0' };
   }, [user, liveEvent, liveParticipants]);
 
   // Unified render shape: real DB messages for UUID events, mock list otherwise.
@@ -1004,7 +1004,7 @@ export default function CommunityEventScreen() {
       setSpotsLeft(s => s - 1);
       setAccepted(prev => [
         ...prev,
-        { id: 'me', name: 'You', initials: 'ME', bg: colors.gold, rating: '3.5 DUPR', level: 'Recreational', userId: null },
+        { id: 'me', name: 'You', initials: 'ME', bg: t.accent, rating: '3.5 DUPR', level: 'Recreational', userId: null },
       ]);
     } else if (userStatus === 'invited') {
       setUserStatus('joined');
@@ -1013,11 +1013,11 @@ export default function CommunityEventScreen() {
       setSpotsLeft(s => s - 1);
       setAccepted(prev => [
         ...prev,
-        { id: 'me', name: 'You', initials: 'ME', bg: colors.gold, rating: '3.5 DUPR', level: 'Recreational', userId: null },
+        { id: 'me', name: 'You', initials: 'ME', bg: t.accent, rating: '3.5 DUPR', level: 'Recreational', userId: null },
       ]);
       setPending(prev => prev.filter(p => p.id !== 'me-pending'));
       setMessages(prev => [...prev, {
-        id: `sys-${Date.now()}`, sender: 'You', initials: 'ME', bg: colors.gold,
+        id: `sys-${Date.now()}`, sender: 'You', initials: 'ME', bg: t.accent,
         time: 'Just now', message: 'Just accepted the invite! Looking forward to playing 🎾', isMe: true,
       }]);
     } else if (userStatus === 'joined') {
@@ -1052,7 +1052,7 @@ export default function CommunityEventScreen() {
 
     // Mock path (non-UUID demo events) — unchanged behaviour.
     setMessages(prev => [...prev, {
-      id: `m${Date.now()}`, sender: 'You', initials: 'ME', bg: colors.gold,
+      id: `m${Date.now()}`, sender: 'You', initials: 'ME', bg: t.accent,
       time: 'Just now', message: body, isMe: true,
     }]);
     setChatMsg('');
@@ -1273,7 +1273,7 @@ export default function CommunityEventScreen() {
               <Text style={s.locationVenue}>{facilityDetail?.name ?? event.venue}</Text>
               {facilityDetail?.verified && (
                 <View style={s.locationVerifiedBadge}>
-                  <Ionicons name="shield-checkmark" size={11} color="#2563EB" />
+                  <Ionicons name="shield-checkmark" size={11} color={t.info} />
                   <Text style={s.locationVerifiedText}>VERIFIED</Text>
                 </View>
               )}
@@ -1332,7 +1332,7 @@ export default function CommunityEventScreen() {
           id: inv.id,
           name: inv.name,
           initials: inv.name.split(/\s+/).map(w => w[0] ?? '').join('').slice(0, 2).toUpperCase(),
-          bg: colors.navy,
+          bg: t.textPrimary,
           avatarUrl: inv.avatarUrl,
           invitedDate: new Date(inv.invitedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
         }))
@@ -1623,8 +1623,8 @@ export default function CommunityEventScreen() {
             disabled={!chatMsg.trim() || sending}
           >
             {sending
-              ? <ActivityIndicator size="small" color={colors.white} />
-              : <Ionicons name="send" size={16} color={colors.white} />}
+              ? <ActivityIndicator size="small" color={t.onPrimary} />
+              : <Ionicons name="send" size={16} color={t.onPrimary} />}
           </TouchableOpacity>
         </>
       );
@@ -2022,7 +2022,7 @@ const tbStyles = (t: ThemeRoles) => StyleSheet.create({
     left: TRACK_PAD,
     backgroundColor: t.surface,
     borderRadius: shape.panel,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 3,
@@ -2065,7 +2065,7 @@ const plStyles = (t: ThemeRoles) => StyleSheet.create({
   },
   segActive: {
     backgroundColor: t.surface,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 3,
@@ -2154,7 +2154,7 @@ const plStyles = (t: ThemeRoles) => StyleSheet.create({
     flexShrink: 0,
   },
   avatarText: {
-    color: colors.white,
+    color: fixedColors.onStatus,
     fontSize: 14,
     fontWeight: '800',
   },
@@ -2308,7 +2308,7 @@ const chStyles = (t: ThemeRoles) => StyleSheet.create({
     backgroundColor: 'transparent',
   },
   avatarText: {
-    color: colors.white,
+    color: fixedColors.onStatus,
     fontSize: 11,
     fontWeight: '800',
   },
@@ -2344,7 +2344,7 @@ const chStyles = (t: ThemeRoles) => StyleSheet.create({
     fontWeight: '500',
   },
   messageTextMe: {
-    color: colors.white,
+    color: t.onPrimary,
   },
   timestamp: {
     color: t.textMuted,
@@ -2499,9 +2499,9 @@ const sStyles = (t: ThemeRoles) => StyleSheet.create({
   locationVenue: { color: t.textPrimary, fontSize: text.body.size, fontWeight: '500' },
   locationVerifiedBadge: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    backgroundColor: '#DBEAFE', borderRadius: shape.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs,
+    backgroundColor: t.infoBg, borderRadius: shape.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs,
   },
-  locationVerifiedText: { fontSize: 9, fontWeight: '800', color: '#2563EB', letterSpacing: 0.4 },
+  locationVerifiedText: { fontSize: 9, fontWeight: '800', color: t.info, letterSpacing: 0.4 },
   locationAddr: { color: t.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   // Soft buttons (owner, 2026-09-30), equal width across the row.
   locationBtnRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },

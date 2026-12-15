@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, fixedColors, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { StatusChip } from '@/components';
@@ -55,23 +55,6 @@ import { reportSilentFailure } from '@/lib/observability/reportError';
 
 // Theme-backed alias — brand values resolve from @/theme.
 // blue is a secondary informational accent (no brand equivalent) — documented exception.
-const L = {
-  bg:          colors.bg,
-  page:        colors.page,
-  navy:        colors.navy,
-  gold:        colors.gold,
-  goldFill:    colors.gold,
-  goldLight:   colors.goldLight,
-  text:        colors.text,
-  textSub:     colors.textSub,
-  textMuted:   colors.textSub,
-  border:      colors.border,
-  borderLight: colors.border,
-  green:       colors.success,
-  greenBg:     colors.successBg,
-  blue:        '#2563EB',
-  blueBg:      '#DBEAFE',
-};
 
 type SubTab = 'Upcoming' | 'Held Spots' | 'Joined' | 'Past';
 
@@ -108,7 +91,8 @@ function pastRangeAfterDate(range: PastRange): string | undefined {
 // ─── Sub-tab Icons ────────────────────────────────────────────────────────────
 
 function SubTabIcon({ tab, active }: { tab: SubTab; active: boolean }) {
-  const c = active ? L.gold : L.textMuted;
+  const { roles: th } = useTheme();
+  const c = active ? th.accent : th.textSecondary;
   const badgeIcon =
     tab === 'Held Spots' ? 'add' :
     tab === 'Joined'     ? 'checkmark' :
@@ -121,20 +105,20 @@ function SubTabIcon({ tab, active }: { tab: SubTab; active: boolean }) {
         <View style={{
           position: 'absolute', bottom: 0, right: 0,
           width: 14, height: 14, borderRadius: 7,
-          backgroundColor: c, borderWidth: 2, borderColor: L.bg,
+          backgroundColor: c, borderWidth: 2, borderColor: th.surface,
           alignItems: 'center', justifyContent: 'center',
         }}>
-          <Ionicons name={badgeIcon as never} size={8} color={L.bg} />
+          <Ionicons name={badgeIcon as never} size={8} color={fixedColors.onStatus} />
         </View>
       )}
       {tab === 'Upcoming' && (
         <View style={{
           position: 'absolute', bottom: 0, right: 0,
           width: 14, height: 14, borderRadius: 7,
-          backgroundColor: c, borderWidth: 2, borderColor: L.bg,
+          backgroundColor: c, borderWidth: 2, borderColor: th.surface,
           alignItems: 'center', justifyContent: 'center',
         }}>
-          <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: L.bg }} />
+          <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: th.surface }} />
         </View>
       )}
     </View>
@@ -144,6 +128,7 @@ function SubTabIcon({ tab, active }: { tab: SubTab; active: boolean }) {
 // ─── Tournament Logo Placeholder ──────────────────────────────────────────────
 
 function TournamentLogo({ bg, color, lines }: { bg: string; color: string; lines: string[] }) {
+  const ev = useThemedStyles(evStyles);
   return (
     <View style={[ev.logo, { backgroundColor: bg }]}>
       {lines.map((l, i) => (
@@ -156,6 +141,7 @@ function TournamentLogo({ bg, color, lines }: { bg: string; color: string; lines
 // ─── Status Badge ─────────────────────────────────────────────────────────────
 
 function Badge({ label, bg, color }: { label: string; bg: string; color: string }) {
+  const ev = useThemedStyles(evStyles);
   return (
     <View style={[ev.badge, { backgroundColor: bg }]}>
       <Text style={[ev.badgeText, { color }]}>{label}</Text>
@@ -166,6 +152,7 @@ function Badge({ label, bg, color }: { label: string; bg: string; color: string 
 // ─── Section Header ───────────────────────────────────────────────────────────
 
 function SectionHeader({ title }: { title: string }) {
+  const sec = useThemedStyles(secStyles);
   return (
     <View style={sec.row}>
       <Text style={sec.title}>{title}</Text>
@@ -173,9 +160,9 @@ function SectionHeader({ title }: { title: string }) {
   );
 }
 
-const sec = StyleSheet.create({
+const secStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  title: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
+  title: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
 });
 
 // ─── Invite Card ──────────────────────────────────────────────────────────────
@@ -191,6 +178,8 @@ function InviteCard({
   onAccept: () => void;
   onDecline: () => void;
 }) {
+  const inv = useThemedStyles(invStyles);
+  const { roles: th } = useTheme();
   const inviterName = invite.inviter?.full_name ?? 'A player';
   const eventName   = invite.play_event?.name ?? 'A game';
   const location     = invite.play_event?.venue_name ?? invite.play_event?.location ?? null;
@@ -202,11 +191,11 @@ function InviteCard({
     <View style={inv.card}>
       <View style={inv.headerRow}>
         <View style={inv.headerLeft}>
-          <Ionicons name="person-add-outline" size={16} color={L.gold} />
+          <Ionicons name="person-add-outline" size={16} color={th.accent} />
           <Text style={inv.label}>INVITED TO PLAY</Text>
         </View>
         <TouchableOpacity onPress={onDecline} disabled={responding} hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }} accessibilityRole="button" accessibilityLabel="Close">
-          <Ionicons name="close" size={18} color={L.textMuted} />
+          <Ionicons name="close" size={18} color={th.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -215,26 +204,26 @@ function InviteCard({
           <Image source={{ uri: invite.inviter.avatar_url }} style={inv.avatar} />
         ) : (
           <View style={inv.avatar}>
-            <Ionicons name="person" size={26} color={L.navy} />
+            <Ionicons name="person" size={26} color={th.textPrimary} />
           </View>
         )}
         <View style={{ flex: 1 }}>
           <View style={inv.nameRow}>
             <Text style={inv.invitedBy}>{inviterName} invited you to</Text>
-            <Badge label="Community Play" bg={L.greenBg} color={L.green} />
+            <Badge label="Community Play" bg={th.successBg} color={th.success} />
           </View>
           <Text style={inv.eventName}>{eventName}</Text>
           {(dateStr || location) && (
             <View style={inv.metaRow}>
               {dateStr && (
                 <>
-                  <Ionicons name="calendar-outline" size={13} color={L.textMuted} />
+                  <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
                   <Text style={inv.meta}>{dateStr}</Text>
                 </>
               )}
               {location && (
                 <>
-                  <Ionicons name="location-outline" size={13} color={L.textMuted} />
+                  <Ionicons name="location-outline" size={13} color={th.textSecondary} />
                   <Text style={inv.meta}>{location}</Text>
                 </>
               )}
@@ -248,41 +237,41 @@ function InviteCard({
           <Text style={inv.declineText}>Decline</Text>
         </TouchableOpacity>
         <TouchableOpacity style={inv.acceptBtn} activeOpacity={0.85} onPress={onAccept} disabled={responding}>
-          {responding ? <ActivityIndicator size="small" color={L.bg} /> : <Text style={inv.acceptText}>Accept</Text>}
+          {responding ? <ActivityIndicator size="small" color={th.onGold} /> : <Text style={inv.acceptText}>Accept</Text>}
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const inv = StyleSheet.create({
+const invStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: '#E8C97A',
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1.5, borderColor: th.accentBorder,
     padding: 16, marginBottom: 20,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  label: { color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  label: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   body: { flexDirection: 'row', gap: 12, marginBottom: 16 },
   avatar: {
     width: 52, height: 52, borderRadius: 26,
-    backgroundColor: L.borderLight, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.border, alignItems: 'center', justifyContent: 'center',
     flexShrink: 0, overflow: 'hidden',
   },
   nameRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
-  invitedBy: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
-  eventName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 8 },
+  invitedBy: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
+  eventName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 8 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-  meta: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   actions: { flexDirection: 'row', gap: 10 },
   declineBtn: {
     flex: 1, paddingVertical: 12, borderRadius: shape.cta,
-    borderWidth: 1.5, borderColor: L.gold, alignItems: 'center',
+    borderWidth: 1.5, borderColor: th.accent, alignItems: 'center',
   },
-  declineText: { color: L.gold, fontSize: text.action.size, fontWeight: '800' },
-  acceptBtn: { flex: 1, paddingVertical: 12, borderRadius: shape.cta, backgroundColor: L.gold, alignItems: 'center' },
-  acceptText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  declineText: { color: th.accent, fontSize: text.action.size, fontWeight: '800' },
+  acceptBtn: { flex: 1, paddingVertical: 12, borderRadius: shape.cta, backgroundColor: th.accent, alignItems: 'center' },
+  acceptText: { color: th.onGold, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // ─── Community Play Card ──────────────────────────────────────────────────────
@@ -313,11 +302,13 @@ type CommunityCardProps = {
 const OPEN_ENDED_BADGE_LABELS = ['Open', 'Full', 'Live'];
 
 function CommunityCard(p: CommunityCardProps) {
+  const cc = useThemedStyles(ccStyles);
+  const { roles: th } = useTheme();
   const spotsLeft = Math.max(p.maxPlayers - p.playerCount, 0);
   const showPastBadge = p.isPast && OPEN_ENDED_BADGE_LABELS.includes(p.badgeLabel);
   const badgeLabel = showPastBadge ? 'Past' : p.badgeLabel;
-  const badgeBg    = showPastBadge ? L.borderLight : p.badgeBg;
-  const badgeColor = showPastBadge ? L.textMuted : p.badgeColor;
+  const badgeBg    = showPastBadge ? th.border : p.badgeBg;
+  const badgeColor = showPastBadge ? th.textSecondary : p.badgeColor;
 
   return (
     <TouchableOpacity style={cc.card} activeOpacity={0.75} onPress={p.onPress}>
@@ -329,7 +320,7 @@ function CommunityCard(p: CommunityCardProps) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {p.hasUnreadChat && (
             <View style={cc.chatDotWrap}>
-              <Ionicons name="chatbubble" size={11} color={L.gold} />
+              <Ionicons name="chatbubble" size={11} color={th.accent} />
               <View style={cc.chatDot} />
             </View>
           )}
@@ -343,24 +334,24 @@ function CommunityCard(p: CommunityCardProps) {
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
         <Text style={[cc.title, { flex: 1 }]}>{p.title}</Text>
         {p.role && (
-          <View style={[cc.statusBadge, { backgroundColor: p.role === 'Hosting' ? L.goldLight : L.greenBg, marginTop: 2 }]}>
-            <Text style={[cc.statusText, { color: p.role === 'Hosting' ? L.gold : L.green }]}>{p.role.toUpperCase()}</Text>
+          <View style={[cc.statusBadge, { backgroundColor: p.role === 'Hosting' ? th.accentSurface : th.successBg, marginTop: 2 }]}>
+            <Text style={[cc.statusText, { color: p.role === 'Hosting' ? th.accent : th.success }]}>{p.role.toUpperCase()}</Text>
           </View>
         )}
       </View>
 
       {/* Meta rows */}
       <View style={cc.metaRow}>
-        <Ionicons name="calendar-outline" size={14} color={L.gold} />
+        <Ionicons name="calendar-outline" size={14} color={th.accent} />
         <Text style={cc.metaText}>{p.date}</Text>
       </View>
       <View style={cc.metaRow}>
-        <Ionicons name="location-outline" size={14} color={L.gold} />
+        <Ionicons name="location-outline" size={14} color={th.accent} />
         <Text style={cc.metaText}>{p.location}</Text>
       </View>
       {p.skillRange && (
         <View style={cc.metaRow}>
-          <Ionicons name="speedometer-outline" size={14} color={L.gold} />
+          <Ionicons name="speedometer-outline" size={14} color={th.accent} />
           <Text style={cc.metaText}>{p.skillRange}</Text>
         </View>
       )}
@@ -369,28 +360,28 @@ function CommunityCard(p: CommunityCardProps) {
       <View style={cc.divider} />
       <View style={cc.bottomRow}>
         <View style={cc.countGroup}>
-          <Ionicons name="people" size={15} color={L.gold} />
+          <Ionicons name="people" size={15} color={th.accent} />
           <Text style={cc.countText}>{p.playerCount} / {p.maxPlayers}</Text>
         </View>
         {p.isPast ? (
-          <Text style={[cc.spotsText, { color: L.textMuted }]}>
+          <Text style={[cc.spotsText, { color: th.textSecondary }]}>
             {p.playerCount} player{p.playerCount === 1 ? '' : 's'} joined
           </Text>
         ) : spotsLeft > 0 ? (
           <Text style={cc.spotsText}>{spotsLeft} spots left →</Text>
         ) : (
-          <Text style={[cc.spotsText, { color: L.textMuted }]}>Full</Text>
+          <Text style={[cc.spotsText, { color: th.textSecondary }]}>Full</Text>
         )}
       </View>
     </TouchableOpacity>
   );
 }
 
-const cc = StyleSheet.create({
+const ccStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: 16, marginBottom: 10,
   },
   topRow: {
@@ -399,7 +390,7 @@ const cc = StyleSheet.create({
   },
   typeTag: { alignSelf: 'flex-start' },
   typeText: {
-    color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing,
+    color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing,
   },
   statusBadge: {
     borderRadius: shape.pill, paddingHorizontal: 12, paddingVertical: 4,
@@ -409,26 +400,26 @@ const cc = StyleSheet.create({
   chatDot: {
     position: 'absolute', top: -1, right: -2,
     width: 7, height: 7, borderRadius: 3.5,
-    backgroundColor: L.gold, borderWidth: 1.5, borderColor: L.bg,
+    backgroundColor: th.accent, borderWidth: 1.5, borderColor: th.surface,
   },
   title: {
-    color: L.navy, fontSize: text.cardTitle.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800',
     lineHeight: 24, marginBottom: 8,
   },
   metaRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8,
   },
-  metaText: { color: '#000000', fontSize: text.body.size, fontWeight: '500', flex: 1 },
+  metaText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', flex: 1 },
   divider: {
-    height: StyleSheet.hairlineWidth, backgroundColor: L.border,
+    height: StyleSheet.hairlineWidth, backgroundColor: th.border,
     marginTop: 6, marginBottom: 12,
   },
   bottomRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   countGroup: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  countText: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  spotsText: { color: L.gold, fontSize: text.caption.size, fontWeight: '500' },
+  countText: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  spotsText: { color: th.accent, fontSize: text.caption.size, fontWeight: '500' },
 });
 
 // ─── Event Row ────────────────────────────────────────────────────────────────
@@ -452,6 +443,8 @@ type EventRowProps = {
 };
 
 function EventRow(p: EventRowProps) {
+  const ev = useThemedStyles(evStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity style={ev.row} activeOpacity={0.75} onPress={p.onPress}>
       {p.imageUri ? (
@@ -467,14 +460,14 @@ function EventRow(p: EventRowProps) {
         </View>
         <Text style={ev.subtitle}>{p.subtitle}</Text>
         <View style={ev.metaRow}>
-          <Ionicons name="calendar-outline" size={12} color={L.textMuted} />
+          <Ionicons name="calendar-outline" size={12} color={th.textSecondary} />
           <Text style={ev.meta}>{p.date}</Text>
-          <Ionicons name="location-outline" size={12} color={L.textMuted} />
+          <Ionicons name="location-outline" size={12} color={th.textSecondary} />
           <Text style={ev.meta}>{p.location}</Text>
         </View>
         {p.capacity && (
           <View style={ev.capacityRow}>
-            <Ionicons name="people-outline" size={13} color={L.textMuted} />
+            <Ionicons name="people-outline" size={13} color={th.textSecondary} />
             <Text style={ev.meta}>{p.capacity}</Text>
           </View>
         )}
@@ -495,16 +488,16 @@ function EventRow(p: EventRowProps) {
           </View>
         )}
       </View>
-      <Ionicons name="chevron-forward" size={18} color={L.textMuted} style={{ marginLeft: 4, alignSelf: 'center' }} />
+      <Ionicons name="chevron-forward" size={18} color={th.textSecondary} style={{ marginLeft: 4, alignSelf: 'center' }} />
     </TouchableOpacity>
   );
 }
 
-const ev = StyleSheet.create({
+const evStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', gap: 12,
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     padding: 14, marginBottom: 10,
     alignItems: 'flex-start',
   },
@@ -520,17 +513,17 @@ const ev = StyleSheet.create({
   logoText: { fontWeight: '800', textAlign: 'center', lineHeight: 12 },
   badge: { borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 3, flexShrink: 0 },
   badgeText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
-  type: { color: L.gold, fontSize: 10, fontWeight: '800', letterSpacing: 0.5, marginBottom: 2 },
+  type: { color: th.accent, fontSize: 10, fontWeight: '800', letterSpacing: 0.5, marginBottom: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 2 },
-  title: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', flex: 1 },
-  subtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 4 },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', flex: 1 },
+  subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 4 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-  meta: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   capacityRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
-  resultRow: { flexDirection: 'row', gap: 20, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: L.borderLight },
+  resultRow: { flexDirection: 'row', gap: 20, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.border },
   resultCell: { gap: 2 },
-  resultLabel: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  resultValue: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
+  resultLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  resultValue: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
 });
 
 // ─── Upcoming Content ─────────────────────────────────────────────────────────
@@ -558,6 +551,7 @@ function UpcomingContent({
   onToggleBookmark: (id: string) => void;
   loading: boolean;
 }) {
+  const { roles: th } = useTheme();
   // F7 fix: never show the empty state until the initial fetch has settled —
   // otherwise a legitimately-empty in-flight fetch reads as "no events" for a
   // moment before the real cards (or the real empty state) appear.
@@ -578,13 +572,13 @@ function UpcomingContent({
 
       {loading ? (
         <View style={{ alignItems: 'center', paddingVertical: 48 }}>
-          <ActivityIndicator size="small" color={L.textMuted} />
+          <ActivityIndicator size="small" color={th.textSecondary} />
         </View>
       ) : isEmpty ? (
         <View style={{ alignItems: 'center', paddingVertical: 48, gap: 12 }}>
-          <Ionicons name="calendar-outline" size={48} color={L.textMuted} />
-          <Text style={{ color: L.text, fontSize: text.titleSm.size, fontWeight: '800' }}>No upcoming events</Text>
-          <Text style={{ color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
+          <Ionicons name="calendar-outline" size={48} color={th.textSecondary} />
+          <Text style={{ color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' }}>No upcoming events</Text>
+          <Text style={{ color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
             Create a Quick Game, Round Robin, or Mini Tournament to get started.
           </Text>
         </View>
@@ -650,20 +644,21 @@ function UpcomingContent({
 // ─── Joined Content ───────────────────────────────────────────────────────────
 
 function JoinedContent({ events, unreadEventIds }: { events: SBGameCard[]; unreadEventIds: Set<string> }) {
+  const { roles: th } = useTheme();
   if (events.length === 0) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40, gap: 12 }}>
-        <Ionicons name="people-outline" size={52} color={L.textMuted} />
-        <Text style={{ color: L.text, fontSize: text.titleSm.size, fontWeight: '800' }}>No upcoming events joined</Text>
-        <Text style={{ color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
+        <Ionicons name="people-outline" size={52} color={th.textSecondary} />
+        <Text style={{ color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' }}>No upcoming events joined</Text>
+        <Text style={{ color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
           Browse and join a Quick Game, Round Robin, or Mini Tournament.
         </Text>
         <TouchableOpacity
-          style={{ marginTop: 4, backgroundColor: L.navy, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 24 }}
+          style={{ marginTop: 4, backgroundColor: th.primary, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 24 }}
           onPress={() => router.push('/play-pickleball' as never)}
           activeOpacity={0.85}
         >
-          <Text style={{ color: L.gold, fontSize: text.action.size, fontWeight: '800' }}>Create Community Play</Text>
+          <Text style={{ color: th.accent, fontSize: text.action.size, fontWeight: '800' }}>Create Community Play</Text>
         </TouchableOpacity>
       </View>
     );
@@ -698,6 +693,7 @@ function JoinedContent({ events, unreadEventIds }: { events: SBGameCard[]; unrea
 // ─── Past Range Filter ────────────────────────────────────────────────────────
 
 function PastRangeFilter({ value, onChange }: { value: PastRange; onChange: (r: PastRange) => void }) {
+  const pf = useThemedStyles(pfStyles);
   return (
     <View style={pf.row}>
       {PAST_RANGES.map(({ key, label }) => {
@@ -717,20 +713,22 @@ function PastRangeFilter({ value, onChange }: { value: PastRange; onChange: (r: 
   );
 }
 
-const pf = StyleSheet.create({
+const pfStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   chip: {
     paddingHorizontal: 12, paddingVertical: 7, borderRadius: shape.pill,
-    borderWidth: 1, borderColor: L.border, backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
   },
-  chipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  chipText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  chipTextActive: { color: L.gold },
+  chipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  chipText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  chipTextActive: { color: th.accent },
 });
 
 // ─── Past Type Filter (dropdown) ──────────────────────────────────────────────
 
 function PastTypeFilterDropdown({ value, onChange }: { value: PastTypeFilter; onChange: (t: PastTypeFilter) => void }) {
+  const tf = useThemedStyles(tfStyles);
+  const { roles: th } = useTheme();
   const [open, setOpen] = useState(false);
   const selected = PAST_TYPE_OPTIONS.find(o => o.key === value) ?? PAST_TYPE_OPTIONS[0];
 
@@ -738,7 +736,7 @@ function PastTypeFilterDropdown({ value, onChange }: { value: PastTypeFilter; on
     <View style={{ marginBottom: 14 }}>
       <TouchableOpacity style={tf.trigger} activeOpacity={0.75} onPress={() => setOpen(true)}>
         <Text style={tf.triggerText}>{selected.label}</Text>
-        <Ionicons name="chevron-down" size={14} color={L.textSub} />
+        <Ionicons name="chevron-down" size={14} color={th.textSecondary} />
       </TouchableOpacity>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -754,7 +752,7 @@ function PastTypeFilterDropdown({ value, onChange }: { value: PastTypeFilter; on
                   onPress={() => { onChange(key); setOpen(false); }}
                 >
                   <Text style={[tf.optionText, active && tf.optionTextActive]}>{label}</Text>
-                  {active && <Ionicons name="checkmark" size={16} color={L.gold} />}
+                  {active && <Ionicons name="checkmark" size={16} color={th.accent} />}
                 </TouchableOpacity>
               );
             })}
@@ -765,21 +763,21 @@ function PastTypeFilterDropdown({ value, onChange }: { value: PastTypeFilter; on
   );
 }
 
-const tf = StyleSheet.create({
+const tfStyles = (th: ThemeRoles) => StyleSheet.create({
   trigger: {
     flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start',
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: shape.cta,
-    borderWidth: 1, borderColor: L.border, backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
   },
-  triggerText: { color: L.navy, fontSize: text.controlLabel.size, fontWeight: '700' },
+  triggerText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: L.bg, borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingVertical: 8, paddingBottom: 24 },
+  sheet: { backgroundColor: th.surface, borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingVertical: 8, paddingBottom: 24 },
   option: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 14,
   },
-  optionText: { color: L.text, fontSize: text.body.size, fontWeight: '500' },
-  optionTextActive: { color: L.navy, fontWeight: '800' },
+  optionText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  optionTextActive: { color: th.textPrimary, fontWeight: '800' },
 });
 
 // ─── Past Content ─────────────────────────────────────────────────────────────
@@ -805,6 +803,7 @@ function PastContent({
   onTypeFilterChange: (t: PastTypeFilter) => void;
   loading: boolean;
 }) {
+  const { roles: th } = useTheme();
   const filtered = typeFilter === 'all' ? events : events.filter(c => c.type === typeFilter);
   // PastTypeFilter lists play-event types only, so a filtered view has no
   // bucket a tournament belongs to; showing them anyway would quietly ignore
@@ -845,12 +844,12 @@ function PastContent({
       }
       ListEmptyComponent={
         <View style={{ alignItems: 'center', paddingVertical: 48, gap: 12 }}>
-          <Ionicons name="time-outline" size={52} color={L.textMuted} />
-          <Text style={{ color: L.text, fontSize: text.titleSm.size, fontWeight: '800' }}>
+          <Ionicons name="time-outline" size={52} color={th.textSecondary} />
+          <Text style={{ color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' }}>
             {loading ? 'Loading…' : 'No past events'}
           </Text>
           {!loading && (
-            <Text style={{ color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
+            <Text style={{ color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
               {events.length > 0
                 ? 'No events match this filter.'
                 : 'Completed and cancelled events will appear here.'}
@@ -916,12 +915,13 @@ function PastContent({
 // ─── Past Content (renamed from Completed) ───────────────────────────────────
 
 function CompletedContent({ events }: { events: (GameCard | SBGameCard)[] }) {
+  const { roles: th } = useTheme();
   if (events.length === 0) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40, gap: 12 }}>
-        <Ionicons name="checkmark-circle-outline" size={52} color={L.textMuted} />
-        <Text style={{ color: L.text, fontSize: text.titleSm.size, fontWeight: '800' }}>No completed games</Text>
-        <Text style={{ color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
+        <Ionicons name="checkmark-circle-outline" size={52} color={th.textSecondary} />
+        <Text style={{ color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' }}>No completed games</Text>
+        <Text style={{ color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
           Games you've finished will appear here.
         </Text>
       </View>
@@ -977,6 +977,8 @@ function CompletedContent({ events }: { events: (GameCard | SBGameCard)[] }) {
 // ─── Held Tournament Card (with Complete Registration CTA) ───────────────────
 
 function HeldTournamentCard({ spot }: { spot: HeldSpot }) {
+  const hs = useThemedStyles(hsStyles);
+  const { roles: th } = useTheme();
   const fmt = (cents: number) => `$${Math.round(cents / 100)}`;
   const balanceCents = balanceDueCents(spot.entryAmountCents, spot.holdAmountCents);
 
@@ -1001,9 +1003,9 @@ function HeldTournamentCard({ spot }: { spot: HeldSpot }) {
       </View>
 
       <View style={hs.metaRow}>
-        <Ionicons name="calendar-outline" size={13} color={L.textMuted} />
+        <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
         <Text style={hs.meta}>{spot.date}</Text>
-        <Ionicons name="location-outline" size={13} color={L.textMuted} />
+        <Ionicons name="location-outline" size={13} color={th.textSecondary} />
         <Text style={hs.meta} numberOfLines={1}>
           {spot.city ? `${spot.venue}, ${spot.city}` : spot.venue}
         </Text>
@@ -1027,7 +1029,7 @@ function HeldTournamentCard({ spot }: { spot: HeldSpot }) {
           activeOpacity={0.75}
           onPress={() => router.push(`/tournament/${spot.tournamentId}` as never)}
         >
-          <Ionicons name="eye-outline" size={15} color={L.navy} />
+          <Ionicons name="eye-outline" size={15} color={th.textPrimary} />
           <Text style={hs.viewBtnText}>View</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -1050,17 +1052,17 @@ function HeldTournamentCard({ spot }: { spot: HeldSpot }) {
           } as never)}
         >
           <Text style={hs.registerBtnText}>Complete Registration</Text>
-          <Ionicons name="arrow-forward" size={14} color={L.bg} />
+          <Ionicons name="arrow-forward" size={14} color={th.onPrimary} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const hs = StyleSheet.create({
+const hsStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     marginBottom: 12, overflow: 'hidden',
   },
   header: {
@@ -1069,59 +1071,60 @@ const hs = StyleSheet.create({
   },
   logoBox: {
     width: 56, height: 56, borderRadius: shape.panel,
-    backgroundColor: L.navy,
+    backgroundColor: th.primary,
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0, padding: 4,
   },
-  logoLine1: { color: L.goldFill, fontSize: 9, fontWeight: '900', textAlign: 'center' },
-  logoLine2: { color: L.goldFill, fontSize: 9, fontWeight: '900', textAlign: 'center' },
-  label: { color: L.goldFill, fontSize: 10, fontWeight: '800', letterSpacing: 0.5, marginBottom: 2 },
-  title: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 2 },
-  division: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  logoLine1: { color: th.accent, fontSize: 9, fontWeight: '900', textAlign: 'center' },
+  logoLine2: { color: th.accent, fontSize: 9, fontWeight: '900', textAlign: 'center' },
+  label: { color: th.accent, fontSize: 10, fontWeight: '800', letterSpacing: 0.5, marginBottom: 2 },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 2 },
+  division: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   heldBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.greenBg, borderRadius: shape.pill,
+    backgroundColor: th.successBg, borderRadius: shape.pill,
     paddingHorizontal: 8, paddingVertical: 4, flexShrink: 0,
   },
-  heldBadgeText: { color: L.green, fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
+  heldBadgeText: { color: th.success, fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
   metaRow: {
     flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap',
     paddingHorizontal: 14, paddingBottom: 12,
   },
-  meta: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   feesRow: {
     flexDirection: 'row',
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
-    backgroundColor: L.page,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
+    backgroundColor: th.background,
   },
   feeCell: { flex: 1, alignItems: 'center', paddingVertical: 10, gap: 3 },
-  feeDivider: { width: StyleSheet.hairlineWidth, backgroundColor: L.border },
-  feeCellLabel: { color: L.textSub, fontSize: 10, fontWeight: '600' },
-  feeCellValue: { color: L.navy,    fontSize: text.rowValue.size, fontWeight: '800' },
+  feeDivider: { width: StyleSheet.hairlineWidth, backgroundColor: th.border },
+  feeCellLabel: { color: th.textSecondary, fontSize: 10, fontWeight: '600' },
+  feeCellValue: { color: th.textPrimary,    fontSize: text.rowValue.size, fontWeight: '800' },
   actions: { flexDirection: 'row', gap: 8, padding: 12, alignItems: 'center' },
   viewBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
     paddingVertical: 9, paddingHorizontal: 14,
   },
-  viewBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  viewBtnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
   registerBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 10,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 10,
   },
-  registerBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  registerBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // ─── Held Spots Content ───────────────────────────────────────────────────────
 
 function HeldSpotsContent({ spots }: { spots: HeldSpot[] }) {
+  const { roles: th } = useTheme();
   if (spots.length === 0) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40, gap: 12 }}>
-        <Ionicons name="calendar-outline" size={52} color={L.textMuted} />
-        <Text style={{ color: L.text, fontSize: text.titleSm.size, fontWeight: '800' }}>No held spots</Text>
-        <Text style={{ color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
+        <Ionicons name="calendar-outline" size={52} color={th.textSecondary} />
+        <Text style={{ color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' }}>No held spots</Text>
+        <Text style={{ color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>
           Events where you've paid a deposit will appear here.
         </Text>
       </View>
@@ -1141,11 +1144,12 @@ function HeldSpotsContent({ spots }: { spots: HeldSpot[] }) {
 // ─── Empty tab placeholder ────────────────────────────────────────────────────
 
 function EmptyTab({ icon, title, sub }: { icon: string; title: string; sub: string }) {
+  const { roles: th } = useTheme();
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40, gap: 12 }}>
-      <Ionicons name={icon as never} size={52} color={L.textMuted} />
-      <Text style={{ color: L.text, fontSize: text.titleSm.size, fontWeight: '800' }}>{title}</Text>
-      <Text style={{ color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>{sub}</Text>
+      <Ionicons name={icon as never} size={52} color={th.textSecondary} />
+      <Text style={{ color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' }}>{title}</Text>
+      <Text style={{ color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 }}>{sub}</Text>
     </View>
   );
 }
@@ -1177,6 +1181,8 @@ function mergeEvents(local: GameCard[], sb: SBGameCard[]): (GameCard | SBGameCar
 }
 
 export default function GamesScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { profile } = useProfile();
@@ -1345,7 +1351,7 @@ export default function GamesScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── SUB-TABS ── */}
       <View style={s.subTabBar}>
@@ -1364,7 +1370,7 @@ export default function GamesScreen() {
       <View style={s.divider} />
 
       {/* ── CONTENT ── */}
-      <View style={{ flex: 1, backgroundColor: L.page }}>
+      <View style={{ flex: 1, backgroundColor: th.background }}>
         {subTab === 'Upcoming' && (
           <UpcomingContent
             pendingInvite={pendingInvite}
@@ -1419,24 +1425,24 @@ export default function GamesScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   subTabBar: {
-    flexDirection: 'row', backgroundColor: L.bg,
+    flexDirection: 'row', backgroundColor: th.surface,
     paddingHorizontal: 4, paddingTop: 8,
   },
   subTab: {
     flex: 1, alignItems: 'center', paddingBottom: 10, gap: 4, position: 'relative',
   },
-  subTabLabel: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  subTabLabelActive: { color: L.navy, fontWeight: '700' },
+  subTabLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  subTabLabelActive: { color: th.textPrimary, fontWeight: '700' },
   subTabUnderline: {
     position: 'absolute', bottom: 0, left: 8, right: 8,
-    height: 3, borderRadius: 2, backgroundColor: L.gold,
+    height: 3, borderRadius: 2, backgroundColor: th.accent,
   },
 
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: L.border },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
 
   // Same position as the Help launcher (spacing.lg from the right edge).
   fab: { position: 'absolute', right: spacing.lg, zIndex: 20 },
