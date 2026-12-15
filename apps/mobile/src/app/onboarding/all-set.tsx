@@ -9,6 +9,7 @@ import { spacing } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import { AppIcon, type AppIconName } from '@/components';
 import { useOnboarding } from '@/lib/onboarding/state';
+import { reloadProfile } from '@/hooks/useProfile';
 import { finalizeOnboarding } from '@/lib/onboarding/finalize';
 import { haptics } from '@/lib/haptics';
 import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
@@ -282,7 +283,12 @@ function FinalCTA() {
       return;
     }
 
-    router.push('/onboarding/welcome-to-court');
+    // Straight to the real Home screen (owner 2026-12-15): the old
+    // welcome-to-court preview was a static mock-up with made-up stats and
+    // stock photos. Wait for the fresh profile first, or the entry gate still
+    // sees the pre-onboarding copy (no name) and bounces back to Welcome.
+    await reloadProfile();
+    router.replace('/');
   }
 
   const glowOpacity = glow.interpolate({ inputRange: [0, 1], outputRange: [0.26, 0.58] });

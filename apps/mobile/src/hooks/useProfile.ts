@@ -144,9 +144,12 @@ function getStatusSnapshot(): ProfileStatus {
   return profileStatus;
 }
 
-/** Force a re-read of the signed-in user's profile (used by retry affordances). */
-export function reloadProfile(): void {
-  if (currentUserId) loadProfile(currentUserId, true);
+/**
+ * Force a re-read of the signed-in user's profile (used by retry affordances).
+ * Resolves when the read settles, for callers that must route on fresh data.
+ */
+export function reloadProfile(): Promise<void> {
+  return currentUserId ? loadProfile(currentUserId, true) : Promise.resolve();
 }
 
 let traceInstanceSeq = 0;   // PERF-TRACE
