@@ -131,7 +131,6 @@ const s = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
-    elevation: 5,
   },
   progressTrack: {
     height: 8,

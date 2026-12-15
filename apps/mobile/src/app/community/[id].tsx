@@ -443,14 +443,8 @@ export default function CommunityEventScreen() {
   // count it twice - and rounded because the support registry re-registers
   // on any change to the serialized context.
   const [barHeight, setBarHeight] = useState(0);
-
-  useSupportContext({
-    bottomClearance: barHeight,
-    feature: 'community_play_event',
-    entityType: 'community_play_event',
-    entityId: id,
-    entityLabel: liveEvent?.name,
-  });
+  // (useSupportContext is registered below, after activeTab, because the
+  // Chat tab hides the button.)
 
   useEffect(() => {
     if (!isUUID) return;
@@ -578,6 +572,19 @@ export default function CommunityEventScreen() {
 
   const isChatTab = activeTab === 'chat';
   const scrollBottomPadding = insets.bottom + (isChatTab ? 180 : 100);
+
+  // Hidden on the Chat tab, like group chat (groups/[id]/chat.tsx): there the
+  // bottom bar is the message input, and on Android — where the keyboard pans
+  // the whole window — the button rode up with it and sat over Send
+  // (reported on the first Android build, 2026-12-14).
+  useSupportContext({
+    bottomClearance: barHeight,
+    feature: 'community_play_event',
+    entityType: 'community_play_event',
+    entityId: id,
+    entityLabel: liveEvent?.name,
+    visibility: isChatTab ? 'hidden' : undefined,
+  });
 
   // iOS: lift the chat bar above the keyboard. The bar is position:absolute,
   // and the root KeyboardAvoidingView's padding does not move an absolutely

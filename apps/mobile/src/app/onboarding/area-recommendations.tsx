@@ -290,7 +290,6 @@ const s = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
-    elevation: 2,
   },
   loadingRow: { minHeight: 176, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   loadingText: { color: '#39415A', fontSize: text.rowTitle.size, fontWeight: '700' },
@@ -312,7 +311,6 @@ const s = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
-    elevation: 5,
   },
   progressTrack: {
     height: 8,

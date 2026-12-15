@@ -302,7 +302,7 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.82)', borderRadius: 22,
     paddingHorizontal: spacing.xxxl, paddingVertical: spacing.lg,
     shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 }, elevation: 5,
+    shadowOffset: { width: 0, height: 8 },
   },
   progressTrack: { height: 8, borderRadius: 999, backgroundColor: '#E8E3D9', justifyContent: 'center' },
   progressFill: { position: 'absolute', left: 0, width: '54%', height: 8, borderRadius: 999, backgroundColor: L.gold },

@@ -201,7 +201,6 @@ const s = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
-    elevation: 2,
   },
   optionRow: {
     minHeight: 58,

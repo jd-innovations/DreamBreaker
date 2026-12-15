@@ -146,7 +146,6 @@ const s = StyleSheet.create({
     shadowOpacity: 0.07,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 5 },
-    elevation: 2,
   },
   cardSelected: {
     borderColor: L.gold,

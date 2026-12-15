@@ -55,7 +55,6 @@ const s = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
   },
   devExitText: {
     color: L.navy,
