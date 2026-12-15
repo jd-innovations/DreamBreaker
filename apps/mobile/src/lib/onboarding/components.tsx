@@ -3,13 +3,13 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Easing,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { AppIcon, type AppIconName } from '@/components';
 import { haptics } from '@/lib/haptics';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from './palette';
 
-const L = colors;
 
 function fireOnboardingSelection() {
   haptics.selection();
@@ -66,6 +66,8 @@ export function OnboardingScreen({
   footer?: React.ReactNode;
   scroll?: boolean;
 }) {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const Body = scroll ? ScrollView : View;
   const bodyProps = scroll
@@ -86,7 +88,7 @@ export function OnboardingScreen({
           activeOpacity={0.7}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={t.textPrimary} />
         </TouchableOpacity>
         {step != null && (
           <View style={s.dots}>
@@ -117,6 +119,8 @@ export function OnboardingCTA({
   disabled?: boolean;
   icon?: keyof typeof Ionicons.glyphMap;
 }) {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const scale = React.useRef(new Animated.Value(1)).current;
   const glow = React.useRef(new Animated.Value(0)).current;
 
@@ -166,13 +170,14 @@ export function OnboardingCTA({
         disabled={disabled}
         activeOpacity={0.92}
       >
-        {icon && <Ionicons name={icon} size={18} color={L.navy} />}
+        {icon && <Ionicons name={icon} size={18} color={t.onAccent} />}
         <Text style={s.ctaText}>{label}</Text>
       </TouchableOpacity>
     </Animated.View>
   );
 }
 export function OnboardingSkipLink({ label, onPress }: { label: string; onPress: () => void }) {
+  const s = useOnboardingStyles(styles);
   function handlePress() {
     fireOnboardingSelection();
     onPress();
@@ -196,6 +201,8 @@ export function OptionRow({
   selected: boolean;
   onPress: () => void;
 }) {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   function handlePress() {
     // Single-select: re-tapping the row that's already chosen changes nothing,
     // so it shouldn't buzz. Only a move to a *different* option is feedback
@@ -212,14 +219,14 @@ export function OptionRow({
     >
       {icon && (
         <View style={[s.rowIconWrap, selected && s.rowIconWrapSelected]}>
-          <Ionicons name={icon} size={18} color={selected ? L.navy : L.textSub} />
+          <Ionicons name={icon} size={18} color={selected ? t.textPrimary : t.textSecondary} />
         </View>
       )}
       <View style={{ flex: 1 }}>
         <Text style={[s.rowLabel, selected && s.rowLabelSelected]}>{label}</Text>
         {sub && <Text style={s.rowSub}>{sub}</Text>}
       </View>
-      {selected && <Ionicons name="checkmark-circle" size={22} color={L.gold} />}
+      {selected && <Ionicons name="checkmark-circle" size={22} color={t.accent} />}
     </TouchableOpacity>
   );
 }
@@ -235,6 +242,8 @@ export function OptionChip({
   onPress: () => void;
   disabled?: boolean;
 }) {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   function handlePress() {
     if (disabled && !selected) return;
     // Multi-select: both directions genuinely change the selection (adding a
@@ -250,14 +259,15 @@ export function OptionChip({
       activeOpacity={0.75}
       disabled={disabled && !selected}
     >
-      {icon && <AppIcon name={icon} size={16} color={selected ? L.navy : L.textSub} />}
+      {icon && <AppIcon name={icon} size={16} color={selected ? t.textPrimary : t.textSecondary} />}
       <Text style={[s.chipText, selected && s.chipTextSelected]}>{label}</Text>
-      {selected && <Ionicons name="checkmark" size={14} color={L.navy} />}
+      {selected && <Ionicons name="checkmark" size={14} color={t.textPrimary} />}
     </TouchableOpacity>
   );
 }
 
 export function ScreenTitle({ title, sub }: { title: string; sub?: string }) {
+  const s = useOnboardingStyles(styles);
   return (
     <View style={{ marginBottom: spacing.xxl }}>
       <Text style={s.title}>{title}</Text>
@@ -268,6 +278,8 @@ export function ScreenTitle({ title, sub }: { title: string; sub?: string }) {
 
 
 export function OnboardingProgressBar({ progress }: { progress: number }) {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const clamped = Math.max(0, Math.min(100, progress));
   const animatedProgress = React.useRef(new Animated.Value(0)).current;
 
@@ -287,7 +299,7 @@ export function OnboardingProgressBar({ progress }: { progress: number }) {
       <View style={s.progressTrack}>
         <Animated.View style={[s.progressFill, { width: pct }]} />
         <Animated.View style={[s.progressMarker, { left: pct }]}> 
-          <Ionicons name="arrow-forward" size={24} color={L.gold} />
+          <Ionicons name="arrow-forward" size={24} color={t.accent} />
         </Animated.View>
       </View>
     </View>
@@ -388,8 +400,8 @@ export function OnboardingPressableCard({
     </TouchableOpacity>
   );
 }
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: t.surface },
   header: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
@@ -397,18 +409,18 @@ const s = StyleSheet.create({
   backBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
   dot: { flex: 1, height: 4, borderRadius: 2 },
-  dotDone: { backgroundColor: L.gold },
-  dotActive: { backgroundColor: L.gold },
-  dotUpcoming: { backgroundColor: L.border },
+  dotDone: { backgroundColor: t.accent },
+  dotActive: { backgroundColor: t.accent },
+  dotUpcoming: { backgroundColor: t.border },
 
   scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
 
-  title: { fontSize: text.pageTitle.size, fontWeight: '900', color: L.navy, marginBottom: spacing.xs },
-  sub: { fontSize: text.body.size, fontWeight: '500', color: L.textSub, lineHeight: 21 },
+  title: { fontSize: text.pageTitle.size, fontWeight: '900', color: t.textPrimary, marginBottom: spacing.xs },
+  sub: { fontSize: text.body.size, fontWeight: '500', color: t.textSecondary, lineHeight: 21 },
 
   footer: {
     paddingHorizontal: spacing.lg, paddingTop: spacing.md,
-    borderTopWidth: 1, borderTopColor: L.border, backgroundColor: L.bg, gap: spacing.sm,
+    borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.surface, gap: spacing.sm,
   },
 
   ctaWrap: {
@@ -421,8 +433,8 @@ const s = StyleSheet.create({
     top: 4,
     bottom: -6,
     borderRadius: shape.cta,
-    backgroundColor: L.gold,
-    shadowColor: L.gold,
+    backgroundColor: t.accent,
+    shadowColor: t.accent,
     shadowOpacity: 0.55,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 0 },
@@ -430,52 +442,52 @@ const s = StyleSheet.create({
   },
   cta: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
-    backgroundColor: L.gold, borderRadius: shape.cta, paddingVertical: 15,
-    shadowColor: L.gold, shadowOpacity: 0.24, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4,
+    backgroundColor: t.accent, borderRadius: shape.cta, paddingVertical: 15,
+    shadowColor: t.accent, shadowOpacity: 0.24, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4,
   },
-  ctaDisabled: { backgroundColor: L.border },
-  ctaText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  ctaDisabled: { backgroundColor: t.border },
+  ctaText: { color: t.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   skipLink: { alignItems: 'center', paddingVertical: spacing.sm },
-  skipText: { color: L.gold, fontSize: text.rowTitle.size, fontWeight: '700' },
+  skipText: { color: t.accent, fontSize: text.rowTitle.size, fontWeight: '700' },
 
   row: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.card,
+    borderWidth: 1.5, borderColor: t.border, borderRadius: shape.card,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, marginBottom: spacing.sm,
-    backgroundColor: L.bg,
+    backgroundColor: t.surface,
   },
-  rowSelected: { borderColor: L.gold, backgroundColor: L.goldLight },
+  rowSelected: { borderColor: t.accent, backgroundColor: t.accentSurface },
   rowIconWrap: {
-    width: 36, height: 36, borderRadius: shape.cta, backgroundColor: L.page,
+    width: 36, height: 36, borderRadius: shape.cta, backgroundColor: t.background,
     alignItems: 'center', justifyContent: 'center',
   },
-  rowIconWrapSelected: { backgroundColor: L.goldBg },
-  rowLabel: { fontSize: text.body.size, fontWeight: '500', color: L.navy },
-  rowLabelSelected: { color: L.navy },
-  rowSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2 },
+  rowIconWrapSelected: { backgroundColor: t.accentBg },
+  rowLabel: { fontSize: text.body.size, fontWeight: '500', color: t.textPrimary },
+  rowLabelSelected: { color: t.textPrimary },
+  rowSub: { fontSize: text.caption.size, fontWeight: '500', color: t.textSecondary, marginTop: 2 },
 
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.pill,
+    borderWidth: 1.5, borderColor: t.border, borderRadius: shape.pill,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
-    backgroundColor: L.bg,
+    backgroundColor: t.surface,
   },
-  chipSelected: { borderColor: L.gold, backgroundColor: L.goldLight },
+  chipSelected: { borderColor: t.accent, backgroundColor: t.accentSurface },
   chipDisabled: { opacity: 0.4 },
-  chipText: { fontSize: text.controlLabel.size, fontWeight: '700', color: L.textSub },
-  chipTextSelected: { color: L.navy },
+  chipText: { fontSize: text.controlLabel.size, fontWeight: '700', color: t.textSecondary },
+  chipTextSelected: { color: t.textPrimary },
   // No `elevation` on translucent cards, here or on the onboarding screens.
   // Android draws the elevation shadow as an opaque box that shows THROUGH an
   // rgba background (seen as a white slab behind the options on the first
   // Android build, 2026-12-14). elevation is Android-only, so iOS is unchanged;
   // the shadow* props above it still render there.
   progressCard: {
-    backgroundColor: 'rgba(255,255,255,0.82)',
+    backgroundColor: o.glass,
     borderRadius: 22,
     paddingHorizontal: spacing.xxxl,
     paddingVertical: spacing.lg,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.12,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
@@ -483,7 +495,7 @@ const s = StyleSheet.create({
   progressTrack: {
     height: 8,
     borderRadius: 999,
-    backgroundColor: '#E8E3D9',
+    backgroundColor: o.track,
     justifyContent: 'center',
   },
   progressFill: {
@@ -491,7 +503,7 @@ const s = StyleSheet.create({
     left: 0,
     height: 8,
     borderRadius: 999,
-    backgroundColor: L.gold,
+    backgroundColor: t.accent,
   },
   progressMarker: {
     position: 'absolute',
@@ -499,12 +511,12 @@ const s = StyleSheet.create({
     height: 46,
     marginLeft: -23,
     borderRadius: 23,
-    backgroundColor: 'rgba(0,0,0,0.9)',
+    backgroundColor: o.marker,
     borderWidth: 2,
-    borderColor: '#F4E6BC',
+    borderColor: o.markerRing,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.12,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },

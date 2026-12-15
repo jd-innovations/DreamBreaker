@@ -69,6 +69,8 @@ export type ThemeRoles = {
   accentBorder: string;
   /** Deep gold for icons on a light control (v1 `goldDeep`). */
   accentDeep: string;
+  /** Solid pale-gold fill for a selected row or chip (v1 `goldLight`). */
+  accentSurface: string;
 
   /** SoftButton's top-to-bottom fill (v1 `gradients.ctaSoft`). */
   softFillTop: string;
@@ -131,6 +133,7 @@ export const lightRoles: ThemeRoles = {
   accentBg: 'rgba(201,168,76,0.12)',
   accentBorder: 'rgba(201,168,76,0.35)',
   accentDeep: '#7A6428',
+  accentSurface: '#FDF6E7',
 
   softFillTop: '#FFFFFF',
   softFillBottom: '#F3F5F9',
@@ -195,6 +198,7 @@ export const darkRoles: ThemeRoles = {
   // Deep gold disappears on a dark control; a mid gold reads without
   // competing with the brighter accent.
   accentDeep: '#D9B95A',
+  accentSurface: 'rgba(234,201,106,0.14)',
 
   softFillTop: '#16203A',
   softFillBottom: '#0F1628',
