@@ -11,7 +11,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { traceHomeFocus, traceHomeLoadingFlip } from '@/lib/devPerfTrace';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, quickActionTints } from '@/theme';
+import { quickActionTints, fixedColors as F, useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { AppHeader, APP_HEADER_HEIGHT, AppIcon, GlassQuickAction, ProfileCompletionRing, FindGamesFilterModal, FIND_GAMES_DISTANCE_STEPS, FIND_GAMES_SKILL_RANGES, ShimmerOverlay, PressableCTA, type AppIconName } from '@/components';
@@ -73,19 +73,6 @@ function getGreeting(): string {
 }
 // Pastel background fills for the Home screen's Quick Actions row —
 // keyed by QuickAction.id (constants/quickActions.ts).
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldLight: colors.goldLight,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  textMuted: colors.textSub,
-  border:    colors.border,
-  green:     colors.success,
-};
-
 // ─── Mock data ─────────────────────────────────────────────────────────────────
 
 
@@ -210,6 +197,8 @@ const TYPE_PILLS: { id: 'all' | PlayEventType; label: string }[] = [
 type FeaturedItem = ReturnType<typeof tournamentToFeatured>;
 
 function FeaturedCard({ item }: { item: FeaturedItem }) {
+  const fc = useThemedStyles(fcStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity
       style={[fc.card, { width: CARD_W }]}
@@ -218,7 +207,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
     >
       <Image source={eventCoverSource(item.photo)} style={EVENT_COVER_FILL} resizeMode="cover" />
       <LinearGradient
-        colors={['rgba(0,0,0,0.08)', 'rgba(0,0,0,0.72)']}
+        colors={F.mediaGradient}
         style={StyleSheet.absoluteFill}
       />
       <View style={fc.featuredBadge}>
@@ -227,34 +216,34 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
       <View style={fc.content}>
         <View style={fc.titleRow}>
           <Text style={fc.name} numberOfLines={2} ellipsizeMode="tail">{item.name}</Text>
-          {item.hasTrophy && <Ionicons name="trophy" size={22} color={L.gold} style={{ marginLeft: 6, marginTop: 4 }} />}
+          {item.hasTrophy && <Ionicons name="trophy" size={22} color={th.accent} style={{ marginLeft: 6, marginTop: 4 }} />}
         </View>
         <View style={fc.metaRow}>
-          <Ionicons name="calendar-outline" size={12} color="rgba(255,255,255,0.8)" />
+          <Ionicons name="calendar-outline" size={12} color={F.onMediaSoft} />
           <Text style={fc.metaText} numberOfLines={1}>{item.dates}</Text>
         </View>
         <View style={fc.metaRow}>
-          <Ionicons name="location-outline" size={12} color="rgba(255,255,255,0.8)" />
+          <Ionicons name="location-outline" size={12} color={F.onMediaSoft} />
           <Text style={fc.metaText} numberOfLines={1}>{item.venue}</Text>
         </View>
         <View style={[fc.metaRow, { marginBottom: 14 }]}>
-          <Ionicons name="navigate-circle-outline" size={12} color="rgba(255,255,255,0.8)" />
+          <Ionicons name="navigate-circle-outline" size={12} color={F.onMediaSoft} />
           <Text style={fc.metaText} numberOfLines={1}>{item.city}</Text>
         </View>
         <View style={fc.statsRow}>
           <View style={fc.stat}>
-            <Ionicons name="people-outline" size={13} color="rgba(255,255,255,0.8)" />
+            <Ionicons name="people-outline" size={13} color={F.onMediaSoft} />
             <Text style={fc.statNum}>{item.players}</Text>
             <Text style={fc.statLabel}>Players</Text>
           </View>
           <View style={fc.stat}>
-            <Ionicons name="people-outline" size={13} color="rgba(255,255,255,0.8)" />
+            <Ionicons name="people-outline" size={13} color={F.onMediaSoft} />
             <Text style={fc.statNum}>{item.holdSpots}</Text>
             <Text style={fc.statLabel}>Hold Spots</Text>
           </View>
           <View style={fc.stat}>
-            <Ionicons name="sync-circle-outline" size={13} color={L.gold} />
-            <Text style={[fc.statNum, { color: L.gold }]}>{item.pctFilled}%</Text>
+            <Ionicons name="sync-circle-outline" size={13} color={th.accent} />
+            <Text style={[fc.statNum, { color: th.accent }]}>{item.pctFilled}%</Text>
             <Text style={fc.statLabel}>Filled</Text>
           </View>
         </View>
@@ -264,21 +253,21 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
           onPress={() => router.push(`/tournament/${item.id}` as never)}
         >
           <Text style={fc.viewBtnText}>View Tournament</Text>
-          <Ionicons name="arrow-forward" size={14} color={L.navy} />
+          <Ionicons name="arrow-forward" size={14} color={F.onMediaButton} />
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
   );
 }
 
-const fc = StyleSheet.create({
+const fcStyles = (th: ThemeRoles) => StyleSheet.create({
   card: { height: 336, borderRadius: shape.card, overflow: 'hidden', marginRight: 12 },
   featuredBadge: {
     position: 'absolute', top: 14, left: 14, zIndex: 2,
-    backgroundColor: L.gold, borderRadius: shape.badge,
+    backgroundColor: F.mediaBadge, borderRadius: shape.badge,
     paddingHorizontal: 10, paddingVertical: 4,
   },
-  featuredText: { color: L.navy, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  featuredText: { color: F.onMediaBadge, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
   // Bottom-anchored inside a FIXED-height card, so anything taller than the
   // space available is clipped off the TOP — which is the title, not the button.
   // That is what cut "SUNCOAST CLASSIC SRQ" in half: a venue name long enough to
@@ -290,24 +279,24 @@ const fc = StyleSheet.create({
     justifyContent: 'flex-end', overflow: 'hidden',
   },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 6 },
-  name: { color: '#FFFFFF', fontSize: text.heroTitle.size, lineHeight: 30, fontWeight: '800', letterSpacing: 0.5, flexShrink: 1 },
+  name: { color: F.onMedia, fontSize: text.heroTitle.size, lineHeight: 30, fontWeight: '800', letterSpacing: 0.5, flexShrink: 1 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 3 },
-  metaText: { color: 'rgba(255,255,255,0.88)', fontSize: text.caption.size, fontWeight: '500', flexShrink: 1 },
+  metaText: { color: F.onMediaStrong, fontSize: text.caption.size, fontWeight: '500', flexShrink: 1 },
   statsRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: shape.panel,
+    backgroundColor: F.mediaPanel, borderRadius: shape.panel,
     paddingHorizontal: 12, paddingVertical: 10,
   },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statNum: { color: '#FFFFFF', fontSize: text.action.size, fontWeight: '800' },
-  statLabel: { color: 'rgba(255,255,255,0.65)', fontSize: 9, fontWeight: '500' },
+  statNum: { color: F.onMedia, fontSize: text.action.size, fontWeight: '800' },
+  statLabel: { color: F.onMediaMuted, fontSize: 9, fontWeight: '500' },
   viewBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: '#FFFFFF', borderRadius: shape.cta,
+    backgroundColor: F.mediaButton, borderRadius: shape.cta,
     paddingHorizontal: 12, paddingVertical: 10,
     marginTop: 8,
   },
-  viewBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  viewBtnText: { color: F.onMediaButton, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // ─── Trending tournament card (full-width horizontal) ────────────────────────
@@ -316,8 +305,10 @@ const fc = StyleSheet.create({
 // ─── Community play list row ──────────────────────────────────────────────────
 
 function CommunityCard({ item, saved, onSave }: { item: CommunityCardData; saved: boolean; onSave: () => void }) {
-  const badgeBg    = item.badgeGold ? colors.goldBg    : colors.successBg;
-  const badgeColor = item.badgeGold ? colors.gold      : colors.success;
+  const cl = useThemedStyles(clStyles);
+  const { roles: th } = useTheme();
+  const badgeBg    = item.badgeGold ? th.accentBg    : th.successBg;
+  const badgeColor = item.badgeGold ? th.accent      : th.success;
   const totalMax   = item.players + item.spots;
   const gameType   = gameTypePillStyle(item.eventType);
 
@@ -334,7 +325,7 @@ function CommunityCard({ item, saved, onSave }: { item: CommunityCardData; saved
         </View>
         <View style={cl.topRight}>
           <View style={cl.distChip}>
-            <Ionicons name="navigate-outline" size={11} color={L.textSub} />
+            <Ionicons name="navigate-outline" size={11} color={th.textSecondary} />
             <Text style={cl.distText}>{item.distance}</Text>
           </View>
           <View style={[cl.statusBadge, { backgroundColor: badgeBg }]}>
@@ -347,7 +338,7 @@ function CommunityCard({ item, saved, onSave }: { item: CommunityCardData; saved
             hitSlop={8}
             accessibilityLabel={saved ? 'Remove from favorites' : 'Add to favorites'}
           >
-            <Ionicons name={saved ? 'heart' : 'heart-outline'} size={16} color={saved ? '#FF6B6B' : L.textSub} />
+            <Ionicons name={saved ? 'heart' : 'heart-outline'} size={16} color={saved ? F.heart : th.textSecondary} />
           </PressableCTA>
         </View>
       </View>
@@ -357,15 +348,15 @@ function CommunityCard({ item, saved, onSave }: { item: CommunityCardData; saved
 
       {/* Meta rows */}
       <View style={cl.meta}>
-        <Ionicons name="calendar-outline" size={14} color={L.gold} />
+        <Ionicons name="calendar-outline" size={14} color={th.accent} />
         <Text style={cl.metaText}>{item.datetime}</Text>
       </View>
       <View style={cl.meta}>
-        <Ionicons name="location-outline" size={14} color={L.gold} />
+        <Ionicons name="location-outline" size={14} color={th.accent} />
         <Text style={cl.metaText}>{item.venue}</Text>
       </View>
       <View style={cl.meta}>
-        <Ionicons name="speedometer-outline" size={14} color={L.gold} />
+        <Ionicons name="speedometer-outline" size={14} color={th.accent} />
         <Text style={cl.metaText}>{skillLabel(item.skillMin, item.skillMax)}</Text>
       </View>
 
@@ -374,7 +365,7 @@ function CommunityCard({ item, saved, onSave }: { item: CommunityCardData; saved
       <View style={cl.bottomRow}>
         <View style={cl.bottomLeft}>
           <View style={cl.countGroup}>
-            <Ionicons name="people" size={15} color={L.gold} />
+            <Ionicons name="people" size={15} color={th.accent} />
             <Text style={cl.countText}>{item.players} / {totalMax}</Text>
           </View>
           <View style={[cl.gameTypePill, { backgroundColor: gameType.bg }]}>
@@ -395,10 +386,10 @@ function CommunityCard({ item, saved, onSave }: { item: CommunityCardData; saved
   );
 }
 
-const cl = StyleSheet.create({
+const clStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg,
-    borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface,
+    borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: 16, marginBottom: 10,
   },
   topRow: {
@@ -408,28 +399,28 @@ const cl = StyleSheet.create({
   typeTag: {
     alignSelf: 'flex-start',
   },
-  typeText: { color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  typeText: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   topRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   distChip: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 3,
   },
-  distText: { color: L.textSub, fontSize: 11, fontWeight: '600' },
+  distText: { color: th.textSecondary, fontSize: 11, fontWeight: '600' },
   statusBadge: {
     borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 3,
   },
   statusText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   name: {
-    color: L.navy, fontSize: text.cardTitle.size, fontWeight: '800', lineHeight: 26,
+    color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', lineHeight: 26,
     textTransform: 'uppercase', marginBottom: 12,
   },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   // Decision 3: meta rows are navy. Pure black was the reference's one
   // off-palette value, and this was the last place it survived.
-  metaText: { color: L.navy, fontSize: text.body.size, fontWeight: '500', flex: 1 },
+  metaText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', flex: 1 },
   divider: {
-    height: StyleSheet.hairlineWidth, backgroundColor: L.border,
+    height: StyleSheet.hairlineWidth, backgroundColor: th.border,
     marginTop: 6, marginBottom: 12,
   },
   bottomRow: {
@@ -437,16 +428,16 @@ const cl = StyleSheet.create({
   },
   bottomLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   countGroup: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  countText: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
+  countText: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
   gameTypePill: { borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 3 },
   gameTypePillText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   joinBtn: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingHorizontal: 18, paddingVertical: 9,
   },
-  joinText: { color: '#FFFFFF', fontSize: text.action.size, fontWeight: '800' },
-  joinedBtn: { backgroundColor: colors.successBg, borderWidth: 1.5, borderColor: colors.success },
-  joinedText: { color: colors.success },
+  joinText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
+  joinedBtn: { backgroundColor: th.successBg, borderWidth: 1.5, borderColor: th.success },
+  joinedText: { color: th.success },
 });
 
 // ─── Home weather line ────────────────────────────────────────────────────────
@@ -458,6 +449,7 @@ function HomeWeatherLine({ weather, hasLocation }: {
   weather: CurrentWeatherResult | 'loading' | null;
   hasLocation: boolean;
 }) {
+  const sg = useThemedStyles(sgStyles);
   if (!hasLocation) {
     return (
       <TouchableOpacity
@@ -465,7 +457,7 @@ function HomeWeatherLine({ weather, hasLocation }: {
         activeOpacity={0.75}
         onPress={() => router.push('/location-settings' as never)}
       >
-        <Ionicons name="location-outline" size={16} color={L.gold} />
+        <Ionicons name="location-outline" size={16} color={F.heroAccent} />
         <Text style={sg.weatherMuted}>Set your location for local weather</Text>
       </TouchableOpacity>
     );
@@ -473,14 +465,14 @@ function HomeWeatherLine({ weather, hasLocation }: {
   if (weather == null || weather === 'loading') {
     return (
       <View style={sg.weatherRow}>
-        <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
+        <ActivityIndicator size="small" color={F.heroIconFaint} />
       </View>
     );
   }
   if (!weather.available) {
     return (
       <View style={sg.weatherRow}>
-        <Ionicons name="cloud-offline-outline" size={16} color="rgba(255,255,255,0.5)" />
+        <Ionicons name="cloud-offline-outline" size={16} color={F.heroIconFaint} />
         <Text style={sg.weatherMuted}>Weather unavailable</Text>
       </View>
     );
@@ -488,18 +480,18 @@ function HomeWeatherLine({ weather, hasLocation }: {
   return (
     <View style={sg.weatherRow} accessibilityLabel={`${weather.condition}, ${weather.temp ?? '--'} degrees`}>
       <View style={sg.weatherItem}>
-        <Ionicons name={weather.icon as never} size={18} color="rgba(255,255,255,0.7)" />
+        <Ionicons name={weather.icon as never} size={18} color={F.heroIcon} />
         <Text style={sg.weatherText}>{weather.temp != null ? `${weather.temp.toFixed(1)}°` : '--'}</Text>
       </View>
       {weather.precipChance != null && (
         <View style={sg.weatherItem}>
-          <Ionicons name="rainy-outline" size={16} color="rgba(255,255,255,0.7)" />
+          <Ionicons name="rainy-outline" size={16} color={F.heroIcon} />
           <Text style={sg.weatherText}>{`${weather.precipChance.toFixed(1)}%`}</Text>
         </View>
       )}
       {weather.windSpeed != null && (
         <View style={sg.weatherItem}>
-          <MaterialCommunityIcons name="weather-windy" size={16} color="rgba(255,255,255,0.7)" />
+          <MaterialCommunityIcons name="weather-windy" size={16} color={F.heroIcon} />
           <Text style={sg.weatherText} numberOfLines={1}>
             {`${weather.windDirection ? `${weather.windDirection} ` : ''}${weather.windSpeed.toFixed(1)} mph`}
           </Text>
@@ -512,6 +504,9 @@ function HomeWeatherLine({ weather, hasLocation }: {
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function HomeScreen() {
+  const s = useThemedStyles(sStyles);
+  const sg = useThemedStyles(sgStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { profile } = useProfile();
@@ -841,7 +836,7 @@ export default function HomeScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       {weatherLat != null && weatherLng != null && (
         <WeatherForecastSheet
           visible={weatherSheetVisible}
@@ -891,12 +886,12 @@ export default function HomeScreen() {
               )}
             </View>
             <TouchableOpacity onPress={() => router.push('/account-settings' as never)} activeOpacity={0.85}>
-              <ProfileCompletionRing percent={completion} size={96} strokeWidth={3} style={sg.avatarRing}>
+              <ProfileCompletionRing percent={completion} size={96} strokeWidth={3} trackColor={F.heroTrack} style={sg.avatarRing}>
                 {displayAvatarUrl ? (
                   <Image source={{ uri: displayAvatarUrl }} style={sg.avatarImg} />
                 ) : (
                   <View style={sg.avatarPlaceholder}>
-                    <Ionicons name="person" size={32} color="rgba(255,255,255,0.5)" />
+                    <Ionicons name="person" size={32} color={F.heroIconFaint} />
                   </View>
                 )}
               </ProfileCompletionRing>
@@ -910,7 +905,7 @@ export default function HomeScreen() {
                 weather={weather}
                 hasLocation={weatherLat != null && weatherLng != null}
               />
-              <Ionicons name="ellipsis-horizontal" size={18} color="rgba(255,255,255,0.5)" />
+              <Ionicons name="ellipsis-horizontal" size={18} color={F.heroIconFaint} />
             </View>
           ) : (
           <View style={sg.setupStrip}>
@@ -925,7 +920,7 @@ export default function HomeScreen() {
               <Ionicons
                 name={setupExpanded ? 'chevron-up' : 'chevron-down'}
                 size={14}
-                color="rgba(255,255,255,0.5)"
+                color={F.heroIconFaint}
                 style={{ marginLeft: 4 }}
               />
             </View>
@@ -954,11 +949,11 @@ export default function HomeScreen() {
               >
                 {task.done ? (
                   <View style={sg.doneCircle}>
-                    <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                    <Ionicons name="checkmark" size={14} color={F.onStatus} />
                   </View>
                 ) : (
                   <View style={sg.pendingCircle}>
-                    <AppIcon name={task.icon as AppIconName} size={20} color={L.gold} />
+                    <AppIcon name={task.icon as AppIconName} size={20} color={th.accent} />
                   </View>
                 )}
                 <View style={sg.taskContent}>
@@ -973,7 +968,7 @@ export default function HomeScreen() {
               activeOpacity={0.7}
             >
               <Text style={sg.hideText}>Hide this checklist</Text>
-              <Ionicons name="eye-off-outline" size={16} color={L.textMuted} />
+              <Ionicons name="eye-off-outline" size={16} color={th.textSecondary} />
             </TouchableOpacity>
           </View>
         )}
@@ -1012,7 +1007,7 @@ export default function HomeScreen() {
             </View>
             <View style={s.statIconWrap}>
               <View style={s.statIconCircle}>
-                <Ionicons name="mail-outline" size={34} color={L.navy} />
+                <Ionicons name="mail-outline" size={34} color={th.textPrimary} />
               </View>
               {unreadNotifications > 0 && (
                 <View style={s.notifBubble}>
@@ -1045,7 +1040,7 @@ export default function HomeScreen() {
             </View>
             <View style={s.statIconWrap}>
               <View style={s.statIconCircle}>
-                <Ionicons name="people-outline" size={34} color={L.navy} />
+                <Ionicons name="people-outline" size={34} color={th.textPrimary} />
               </View>
             </View>
           </TouchableOpacity>
@@ -1059,7 +1054,7 @@ export default function HomeScreen() {
           <TouchableOpacity style={s.viewAllBtn} onPress={() => setFilterModalVisible(true)}>
             <Text style={s.viewAllText}>Customize</Text>
             <View>
-              <Ionicons name="filter-outline" size={14} color={L.gold} />
+              <Ionicons name="filter-outline" size={14} color={th.accent} />
               {anyCustomizeFilterActive && <View style={s.filterActiveDot} />}
             </View>
           </TouchableOpacity>
@@ -1110,7 +1105,7 @@ export default function HomeScreen() {
         {/* ── COMMUNITY PLAY ── */}
         <View style={s.communityList}>
           {communityLoading ? (
-            <ActivityIndicator size="small" color={colors.gold} style={{ marginVertical: 24 }} />
+            <ActivityIndicator size="small" color={th.accent} style={{ marginVertical: 24 }} />
           ) : (() => {
             // Real events only: this showed three invented games whenever the
             // real list was empty or failed to load (owner, 2026-10-17).
@@ -1164,7 +1159,7 @@ export default function HomeScreen() {
           <Text style={s.sectionTitle}>Upcoming Tournaments</Text>
           <TouchableOpacity style={s.viewAllBtn} onPress={() => router.push('/(tabs)/tournaments' as never)}>
             <Text style={s.viewAllText}>View All</Text>
-            <Ionicons name="chevron-forward" size={14} color={L.gold} />
+            <Ionicons name="chevron-forward" size={14} color={th.accent} />
           </TouchableOpacity>
         </View>
 
@@ -1195,27 +1190,27 @@ export default function HomeScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     paddingHorizontal: 14, paddingVertical: 10,
-    borderBottomWidth: 1, borderBottomColor: L.border,
-    backgroundColor: L.bg,
+    borderBottomWidth: 1, borderBottomColor: th.border,
+    backgroundColor: th.surface,
   },
   headerIcon: {
     width: 38, height: 38, borderRadius: 19,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
   headerLogo: {
     flex: 1, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'center', gap: 6,
   },
-  headerLogoText: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, lineHeight: 15 },
-  headerLogoPb: { color: L.gold, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, lineHeight: 15 },
+  headerLogoText: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, lineHeight: 15 },
+  headerLogoPb: { color: th.accent, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, lineHeight: 15 },
 
   // Scroll
   scroll: { paddingTop: 0 },
@@ -1228,7 +1223,7 @@ const s = StyleSheet.create({
   // ls1.2 muted. So this label grows and darkens, and the reference moves to
   // match the standard rather than the other way round.
   sectionLabelSmall: {
-    color: L.navy,
+    color: th.textPrimary,
     fontSize: text.sectionLabel.size,
     fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing,
@@ -1242,10 +1237,10 @@ const s = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     marginHorizontal: 16, marginBottom: 4,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.card,
-    backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
+    backgroundColor: th.surface,
     elevation: 4,
-    shadowColor: '#0A1228',
+    shadowColor: th.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
@@ -1255,54 +1250,54 @@ const s = StyleSheet.create({
     paddingVertical: 16, paddingHorizontal: 16,
   },
   statCellLeft: { flex: 1 },
-  statCellNum: { color: L.navy, fontSize: text.statNumber.size, fontWeight: '900' },
-  statCellLabel: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  statCellNum: { color: th.textPrimary, fontSize: text.statNumber.size, fontWeight: '900' },
+  statCellLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
   statIconWrap: { position: 'relative', flexShrink: 0 },
   statIconCircle: {
     width: 48, height: 48, borderRadius: 24,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
   notifBubble: {
     position: 'absolute', top: -5, right: -6,
     minWidth: 18, height: 18, borderRadius: 9,
-    backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center',
-    paddingHorizontal: 4, borderWidth: 1.5, borderColor: L.bg,
+    backgroundColor: th.danger, alignItems: 'center', justifyContent: 'center',
+    paddingHorizontal: 4, borderWidth: 1.5, borderColor: th.surface,
   },
-  notifText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
-  statDivider: { width: 1, backgroundColor: L.border },
+  notifText: { color: th.onDanger, fontSize: 10, fontWeight: '800' },
+  statDivider: { width: 1, backgroundColor: th.border },
 
   // Carousel
   carouselRow: { paddingHorizontal: 16, gap: 12 },
 
   // Dots
   dotsRow: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 18 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: L.border },
-  dotActive: { width: 20, height: 6, borderRadius: 3, backgroundColor: L.gold },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: th.border },
+  dotActive: { width: 20, height: 6, borderRadius: 3, backgroundColor: th.accent },
 
   // Filter pills
   filterRow: { paddingHorizontal: 16, gap: 8 },
   filterPill: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingHorizontal: 14, paddingVertical: 9,
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
   },
-  filterPillActive: { backgroundColor: L.navy, borderColor: L.navy },
-  filterLabel: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  filterLabelActive: { color: '#FFFFFF' },
+  filterPillActive: { backgroundColor: th.primary, borderColor: th.primary },
+  filterLabel: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  filterLabelActive: { color: th.onPrimary },
 
   // Section header
   sectionHeader: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 16, marginBottom: 14,
   },
-  sectionTitle: { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   viewAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  viewAllText: { color: L.gold, fontSize: text.link.size, fontWeight: '700' },
+  viewAllText: { color: th.accent, fontSize: text.link.size, fontWeight: '700' },
   filterActiveDot: {
     position: 'absolute', top: -2, right: -2,
-    width: 6, height: 6, borderRadius: 3, backgroundColor: colors.success,
+    width: 6, height: 6, borderRadius: 3, backgroundColor: th.success,
   },
 
   // Community list
@@ -1310,7 +1305,7 @@ const s = StyleSheet.create({
     marginHorizontal: 16,
   },
   communityEmptyText: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center',
     paddingVertical: 24,
   },
 
@@ -1318,11 +1313,11 @@ const s = StyleSheet.create({
 
 // ─── Setup card styles ────────────────────────────────────────────────────────
 
-const sg = StyleSheet.create({
+const sgStyles = (th: ThemeRoles) => StyleSheet.create({
   // ── Collapsed banner (original navy design) ──
   banner: {
     marginHorizontal: 16, marginTop: 16, marginBottom: 4,
-    backgroundColor: L.navy, borderRadius: shape.card,
+    backgroundColor: F.heroBg, borderRadius: shape.card,
     overflow: 'hidden',
   },
   greetRow: {
@@ -1330,74 +1325,74 @@ const sg = StyleSheet.create({
     paddingLeft: 20, paddingTop: 18, paddingRight: 0,
   },
   greetLeft: { flex: 1, paddingBottom: 14 },
-  greetLabel: { color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 4, textTransform: 'uppercase' },
-  greetName: { color: '#FFFFFF', fontSize: 34, fontWeight: '900', lineHeight: 36, textTransform: 'uppercase' },
-  greetRating: { color: 'rgba(255,255,255,0.55)', fontSize: text.caption.size, fontWeight: '500', letterSpacing: 0.5, marginTop: 4, textTransform: 'uppercase' },
+  greetLabel: { color: F.heroAccent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 4, textTransform: 'uppercase' },
+  greetName: { color: F.heroText, fontSize: 34, fontWeight: '900', lineHeight: 36, textTransform: 'uppercase' },
+  greetRating: { color: F.heroTextFaint, fontSize: text.caption.size, fontWeight: '500', letterSpacing: 0.5, marginTop: 4, textTransform: 'uppercase' },
   avatarRing: {
     alignSelf: 'flex-end',
     marginRight: 16, marginBottom: 10,
   },
   avatarPlaceholder: {
     width: 88, height: 88, borderRadius: 44,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 2, borderColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: F.heroFill,
+    borderWidth: 2, borderColor: F.heroRing,
     alignItems: 'center', justifyContent: 'center',
   },
   avatarImg: {
     width: 88, height: 88, borderRadius: 44,
-    borderWidth: 2, borderColor: 'rgba(255,255,255,0.3)',
+    borderWidth: 2, borderColor: F.heroRingStrong,
   },
   setupStrip: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: F.heroFillSoft,
     paddingHorizontal: 20, paddingVertical: 12,
   },
   setupLeft: { flex: 1 },
-  setupLabel: { color: L.gold, fontSize: text.microLabel.size, fontWeight: '700', letterSpacing: 1, marginBottom: 2 },
-  setupTask: { color: '#FFFFFF', fontSize: text.rowTitle.size, fontWeight: '700', textTransform: 'uppercase' },
+  setupLabel: { color: F.heroAccent, fontSize: text.microLabel.size, fontWeight: '700', letterSpacing: 1, marginBottom: 2 },
+  setupTask: { color: F.heroText, fontSize: text.rowTitle.size, fontWeight: '700', textTransform: 'uppercase' },
   setupRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  dotGold: { backgroundColor: L.gold },
-  dotGray: { backgroundColor: 'rgba(255,255,255,0.25)' },
+  dotGold: { backgroundColor: F.heroAccent },
+  dotGray: { backgroundColor: F.heroDotOff },
   weatherRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 34 },
   weatherItem: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
-  weatherText: { color: 'rgba(255,255,255,0.85)', fontSize: text.rowTitle.size, fontWeight: '600' },
-  weatherMuted: { color: 'rgba(255,255,255,0.6)', fontSize: text.caption.size, fontWeight: '600' },
+  weatherText: { color: F.heroTextSoft, fontSize: text.rowTitle.size, fontWeight: '600' },
+  weatherMuted: { color: F.heroTextMuted, fontSize: text.caption.size, fontWeight: '600' },
 
   // ── Expanded checklist ──
   checklist: {
     marginHorizontal: 16, marginBottom: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: th.surface,
     borderBottomLeftRadius: 20, borderBottomRightRadius: 20,
-    borderWidth: 1, borderTopWidth: 0, borderColor: L.border,
+    borderWidth: 1, borderTopWidth: 0, borderColor: th.border,
     overflow: 'hidden',
   },
   taskRow: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
     paddingHorizontal: 16, paddingVertical: 14,
   },
-  taskRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F0F4FA' },
+  taskRowBorder: { borderBottomWidth: 1, borderBottomColor: th.borderSubtle },
   doneCircle: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: L.green,
+    backgroundColor: th.success,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   pendingCircle: {
     width: 36, height: 36, borderRadius: 18,
-    borderWidth: 2, borderColor: '#CBD5E1', borderStyle: 'dashed',
+    borderWidth: 2, borderColor: th.borderStrong, borderStyle: 'dashed',
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-    backgroundColor: '#FAFCFF',
+    backgroundColor: th.surface,
   },
   taskContent: { flex: 1 },
-  taskLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
-  taskLabelDone: { color: L.textSub },
-  taskDesc: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginTop: 2 },
+  taskLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  taskLabelDone: { color: th.textSecondary },
+  taskDesc: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginTop: 2 },
   hideRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 14,
-    borderTopWidth: 1, borderTopColor: '#F0F4FA',
+    borderTopWidth: 1, borderTopColor: th.borderSubtle,
   },
-  hideText: { color: L.textSub, fontSize: text.rowTitle.size, fontWeight: '700' },
+  hideText: { color: th.textSecondary, fontSize: text.rowTitle.size, fontWeight: '700' },
 });
 
 

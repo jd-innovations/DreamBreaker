@@ -5,7 +5,7 @@ import { AppIcon } from '@/components/AppIcon';
 import { CourtIcon } from '@/components/CourtIcon';
 import { ProfileCompletionRing } from '@/components/ProfileCompletionRing';
 import { StatusChip } from '@/components/StatusChip';
-import { colors, spacing } from '@/theme';
+import { colors, fixedColors, spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { getProfileCompletion } from '@/lib/profileCompletion';
@@ -70,7 +70,7 @@ export function PlayerCredentialCard({
         <View style={styles.credential}>
           <View style={styles.mainContent}>
             <View style={styles.heroRow}>
-              <ProfileCompletionRing percent={profileCompletion} size={PAR_GAUGE_SIZE} strokeWidth={3}>
+              <ProfileCompletionRing percent={profileCompletion} size={PAR_GAUGE_SIZE} strokeWidth={3} trackColor={fixedColors.heroTrack}>
                 {avatarUrl ? (
                   <Image source={{ uri: avatarUrl }} style={styles.avatar} />
                 ) : (

@@ -37,6 +37,8 @@ export type ThemeRoles = {
   // Lines
   border: string;
   borderSubtle: string;
+  /** Stronger outline: dashed to-do circles, empty checkboxes. */
+  borderStrong: string;
 
   // Text
   textPrimary: string;
@@ -69,6 +71,8 @@ export type ThemeRoles = {
   accentBorder: string;
   /** Deep gold for icons on a light control (v1 `goldDeep`). */
   accentDeep: string;
+  /** Text/icon on a gold fill where light mode uses white: white on the light gold, navy on the brighter dark gold. */
+  onGold: string;
   /** Solid pale-gold fill for a selected row or chip (v1 `goldLight`). */
   accentSurface: string;
 
@@ -115,6 +119,7 @@ export const lightRoles: ThemeRoles = {
 
   border: '#E0E8F5',
   borderSubtle: '#F0F4FA',
+  borderStrong: '#CBD5E1',
 
   textPrimary: '#0A1228',
   textBody: '#39415A',
@@ -133,6 +138,7 @@ export const lightRoles: ThemeRoles = {
   accentBg: 'rgba(201,168,76,0.12)',
   accentBorder: 'rgba(201,168,76,0.35)',
   accentDeep: '#7A6428',
+  onGold: '#FFFFFF',
   accentSurface: '#FDF6E7',
 
   softFillTop: '#FFFFFF',
@@ -169,6 +175,7 @@ export const darkRoles: ThemeRoles = {
   // card edge at 1.61:1 without lifting every surface.
   border: '#243459',
   borderSubtle: '#152039',
+  borderStrong: '#3A4A6B',
 
   textPrimary: '#F0F4FF',
   textBody: '#B8C4DE',
@@ -198,6 +205,7 @@ export const darkRoles: ThemeRoles = {
   // Deep gold disappears on a dark control; a mid gold reads without
   // competing with the brighter accent.
   accentDeep: '#D9B95A',
+  onGold: '#0A1228',
   accentSurface: 'rgba(234,201,106,0.14)',
 
   softFillTop: '#16203A',

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { colors } from '@/theme';
+import { fixedColors as F, useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { skillLabel } from '@/lib/supabase/playEvents';
@@ -100,6 +100,8 @@ export function TournamentTrendingCard({ item, onSave, saved, registered, style 
   /** Outer spacing belongs to the host list, not to the card. */
   style?: StyleProp<ViewStyle>;
 }) {
+  const tc = useThemedStyles(makeStyles);
+  const { roles: t } = useTheme();
   return (
     <TouchableOpacity
       style={[tc.card, style]}
@@ -114,7 +116,7 @@ export function TournamentTrendingCard({ item, onSave, saved, registered, style 
           <Text style={tc.typeText}>TOURNAMENT</Text>
           {item.verified && (
             <View style={tc.verifiedRow}>
-              <Ionicons name="checkmark-circle" size={12} color="#3B82F6" />
+              <Ionicons name="checkmark-circle" size={12} color={t.info} />
               <Text style={tc.verifiedText}>Verified Director</Text>
             </View>
           )}
@@ -129,7 +131,7 @@ export function TournamentTrendingCard({ item, onSave, saved, registered, style 
             hitSlop={8}
             accessibilityLabel={saved ? 'Remove from favorites' : 'Add to favorites'}
           >
-            <Ionicons name={saved ? 'heart' : 'heart-outline'} size={18} color={saved ? '#FF6B6B' : colors.textSub} />
+            <Ionicons name={saved ? 'heart' : 'heart-outline'} size={18} color={saved ? F.heart : t.textSecondary} />
           </PressableCTA>
         </View>
 
@@ -145,7 +147,7 @@ export function TournamentTrendingCard({ item, onSave, saved, registered, style 
           </View>
           <View style={tc.statDivider} />
           <View style={tc.statItem}>
-            <Text style={[tc.statNum, { color: colors.gold }]}>{item.pctFilled}%</Text>
+            <Text style={[tc.statNum, { color: t.accent }]}>{item.pctFilled}%</Text>
             <Text style={tc.statLabel}>Filled</Text>
           </View>
         </View>
@@ -160,30 +162,30 @@ export function TournamentTrendingCard({ item, onSave, saved, registered, style 
 
         {/* Meta rows mirror CommunityCard: gold icon at 14, 15pt label. */}
         <View style={tc.metaRow}>
-          <Ionicons name="calendar-outline" size={14} color={colors.gold} />
+          <Ionicons name="calendar-outline" size={14} color={t.accent} />
           <Text style={tc.metaText}>{item.dates}</Text>
         </View>
         {/* Omitted entirely when the director set no start time, rather than
             showing a placeholder or a fabricated default. */}
         {!!item.time && (
           <View style={tc.metaRow}>
-            <Ionicons name="time-outline" size={14} color={colors.gold} />
+            <Ionicons name="time-outline" size={14} color={t.accent} />
             <Text style={tc.metaText}>{item.time}</Text>
           </View>
         )}
         {!!item.venue && (
           <View style={tc.metaRow}>
-            <Ionicons name="business-outline" size={14} color={colors.gold} />
+            <Ionicons name="business-outline" size={14} color={t.accent} />
             <Text style={tc.metaText} numberOfLines={1}>{item.venue}</Text>
           </View>
         )}
         <View style={tc.metaRow}>
-          <Ionicons name="location-outline" size={14} color={colors.gold} />
+          <Ionicons name="location-outline" size={14} color={t.accent} />
           <Text style={tc.metaText}>{item.city}</Text>
         </View>
         {!!item.skill && (
           <View style={tc.metaRow}>
-            <Ionicons name="speedometer-outline" size={14} color={colors.gold} />
+            <Ionicons name="speedometer-outline" size={14} color={t.accent} />
             <Text style={tc.metaText}>{item.skill}</Text>
           </View>
         )}
@@ -211,7 +213,7 @@ export function TournamentTrendingCard({ item, onSave, saved, registered, style 
                 params: { intent: 'hold' },
               } as never)}
             >
-              <Ionicons name="hand-left-outline" size={15} color={colors.gold} />
+              <Ionicons name="hand-left-outline" size={15} color={t.accent} />
               <Text style={tc.holdBtnLabel} numberOfLines={1}>Hold My Spot · {item.holdFee}</Text>
             </TouchableOpacity>
             {item.primaryAction === 'hold' && (
@@ -235,7 +237,7 @@ export function TournamentTrendingCard({ item, onSave, saved, registered, style 
               onPress={() => router.push(`/tournament/${item.id}` as never)}
             >
               <Text style={tc.viewTournText}>View Tournament</Text>
-              <Ionicons name="arrow-forward" size={12} color={colors.navy} />
+              <Ionicons name="arrow-forward" size={12} color={t.textPrimary} />
             </TouchableOpacity>
           )}
         </View>
@@ -244,13 +246,13 @@ export function TournamentTrendingCard({ item, onSave, saved, registered, style 
   );
 }
 
-const tc = StyleSheet.create({
+const makeStyles = (t: ThemeRoles) => StyleSheet.create({
   // Column card matching CommunityCard (cl.card): same radius, border and
   // background, no photo. The hero image and its gradient were dropped so the
   // tournament listing reads as the community event listing does.
   card: {
     borderRadius: shape.card, overflow: 'hidden',
-    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg,
+    borderWidth: 1, borderColor: t.border, backgroundColor: t.surface,
     // No outer margin at all. Both insets here belonged to the Home list and
     // were wrong on the Events list, so spacing is the host's to set.
   },
@@ -260,78 +262,78 @@ const tc = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 6,
   },
-  typeText: { color: colors.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  typeText: { color: t.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   badge: {
     position: 'absolute', top: 10, left: 8,
     flexDirection: 'row', alignItems: 'center', gap: 3,
     borderRadius: shape.badge, paddingHorizontal: 6, paddingVertical: 3,
   },
-  badgeGold: { backgroundColor: colors.gold },
-  badgeGreen: { backgroundColor: colors.success },
-  badgeText: { color: colors.navy, fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
+  badgeGold: { backgroundColor: t.accent },
+  badgeGreen: { backgroundColor: t.success },
+  badgeText: { color: t.onAccent, fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
   miniLogo: {
     position: 'absolute', bottom: 8, left: 8,
-    backgroundColor: 'rgba(10,18,40,0.85)',
+    backgroundColor: F.logoChip,
     borderRadius: shape.badge, padding: 5, alignItems: 'center',
   },
-  miniLogoText: { color: '#FFFFFF', fontSize: 8, fontWeight: '900', letterSpacing: 0.5, lineHeight: 10 },
+  miniLogoText: { color: F.heroText, fontSize: 8, fontWeight: '900', letterSpacing: 0.5, lineHeight: 10 },
 
   info: { padding: 16, gap: 4 },
   nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
   // Matches cl.name: uppercase, 22/26. flex + marginRight stay because this
   // title shares its row with the save heart, which cl.name does not.
   name: {
-    color: colors.navy, fontSize: text.cardTitle.size, fontWeight: '800', lineHeight: 26,
+    color: t.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', lineHeight: 26,
     textTransform: 'uppercase', flex: 1, marginRight: 8,
   },
   verifiedRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  verifiedText: { color: '#3B82F6', fontSize: text.caption.size, fontWeight: '500' },
+  verifiedText: { color: t.info, fontSize: text.caption.size, fontWeight: '500' },
 
   // Tinted block so the three figures read as one unit. The border alone was
-  // not enough separation: the card is colors.bg, so an unfilled block was white on
-  // white with only a hairline holding it. colors.page is the same tint the
+  // not enough separation: the card is t.surface, so an unfilled block was white on
+  // white with only a hairline holding it. t.background is the same tint the
   // community card's chips use against the same background.
   statsRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: colors.page,
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.panel,
+    backgroundColor: t.background,
+    borderWidth: 1, borderColor: t.border, borderRadius: shape.panel,
     paddingHorizontal: 8, paddingVertical: 10,
     marginBottom: 10,
   },
   statItem: { flex: 1, alignItems: 'center' },
-  statNum: { color: colors.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  statLabel: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  statDivider: { width: 1, height: 20, backgroundColor: colors.border, marginHorizontal: 8 },
+  statNum: { color: t.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  statLabel: { color: t.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  statDivider: { width: 1, height: 20, backgroundColor: t.border, marginHorizontal: 8 },
 
   fillBar: { marginTop: 4, marginBottom: 10 },
   formatPill: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.goldBg, borderRadius: shape.pill,
+    backgroundColor: t.accentBg, borderRadius: shape.pill,
     paddingHorizontal: 10, paddingVertical: 3,
     marginBottom: 8,
   },
-  formatPillText: { color: colors.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  formatPillText: { color: t.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   // Mirrors cl.meta / cl.metaText.
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
-  metaText: { color: '#000000', fontSize: text.body.size, fontWeight: '500', flex: 1 },
+  metaText: { color: t.textPrimary, fontSize: text.body.size, fontWeight: '500', flex: 1 },
 
   btns: { gap: 6 },
   btnRow: { flexDirection: 'row', gap: 6 },
   holdBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: colors.gold, borderRadius: shape.cta,
+    borderWidth: 1.5, borderColor: t.accent, borderRadius: shape.cta,
     paddingVertical: 7,
   },
-  holdBtnLabel: { color: colors.gold, fontSize: text.action.size, fontWeight: '800' },
+  holdBtnLabel: { color: t.accent, fontSize: text.action.size, fontWeight: '800' },
   registerBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4,
-    backgroundColor: colors.gold, borderRadius: shape.cta, paddingVertical: 7,
+    backgroundColor: t.accent, borderRadius: shape.cta, paddingVertical: 7,
   },
-  registerLabel: { color: '#FFFFFF', fontSize: text.action.size, fontWeight: '800' },
+  registerLabel: { color: t.onGold, fontSize: text.action.size, fontWeight: '800' },
   viewTournBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
-    borderWidth: 1.5, borderColor: colors.border, borderRadius: shape.cta,
+    borderWidth: 1.5, borderColor: t.border, borderRadius: shape.cta,
     paddingVertical: 7,
   },
-  viewTournText: { color: colors.navy, fontSize: text.action.size, fontWeight: '800' },
+  viewTournText: { color: t.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 });

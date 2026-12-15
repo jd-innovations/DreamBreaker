@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet, Pressable, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { fixedColors, useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -36,6 +36,8 @@ export function FindGamesFilterModal({
   onChangeHideFullGames,
   onClose,
 }: FindGamesFilterModalProps) {
+  const s = useThemedStyles(makeStyles);
+  const { roles: t } = useTheme();
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <Pressable style={s.backdrop} onPress={onClose}>
@@ -45,7 +47,7 @@ export function FindGamesFilterModal({
           <View style={s.headerRow}>
             <Text style={s.title}>Customize Find Games</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="close" size={22} color={colors.navy} />
+              <Ionicons name="close" size={22} color={t.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -78,7 +80,7 @@ export function FindGamesFilterModal({
                   onPress={() => onToggleSkillLabel(range.label)}
                   activeOpacity={0.8}
                 >
-                  {active && <Ionicons name="checkmark" size={12} color="#FFFFFF" style={{ marginRight: 4 }} />}
+                  {active && <Ionicons name="checkmark" size={12} color={t.onPrimary} style={{ marginRight: 4 }} />}
                   <Text style={[s.distText, active && s.distTextActive]}>{range.label}</Text>
                 </TouchableOpacity>
               );
@@ -94,8 +96,8 @@ export function FindGamesFilterModal({
             <Switch
               value={hideFullGames}
               onValueChange={onChangeHideFullGames}
-              trackColor={{ false: colors.border, true: colors.gold }}
-              thumbColor="#FFFFFF"
+              trackColor={{ false: t.border, true: t.accent }}
+              thumbColor={fixedColors.onStatus}
             />
           </View>
 
@@ -108,46 +110,46 @@ export function FindGamesFilterModal({
   );
 }
 
-const s = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
+const makeStyles = (t: ThemeRoles) => StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: t.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: colors.bg,
+    backgroundColor: t.surface,
     borderTopLeftRadius: 22, borderTopRightRadius: 22,
     paddingHorizontal: 20, paddingTop: 10, paddingBottom: 32,
   },
   grabber: {
     width: 40, height: 4, borderRadius: 2,
-    backgroundColor: colors.border, alignSelf: 'center', marginBottom: 16,
+    backgroundColor: t.handle, alignSelf: 'center', marginBottom: 16,
   },
   headerRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 20,
   },
-  title: { color: colors.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
+  title: { color: t.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
   sectionLabel: {
-    color: colors.navy, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: t.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, marginTop: 4,
   },
   distRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
   distStep: {
     flexDirection: 'row', alignItems: 'center',
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: colors.border,
-    paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.page,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: t.border,
+    paddingHorizontal: 14, paddingVertical: 9, backgroundColor: t.background,
   },
-  distStepActive: { backgroundColor: colors.navy, borderColor: colors.navy },
-  distText: { color: colors.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  distTextActive: { color: '#FFFFFF' },
-  hint: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 20 },
+  distStepActive: { backgroundColor: t.primary, borderColor: t.primary },
+  distText: { color: t.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  distTextActive: { color: t.onPrimary },
+  hint: { color: t.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 20 },
   toggleRow: {
     flexDirection: 'row', alignItems: 'center',
     paddingVertical: 12, marginBottom: 20,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border,
   },
-  toggleLabel: { color: colors.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  toggleSub: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  toggleLabel: { color: t.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  toggleSub: { color: t.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
   applyBtn: {
-    backgroundColor: colors.gold, borderRadius: shape.cta,
+    backgroundColor: t.accent, borderRadius: shape.cta,
     paddingVertical: 15, alignItems: 'center',
   },
-  applyBtnText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  applyBtnText: { color: t.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

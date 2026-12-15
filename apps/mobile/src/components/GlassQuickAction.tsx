@@ -9,7 +9,7 @@ import Animated, {
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppIcon, type AppIconName } from './AppIcon';
-import { colors } from '@/theme';
+import { useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 
@@ -76,6 +76,8 @@ export function GlassQuickAction({ icon, label, tintColor, onPress, size = 76, s
   };
 
   const radius = size / 2;
+  const styles = useThemedStyles(makeStyles);
+  const { roles: t, scheme } = useTheme();
 
   return (
     <View style={[styles.wrap, { width: Math.max(size, 68) }, style]}>
@@ -90,7 +92,7 @@ export function GlassQuickAction({ icon, label, tintColor, onPress, size = 76, s
       >
         <Animated.View style={[styles.shadowLayer, { width: size, height: size, borderRadius: radius }, shadowStyle, pressableStyle]}>
           <View style={[styles.clip, { width: size, height: size, borderRadius: radius }]}>
-            <BlurView intensity={REST_BLUR_INTENSITY} tint="light" style={StyleSheet.absoluteFill} />
+            <BlurView intensity={REST_BLUR_INTENSITY} tint={scheme} style={StyleSheet.absoluteFill} />
 
             {/* Press feedback: darkens on press-in via opacity only (compositor-only,
                 no re-blur) instead of the blur re-compositing every frame. */}
@@ -133,7 +135,7 @@ export function GlassQuickAction({ icon, label, tintColor, onPress, size = 76, s
             />
 
             <View style={styles.iconLayer}>
-              <AppIcon name={icon} size={28} color={colors.navy} />
+              <AppIcon name={icon} size={28} color={t.textPrimary} />
             </View>
           </View>
         </Animated.View>
@@ -143,7 +145,7 @@ export function GlassQuickAction({ icon, label, tintColor, onPress, size = 76, s
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: ThemeRoles) => StyleSheet.create({
   wrap: { alignItems: 'center', gap: 8 },
   pressOverlay: {
     // Same tone as the inner-shadow gradient below, at its max alpha —
@@ -151,7 +153,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(10,18,40,0.10)',
   },
   shadowLayer: {
-    shadowColor: colors.navy,
+    shadowColor: t.shadow,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 12,
     elevation: 6,
@@ -169,7 +171,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: text.microLabel.size,
     fontWeight: '700',
-    color: colors.navy,
+    color: t.textPrimary,
     textAlign: 'center',
     lineHeight: 14,
   },

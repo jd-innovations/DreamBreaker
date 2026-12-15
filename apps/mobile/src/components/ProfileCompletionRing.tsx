@@ -1,13 +1,15 @@
 import React from 'react';
 import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 export type ProfileCompletionRingProps = {
   percent: number;
   size?: number;
   strokeWidth?: number;
   style?: StyleProp<ViewStyle>;
+  /** Track colour. Defaults to the theme border; pass a fixed colour on a fixed-colour card. */
+  trackColor?: string;
   children: React.ReactNode;
 };
 
@@ -17,6 +19,7 @@ export function ProfileCompletionRing({
   percent,
   size = 64,
   strokeWidth = 3,
+  trackColor,
   style,
   children,
 }: ProfileCompletionRingProps) {
@@ -24,7 +27,8 @@ export function ProfileCompletionRing({
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - clamped / 100);
-  const color = clamped >= 100 ? colors.success : colors.gold;
+  const { roles: t } = useTheme();
+  const color = clamped >= 100 ? t.success : t.accent;
 
   return (
     <View style={[{ width: size, height: size }, style]}>
@@ -33,7 +37,7 @@ export function ProfileCompletionRing({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={colors.border}
+          stroke={trackColor ?? t.border}
           strokeWidth={strokeWidth}
           fill="none"
         />
