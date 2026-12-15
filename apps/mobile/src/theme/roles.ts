@@ -26,6 +26,13 @@ export type ThemeRoles = {
   surface: string;
   surfaceElevated: string;
   /**
+   * Home greeting card, the dark half of a two-tone block over the to-do list:
+   * navy in light, a raised charcoal in dark (owner 2026-12-15).
+   */
+  heroBg: string;
+  /** Track of the completion ring on the greeting card. */
+  heroTrack: string;
+  /**
    * Onboarding's warm neutral page (decision 3, 2026-12-15: owner kept it —
    * "it is a neutral experience"). Light is the existing #F8F5EF / #E7DED0;
    * dark is a warm charcoal so the flow stays warm-neutral in both themes.
@@ -114,6 +121,8 @@ export const lightRoles: ThemeRoles = {
   background: '#F3F6FC',
   surface: '#FFFFFF',
   surfaceElevated: '#F0F4FA',
+  heroBg: '#0A1228',
+  heroTrack: '#E0E8F5',
   backgroundWarm: '#F8F5EF',
   borderWarm: '#E7DED0',
 
@@ -168,6 +177,8 @@ export const darkRoles: ThemeRoles = {
   background: '#14120E',
   surface: '#1E1B16',
   surfaceElevated: '#26221C',
+  heroBg: '#2E2922',
+  heroTrack: 'rgba(255,255,255,0.18)',
   // Proposed 2026-12-15, to be checked by eye on the onboarding pilot.
   backgroundWarm: '#14120E',
   borderWarm: '#2C2820',

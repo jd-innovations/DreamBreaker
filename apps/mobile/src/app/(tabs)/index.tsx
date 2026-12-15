@@ -450,6 +450,7 @@ function HomeWeatherLine({ weather, hasLocation }: {
   hasLocation: boolean;
 }) {
   const sg = useThemedStyles(sgStyles);
+  const { roles: th } = useTheme();
   if (!hasLocation) {
     return (
       <TouchableOpacity
@@ -457,7 +458,7 @@ function HomeWeatherLine({ weather, hasLocation }: {
         activeOpacity={0.75}
         onPress={() => router.push('/location-settings' as never)}
       >
-        <Ionicons name="location-outline" size={16} color={F.heroAccent} />
+        <Ionicons name="location-outline" size={16} color={th.accent} />
         <Text style={sg.weatherMuted}>Set your location for local weather</Text>
       </TouchableOpacity>
     );
@@ -886,7 +887,7 @@ export default function HomeScreen() {
               )}
             </View>
             <TouchableOpacity onPress={() => router.push('/account-settings' as never)} activeOpacity={0.85}>
-              <ProfileCompletionRing percent={completion} size={96} strokeWidth={3} trackColor={F.heroTrack} style={sg.avatarRing}>
+              <ProfileCompletionRing percent={completion} size={96} strokeWidth={3} trackColor={th.heroTrack} style={sg.avatarRing}>
                 {displayAvatarUrl ? (
                   <Image source={{ uri: displayAvatarUrl }} style={sg.avatarImg} />
                 ) : (
@@ -1317,7 +1318,7 @@ const sgStyles = (th: ThemeRoles) => StyleSheet.create({
   // ── Collapsed banner (original navy design) ──
   banner: {
     marginHorizontal: 16, marginTop: 16, marginBottom: 4,
-    backgroundColor: F.heroBg, borderRadius: shape.card,
+    backgroundColor: th.heroBg, borderRadius: shape.card,
     overflow: 'hidden',
   },
   greetRow: {
@@ -1325,7 +1326,7 @@ const sgStyles = (th: ThemeRoles) => StyleSheet.create({
     paddingLeft: 20, paddingTop: 18, paddingRight: 0,
   },
   greetLeft: { flex: 1, paddingBottom: 14 },
-  greetLabel: { color: F.heroAccent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 4, textTransform: 'uppercase' },
+  greetLabel: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 4, textTransform: 'uppercase' },
   greetName: { color: F.heroText, fontSize: 34, fontWeight: '900', lineHeight: 36, textTransform: 'uppercase' },
   greetRating: { color: F.heroTextFaint, fontSize: text.caption.size, fontWeight: '500', letterSpacing: 0.5, marginTop: 4, textTransform: 'uppercase' },
   avatarRing: {
@@ -1348,11 +1349,11 @@ const sgStyles = (th: ThemeRoles) => StyleSheet.create({
     paddingHorizontal: 20, paddingVertical: 12,
   },
   setupLeft: { flex: 1 },
-  setupLabel: { color: F.heroAccent, fontSize: text.microLabel.size, fontWeight: '700', letterSpacing: 1, marginBottom: 2 },
+  setupLabel: { color: th.accent, fontSize: text.microLabel.size, fontWeight: '700', letterSpacing: 1, marginBottom: 2 },
   setupTask: { color: F.heroText, fontSize: text.rowTitle.size, fontWeight: '700', textTransform: 'uppercase' },
   setupRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  dotGold: { backgroundColor: F.heroAccent },
+  dotGold: { backgroundColor: th.accent },
   dotGray: { backgroundColor: F.heroDotOff },
   weatherRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 34 },
   weatherItem: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
