@@ -89,6 +89,12 @@ module.exports = {
 
   android: {
     package: 'app.pickleballapp',
+    // Android follows the phone's light/dark setting natively (overrides the
+    // top-level 'dark', which stays for iOS — see the note there). Android
+    // goes first because it ships a new build anyway (THEMING_PLAN.md,
+    // "Android first"). The app still looks light: ThemeProvider pins native
+    // UI to the app's theme on Android until THEME_MIGRATION_COMPLETE.
+    userInterfaceStyle: 'automatic',
     // Firebase config for Android push (FCM). On EAS it comes from the file
     // variable GOOGLE_SERVICES_JSON (all three environments); locally from a
     // gitignored copy. Not a secret, but kept out of git anyway. The FCM V1

@@ -1,7 +1,8 @@
 # Theming Plan — light / dark / system
 
-Status: **draft. Nothing decided.** Six decisions at the bottom are yours; the
-role table below is a proposal derived from measurement, not an invention.
+Status (2026-12-15): **Phases 1-2 done; decisions 1 and 6 made; Android goes
+first** — see "Android first" below. Decisions 2-5 are still open. The role
+table below is a proposal derived from measurement, not an invention.
 
 Companion to [`DESIGN_TOKENS.md`](DESIGN_TOKENS.md) (the v1 system, still the
 source of truth) and [`DESIGN_TOKENS_2.md`](DESIGN_TOKENS_2.md) (the token-scale
@@ -234,6 +235,62 @@ diverge visually until mobile follows.
 
 Recommended next step if this is picked up: mock ONE page both ways and look
 at it before committing to a sweep.
+
+## Android first (decided 2026-12-15)
+
+Owner decision: dark mode reaches **Android before iOS**. Android is about to
+ship its first build and its first users are closed testers (12+ for 14 days,
+see the Play rules), the right audience to find a screen that is wrong in dark
+before iPhone users do. Nothing about the screen work changes: a migrated screen
+is migrated on both platforms. Only *who can turn it on* differs.
+
+### Status 2026-12-15
+
+- Phases 1-2 done (ThemeProvider, `useTheme`, `useThemedStyles`, dev-tools
+  switch). 16 of 271 `.tsx` files consume the theme; 112 still declare a local
+  `const L`.
+- **Native step done for Android** (on `feature/android`, ships in the first
+  Android build): `android.userInterfaceStyle: 'automatic'` in `app.config.js`.
+  iOS keeps the top-level `'dark'` until its own native release.
+- **Native UI pinned on Android** (`ThemeProvider.tsx`): `Appearance.setColorScheme`
+  holds alerts, pickers and the keyboard on the app's resolved theme (light
+  today, or an explicit dark from dev tools). Without it, a phone in dark mode
+  would draw dark native dialogs over the still-light app. Once
+  `THEME_MIGRATION_COMPLETE` is true and the setting is `system`, it passes
+  `null` and the OS takes over.
+
+### Steps
+
+1. **Decide 2-5** (below). They block screen work, not the native step.
+2. **Migrate shared chrome first**: floating tab bar, headers, cards, sheets,
+   buttons, empty/loading states. One change themes a lot of screens.
+3. **Migrate flow by flow, in the order Android testers will hit them**:
+   onboarding + sign-in, Home, Partner Finder + messages, Community games,
+   Courts/facilities, Lessons, Marketplace, Tournaments/Director Hub, settings
+   and the long tail. Each flow is checked by eye in light and dark on the
+   Android phone (and on iOS via the dev-tools switch) before the next starts.
+   Fold the local `L` palettes into roles as each file is touched — that is the
+   consistency fix (15 off-system colours across 22 of those files, measured
+   2026-09-11).
+4. **Turn it on for Android** (OTA, no build): split the guard per platform —
+   `THEME_MIGRATION_COMPLETE` becomes a platform check, true on Android — and
+   show the Appearance setting (Light / Dark / System, stored per device) in
+   Settings on Android only.
+5. **Turn it on for iOS**: the next iOS native build sets the top-level
+   `userInterfaceStyle: 'automatic'` and removes the `Platform.OS` gate around
+   the native pin; then the same OTA flip as step 4 for iOS.
+6. **Lock it** (Phase 4 below): lint rule banning raw hex in `src/app` and
+   `src/components`; rebuild `design-lab.tsx` as a live two-theme reference.
+
+### Rules that still apply
+
+- Steps 2-4 and the iOS OTA flip must stay **fingerprint-neutral** so they ship
+  over OTA. Only step 5's native change and the Android change above touch
+  `app.config.js`.
+- Android OTAs publish from `feature/android` with `--platform android`, after
+  checking the installed build's runtime matches.
+- The Appearance setting stays hidden until every flow an Android tester can
+  reach is migrated. A half-dark app is worse than no dark mode.
 
 ## Phases
 

@@ -1,7 +1,7 @@
 import React, {
   createContext, useCallback, useContext, useEffect, useMemo, useState,
 } from 'react';
-import { useColorScheme } from 'react-native';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 import { getPref, setPref } from '@/lib/localPrefs';
 import { themes, type ThemeName, type ThemeRoles } from './roles';
 
@@ -94,6 +94,20 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const scheme: ThemeName = THEME_MIGRATION_COMPLETE
     ? resolved
     : (setting === 'dark' ? 'dark' : 'light');
+
+  // Android only: keep NATIVE UI (alerts, date pickers, keyboard) on the
+  // app's theme. The Android build declares userInterfaceStyle 'automatic'
+  // (app.config.js), so without this a phone in dark mode would draw dark
+  // native dialogs over a still-light app. While the migration is incomplete
+  // this pins native to the resolved scheme (light, or an explicit dark).
+  // Once it is complete, `system` hands control back to the OS (null =
+  // unspecified); pinning would also freeze what useColorScheme reports.
+  // iOS is left alone until it gets the same native change (THEMING_PLAN.md).
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const follow = THEME_MIGRATION_COMPLETE && setting === 'system';
+    Appearance.setColorScheme(follow ? null : scheme);
+  }, [scheme, setting]);
 
   const value = useMemo<ThemeContextValue>(() => ({
     roles: themes[scheme],
