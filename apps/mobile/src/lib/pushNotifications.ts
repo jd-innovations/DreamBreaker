@@ -51,7 +51,20 @@ function hasUsablePermission(status: Notifications.NotificationPermissionsStatus
   );
 }
 
+// Android 8+ shows nothing without a notification channel, and on Android 13+
+// the permission prompt itself does not appear until one exists. 'default' is
+// the channel Expo's push service uses when a message names none. Idempotent:
+// re-creating an existing channel only updates its name/settings. No-op on iOS.
+async function ensureAndroidChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync('default', {
+    name: 'Notifications',
+    importance: Notifications.AndroidImportance.HIGH,
+  });
+}
+
 async function getGrantedPermission(requestPermission: boolean): Promise<boolean> {
+  await ensureAndroidChannel();
   const current = await Notifications.getPermissionsAsync();
   if (hasUsablePermission(current)) return true;
   if (!requestPermission) return false;

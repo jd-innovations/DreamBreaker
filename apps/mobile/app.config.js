@@ -89,6 +89,36 @@ module.exports = {
 
   android: {
     package: 'app.pickleballapp',
+    // Firebase config for Android push (FCM). On EAS it comes from the file
+    // variable GOOGLE_SERVICES_JSON (all three environments); locally from a
+    // gitignored copy. Not a secret, but kept out of git anyway. The FCM V1
+    // service-account key that actually SENDS pushes lives only on EAS
+    // credentials, never here. Added 2026-12-14 on feature/android.
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
+    // Android App Links: the Android twin of ios.associatedDomains + the AASA
+    // PATHS list (web/src/app/.well-known/apple-app-site-association/route.ts).
+    // Keep the two lists in step. Verification needs
+    // https://pickleballapp.app/.well-known/assetlinks.json listing this
+    // package's signing SHA-256s; until it exists Android shows a chooser
+    // instead of opening the app directly.
+    //
+    // '/coach' is claimed whole: Android cannot express AASA's
+    // 'NOT /coach/offers/*', and it no longer needs to — a /coach/offers/<id>
+    // link now routes to the lesson screen (externalRouting coach_offer).
+    intentFilters: [
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [
+          '/auth/confirm', '/auth/reset',
+        ].map((path) => ({ scheme: 'https', host: 'pickleballapp.app', path }))
+          .concat([
+            '/conversation/', '/groups/', '/tournament/', '/marketplace/', '/claim/',
+            '/community/', '/coach/', '/facility/', '/lessons/',
+          ].map((pathPrefix) => ({ scheme: 'https', host: 'pickleballapp.app', pathPrefix }))),
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+    ],
     adaptiveIcon: {
       backgroundColor: '#283C1D',
       foregroundImage: './assets/images/android-icon-foreground.png',

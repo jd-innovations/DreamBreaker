@@ -45,3 +45,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Firebase Android config. Builds read it from the EAS file variable
+# GOOGLE_SERVICES_JSON; this local copy is only for local builds.
+google-services.json
