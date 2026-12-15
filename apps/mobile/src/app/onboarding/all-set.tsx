@@ -4,17 +4,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { resendWithAlert } from '@/components/auth/ResendConfirmation';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { AppIcon, type AppIconName } from '@/components';
 import { useOnboarding } from '@/lib/onboarding/state';
 import { finalizeOnboarding } from '@/lib/onboarding/finalize';
 import { haptics } from '@/lib/haptics';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
+import { onboardingPalettes } from '@/lib/onboarding/palette';
 
-const L = colors;
-const PAGE_BG = '#F8F5EF';
-const NEON_PICKLE = '#B9FF00';
+/** Celebration colours do not change with the theme. */
+const FIXED = onboardingPalettes.light;
+
 
 // Nothing on this list is saved until "Let's Go!" runs finalizeOnboarding(), so
 // it says what is ready, not what is done (2026-11-24: a new user left here
@@ -45,21 +47,21 @@ type CelebrationParticle = {
 };
 
 const PARTICLES: CelebrationParticle[] = [
-  { id: 'ball-1', kind: 'ball', x: -8, y: -20, burstX: -118, burstY: -68, settleX: -168, settleY: 330, rotate: 320, size: 21, color: NEON_PICKLE, delay: 0 },
-  { id: 'ball-2', kind: 'ball', x: -8, y: -20, burstX: 108, burstY: -72, settleX: 150, settleY: 322, rotate: -280, size: 17, color: NEON_PICKLE, delay: 70 },
-  { id: 'ball-3', kind: 'ball', x: -8, y: -20, burstX: -54, burstY: -112, settleX: -82, settleY: 360, rotate: 420, size: 15, color: NEON_PICKLE, delay: 130 },
-  { id: 'ball-4', kind: 'ball', x: -8, y: -20, burstX: 42, burstY: -118, settleX: 88, settleY: 365, rotate: -390, size: 19, color: NEON_PICKLE, delay: 190 },
-  { id: 'pin', kind: 'icon', icon: 'location-outline', x: -11, y: -20, burstX: -146, burstY: 12, settleX: -188, settleY: 318, rotate: -18, size: 24, color: L.gold, delay: 120 },
-  { id: 'court', kind: 'icon', icon: 'grid-outline', x: -11, y: -20, burstX: 142, burstY: 8, settleX: 178, settleY: 310, rotate: 20, size: 24, color: L.gold, delay: 180 },
-  { id: 'people', kind: 'icon', icon: 'people-outline', x: -11, y: -20, burstX: -92, burstY: 68, settleX: -138, settleY: 372, rotate: -16, size: 24, color: L.gold, delay: 250 },
-  { id: 'calendar', kind: 'icon', icon: 'calendar-outline', x: -11, y: -20, burstX: 92, burstY: 72, settleX: 128, settleY: 380, rotate: 16, size: 23, color: L.gold, delay: 310 },
-  { id: 'mini-trophy', kind: 'icon', icon: 'trophy-outline', x: -11, y: -20, burstX: 0, burstY: -150, settleX: 18, settleY: 292, rotate: 12, size: 25, color: L.gold, delay: 360 },
-  { id: 'conf-1', kind: 'confetti', x: -6, y: -20, burstX: -176, burstY: -42, settleX: -214, settleY: 345, rotate: 520, size: 14, color: L.gold, delay: 0 },
-  { id: 'conf-2', kind: 'confetti', x: -6, y: -20, burstX: 174, burstY: -36, settleX: 210, settleY: 336, rotate: -540, size: 12, color: '#36C768', delay: 40 },
-  { id: 'conf-3', kind: 'confetti', x: -6, y: -20, burstX: -130, burstY: -116, settleX: -174, settleY: 274, rotate: -460, size: 13, color: '#F6C347', delay: 85 },
-  { id: 'conf-4', kind: 'confetti', x: -6, y: -20, burstX: 126, burstY: -118, settleX: 168, settleY: 284, rotate: 470, size: 13, color: L.gold, delay: 120 },
-  { id: 'conf-5', kind: 'confetti', x: -6, y: -20, burstX: -36, burstY: 100, settleX: -78, settleY: 410, rotate: 360, size: 11, color: '#36C768', delay: 165 },
-  { id: 'conf-6', kind: 'confetti', x: -6, y: -20, burstX: 38, burstY: 102, settleX: 82, settleY: 416, rotate: -360, size: 11, color: '#F6C347', delay: 210 },
+  { id: 'ball-1', kind: 'ball', x: -8, y: -20, burstX: -118, burstY: -68, settleX: -168, settleY: 330, rotate: 320, size: 21, color: FIXED.neonPickle, delay: 0 },
+  { id: 'ball-2', kind: 'ball', x: -8, y: -20, burstX: 108, burstY: -72, settleX: 150, settleY: 322, rotate: -280, size: 17, color: FIXED.neonPickle, delay: 70 },
+  { id: 'ball-3', kind: 'ball', x: -8, y: -20, burstX: -54, burstY: -112, settleX: -82, settleY: 360, rotate: 420, size: 15, color: FIXED.neonPickle, delay: 130 },
+  { id: 'ball-4', kind: 'ball', x: -8, y: -20, burstX: 42, burstY: -118, settleX: 88, settleY: 365, rotate: -390, size: 19, color: FIXED.neonPickle, delay: 190 },
+  { id: 'pin', kind: 'icon', icon: 'location-outline', x: -11, y: -20, burstX: -146, burstY: 12, settleX: -188, settleY: 318, rotate: -18, size: 24, color: FIXED.celebrationGold, delay: 120 },
+  { id: 'court', kind: 'icon', icon: 'grid-outline', x: -11, y: -20, burstX: 142, burstY: 8, settleX: 178, settleY: 310, rotate: 20, size: 24, color: FIXED.celebrationGold, delay: 180 },
+  { id: 'people', kind: 'icon', icon: 'people-outline', x: -11, y: -20, burstX: -92, burstY: 68, settleX: -138, settleY: 372, rotate: -16, size: 24, color: FIXED.celebrationGold, delay: 250 },
+  { id: 'calendar', kind: 'icon', icon: 'calendar-outline', x: -11, y: -20, burstX: 92, burstY: 72, settleX: 128, settleY: 380, rotate: 16, size: 23, color: FIXED.celebrationGold, delay: 310 },
+  { id: 'mini-trophy', kind: 'icon', icon: 'trophy-outline', x: -11, y: -20, burstX: 0, burstY: -150, settleX: 18, settleY: 292, rotate: 12, size: 25, color: FIXED.celebrationGold, delay: 360 },
+  { id: 'conf-1', kind: 'confetti', x: -6, y: -20, burstX: -176, burstY: -42, settleX: -214, settleY: 345, rotate: 520, size: 14, color: FIXED.celebrationGold, delay: 0 },
+  { id: 'conf-2', kind: 'confetti', x: -6, y: -20, burstX: 174, burstY: -36, settleX: 210, settleY: 336, rotate: -540, size: 12, color: FIXED.confettiGreen, delay: 40 },
+  { id: 'conf-3', kind: 'confetti', x: -6, y: -20, burstX: -130, burstY: -116, settleX: -174, settleY: 274, rotate: -460, size: 13, color: FIXED.confettiYellow, delay: 85 },
+  { id: 'conf-4', kind: 'confetti', x: -6, y: -20, burstX: 126, burstY: -118, settleX: 168, settleY: 284, rotate: 470, size: 13, color: FIXED.celebrationGold, delay: 120 },
+  { id: 'conf-5', kind: 'confetti', x: -6, y: -20, burstX: -36, burstY: 100, settleX: -78, settleY: 410, rotate: 360, size: 11, color: FIXED.confettiGreen, delay: 165 },
+  { id: 'conf-6', kind: 'confetti', x: -6, y: -20, burstX: 38, burstY: 102, settleX: 82, settleY: 416, rotate: -360, size: 11, color: FIXED.confettiYellow, delay: 210 },
 ];
 
 const CELEBRATION_PARTICLES: CelebrationParticle[] = PARTICLES.flatMap((particle, index) => {
@@ -77,11 +79,13 @@ const CELEBRATION_PARTICLES: CelebrationParticle[] = PARTICLES.flatMap((particle
     settleY: particle.settleY + variant.fall,
     rotate: particle.rotate + variant.spread * 2,
     size: Math.max(8, Math.round(particle.size * variant.scale)),
-    color: particle.kind === 'icon' ? L.gold : particle.color,
+    color: particle.kind === 'icon' ? FIXED.celebrationGold : particle.color,
     delay: particle.delay + variant.delay + index * 8,
   }));
 });
 export default function AllSetScreen() {
+  const s = useOnboardingStyles(styles);
+  const { t, o } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const trophyPop = useRef(new Animated.Value(0)).current;
   const shade = useRef(new Animated.Value(0)).current;
@@ -156,7 +160,7 @@ export default function AllSetScreen() {
           activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={26} color={L.navy} />
+          <Ionicons name="chevron-back" size={26} color={t.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -167,7 +171,7 @@ export default function AllSetScreen() {
           <View style={[s.spark, s.sparkC]} />
           <View style={[s.spark, s.sparkD]} />
           <Animated.View style={[s.trophyCircle, { opacity: trophyOpacity, transform: [{ scale: trophyScale }] }]}> 
-            <Ionicons name="trophy-outline" size={82} color={L.navy} />
+            <Ionicons name="trophy-outline" size={82} color={t.textPrimary} />
           </Animated.View>
         </View>
 
@@ -180,7 +184,7 @@ export default function AllSetScreen() {
           {CHECKLIST.map(item => (
             <View key={item} style={s.checkRow}>
               <View style={s.checkDot}>
-                <Ionicons name="checkmark" size={14} color={L.white} />
+                <Ionicons name="checkmark" size={14} color={o.onMedia} />
               </View>
               <Text style={s.checkText}>{item}</Text>
             </View>
@@ -191,7 +195,7 @@ export default function AllSetScreen() {
           <Text style={s.infoTitle}>We use this information to:</Text>
           {INFO_ROWS.map(row => (
             <View key={row.label} style={s.infoRow}>
-              <AppIcon name={row.icon} size={22} color={L.navy} />
+              <AppIcon name={row.icon} size={22} color={t.textPrimary} />
               <Text style={s.infoText}>{row.label}</Text>
             </View>
           ))}
@@ -204,6 +208,8 @@ export default function AllSetScreen() {
 }
 
 function FinalCTA() {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const { draft } = useOnboarding();
   const scale = useRef(new Animated.Value(1)).current;
   const glow = useRef(new Animated.Value(0)).current;
@@ -287,11 +293,11 @@ function FinalCTA() {
       <Animated.View pointerEvents="none" style={[s.ctaGlow, { opacity: glowOpacity, transform: [{ scale: glowScale }] }]} />
       <TouchableOpacity style={[s.cta, submitting && s.ctaDisabled]} activeOpacity={0.92} onPress={handlePress} onPressIn={pressIn} onPressOut={pressOut} disabled={submitting}>
         {submitting ? (
-          <ActivityIndicator color={L.navy} />
+          <ActivityIndicator color={t.onAccent} />
         ) : (
           <>
             <Text style={s.ctaText}>{`Let's Go!`}</Text>
-            <Ionicons name="arrow-forward" size={21} color={L.navy} />
+            <Ionicons name="arrow-forward" size={21} color={t.onAccent} />
           </>
         )}
       </TouchableOpacity>
@@ -300,6 +306,7 @@ function FinalCTA() {
 }
 
 function CelebrationLayer({ particles, values }: { particles: CelebrationParticle[]; values: Animated.Value[] }) {
+  const s = useOnboardingStyles(styles);
   return (
     <View style={s.celebrationLayer} pointerEvents="none">
       {particles.map((particle, index) => {
@@ -330,6 +337,7 @@ function CelebrationLayer({ particles, values }: { particles: CelebrationParticl
 }
 
 function CelebrationPiece({ particle }: { particle: CelebrationParticle }) {
+  const s = useOnboardingStyles(styles);
   if (particle.kind === 'ball') return <PickleballBall size={particle.size} color={particle.color} />;
   if (particle.kind === 'icon' && particle.icon) {
     return (
@@ -342,6 +350,7 @@ function CelebrationPiece({ particle }: { particle: CelebrationParticle }) {
 }
 
 function PickleballBall({ size, color }: { size: number; color: string }) {
+  const s = useOnboardingStyles(styles);
   const dotSize = Math.max(2, Math.round(size * 0.16));
 
   return (
@@ -353,15 +362,15 @@ function PickleballBall({ size, color }: { size: number; color: string }) {
   );
 }
 
-const s = StyleSheet.create({
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: PAGE_BG,
+    backgroundColor: t.backgroundWarm,
     paddingHorizontal: spacing.lg,
   },
   celebrationShade: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#031225',
+    backgroundColor: o.celebrationShade,
     zIndex: 4,
   },
   celebrationLayer: {
@@ -385,14 +394,14 @@ const s = StyleSheet.create({
   iconParticle: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.74)',
+    backgroundColor: o.glassSoft,
     borderWidth: 1,
-    borderColor: 'rgba(211,169,67,0.32)',
+    borderColor: o.goldRing,
   },
   ball: {
     borderWidth: 1,
-    borderColor: '#6CCB00',
-    shadowColor: NEON_PICKLE,
+    borderColor: o.neonPickleRim,
+    shadowColor: o.neonPickle,
     shadowOpacity: 0.8,
     shadowRadius: 9,
     shadowOffset: { width: 0, height: 0 },
@@ -400,7 +409,7 @@ const s = StyleSheet.create({
   },
   ballDot: {
     position: 'absolute',
-    backgroundColor: 'rgba(1, 28, 46, 0.28)',
+    backgroundColor: o.neonPickleDot,
   },
   header: {
     height: 40,
@@ -434,7 +443,7 @@ const s = StyleSheet.create({
     width: 14,
     height: 4,
     borderRadius: 2,
-    backgroundColor: L.gold,
+    backgroundColor: t.accent,
   },
   sparkA: { left: 96, top: 26, transform: [{ rotate: '24deg' }] },
   sparkB: { right: 92, top: 31, transform: [{ rotate: '-22deg' }] },
@@ -445,7 +454,7 @@ const s = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   title: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.pageTitle.size,
     lineHeight: 36,
     fontWeight: '900',
@@ -453,7 +462,7 @@ const s = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   subtitle: {
-    color: '#39415A',
+    color: t.textBody,
     fontSize: text.body.size, fontWeight: '500',
     lineHeight: 21,
     textAlign: 'center',
@@ -472,30 +481,30 @@ const s = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: L.success,
+    backgroundColor: t.success,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkText: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.rowValue.size,
     fontWeight: '800',
   },
   infoCard: {
     borderWidth: 1.5,
-    borderColor: L.gold,
+    borderColor: t.accent,
     borderRadius: shape.card,
-    backgroundColor: '#FFF9E8',
+    backgroundColor: o.infoCardBg,
     padding: spacing.lg,
     gap: spacing.md,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.07,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 5 },
     elevation: 2,
   },
   infoTitle: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.rowValue.size,
     fontWeight: '800',
     marginBottom: spacing.xs,
@@ -507,7 +516,7 @@ const s = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.caption.size,
     lineHeight: 18,
     fontWeight: '500',
@@ -522,8 +531,8 @@ const s = StyleSheet.create({
     top: 4,
     bottom: -7,
     borderRadius: shape.cta,
-    backgroundColor: L.gold,
-    shadowColor: L.gold,
+    backgroundColor: t.accent,
+    shadowColor: t.accent,
     shadowOpacity: 0.68,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 0 },
@@ -532,19 +541,19 @@ const s = StyleSheet.create({
   cta: {
     minHeight: 54,
     borderRadius: shape.cta,
-    backgroundColor: L.gold,
+    backgroundColor: t.accent,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: spacing.md,
-    shadowColor: L.gold,
+    shadowColor: t.accent,
     shadowOpacity: 0.32,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
     elevation: 5,
   },
   ctaText: {
-    color: L.navy,
+    color: t.onAccent,
     fontSize: text.actionLarge.size,
     fontWeight: '800',
   },

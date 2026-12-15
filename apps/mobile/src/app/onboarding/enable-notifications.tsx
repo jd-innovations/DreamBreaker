@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { OnboardingCTA, OnboardingProgressBar } from '@/lib/onboarding/components';
@@ -11,9 +11,8 @@ import { useSession } from '@/hooks/useSession';
 import { registerPushTokenForUser, type PushRegistrationResult } from '@/lib/pushNotifications';
 import { saveNotificationPreference } from '@/lib/notificationPreferences';
 import { haptics } from '@/lib/haptics';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
 
-const L = colors;
-const SCREEN_BG = '#F8F5EF';
 
 const OPTIONS = [
   { key: 'newGames', title: 'New games near me', sub: 'At your home court' },
@@ -25,6 +24,8 @@ type NotificationKey = typeof OPTIONS[number]['key'];
 type NotificationPrefs = Record<NotificationKey, boolean>;
 
 export default function EnableNotificationsScreen() {
+  const s = useOnboardingStyles(styles);
+  const { t, o } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const [prefs, setPrefs] = useState<NotificationPrefs>({
@@ -114,7 +115,7 @@ export default function EnableNotificationsScreen() {
     <View style={[s.root, { paddingTop: insets.top + 8 }]}> 
       <View style={s.header}>
         <TouchableOpacity style={s.headerBtn} activeOpacity={0.7} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={t.textPrimary} />
         </TouchableOpacity>
         <TouchableOpacity style={s.skipBtn} activeOpacity={0.7} onPress={next}>
           <Text style={s.skipText}>Skip</Text>
@@ -138,9 +139,9 @@ export default function EnableNotificationsScreen() {
                 <Switch
                   value={prefs[option.key]}
                   onValueChange={() => toggle(option.key)}
-                  trackColor={{ false: '#E4DED1', true: L.gold }}
-                  thumbColor={L.white}
-                  ios_backgroundColor="#E4DED1"
+                  trackColor={{ false: o.line, true: t.accent }}
+                  thumbColor={o.switchThumb}
+                  ios_backgroundColor={o.line}
                 />
               </View>
               {index < OPTIONS.length - 1 && <View style={s.divider} />}
@@ -169,8 +170,8 @@ export default function EnableNotificationsScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: SCREEN_BG },
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: t.backgroundWarm },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -180,7 +181,7 @@ const s = StyleSheet.create({
   },
   headerBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   skipBtn: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  skipText: { color: L.gold, fontSize: text.rowValue.size, fontWeight: '800' },
+  skipText: { color: t.accent, fontSize: text.rowValue.size, fontWeight: '800' },
   content: {
     flex: 1,
     paddingHorizontal: spacing.lg,
@@ -188,16 +189,16 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   titleBlock: { alignItems: 'center', marginBottom: spacing.xl },
-  title: { color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
-  subtitle: { color: '#39415A', fontSize: text.body.size, fontWeight: '500', lineHeight: 21, textAlign: 'center', marginTop: spacing.xs, maxWidth: 300 },
+  title: { color: t.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
+  subtitle: { color: t.textBody, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, textAlign: 'center', marginTop: spacing.xs, maxWidth: 300 },
   card: {
     borderWidth: 1.5,
-    borderColor: '#E5DED1',
+    borderColor: o.line,
     borderRadius: shape.card,
-    backgroundColor: 'rgba(255,255,255,0.82)',
+    backgroundColor: o.glass,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
@@ -210,14 +211,14 @@ const s = StyleSheet.create({
     gap: spacing.md,
   },
   optionTextWrap: { flex: 1, minWidth: 0 },
-  optionTitle: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800', lineHeight: 20 },
-  optionSub: { color: '#39415A', fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginTop: 2 },
-  divider: { height: 1, backgroundColor: '#E9E1D5' },
-  helperText: { color: '#7F8AA3', fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.xl },
+  optionTitle: { color: t.textPrimary, fontSize: text.rowValue.size, fontWeight: '800', lineHeight: 20 },
+  optionSub: { color: t.textBody, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginTop: 2 },
+  divider: { height: 1, backgroundColor: o.line },
+  helperText: { color: o.textHint, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.xl },
   footer: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    backgroundColor: SCREEN_BG,
+    backgroundColor: t.backgroundWarm,
     gap: spacing.md,
   },
 });

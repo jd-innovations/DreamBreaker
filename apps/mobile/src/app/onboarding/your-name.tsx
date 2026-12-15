@@ -12,17 +12,18 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { OnboardingCTA, OnboardingProgressBar } from '@/lib/onboarding/components';
 import { useOnboarding, validators } from '@/lib/onboarding/state';
 import { useProfile } from '@/hooks/useProfile';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
 
-const L = colors;
-const SCREEN_BG = '#F8F5EF';
 
 export default function YourNameScreen() {
+  const s = useOnboardingStyles(styles);
+  const { t, o } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const { draft, update } = useOnboarding();
   const { profile } = useProfile();
@@ -66,7 +67,7 @@ export default function YourNameScreen() {
             activeOpacity={0.7}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
-            <Ionicons name="chevron-back" size={26} color={L.navy} />
+            <Ionicons name="chevron-back" size={26} color={t.textPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -86,7 +87,7 @@ export default function YourNameScreen() {
               <TextInput
                 style={s.input}
                 placeholder="Enter your first name"
-                placeholderTextColor="#7F8AA3"
+                placeholderTextColor={o.textHint}
                 value={draft.firstName}
                 onChangeText={v => update('firstName', v)}
                 autoCapitalize="words"
@@ -100,7 +101,7 @@ export default function YourNameScreen() {
               <TextInput
                 style={s.input}
                 placeholder="Enter your last name"
-                placeholderTextColor="#7F8AA3"
+                placeholderTextColor={o.textHint}
                 value={draft.lastName}
                 onChangeText={v => update('lastName', v)}
                 autoCapitalize="words"
@@ -121,9 +122,9 @@ export default function YourNameScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: SCREEN_BG },
-  root: { flex: 1, backgroundColor: SCREEN_BG },
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
+  flex: { flex: 1, backgroundColor: t.backgroundWarm },
+  root: { flex: 1, backgroundColor: t.backgroundWarm },
   header: {
     height: 40,
     justifyContent: 'center',
@@ -140,20 +141,20 @@ const s = StyleSheet.create({
     paddingBottom: spacing.xxl,
   },
   titleBlock: { alignItems: 'center', marginBottom: spacing.xxxl },
-  title: { color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
-  subtitle: { color: '#7F8AA3', fontSize: text.body.size, fontWeight: '500', lineHeight: 22, textAlign: 'center', marginTop: spacing.sm },
+  title: { color: t.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
+  subtitle: { color: o.textHint, fontSize: text.body.size, fontWeight: '500', lineHeight: 22, textAlign: 'center', marginTop: spacing.sm },
   field: { marginBottom: spacing.xl },
   fieldLast: { marginBottom: 0 },
-  label: { color: '#8190B4', fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: spacing.sm },
+  label: { color: o.textLabel, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: spacing.sm },
   input: {
     minHeight: 54,
     borderWidth: 1.5,
-    borderColor: '#E7DED0',
+    borderColor: t.borderWarm,
     borderRadius: shape.cta,
-    backgroundColor: 'rgba(255,255,255,0.86)',
+    backgroundColor: o.glassStrong,
     paddingHorizontal: spacing.lg,
     paddingVertical: 14,
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.body.size,
     fontWeight: '500',
   },
@@ -164,7 +165,7 @@ const s = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    backgroundColor: SCREEN_BG,
+    backgroundColor: t.backgroundWarm,
     gap: spacing.md,
   },
 });

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { OnboardingCTA, OnboardingProgressBar, selectWithHaptic } from '@/lib/onboarding/components';
@@ -13,13 +13,14 @@ import { fetchFacilities, type FacilityWithPrimaryPhoto } from '@/lib/supabase/f
 import { useSession } from '@/hooks/useSession';
 import { updateProfile } from '@/lib/services/profile';
 import { notifyProfileUpdated } from '@/lib/profileEvents';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
 
-const L = colors;
-const SCREEN_BG = '#F8F5EF';
 const SEARCH_RADIUS_MILES = 25;
 const MAX_VISIBLE_COURTS = 3;
 
 export default function SelectHomeCourtScreen() {
+  const s = useOnboardingStyles(styles);
+  const { t, o } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const { draft, update } = useOnboarding();
   const { user } = useSession();
@@ -113,7 +114,7 @@ export default function SelectHomeCourtScreen() {
     <View style={[s.root, { paddingTop: insets.top + 8 }]}> 
       <View style={s.header}>
         <TouchableOpacity style={s.headerBtn} activeOpacity={0.7} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={t.textPrimary} />
         </TouchableOpacity>
         <TouchableOpacity style={s.skipBtn} activeOpacity={0.7} onPress={addCourtLater}>
           <Text style={s.skipText}>Skip</Text>
@@ -127,12 +128,12 @@ export default function SelectHomeCourtScreen() {
         </View>
 
         <View style={s.searchBar}>
-          <Ionicons name="search-outline" size={22} color="#7C8494" />
+          <Ionicons name="search-outline" size={22} color={o.textMeta} />
           <TextInput
             ref={searchRef}
             style={s.searchInput}
             placeholder="Search courts by name or area"
-            placeholderTextColor="#7C8494"
+            placeholderTextColor={o.textMeta}
             value={query}
             onChangeText={setQuery}
             autoCapitalize="words"
@@ -141,7 +142,7 @@ export default function SelectHomeCourtScreen() {
         </View>
 
         {loading || locLoading ? (
-          <View style={s.centered}><ActivityIndicator size="small" color={L.gold} /></View>
+          <View style={s.centered}><ActivityIndicator size="small" color={t.accent} /></View>
         ) : error ? (
           <View style={s.centered}><Text style={s.errorText}>{error}</Text></View>
         ) : results.length === 0 ? (
@@ -162,7 +163,7 @@ export default function SelectHomeCourtScreen() {
 
         <TouchableOpacity style={s.searchAnother} activeOpacity={0.75} onPress={() => searchRef.current?.focus()}>
           <View style={s.plusCircle}>
-            <Ionicons name="add" size={19} color={L.white} />
+            <Ionicons name="add" size={19} color={o.onGold} />
           </View>
           <Text style={s.searchAnotherText}>Search another</Text>
         </TouchableOpacity>
@@ -182,6 +183,8 @@ function CourtCard({ court, selected, recommended, onPress }: {
   recommended: boolean;
   onPress: () => void;
 }) {
+  const s = useOnboardingStyles(styles);
+  const { t, o } = useOnboardingColors();
   const distance = court.distanceMeters != null ? `${(court.distanceMeters / 1609.344).toFixed(1)} mi` : [court.city, court.state].filter(Boolean).join(', ');
   const courtCount = `${court.court_count ?? 0} courts`;
   const access = court.membership_required ? 'Members' : court.lighting ? 'Lighted' : court.indoor_courts > court.outdoor_courts ? 'Indoor' : 'Outdoor';
@@ -194,27 +197,27 @@ function CourtCard({ court, selected, recommended, onPress }: {
           <Text style={s.homeBadgeText}>Home</Text>
         </View>
       )}
-      <MaterialCommunityIcons name="map-marker-radius-outline" size={28} color={L.gold} />
+      <MaterialCommunityIcons name="map-marker-radius-outline" size={28} color={t.accent} />
       <View style={s.cardBody}>
         <Text style={s.cardTitle} numberOfLines={1}>{court.name}</Text>
         <Text style={s.cardMeta} numberOfLines={1}>{distance} / {courtCount} / {access} <Text style={s.stars}>{ratingLabel}</Text></Text>
       </View>
       <View style={[s.radio, selected && s.radioSelected]}>
-        {selected && <Ionicons name="checkmark" size={16} color={L.white} />}
+        {selected && <Ionicons name="checkmark" size={16} color={o.onGold} />}
       </View>
     </TouchableOpacity>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: SCREEN_BG },
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: t.backgroundWarm },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: spacing.lg, paddingBottom: spacing.sm,
   },
   headerBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   skipBtn: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  skipText: { color: L.gold, fontSize: text.rowValue.size, fontWeight: '800' },
+  skipText: { color: t.accent, fontSize: text.rowValue.size, fontWeight: '800' },
   content: {
     flex: 1,
     paddingHorizontal: spacing.lg,
@@ -222,74 +225,74 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   titleBlock: { alignItems: 'center', marginBottom: spacing.xl },
-  title: { color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
-  subtitle: { color: '#39415A', fontSize: text.body.size, fontWeight: '500', lineHeight: 24, textAlign: 'center', marginTop: spacing.xs },
+  title: { color: t.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
+  subtitle: { color: t.textBody, fontSize: text.body.size, fontWeight: '500', lineHeight: 24, textAlign: 'center', marginTop: spacing.xs },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    borderWidth: 1.5, borderColor: '#D8DEEA', borderRadius: shape.panel,
+    borderWidth: 1.5, borderColor: o.lineCool, borderRadius: shape.panel,
     paddingHorizontal: spacing.lg, minHeight: 54, marginBottom: spacing.xl,
-    backgroundColor: 'rgba(255,255,255,0.86)',
+    backgroundColor: o.glassStrong,
   },
-  searchInput: { flex: 1, fontSize: text.body.size, fontWeight: '500', color: L.navy, padding: 0 },
+  searchInput: { flex: 1, fontSize: text.body.size, fontWeight: '500', color: t.textPrimary, padding: 0 },
   centered: { paddingVertical: spacing.xxxl, alignItems: 'center' },
-  errorText: { color: '#39415A', fontSize: text.caption.size, fontWeight: '500' },
-  emptyText: { color: '#39415A', fontSize: text.caption.size, fontWeight: '500' },
+  errorText: { color: t.textBody, fontSize: text.caption.size, fontWeight: '500' },
+  emptyText: { color: t.textBody, fontSize: text.caption.size, fontWeight: '500' },
   list: { gap: spacing.md },
   card: {
     minHeight: 70,
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    borderWidth: 1.5, borderColor: '#E5DED1', borderRadius: shape.card,
+    borderWidth: 1.5, borderColor: o.line, borderRadius: shape.card,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    backgroundColor: 'rgba(255,255,255,0.82)',
-    shadowColor: '#000', shadowOpacity: 0.07, shadowRadius: 10,
+    backgroundColor: o.glass,
+    shadowColor: t.shadow, shadowOpacity: 0.07, shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
   },
-  cardSelected: { borderColor: L.gold, backgroundColor: 'rgba(255,255,255,0.94)' },
+  cardSelected: { borderColor: t.accent, backgroundColor: o.glassBright },
   homeBadge: {
     position: 'absolute', top: -13, right: 40,
-    backgroundColor: L.gold, borderRadius: 8, paddingHorizontal: spacing.sm, paddingVertical: 4,
+    backgroundColor: t.accent, borderRadius: 8, paddingHorizontal: spacing.sm, paddingVertical: 4,
   },
-  homeBadgeText: { color: L.white, fontSize: text.chipValue.size, fontWeight: '800' },
+  homeBadgeText: { color: o.onGold, fontSize: text.chipValue.size, fontWeight: '800' },
   cardBody: { flex: 1, minWidth: 0 },
-  cardTitle: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800', marginBottom: 2 },
-  cardMeta: { color: '#4C5262', fontSize: text.caption.size, fontWeight: '500' },
-  stars: { color: L.gold, fontWeight: '900' },
+  cardTitle: { color: t.textPrimary, fontSize: text.rowValue.size, fontWeight: '800', marginBottom: 2 },
+  cardMeta: { color: o.textSlate, fontSize: text.caption.size, fontWeight: '500' },
+  stars: { color: t.accent, fontWeight: '900' },
   radio: {
     width: 30, height: 30, borderRadius: 15,
-    borderWidth: 1.6, borderColor: '#7C8494', alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1.6, borderColor: o.textMeta, alignItems: 'center', justifyContent: 'center',
   },
-  radioSelected: { borderColor: L.gold, backgroundColor: L.gold },
+  radioSelected: { borderColor: t.accent, backgroundColor: t.accent },
   searchAnother: {
     marginTop: spacing.lg,
     minHeight: 58,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#4C5262',
+    borderColor: o.textSlate,
     borderRadius: shape.card,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
-    backgroundColor: 'rgba(255,255,255,0.38)',
+    backgroundColor: o.glassFaint,
   },
   plusCircle: {
     width: 30, height: 30, borderRadius: 15,
-    backgroundColor: L.gold, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center',
   },
-  searchAnotherText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  searchAnotherText: { color: t.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   footer: {
     paddingHorizontal: spacing.lg, paddingTop: spacing.md,
-    backgroundColor: SCREEN_BG, gap: spacing.md,
+    backgroundColor: t.backgroundWarm, gap: spacing.md,
   },
   progressCard: {
-    backgroundColor: 'rgba(255,255,255,0.82)', borderRadius: 22,
+    backgroundColor: o.glass, borderRadius: 22,
     paddingHorizontal: spacing.xxxl, paddingVertical: spacing.lg,
-    shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16,
+    shadowColor: t.shadow, shadowOpacity: 0.12, shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
   },
-  progressTrack: { height: 8, borderRadius: 999, backgroundColor: '#E8E3D9', justifyContent: 'center' },
-  progressFill: { position: 'absolute', left: 0, width: '45%', height: 8, borderRadius: 999, backgroundColor: L.gold },
+  progressTrack: { height: 8, borderRadius: 999, backgroundColor: o.track, justifyContent: 'center' },
+  progressFill: { position: 'absolute', left: 0, width: '45%', height: 8, borderRadius: 999, backgroundColor: t.accent },
   progressKnob: {
     position: 'absolute', left: '45%', width: 34, height: 34, marginLeft: -17,
-    borderRadius: 17, backgroundColor: L.gold, borderWidth: 2, borderColor: '#F4E6BC',
+    borderRadius: 17, backgroundColor: t.accent, borderWidth: 2, borderColor: o.markerRing,
     alignItems: 'center', justifyContent: 'center',
   },
-  progressKnobText: { color: L.white, fontSize: text.fieldLabel.size, fontWeight: '800', letterSpacing: -1 },
+  progressKnobText: { color: o.onGold, fontSize: text.fieldLabel.size, fontWeight: '800', letterSpacing: -1 },
 });

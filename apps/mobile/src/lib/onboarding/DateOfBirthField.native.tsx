@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from './palette';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import type { DateOfBirthFieldProps } from './DateOfBirthField.types';
 import { parseISODateLocal, toISODateLocal } from './dobDate';
 
-const L = colors;
 
 const DEFAULT_DATE = new Date(new Date().getFullYear() - 25, 0, 1);
 
@@ -17,6 +17,8 @@ function fmtDate(d: Date): string {
 }
 
 export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldProps) {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const [pickerOpen, setPickerOpen] = useState(false);
   const valueDate = parseISODateLocal(value);
   const [tempDate, setTempDate] = useState(valueDate ?? DEFAULT_DATE);
@@ -24,11 +26,11 @@ export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldP
   return (
     <View>
       <TouchableOpacity style={s.field} activeOpacity={0.8} onPress={() => setPickerOpen(v => !v)}>
-        <Ionicons name="calendar-outline" size={18} color={L.textSub} />
+        <Ionicons name="calendar-outline" size={18} color={t.textSecondary} />
         <Text style={[s.fieldText, !valueDate && s.fieldPlaceholder]}>
           {valueDate ? fmtDate(valueDate) : 'MM / DD / YYYY'}
         </Text>
-        <Ionicons name={pickerOpen ? 'chevron-up' : 'chevron-down'} size={16} color={L.textSub} />
+        <Ionicons name={pickerOpen ? 'chevron-up' : 'chevron-down'} size={16} color={t.textSecondary} />
       </TouchableOpacity>
 
       {pickerOpen && (
@@ -37,7 +39,7 @@ export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldP
           mode="date"
           display="spinner"
           maximumDate={maxDate ?? new Date()}
-          textColor={L.navy}
+          textColor={t.textPrimary}
           onChange={(_, d) => {
             if (d) {
               setTempDate(d);
@@ -51,12 +53,12 @@ export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldP
   );
 }
 
-const s = StyleSheet.create({
+const styles = ({ t }: OnboardingColors) => StyleSheet.create({
   field: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: spacing.lg, paddingVertical: 14, backgroundColor: L.bg,
+    borderWidth: 1.5, borderColor: t.border, borderRadius: shape.cta,
+    paddingHorizontal: spacing.lg, paddingVertical: 14, backgroundColor: t.surface,
   },
-  fieldText: { flex: 1, fontSize: text.body.size, color: L.text, fontWeight: '500' },
-  fieldPlaceholder: { color: L.textSub, fontWeight: '400' },
+  fieldText: { flex: 1, fontSize: text.body.size, color: t.textPrimary, fontWeight: '500' },
+  fieldPlaceholder: { color: t.textSecondary, fontWeight: '400' },
 });

@@ -270,6 +270,19 @@ is migrated on both platforms. Only *who can turn it on* differs.
   would draw dark native dialogs over the still-light app. Once
   `THEME_MIGRATION_COMPLETE` is true and the setting is `system`, it passes
   `null` and the OS takes over.
+- **Shared chrome batch 1 done** (6f77979): tab bar, home header, Primary /
+  Secondary / Soft buttons, status chips, field label, screen states, offline
+  banner, draggable sheet, context menu. Still to do: floating circle button,
+  slide menu, avatar, feature sheets.
+- **Onboarding done** (all 20 screens, shared components, date-of-birth field).
+  Onboarding's extra colours live in `lib/onboarding/palette.ts`, named by job,
+  light values exact; dark values are proposals to check on the phone. Fixed
+  in both themes: the Welcome splash (`welcomeHero`), photo text, the Google
+  logo, and the all-set celebration. Light-mode changes, all imperceptible:
+  `#000` shadows now navy, and near-duplicate greys folded (`#E4DED1`/`#E9E1D5`
+  into `#E5DED1`, `#E7EAF0`/`#EEF1F5` into `#EBEEF3`, `#F0F1F4` into `#EEF0F4`,
+  `#ECFDF3` into `successBg`, white 0.74 into 0.72). Nothing is published yet:
+  all of it ships by OTA, no build needed.
 
 ### Steps
 

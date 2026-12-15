@@ -2,13 +2,14 @@ import { Stack, router } from 'expo-router';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { OnboardingProvider } from '@/lib/onboarding/state';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
 
-const L = colors;
 
 export default function OnboardingLayout() {
+  const s = useOnboardingStyles(styles);
   return (
     <OnboardingProvider>
       <View style={s.root}>
@@ -20,6 +21,8 @@ export default function OnboardingLayout() {
 }
 
 function DevExitButton() {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   return (
     <TouchableOpacity
       style={s.devExit}
@@ -27,13 +30,13 @@ function DevExitButton() {
       onPress={() => router.replace('/(tabs)')}
       hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
     >
-      <Ionicons name="close" size={16} color={L.navy} />
+      <Ionicons name="close" size={16} color={t.textPrimary} />
       <Text style={s.devExitText}>Exit</Text>
     </TouchableOpacity>
   );
 }
 
-const s = StyleSheet.create({
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   root: {
     flex: 1,
   },
@@ -47,17 +50,17 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     borderRadius: shape.pill,
-    backgroundColor: 'rgba(255,255,255,0.9)',
+    backgroundColor: o.glassHigh,
     borderWidth: 1,
-    borderColor: 'rgba(211,169,67,0.6)',
+    borderColor: o.goldLine,
     paddingHorizontal: spacing.sm,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.12,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
   },
   devExitText: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.chipValue.size,
     fontWeight: '800',
   },

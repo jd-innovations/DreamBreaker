@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, TextInput } from 'react-native';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from './palette';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import type { DateOfBirthFieldProps } from './DateOfBirthField.types';
@@ -8,13 +9,14 @@ import type { DateOfBirthFieldProps } from './DateOfBirthField.types';
 // @react-native-community/datetimepicker has no web implementation (no
 // .web.* files at all) — the native spinner silently does nothing on web.
 // This is a plain three-field MM/DD/YYYY entry as the web equivalent.
-const L = colors;
 
 function pad2(n: string): string {
   return n.padStart(2, '0');
 }
 
 export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldProps) {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const parsed = value ? value.split('-') : null; // [yyyy, mm, dd]
   const [month, setMonth] = useState(parsed ? parsed[1] : '');
   const [day, setDay]     = useState(parsed ? parsed[2] : '');
@@ -48,7 +50,7 @@ export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldP
           <TextInput
             style={s.input}
             placeholder="MM"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={t.textSecondary}
             value={month}
             onChangeText={v => {
               const digits = v.replace(/\D/g, '').slice(0, 2);
@@ -66,7 +68,7 @@ export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldP
             ref={dayRef}
             style={s.input}
             placeholder="DD"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={t.textSecondary}
             value={day}
             onChangeText={v => {
               const digits = v.replace(/\D/g, '').slice(0, 2);
@@ -84,7 +86,7 @@ export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldP
             ref={yearRef}
             style={s.input}
             placeholder="YYYY"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={t.textSecondary}
             value={year}
             onChangeText={v => {
               const digits = v.replace(/\D/g, '').slice(0, 4);
@@ -101,15 +103,15 @@ export function DateOfBirthField({ value, onChange, maxDate }: DateOfBirthFieldP
   );
 }
 
-const s = StyleSheet.create({
+const styles = ({ t }: OnboardingColors) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   field: {
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: spacing.md, paddingVertical: 14, backgroundColor: L.bg,
+    borderWidth: 1.5, borderColor: t.border, borderRadius: shape.cta,
+    paddingHorizontal: spacing.md, paddingVertical: 14, backgroundColor: t.surface,
   },
   fieldSmall: { width: 64 },
   fieldLarge: { flex: 1 },
-  input: { fontSize: text.body.size, color: L.text, fontWeight: '500', padding: 0, textAlign: 'center' },
-  sep: { fontSize: 18, color: L.textSub, fontWeight: '600' },
-  error: { fontSize: text.caption.size, fontWeight: '500', color: L.danger, marginTop: spacing.sm },
+  input: { fontSize: text.body.size, color: t.textPrimary, fontWeight: '500', padding: 0, textAlign: 'center' },
+  sep: { fontSize: 18, color: t.textSecondary, fontWeight: '600' },
+  error: { fontSize: text.caption.size, fontWeight: '500', color: t.danger, marginTop: spacing.sm },
 });

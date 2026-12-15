@@ -17,7 +17,7 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import { CODE_MAX_LENGTH, codeErrorMessage, isCompleteCode, normalizeCode } from '@shared/authCode';
 import { RESEND_SENT_MESSAGE, resendErrorMessage } from '@shared/authResend';
@@ -25,10 +25,12 @@ import { resendConfirmation, verifyEmailCode } from '@/lib/auth';
 import { useResendCooldown } from '@/components/auth/ResendConfirmation';
 import { useOnboarding } from '@/lib/onboarding/state';
 import { haptics } from '@/lib/haptics';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
 
-const PAGE_BG = '#F8F5EF';
 
 export default function VerifyEmailScreen() {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const { draft } = useOnboarding();
   const params = useLocalSearchParams<{ email?: string }>();
@@ -66,7 +68,7 @@ export default function VerifyEmailScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: PAGE_BG }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.backgroundWarm }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         contentContainerStyle={[s.container, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
@@ -78,7 +80,7 @@ export default function VerifyEmailScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="chevron-back" size={26} color={colors.navy} />
+          <Ionicons name="chevron-back" size={26} color={t.textPrimary} />
         </TouchableOpacity>
 
         <Text style={s.heading}>Check your email</Text>
@@ -92,7 +94,7 @@ export default function VerifyEmailScreen() {
           value={code}
           onChangeText={t => { setCode(normalizeCode(t)); setMessage(null); }}
           placeholder="123456"
-          placeholderTextColor={colors.textSub}
+          placeholderTextColor={t.textSecondary}
           keyboardType="number-pad"
           // iOS offers the code from Mail above the keyboard.
           textContentType="oneTimeCode"
@@ -111,7 +113,7 @@ export default function VerifyEmailScreen() {
           activeOpacity={0.85}
           accessibilityRole="button"
         >
-          {busy ? <ActivityIndicator color={colors.navy} /> : <Text style={s.btnText}>Confirm and continue</Text>}
+          {busy ? <ActivityIndicator color={t.onAccent} /> : <Text style={s.btnText}>Confirm and continue</Text>}
         </TouchableOpacity>
 
         {!!message && (
@@ -134,24 +136,24 @@ export default function VerifyEmailScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   container: { flexGrow: 1, paddingHorizontal: spacing.xl, gap: spacing.sm },
   back: { alignSelf: 'flex-start', marginBottom: spacing.md },
-  heading: { color: colors.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  sub: { color: colors.textSub, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, marginBottom: spacing.md },
-  email: { color: colors.navy, fontWeight: '700' },
+  heading: { color: t.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  sub: { color: t.textSecondary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, marginBottom: spacing.md },
+  email: { color: t.textPrimary, fontWeight: '700' },
   input: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: t.border, borderRadius: shape.panel,
     paddingHorizontal: spacing.md, paddingVertical: 12,
-    color: colors.text, fontSize: text.body.size, backgroundColor: colors.bg,
+    color: t.textPrimary, fontSize: text.body.size, backgroundColor: t.surface,
   },
   codeInput: { fontSize: 24, fontWeight: '800', letterSpacing: 6, textAlign: 'center' },
-  btn: { marginTop: spacing.lg, borderRadius: shape.cta, backgroundColor: colors.gold, paddingVertical: spacing.md, alignItems: 'center' },
+  btn: { marginTop: spacing.lg, borderRadius: shape.cta, backgroundColor: t.accent, paddingVertical: spacing.md, alignItems: 'center' },
   btnDisabled: { opacity: 0.5 },
-  btnText: { color: colors.navy, fontSize: text.action.size, fontWeight: '800' },
-  message: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.sm },
-  messageError: { color: colors.danger },
+  btnText: { color: t.onAccent, fontSize: text.action.size, fontWeight: '800' },
+  message: { color: t.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.sm },
+  messageError: { color: t.danger },
   linkBtn: { alignSelf: 'center', paddingVertical: spacing.md },
-  linkText: { color: colors.navy, fontSize: text.body.size, fontWeight: '700' },
-  hint: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 18, marginTop: spacing.sm },
+  linkText: { color: t.textPrimary, fontSize: text.body.size, fontWeight: '700' },
+  hint: { color: t.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 18, marginTop: spacing.sm },
 });

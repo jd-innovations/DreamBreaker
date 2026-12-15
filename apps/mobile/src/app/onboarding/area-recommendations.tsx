@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { OnboardingCTA, OnboardingProgressBar } from '@/lib/onboarding/components';
@@ -17,9 +17,8 @@ import { useCurrentLocation } from '@/lib/location';
 // them too, now that onboarding is no longer the only writer of a profile's
 // coordinates — see src/lib/geocode.ts.
 import { describeCoords, estimateFromIp, type PlaceEstimate } from '@/lib/geocode';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
 
-const L = colors;
-const SCREEN_BG = '#F8F5EF';
 const RADIUS_MILES = 25;
 
 type IpEstimate = PlaceEstimate;
@@ -32,6 +31,8 @@ type AreaStats = {
 };
 
 export default function AreaRecommendationsScreen() {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const { draft, update } = useOnboarding();
   // Same source as select-home-court, the very next screen -- which is how the
@@ -98,7 +99,7 @@ export default function AreaRecommendationsScreen() {
     <View style={[s.root, { paddingTop: insets.top + 8 }]}> 
       <View style={s.header}>
         <TouchableOpacity style={s.headerBtn} activeOpacity={0.7} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={t.textPrimary} />
         </TouchableOpacity>
         <TouchableOpacity style={s.skipBtn} activeOpacity={0.7} onPress={next}>
           <Text style={s.skipText}>Skip</Text>
@@ -115,7 +116,7 @@ export default function AreaRecommendationsScreen() {
         <View style={s.statsCard}>
           {loading ? (
             <View style={s.loadingRow}>
-              <ActivityIndicator color={L.gold} />
+              <ActivityIndicator color={t.accent} />
               <Text style={s.loadingText}>Finding courts near you...</Text>
             </View>
           ) : (
@@ -247,16 +248,18 @@ function formatStat(value: number | null): string {
 }
 
 function InfoRow({ icon, text, emphasized }: { icon: keyof typeof MaterialCommunityIcons.glyphMap; text: string; emphasized?: boolean }) {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   return (
     <View style={s.infoRow}>
-      <MaterialCommunityIcons name={icon} size={26} color={L.gold} />
+      <MaterialCommunityIcons name={icon} size={26} color={t.accent} />
       <Text style={[s.infoText, emphasized && s.infoTextEmphasized]}>{text}</Text>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: SCREEN_BG },
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: t.backgroundWarm },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -266,7 +269,7 @@ const s = StyleSheet.create({
   },
   headerBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   skipBtn: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  skipText: { color: L.gold, fontSize: text.rowValue.size, fontWeight: '800' },
+  skipText: { color: t.accent, fontSize: text.rowValue.size, fontWeight: '800' },
   content: {
     flex: 1,
     paddingHorizontal: spacing.xxl,
@@ -274,40 +277,40 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   titleBlock: { alignItems: 'center', marginBottom: spacing.xxxl },
-  locationLine: { color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
-  areaTitle: { color: L.gold, fontSize: text.cardTitle.size, fontWeight: '800', lineHeight: 28, textAlign: 'center', marginTop: spacing.xs },
-  title: { color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', textAlign: 'center', lineHeight: 36 },
-  subtitle: { color: '#39415A', fontSize: text.body.size, fontWeight: '500', lineHeight: 22, textAlign: 'center', marginTop: spacing.sm, maxWidth: 300 },
+  locationLine: { color: t.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
+  areaTitle: { color: t.accent, fontSize: text.cardTitle.size, fontWeight: '800', lineHeight: 28, textAlign: 'center', marginTop: spacing.xs },
+  title: { color: t.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', textAlign: 'center', lineHeight: 36 },
+  subtitle: { color: t.textBody, fontSize: text.body.size, fontWeight: '500', lineHeight: 22, textAlign: 'center', marginTop: spacing.sm, maxWidth: 300 },
   statsCard: {
     borderWidth: 1.5,
-    borderColor: '#E5DED1',
+    borderColor: o.line,
     borderRadius: shape.card,
-    backgroundColor: 'rgba(255,255,255,0.82)',
+    backgroundColor: o.glass,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.lg,
     gap: spacing.md,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
   },
   loadingRow: { minHeight: 176, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  loadingText: { color: '#39415A', fontSize: text.rowTitle.size, fontWeight: '700' },
+  loadingText: { color: t.textBody, fontSize: text.rowTitle.size, fontWeight: '700' },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, minHeight: 30 },
-  infoText: { flex: 1, color: L.navy, fontSize: text.body.size, fontWeight: '500' },
+  infoText: { flex: 1, color: t.textPrimary, fontSize: text.body.size, fontWeight: '500' },
   infoTextEmphasized: { fontSize: text.sectionTitle.size, fontWeight: '900' },
   footer: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    backgroundColor: SCREEN_BG,
+    backgroundColor: t.backgroundWarm,
     gap: spacing.md,
   },
   progressCard: {
-    backgroundColor: 'rgba(255,255,255,0.82)',
+    backgroundColor: o.glass,
     borderRadius: 22,
     paddingHorizontal: spacing.xxxl,
     paddingVertical: spacing.lg,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.12,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
@@ -315,7 +318,7 @@ const s = StyleSheet.create({
   progressTrack: {
     height: 8,
     borderRadius: 999,
-    backgroundColor: '#E8E3D9',
+    backgroundColor: o.track,
     justifyContent: 'center',
   },
   progressFill: {
@@ -324,7 +327,7 @@ const s = StyleSheet.create({
     width: '36%',
     height: 8,
     borderRadius: 999,
-    backgroundColor: L.gold,
+    backgroundColor: t.accent,
   },
   progressKnob: {
     position: 'absolute',
@@ -333,11 +336,11 @@ const s = StyleSheet.create({
     height: 34,
     marginLeft: -17,
     borderRadius: 17,
-    backgroundColor: L.gold,
+    backgroundColor: t.accent,
     borderWidth: 2,
-    borderColor: '#F4E6BC',
+    borderColor: o.markerRing,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  progressKnobText: { color: L.white, fontSize: text.fieldLabel.size, fontWeight: '800', letterSpacing: -1 },
+  progressKnobText: { color: o.onGold, fontSize: text.fieldLabel.size, fontWeight: '800', letterSpacing: -1 },
 });

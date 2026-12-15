@@ -4,20 +4,21 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { getUser, signInWithGoogle, signInWithApple } from '@/lib/auth';
 import { haptics } from '@/lib/haptics';
 import { useOnboarding } from '@/lib/onboarding/state';
 import { openPrivacy, openTerms } from '@/lib/legal';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
 
-const L = colors;
-const PAGE_BG = '#F8F5EF';
 
 type AuthMethod = 'google' | 'apple' | 'email';
 
 export default function CreateAccountScreen() {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const { draft, update } = useOnboarding();
   const [loadingMethod, setLoadingMethod] = useState<AuthMethod | null>(null);
@@ -90,7 +91,7 @@ export default function CreateAccountScreen() {
           activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={26} color={L.navy} />
+          <Ionicons name="chevron-back" size={26} color={t.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -154,15 +155,17 @@ function AccountButton({
   disabled?: boolean;
   onPress: () => void;
 }) {
+  const s = useOnboardingStyles(styles);
+  const { t, o } = useOnboardingColors();
   return (
     <TouchableOpacity style={[s.accountButton, disabled && s.accountButtonDisabled]} activeOpacity={0.82} onPress={onPress} disabled={disabled}>
       <View style={s.accountButtonContent}>
         {loading ? (
-          <ActivityIndicator color={L.gold} />
+          <ActivityIndicator color={t.accent} />
         ) : (
           <>
             <View style={s.iconSlot}>
-              <Ionicons name={icon} size={icon === 'logo-apple' ? 23 : 22} color={icon === 'logo-google' ? '#4285F4' : L.navy} />
+              <Ionicons name={icon} size={icon === 'logo-apple' ? 23 : 22} color={icon === 'logo-google' ? o.googleBlue : t.textPrimary} />
             </View>
             <Text style={s.accountButtonText}>{label}</Text>
           </>
@@ -188,10 +191,10 @@ function splitName(fullName: string) {
   };
 }
 
-const s = StyleSheet.create({
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: PAGE_BG,
+    backgroundColor: t.backgroundWarm,
     paddingHorizontal: spacing.lg,
   },
   header: {
@@ -214,7 +217,7 @@ const s = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   title: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.pageTitle.size,
     lineHeight: 36,
     fontWeight: '900',
@@ -222,7 +225,7 @@ const s = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   subtitle: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.body.size, fontWeight: '500',
     lineHeight: 21,
     textAlign: 'center',
@@ -237,11 +240,11 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E7DED0',
+    borderColor: t.borderWarm,
     borderRadius: shape.card,
-    backgroundColor: 'rgba(255,255,255,0.86)',
+    backgroundColor: o.glassStrong,
     paddingHorizontal: spacing.xl,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.08,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 5 },
@@ -261,18 +264,18 @@ const s = StyleSheet.create({
     marginRight: spacing.sm,
   },
   accountButtonText: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.actionLarge.size,
     fontWeight: '800',
   },
   legal: {
-    color: L.textSub,
+    color: t.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     lineHeight: 19,
     textAlign: 'center',
   },
   legalLink: {
-    color: L.gold,
+    color: t.accent,
     fontWeight: '800',
     textDecorationLine: 'underline',
   },

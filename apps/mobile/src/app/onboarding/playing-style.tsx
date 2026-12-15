@@ -37,7 +37,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { OnboardingCTA, OnboardingEntrance, OnboardingProgressBar } from '@/lib/onboarding/components';
@@ -47,9 +47,8 @@ import {
   PREFERRED_FORMAT_KEYS, PREFERRED_FORMAT_LABELS,
   PLAY_INTENSITY_KEYS, PLAY_INTENSITY_LABELS,
 } from '@shared/play-profile';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
 
-const L = colors;
-const PAGE_BG = '#F8F5EF';
 
 /** Per-axis, not one shared cap. A single cap of 3 across all three questions
  *  is why a user could answer "what" and "how seriously" and never be asked
@@ -61,6 +60,8 @@ const MAX_FORMATS = 3;
 const INTENSITY_KEYS: readonly string[] = PLAY_INTENSITY_KEYS;
 
 export default function PlayingStyleScreen() {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const { draft, update } = useOnboarding();
   const canContinue = validators.playingStyle(draft);
@@ -93,7 +94,7 @@ export default function PlayingStyleScreen() {
           activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={26} color={L.navy} />
+          <Ionicons name="chevron-back" size={26} color={t.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -157,6 +158,7 @@ function Section({
   atCap: boolean;
   onPress: (key: string) => void;
 }) {
+  const s = useOnboardingStyles(styles);
   return (
     <OnboardingEntrance style={s.section}>
       <View style={s.sectionHead}>
@@ -191,19 +193,19 @@ function Section({
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: PAGE_BG },
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: t.backgroundWarm },
   header: { height: 40, justifyContent: 'center', paddingHorizontal: spacing.lg },
   backBtn: { width: 36, height: 36, alignItems: 'flex-start', justifyContent: 'center' },
   scroll: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
   titleBlock: { alignItems: 'center', marginBottom: spacing.lg },
   title: {
-    color: L.navy, fontSize: text.pageTitle.size, lineHeight: 36,
+    color: t.textPrimary, fontSize: text.pageTitle.size, lineHeight: 36,
     fontWeight: '900', textAlign: 'center', maxWidth: 330, marginBottom: spacing.xs,
   },
   subtitle: {
-    color: '#7F8AA3', fontSize: text.body.size, fontWeight: '500',
+    color: o.textHint, fontSize: text.body.size, fontWeight: '500',
     lineHeight: 22, textAlign: 'center',
   },
   section: { marginBottom: spacing.lg },
@@ -212,26 +214,26 @@ const s = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   sectionTitle: {
-    color: L.navy, fontSize: text.titleSm.size, fontWeight: '800',
+    color: t.textPrimary, fontSize: text.titleSm.size, fontWeight: '800',
   },
   sectionHint: {
-    color: '#7F8AA3', fontSize: text.caption.size, fontWeight: '600',
+    color: o.textHint, fontSize: text.caption.size, fontWeight: '600',
   },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
-    borderWidth: 1, borderColor: '#E7DED0', borderRadius: shape.pill,
-    backgroundColor: 'rgba(255,255,255,0.86)',
+    borderWidth: 1, borderColor: t.borderWarm, borderRadius: shape.pill,
+    backgroundColor: o.glassStrong,
     paddingHorizontal: 14, paddingVertical: 9,
   },
-  chipActive: { borderColor: L.gold, backgroundColor: 'rgba(255,255,255,0.98)' },
+  chipActive: { borderColor: t.accent, backgroundColor: o.glassSolid },
   chipDisabled: { opacity: 0.45 },
   chipText: {
-    color: L.navy, fontSize: text.chipValue.size, fontWeight: '700',
+    color: t.textPrimary, fontSize: text.chipValue.size, fontWeight: '700',
   },
-  chipTextActive: { color: L.gold },
-  chipTextDisabled: { color: '#7F8AA3' },
+  chipTextActive: { color: t.accent },
+  chipTextDisabled: { color: o.textHint },
   footer: {
     paddingHorizontal: spacing.lg, paddingTop: spacing.md,
-    backgroundColor: PAGE_BG, gap: spacing.md,
+    backgroundColor: t.backgroundWarm, gap: spacing.md,
   },
 });

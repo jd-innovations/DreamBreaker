@@ -5,12 +5,12 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { DeviceMotion, type DeviceMotionMeasurement } from 'expo-sensors';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { welcomeHero as H } from '@/lib/onboarding/palette';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
 
-const L = colors;
 
 const LIGHT_LOGO = require('../../../assets/images/pickleballapp-logo-light.png');
 const SCREEN_ONE_HERO = require('../../../assets/images/onboarding-screen-1.jpg');
@@ -126,7 +126,7 @@ export default function OnboardingWelcome() {
         <View style={s.actionBlock}>
           <TouchableOpacity style={s.getStarted} activeOpacity={0.88} onPress={() => router.push('/onboarding/self-rating')}>
             <Text style={s.getStartedText}>Get Started</Text>
-            <Ionicons name="arrow-forward" size={18} color={L.navy} />
+            <Ionicons name="arrow-forward" size={18} color={H.onGold} />
           </TouchableOpacity>
           {/* Hidden when a session already exists. resolveAuthGate routes a
               SIGNED-IN user here whenever their profile is incomplete, so this
@@ -210,11 +210,11 @@ function CourtPinPulse({ x, y, shiftX, shiftY }: {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.navy },
+  root: { flex: 1, backgroundColor: H.background },
   backgroundImage: { width: '100%', height: '100%' },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(2, 9, 23, 0.24)',
+    backgroundColor: H.shade,
   },
   courtPinPulse: {
     position: 'absolute',
@@ -222,9 +222,9 @@ const s = StyleSheet.create({
     height: PULSE_SIZE,
     borderRadius: PULSE_SIZE / 2,
     borderWidth: 1.2,
-    borderColor: 'rgba(246, 199, 102, 0.95)',
+    borderColor: H.ring,
     backgroundColor: 'transparent',
-    shadowColor: L.gold,
+    shadowColor: H.gold,
     shadowOpacity: 0.38,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 0 },
@@ -238,7 +238,7 @@ const s = StyleSheet.create({
   logo: { width: '86%', maxWidth: 306, height: 61 },
   logoCompact: { width: '84%', height: 58 },
   tagline: {
-    color: L.white,
+    color: H.text,
     fontSize: text.chipValue.size,
     lineHeight: 17,
     fontWeight: '800',
@@ -251,27 +251,27 @@ const s = StyleSheet.create({
   getStarted: {
     minHeight: 56,
     borderRadius: shape.cta + 12,
-    backgroundColor: L.gold,
+    backgroundColor: H.gold,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: spacing.sm,
-    shadowColor: L.gold,
+    shadowColor: H.gold,
     shadowOpacity: 0.2,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 7 },
     elevation: 4,
   },
-  getStartedText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  getStartedText: { color: H.onGold, fontSize: text.actionLarge.size, fontWeight: '800' },
   signIn: {
     minHeight: 56,
     borderRadius: shape.cta + 12,
     borderWidth: 1.2,
-    borderColor: L.gold,
-    backgroundColor: L.white,
+    borderColor: H.gold,
+    backgroundColor: H.secondaryFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  signInText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  signInText: { color: H.secondaryText, fontSize: text.actionLarge.size, fontWeight: '800' },
   pagerSpacer: { height: 12 },
 });

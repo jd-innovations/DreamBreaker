@@ -13,7 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { OnboardingCTA } from '@/lib/onboarding/components';
@@ -21,9 +21,8 @@ import { useOnboarding, validators } from '@/lib/onboarding/state';
 import { MIN_PASSWORD_LENGTH, PASSWORD_PLACEHOLDER, isPasswordLongEnough } from '@/lib/authPolicy';
 import { probeExistingAccount, resendConfirmation, signUp } from '@/lib/auth';
 import { draftToProfileFields } from '@/lib/onboarding/finalize';
+import { useOnboardingColors, useOnboardingStyles, type OnboardingColors } from '@/lib/onboarding/palette';
 
-const L = colors;
-const PAGE_BG = '#F8F5EF';
 
 /**
  * GoTrue's weak_password carries `reasons` ('length' | 'characters' | 'pwned');
@@ -43,6 +42,8 @@ function signUpErrorMessage(e: unknown): string {
 }
 
 export default function EmailAccountScreen() {
+  const s = useOnboardingStyles(styles);
+  const { t } = useOnboardingColors();
   const insets = useSafeAreaInsets();
   const { draft, update } = useOnboarding();
   const [showPassword, setShowPassword] = useState(false);
@@ -94,7 +95,7 @@ export default function EmailAccountScreen() {
             activeOpacity={0.7}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
-            <Ionicons name="chevron-back" size={26} color={L.navy} />
+            <Ionicons name="chevron-back" size={26} color={t.textPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -112,13 +113,13 @@ export default function EmailAccountScreen() {
             <View style={s.field}>
               <Text style={s.label}>Email</Text>
               <View style={s.inputShell}>
-                <Ionicons name="mail-outline" size={20} color={L.gold} />
+                <Ionicons name="mail-outline" size={20} color={t.accent} />
                 <TextInput
                   style={s.input}
                   value={draft.profileEmail}
                   onChangeText={value => update('profileEmail', value)}
                   placeholder="you@email.com"
-                  placeholderTextColor={L.textSub}
+                  placeholderTextColor={t.textSecondary}
                   autoCapitalize="none"
                   keyboardType="email-address"
                   autoComplete="email"
@@ -130,20 +131,20 @@ export default function EmailAccountScreen() {
             <View style={s.fieldLast}>
               <Text style={s.label}>Password</Text>
               <View style={s.inputShell}>
-                <Ionicons name="lock-closed-outline" size={20} color={L.gold} />
+                <Ionicons name="lock-closed-outline" size={20} color={t.accent} />
                 <TextInput
                   style={s.input}
                   value={draft.emailPassword}
                   onChangeText={value => update('emailPassword', value)}
                   placeholder={PASSWORD_PLACEHOLDER}
-                  placeholderTextColor={L.textSub}
+                  placeholderTextColor={t.textSecondary}
                   secureTextEntry={!showPassword}
                   autoComplete="new-password"
                   returnKeyType="done"
                   onSubmitEditing={canContinue ? () => { void next(); } : undefined}
                 />
                 <TouchableOpacity style={s.eyeBtn} activeOpacity={0.7} onPress={() => setShowPassword(value => !value)}>
-                  <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={L.textSub} />
+                  <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={t.textSecondary} />
                 </TouchableOpacity>
               </View>
               {/* Say the rule as they type, so a greyed-out Continue is never a
@@ -152,9 +153,9 @@ export default function EmailAccountScreen() {
                 <Ionicons
                   name={passwordOk ? 'checkmark-circle' : 'ellipse-outline'}
                   size={15}
-                  color={passwordOk ? L.success : L.textSub}
+                  color={passwordOk ? t.success : t.textSecondary}
                 />
-                <Text style={[s.ruleText, passwordOk && { color: L.success }]}>
+                <Text style={[s.ruleText, passwordOk && { color: t.success }]}>
                   At least {MIN_PASSWORD_LENGTH} characters
                 </Text>
               </View>
@@ -172,14 +173,14 @@ export default function EmailAccountScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const styles = ({ t, o }: OnboardingColors) => StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: PAGE_BG,
+    backgroundColor: t.backgroundWarm,
   },
   root: {
     flex: 1,
-    backgroundColor: PAGE_BG,
+    backgroundColor: t.backgroundWarm,
   },
   header: {
     height: 40,
@@ -203,7 +204,7 @@ const s = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   title: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.pageTitle.size,
     lineHeight: 36,
     fontWeight: '900',
@@ -211,7 +212,7 @@ const s = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   subtitle: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.body.size, fontWeight: '500',
     lineHeight: 21,
     textAlign: 'center',
@@ -219,11 +220,11 @@ const s = StyleSheet.create({
   },
   formCard: {
     borderWidth: 1,
-    borderColor: '#E7DED0',
+    borderColor: t.borderWarm,
     borderRadius: shape.card,
-    backgroundColor: 'rgba(255,255,255,0.82)',
+    backgroundColor: o.glass,
     padding: spacing.lg,
-    shadowColor: '#000',
+    shadowColor: t.shadow,
     shadowOpacity: 0.08,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 5 },
@@ -235,9 +236,9 @@ const s = StyleSheet.create({
     marginBottom: 0,
   },
   ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, marginLeft: 2 },
-  ruleText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '600' },
+  ruleText: { color: t.textSecondary, fontSize: text.caption.size, fontWeight: '600' },
   label: {
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.fieldLabel.size,
     fontWeight: '800',
     marginBottom: spacing.sm,
@@ -248,14 +249,14 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     borderWidth: 1,
-    borderColor: '#E7DED0',
+    borderColor: t.borderWarm,
     borderRadius: shape.cta,
-    backgroundColor: L.white,
+    backgroundColor: t.surface,
     paddingHorizontal: spacing.md,
   },
   input: {
     flex: 1,
-    color: L.navy,
+    color: t.textPrimary,
     fontSize: text.body.size,
     fontWeight: '500',
     paddingVertical: 12,
@@ -267,7 +268,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   note: {
-    color: L.textSub,
+    color: t.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     lineHeight: 19,
     textAlign: 'center',
@@ -276,6 +277,6 @@ const s = StyleSheet.create({
   footer: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    backgroundColor: PAGE_BG,
+    backgroundColor: t.backgroundWarm,
   },
 });
