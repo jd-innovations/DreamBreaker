@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
+import { facilityAccessColors } from '@/lib/facilityAccessColors';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import {
@@ -48,20 +49,6 @@ const MIN_SEARCH_LEN = 2;
 const DEFAULT_REGION_DELTA = 0.22;
 
 // Theme-backed alias
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldBg:    colors.goldBg,
-  goldLight: colors.goldLight,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  textMuted: colors.textSub,
-  border:    colors.border,
-  white:     colors.white,
-  success:   colors.success,
-};
 
 type Category = 'community' | 'tournament' | 'court';
 type AccessFilter = 'all' | 'public' | 'membership' | 'private';
@@ -266,6 +253,7 @@ function PinBookmarkButton({
    *  inner Pressable, which is inert for positioning. */
   containerStyle?: StyleProp<ViewStyle>;
 }) {
+  const { roles: th } = useTheme();
   if (!bookmarks.enabled || pin.category === 'court') return null;
 
   const saved = bookmarks.isSaved(pin);
@@ -283,7 +271,7 @@ function PinBookmarkButton({
       <Ionicons
         name={saved ? 'bookmark' : 'bookmark-outline'}
         size={size}
-        color={saved ? L.gold : L.textSub}
+        color={saved ? th.accent : th.textSecondary}
       />
     </PressableCTA>
   );
@@ -296,6 +284,8 @@ function PinPhoto({
   name: string;
   style: object;
 }) {
+  const ph = useThemedStyles(phStyles);
+  const { roles: th } = useTheme();
   if (uri) {
     return <Image source={{ uri }} style={style} resizeMode="cover" />;
   }
@@ -306,15 +296,15 @@ function PinPhoto({
     .join('');
   return (
     <View style={[style, ph.wrap]}>
-      <PickleballIcon size={22} color={L.gold} style={{ marginBottom: 4 }} />
+      <PickleballIcon size={22} color={th.accent} style={{ marginBottom: 4 }} />
       <Text style={ph.initials}>{initials}</Text>
     </View>
   );
 }
 
-const ph = StyleSheet.create({
-  wrap: { backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center' },
-  initials: { color: L.gold, fontSize: 13, fontWeight: '900', letterSpacing: 0.5 },
+const phStyles = (th: ThemeRoles) => StyleSheet.create({
+  wrap: { backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center' },
+  initials: { color: th.accent, fontSize: 13, fontWeight: '900', letterSpacing: 0.5 },
 });
 
 
@@ -333,9 +323,13 @@ function FacilityBottomSheet({
   onDismiss: () => void;
   sheetY: Animated.Value;
 }) {
+  const fbs = useThemedStyles(fbsStyles);
+  const bs = useThemedStyles(bsStyles);
+  const { roles: th, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const access = facilityAccessType(facility);
   const badge  = ACCESS_BADGE[access];
+  const ac     = facilityAccessColors(access, th, scheme);
   const dist   = facility.distanceMeters != null
     ? `${(facility.distanceMeters / 1609.344).toFixed(1)} mi`
     : null;
@@ -356,18 +350,18 @@ function FacilityBottomSheet({
         <View style={{ padding: 14, gap: 8 }}>
           {/* Top row */}
           <View style={bs.topRow}>
-            <View style={[fbs.badge, { backgroundColor: badge.bg }]}>
-              <Text style={[fbs.badgeText, { color: badge.color }]}>{badge.label}</Text>
+            <View style={[fbs.badge, { backgroundColor: ac.bg }]}>
+              <Text style={[fbs.badgeText, { color: ac.color }]}>{badge.label}</Text>
             </View>
             <View style={bs.iconGroup}>
               {facility.verified && (
                 <View style={fbs.verifiedBadge}>
-                  <Ionicons name="shield-checkmark" size={12} color="#2563EB" />
+                  <Ionicons name="shield-checkmark" size={12} color={th.info} />
                   <Text style={fbs.verifiedText}>VERIFIED</Text>
                 </View>
               )}
               <TouchableOpacity style={bs.closeBtn} onPress={onDismiss} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel="Close">
-                <Ionicons name="close" size={15} color={L.textSub} />
+                <Ionicons name="close" size={15} color={th.textSecondary} />
               </TouchableOpacity>
             </View>
           </View>
@@ -378,7 +372,7 @@ function FacilityBottomSheet({
           {/* Location + distance */}
           <View style={bs.metaRow}>
             <View style={bs.metaItem}>
-              <Ionicons name="location-outline" size={12} color={L.textMuted} />
+              <Ionicons name="location-outline" size={12} color={th.textSecondary} />
               <Text style={bs.metaText}>{facility.city}, {facility.state}</Text>
             </View>
             {dist && (
@@ -392,7 +386,7 @@ function FacilityBottomSheet({
           {/* Court count */}
           <View style={bs.metaRow}>
             <View style={bs.metaItem}>
-              <PickleballIcon size={12} color={L.textMuted} />
+              <PickleballIcon size={12} color={th.textSecondary} />
               <Text style={bs.metaText}>
                 {facility.court_count} courts
                 {facility.indoor_courts > 0 && ` (${facility.indoor_courts} indoor)`}
@@ -411,7 +405,7 @@ function FacilityBottomSheet({
           <View style={fbs.amenitiesRow}>
             {amenities.map(a => (
               <View key={a.label} style={[fbs.amenityChip, !a.active && fbs.amenityInactive]}>
-                <Ionicons name={a.icon} size={13} color={a.active ? L.navy : L.textSub} />
+                <Ionicons name={a.icon} size={13} color={a.active ? th.textPrimary : th.textSecondary} />
                 <Text style={[fbs.amenityLabel, !a.active && fbs.amenityLabelInactive]}>{a.label}</Text>
               </View>
             ))}
@@ -438,19 +432,19 @@ function FacilityBottomSheet({
   );
 }
 
-const fbs = StyleSheet.create({
+const fbsStyles = (th: ThemeRoles) => StyleSheet.create({
   badge: { flexDirection: 'row', borderRadius: shape.pill, paddingHorizontal: 9, paddingVertical: 3 },
   badgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
-  verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#DBEAFE', borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 3 },
-  verifiedText: { fontSize: 9, fontWeight: '800', color: '#2563EB', letterSpacing: 0.4 },
+  verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: th.infoBg, borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 3 },
+  verifiedText: { fontSize: 9, fontWeight: '800', color: th.info, letterSpacing: 0.4 },
   amenitiesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   // Was border-colour icon + text at 35% opacity: two fades stacked, so the
   // chips were nearly invisible (owner, 2026-11-25). "Inactive" usually means
   // "not listed yet", not "no" — so it reads as quieter, not as gone.
-  amenityChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: colors.goldBorder, backgroundColor: L.goldBg, borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 4 },
-  amenityInactive: { borderColor: L.border, backgroundColor: 'transparent' },
-  amenityLabel: { fontSize: 11, fontWeight: '700', color: L.navy },
-  amenityLabelInactive: { color: L.textSub, fontWeight: '600' },
+  amenityChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: th.accentBorder, backgroundColor: th.accentBg, borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 4 },
+  amenityInactive: { borderColor: th.border, backgroundColor: 'transparent' },
+  amenityLabel: { fontSize: 11, fontWeight: '700', color: th.textPrimary },
+  amenityLabelInactive: { color: th.textSecondary, fontWeight: '600' },
 });
 
 
@@ -464,6 +458,8 @@ function BottomSheet({
   sheetY: Animated.Value;
   bookmarks: PinBookmarks;
 }) {
+  const bs = useThemedStyles(bsStyles);
+  const { roles: th } = useTheme();
   const catLabel =
     pin.category === 'community'  ? 'COMMUNITY PLAY' :
     pin.category === 'tournament' ? 'TOURNAMENT'      : 'COURT';
@@ -491,13 +487,13 @@ function BottomSheet({
           {/* Category + bookmark */}
           <View style={bs.topRow}>
             <View style={bs.catRow}>
-              <Ionicons name={catIcon} size={13} color={L.gold} />
+              <Ionicons name={catIcon} size={13} color={th.accent} />
               <Text style={bs.catLabel}>{catLabel}</Text>
             </View>
             <View style={bs.iconGroup}>
               <PinBookmarkButton pin={pin} bookmarks={bookmarks} size={20} />
               <TouchableOpacity style={bs.closeBtn} onPress={onDismiss} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel="Close">
-                <Ionicons name="close" size={15} color={L.textSub} />
+                <Ionicons name="close" size={15} color={th.textSecondary} />
               </TouchableOpacity>
             </View>
           </View>
@@ -508,12 +504,12 @@ function BottomSheet({
           {/* Date + distance */}
           <View style={bs.metaRow}>
             <View style={bs.metaItem}>
-              <Ionicons name="calendar-outline" size={12} color={L.textMuted} />
+              <Ionicons name="calendar-outline" size={12} color={th.textSecondary} />
               <Text style={bs.metaText}>{pin.datetime}</Text>
             </View>
             <View style={bs.metaDot} />
             <View style={bs.metaItem}>
-              <Ionicons name="location-outline" size={12} color={L.textMuted} />
+              <Ionicons name="location-outline" size={12} color={th.textSecondary} />
               <Text style={bs.metaText}>{pin.distance}</Text>
             </View>
           </View>
@@ -526,7 +522,7 @@ function BottomSheet({
             <View style={bs.playersRow}>
               <AppIcon
                 name={pin.category === 'court' ? 'pickleball' : 'people-outline'}
-                size={12} color={L.textSub}
+                size={12} color={th.textSecondary}
               />
               <Text style={bs.playersText}>
                 {pin.category === 'court'
@@ -550,7 +546,7 @@ function BottomSheet({
   );
 }
 
-const bs = StyleSheet.create({
+const bsStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: {
     position: 'absolute', left: 0, right: 0,
     bottom: 0,
@@ -558,55 +554,57 @@ const bs = StyleSheet.create({
     // paddingBottom is applied inline from tabBarClearance(insets.bottom).
   },
   handleWrap: { alignItems: 'center', paddingVertical: 8 },
-  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: L.border },
+  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: th.border },
   iconGroup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   closeBtn: {
     width: 26, height: 26, borderRadius: 13,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
   card: {
-    backgroundColor: L.white,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
     flexDirection: 'row',
     overflow: 'hidden',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
+    shadowColor: th.shadow, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12, shadowRadius: 16, elevation: 8,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
   },
   photo: { width: 110, height: 140 },
   content: { flex: 1, padding: 12, gap: 6 },
 
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  catLabel: { color: L.gold, fontSize: 10, fontWeight: '800', letterSpacing: 0.6 },
+  catLabel: { color: th.accent, fontSize: 10, fontWeight: '800', letterSpacing: 0.6 },
 
-  title: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', lineHeight: 20, marginTop: 2 },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', lineHeight: 20, marginTop: 2 },
 
   metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  metaText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: L.border },
+  metaText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: th.border },
 
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   skillPill: {
-    borderWidth: 1.5, borderColor: L.gold, borderRadius: shape.pill,
+    borderWidth: 1.5, borderColor: th.accent, borderRadius: shape.pill,
     paddingHorizontal: 9, paddingVertical: 3,
   },
-  skillText: { color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  skillText: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   playersRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  playersText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  playersText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   cta: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 10, alignItems: 'center', marginTop: 4,
   },
-  ctaText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  ctaText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // ─── List card ──────────────────────────────────────────────────────────────────
 
 function ListCard({ pin, bookmarks }: { pin: ExplorePin; bookmarks: PinBookmarks }) {
+  const lc = useThemedStyles(lcStyles);
+  const { roles: th } = useTheme();
   const catLabel =
     pin.category === 'community'  ? 'COMMUNITY PLAY' :
     pin.category === 'tournament' ? 'TOURNAMENT'      : 'COURT';
@@ -623,7 +621,7 @@ function ListCard({ pin, bookmarks }: { pin: ExplorePin; bookmarks: PinBookmarks
       <PinPhoto uri={pin.photo} name={pin.name} style={lc.photo} />
       <View style={lc.content}>
         <View style={lc.catRow}>
-          <Ionicons name={catIcon} size={12} color={L.gold} />
+          <Ionicons name={catIcon} size={12} color={th.accent} />
           <Text style={lc.catLabel}>{catLabel}</Text>
           <PinBookmarkButton pin={pin} bookmarks={bookmarks} size={17} containerStyle={{ marginLeft: 'auto' }} />
         </View>
@@ -635,12 +633,12 @@ function ListCard({ pin, bookmarks }: { pin: ExplorePin; bookmarks: PinBookmarks
                 glyph only belongs on the event categories that really do
                 carry a datetime here. */}
             {pin.category !== 'court' && (
-              <Ionicons name="calendar-outline" size={11} color={L.textMuted} />
+              <Ionicons name="calendar-outline" size={11} color={th.textSecondary} />
             )}
             <Text style={lc.metaText}>{pin.datetime}</Text>
           </View>
           <View style={lc.metaItem}>
-            <Ionicons name="location-outline" size={11} color={L.textMuted} />
+            <Ionicons name="location-outline" size={11} color={th.textSecondary} />
             <Text style={lc.metaText}>{pin.distance}</Text>
           </View>
         </View>
@@ -659,27 +657,27 @@ function ListCard({ pin, bookmarks }: { pin: ExplorePin; bookmarks: PinBookmarks
   );
 }
 
-const lc = StyleSheet.create({
+const lcStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    flexDirection: 'row', backgroundColor: L.white,
-    borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    flexDirection: 'row', backgroundColor: th.surface,
+    borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     overflow: 'hidden', marginBottom: 12,
   },
   photo: { width: 100, height: 120 },
   content: { flex: 1, padding: 12, gap: 5 },
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  catLabel: { color: L.gold, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
-  title: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  catLabel: { color: th.accent, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   metaRow: { gap: 4 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  metaText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   bottomRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
   skillPill: {
-    borderWidth: 1.5, borderColor: L.gold, borderRadius: shape.pill,
+    borderWidth: 1.5, borderColor: th.accent, borderRadius: shape.pill,
     paddingHorizontal: 8, paddingVertical: 2,
   },
-  skillText: { color: L.gold, fontSize: text.microLabel.size, fontWeight: '700' },
-  sub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  skillText: { color: th.accent, fontSize: text.microLabel.size, fontWeight: '700' },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });
 
 // ─── Screen ─────────────────────────────────────────────────────────────────────
@@ -687,19 +685,23 @@ const lc = StyleSheet.create({
 // "Can't find a court?" -> the Add a court screen (Phase 4b, 2026-11-25).
 // What the player searched for becomes the suggested name.
 function AddCourtLink({ search }: { search: string }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity
       style={s.addCourt}
       onPress={() => router.push({ pathname: '/facility/add', params: search.trim() ? { name: search.trim() } : {} } as never)}
       accessibilityRole="button"
     >
-      <Ionicons name="add-circle-outline" size={18} color={L.navy} />
+      <Ionicons name="add-circle-outline" size={18} color={th.textPrimary} />
       <Text style={s.addCourtText}>Can’t find a court? Add it</Text>
     </TouchableOpacity>
   );
 }
 
 export default function ExploreScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const location = useCurrentLocation();
   const { setTriggerVisible } = useSlideMenu();
@@ -988,7 +990,7 @@ export default function ExploreScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={[s.header, { paddingTop: insets.top + 10 }]}>
         <View style={s.headerLeft}>
@@ -1000,7 +1002,7 @@ export default function ExploreScreen() {
             style={s.headerBtn}
             activeOpacity={0.75}
             onPress={() => setFilterModalVisible(true)} accessibilityRole="button" accessibilityLabel="Filters">
-            <Ionicons name="options-outline" size={20} color={L.gold} />
+            <Ionicons name="options-outline" size={20} color={th.accent} />
             {hasActiveFilters && <View style={s.headerBtnDot} />}
           </TouchableOpacity>
           <TouchableOpacity
@@ -1014,7 +1016,7 @@ export default function ExploreScreen() {
             <Ionicons
               name={view === 'map' ? 'map-outline' : 'list-outline'}
               size={20}
-              color={L.gold}
+              color={th.accent}
             />
             {/* The map deliberately omits out-of-radius matches; without this
                 the only cue that they exist is switching to the list. */}
@@ -1025,24 +1027,24 @@ export default function ExploreScreen() {
 
       <View style={s.searchWrap}>
         <View style={s.searchBox}>
-          <Ionicons name="search-outline" size={18} color={L.gold} />
+          <Ionicons name="search-outline" size={18} color={th.accent} />
           <TextInput
             style={s.searchInput}
             placeholder="Search courts and venues"
-            placeholderTextColor={L.textMuted}
+            placeholderTextColor={th.textSecondary}
             value={search}
             onChangeText={setSearch}
           />
           {search.length > 0 && (
             <TouchableOpacity onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel="Clear">
-              <Ionicons name="close-circle" size={16} color={L.textMuted} />
+              <Ionicons name="close-circle" size={16} color={th.textSecondary} />
             </TouchableOpacity>
           )}
         </View>
         <View style={s.locationStatus}>
-          <Ionicons name={location.isFallback ? 'location-outline' : 'navigate-circle-outline'} size={13} color={L.textMuted} />
+          <Ionicons name={location.isFallback ? 'location-outline' : 'navigate-circle-outline'} size={13} color={th.textSecondary} />
           <Text style={s.locationStatusText}>{locationLabel}</Text>
-          {location.loading && <ActivityIndicator size="small" color={L.gold} />}
+          {location.loading && <ActivityIndicator size="small" color={th.accent} />}
         </View>
       </View>
 
@@ -1064,7 +1066,7 @@ export default function ExploreScreen() {
                 <Ionicons
                   name={tab.icon}
                   size={15}
-                  color={active ? L.white : L.gold}
+                  color={active ? th.onPrimary : th.accent}
                 />
                 <Text style={[s.tabLabel, active && s.tabLabelActive]}>
                   {tab.label}
@@ -1111,7 +1113,7 @@ export default function ExploreScreen() {
                 activeOpacity={0.85}
                 onPress={handleSearchThisArea}
               >
-                <Ionicons name="search" size={14} color={L.white} />
+                <Ionicons name="search" size={14} color={th.onPrimary} />
                 <Text style={s.searchAreaBtnText}>Search this area</Text>
               </TouchableOpacity>
             )}
@@ -1132,7 +1134,7 @@ export default function ExploreScreen() {
 
             {category === 'court' && facLoading && (
               <View style={[s.loadingOverlay, { bottom: tabBarClearance(insets.bottom) + 72 }]}>
-                <ActivityIndicator size="small" color={L.navy} />
+                <ActivityIndicator size="small" color={th.textPrimary} />
               </View>
             )}
           </>
@@ -1148,10 +1150,10 @@ export default function ExploreScreen() {
               {category === 'community' ? 'EVENTS' : category === 'tournament' ? 'TOURNAMENTS' : 'COURTS'} NEARBY
             </Text>
             {facLoading && category === 'court' ? (
-              <ActivityIndicator style={{ marginTop: 40 }} color={L.navy} />
+              <ActivityIndicator style={{ marginTop: 40 }} color={th.textPrimary} />
             ) : filteredPins.length === 0 && widerPins.length === 0 ? (
               <View style={s.empty}>
-                <Ionicons name="search-outline" size={36} color={L.border} />
+                <Ionicons name="search-outline" size={36} color={th.border} />
                 <Text style={s.emptyText}>No results found</Text>
                 {category === 'court' && <AddCourtLink search={search} />}
               </View>
@@ -1220,6 +1222,8 @@ function ExploreFilterModal({
   distanceIdx: number;
   onChangeDistanceIdx: (idx: number) => void;
 }) {
+  const fm = useThemedStyles(fmStyles);
+  const { roles: th } = useTheme();
   const title =
     category === 'community' ? 'Filter Community Play' :
     category === 'court'     ? 'Filter Courts'         : 'Filter Tournaments';
@@ -1233,7 +1237,7 @@ function ExploreFilterModal({
           <View style={fm.headerRow}>
             <Text style={fm.title}>{title}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close">
-              <Ionicons name="close" size={22} color={L.navy} />
+              <Ionicons name="close" size={22} color={th.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -1268,7 +1272,7 @@ function ExploreFilterModal({
                       onPress={() => onToggleSkillLabel(range.label)}
                       activeOpacity={0.8}
                     >
-                      {active && <Ionicons name="checkmark" size={12} color="#FFFFFF" style={{ marginRight: 4 }} />}
+                      {active && <Ionicons name="checkmark" size={12} color={th.onPrimary} style={{ marginRight: 4 }} />}
                       <Text style={[fm.chipText, active && fm.chipTextActive]}>{range.label}</Text>
                     </TouchableOpacity>
                   );
@@ -1284,7 +1288,7 @@ function ExploreFilterModal({
                 <Switch
                   value={hideFullGames}
                   onValueChange={onChangeHideFullGames}
-                  trackColor={{ false: L.border, true: L.gold }}
+                  trackColor={{ false: th.border, true: th.accent }}
                   thumbColor="#FFFFFF"
                 />
               </View>
@@ -1344,107 +1348,107 @@ function ExploreFilterModal({
   );
 }
 
-const fm = StyleSheet.create({
+const fmStyles = (th: ThemeRoles) => StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderTopLeftRadius: 22, borderTopRightRadius: 22,
     paddingHorizontal: 20, paddingTop: 10, paddingBottom: 32,
   },
   grabber: {
     width: 40, height: 4, borderRadius: 2,
-    backgroundColor: L.border, alignSelf: 'center', marginBottom: 16,
+    backgroundColor: th.border, alignSelf: 'center', marginBottom: 16,
   },
   headerRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 20,
   },
-  title: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
   sectionLabel: {
-    color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, marginTop: 4,
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
   chip: {
     flexDirection: 'row', alignItems: 'center',
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
-    paddingHorizontal: 14, paddingVertical: 9, backgroundColor: L.page,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
+    paddingHorizontal: 14, paddingVertical: 9, backgroundColor: th.background,
   },
-  chipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  chipText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  chipTextActive: { color: '#FFFFFF' },
-  hint: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 20 },
+  chipActive: { backgroundColor: th.primary, borderColor: th.primary },
+  chipText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  chipTextActive: { color: th.onPrimary },
+  hint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 20 },
   toggleRow: {
     flexDirection: 'row', alignItems: 'center',
     paddingVertical: 12, marginBottom: 20,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
-  toggleLabel: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  toggleSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  toggleLabel: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  toggleSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
   applyBtn: {
-    backgroundColor: L.gold, borderRadius: shape.cta,
+    backgroundColor: th.accent, borderRadius: shape.cta,
     paddingVertical: 15, alignItems: 'center',
   },
-  applyBtnText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  applyBtnText: { color: th.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between',
     paddingHorizontal: spacing.screenH, paddingBottom: 14,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
   headerLeft: { flex: 1 },
-  title: { color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 32 },
+  title: { color: th.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 32 },
   titleStar: { fontSize: 22 },
   headerActions: { flexDirection: 'row', gap: 8, paddingTop: 4 },
   headerBtn: {
     alignItems: 'center', justifyContent: 'center',
     width: 40, height: 40, borderRadius: 20,
-    borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
     position: 'relative',
   },
   headerBtnDot: {
     position: 'absolute', top: 6, right: 7,
     width: 8, height: 8, borderRadius: 4,
-    backgroundColor: L.gold, borderWidth: 1.5, borderColor: L.bg,
+    backgroundColor: th.accent, borderWidth: 1.5, borderColor: th.surface,
   },
 
   // Search
   searchWrap: {
     paddingHorizontal: spacing.screenH,
     paddingBottom: 12,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
   searchBox: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: L.bg,
-    borderWidth: 1.5, borderColor: L.border,
+    backgroundColor: th.surface,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 14, height: 48,
   },
-  searchInput: { flex: 1, color: L.text, fontSize: text.body.size, fontWeight: '500' },
+  searchInput: { flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
   locationStatus: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8, paddingHorizontal: 4 },
-  locationStatusText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  locationStatusText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // Category tabs
   tabsWrap: {
-    backgroundColor: L.bg,
-    borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: 1, borderBottomColor: th.border,
     paddingBottom: 12,
   },
   tabsRow: { paddingHorizontal: spacing.screenH, gap: 8 },
   tab: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 14, paddingVertical: 10,
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
   },
-  tabActive: { backgroundColor: L.navy, borderColor: L.navy },
-  tabLabel: { color: L.navy, fontSize: text.controlLabel.size, fontWeight: '700' },
-  tabLabelActive: { color: L.white },
+  tabActive: { backgroundColor: th.primary, borderColor: th.primary },
+  tabLabel: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  tabLabelActive: { color: th.onPrimary },
 
   // Content area
   content: { flex: 1, position: 'relative' },
@@ -1453,26 +1457,26 @@ const s = StyleSheet.create({
   searchAreaBtn: {
     position: 'absolute', alignSelf: 'center', zIndex: 5,
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: L.navy, borderRadius: shape.pill,
+    backgroundColor: th.primary, borderRadius: shape.pill,
     paddingHorizontal: 14, paddingVertical: 9,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    shadowColor: th.shadow, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2, shadowRadius: 6, elevation: 5,
   },
-  searchAreaBtnText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  searchAreaBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   // List
   listContent: { padding: spacing.screenH },
   listCount: {
-    color: L.textMuted, fontSize: 10, fontWeight: '800',
+    color: th.textSecondary, fontSize: 10, fontWeight: '800',
     letterSpacing: 1.2, marginBottom: 14,
   },
   // Separates the out-of-radius section from the in-radius results above it.
   listSectionGap: {
     marginTop: 10, paddingTop: 18,
-    borderTopWidth: 1, borderTopColor: L.border,
+    borderTopWidth: 1, borderTopColor: th.border,
   },
   listNote: {
-    color: L.textMuted, fontSize: text.caption.size,
+    color: th.textSecondary, fontSize: text.caption.size,
     fontWeight: '500', marginBottom: 4,
   },
 
@@ -1481,18 +1485,18 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     paddingVertical: 60, gap: 12,
   },
-  emptyText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   addCourt: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     alignSelf: 'center', marginTop: 16, paddingVertical: 10, paddingHorizontal: 16,
-    borderRadius: 999, borderWidth: 1, borderColor: L.border,
+    borderRadius: 999, borderWidth: 1, borderColor: th.border,
   },
-  addCourtText: { color: L.navy, fontSize: text.caption.size, fontWeight: '800' },
+  addCourtText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '800' },
 
   // Access filter (courts tab)
   accessFilterWrap: {
-    backgroundColor: L.bg,
-    borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: 1, borderBottomColor: th.border,
     // Had no paddingTop, so the pills sat flush against the divider under the
     // category tabs. spacing.md matches tabsWrap's own paddingBottom, which
     // keeps one rhythm down the header instead of two.
@@ -1501,18 +1505,18 @@ const s = StyleSheet.create({
   accessFilterRow: { paddingHorizontal: spacing.screenH, gap: 8 },
   accessChip: {
     paddingHorizontal: 14, paddingVertical: 7,
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
   },
-  accessChipActive: { backgroundColor: L.gold, borderColor: L.gold },
-  accessChipLabel: { color: L.navy, fontSize: text.controlLabel.size, fontWeight: '700' },
-  accessChipLabelActive: { color: L.white },
+  accessChipActive: { backgroundColor: th.accent, borderColor: th.accent },
+  accessChipLabel: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  accessChipLabelActive: { color: th.onGold },
 
   // Loading overlay on map
   loadingOverlay: {
     position: 'absolute', alignSelf: 'center',
-    backgroundColor: L.white, borderRadius: shape.pill, padding: 10,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    backgroundColor: th.surface, borderRadius: shape.pill, padding: 10,
+    shadowColor: th.shadow, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12, shadowRadius: 6, elevation: 4,
   },
 });

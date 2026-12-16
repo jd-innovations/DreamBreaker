@@ -4,11 +4,12 @@ import MapView, { Marker, PROVIDER_GOOGLE, PROVIDER_DEFAULT } from 'react-native
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tabBarClearance } from '@/constants/tabBar';
-import { colors } from '@/theme';
+import { useThemedStyles, type ThemeRoles } from '@/theme';
 import { gameTypePillStyle } from '@/lib/supabase/playEvents';
 import type { ExploreMapProps, MapPinLike } from './ExploreMap.types';
 
-const L = { gold: colors.gold, navy: colors.navy, white: colors.white };
+// Pins and the locate button sit on the map tiles, not the app surface: fixed.
+const L = { gold: '#C9A84C', navy: '#0A1228', white: '#FFFFFF' };
 
 // Google Maps on iOS needs its own native SDK pod (GoogleMaps) linked into
 // the Xcode project ("AirGoogleMaps dir must be added to your xcode
@@ -54,6 +55,7 @@ function pinColorFor(pin: MapPinLike): string {
 export function ExploreMap({
   pins, selectedId, onSelectPin, region, onRegionChangeComplete, onLocate, onMapPress, overlay,
 }: ExploreMapProps) {
+  const mp = useThemedStyles(mpStyles);
   const mapRef = React.useRef<MapView | null>(null);
   const initialRegion = React.useRef(region).current;
   const insets = useSafeAreaInsets();
@@ -111,13 +113,13 @@ export function ExploreMap({
   );
 }
 
-const mp = StyleSheet.create({
+const mpStyles = (th: ThemeRoles) => StyleSheet.create({
   root:  { flex: 1, position: 'relative', overflow: 'hidden' },
   gpsBtn: {
     position: 'absolute', right: 16,
     width: 46, height: 46, borderRadius: 23,
     backgroundColor: L.white, alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    shadowColor: th.shadow, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.14, shadowRadius: 6, elevation: 5,
   },
 });

@@ -3,7 +3,7 @@ import {
   Modal, Pressable, View, Text, TouchableOpacity, StyleSheet,
   ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Switch,
 } from 'react-native';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { CourtListEditor } from './CourtListEditor';
@@ -35,6 +35,8 @@ export function CourtsSheet({
   autoAssign?: boolean;
   onAutoAssignChanged?: (enabled: boolean) => void;
 }) {
+  const st = useThemedStyles(stStyles);
+  const { roles: th } = useTheme();
   const [draft, setDraft] = useState<string[]>(courts);
   const [saving, setSaving] = useState(false);
   const [togglingAuto, setTogglingAuto] = useState(false);
@@ -95,7 +97,7 @@ export function CourtsSheet({
                   value={autoAssign}
                   onValueChange={toggleAuto}
                   disabled={togglingAuto}
-                  trackColor={{ true: colors.navy, false: colors.border }}
+                  trackColor={{ true: th.textPrimary, false: th.border }}
                   accessibilityLabel="Auto-assign courts"
                 />
               </View>
@@ -108,7 +110,7 @@ export function CourtsSheet({
               activeOpacity={0.88}
             >
               {saving
-                ? <ActivityIndicator size="small" color={colors.white} />
+                ? <ActivityIndicator size="small" color={th.onPrimary} />
                 : <Text style={st.saveText}>Save courts</Text>}
             </TouchableOpacity>
           </ScrollView>
@@ -118,30 +120,30 @@ export function CourtsSheet({
   );
 }
 
-const st = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,18,40,0.45)' },
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: th.overlay },
   anchor: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     borderTopLeftRadius: shape.card + 8, borderTopRightRadius: shape.card + 8,
     paddingHorizontal: spacing.xl, paddingTop: spacing.md, maxHeight: '85%',
   },
   grabber: {
     width: 38, height: 4, borderRadius: 2, alignSelf: 'center',
-    backgroundColor: colors.border, marginBottom: spacing.lg,
+    backgroundColor: th.border, marginBottom: spacing.lg,
   },
-  title: { color: colors.navy, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 4 },
-  sub: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginBottom: spacing.lg },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 4 },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginBottom: spacing.lg },
   autoRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
     padding: spacing.md, marginBottom: spacing.lg,
   },
-  autoTitle: { color: colors.navy, fontSize: text.rowTitle.size, fontWeight: '800', marginBottom: 2 },
-  autoSub: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
+  autoTitle: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '800', marginBottom: 2 },
+  autoSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
   save: {
-    marginTop: spacing.xl, backgroundColor: colors.navy, borderRadius: shape.cta,
+    marginTop: spacing.xl, backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 14, alignItems: 'center',
   },
-  saveText: { color: colors.white, fontSize: text.action.size, fontWeight: '800' },
+  saveText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });

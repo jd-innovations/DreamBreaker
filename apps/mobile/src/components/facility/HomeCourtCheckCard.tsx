@@ -8,7 +8,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import type { Facility } from '@/lib/supabase/facilities';
 import { confirmHomeCourt, LISTING_CHANGED } from '@/lib/supabase/homeCourtCheck';
@@ -44,6 +44,8 @@ export function HomeCourtCheckCard({
   /** The listing changed since it was loaded: reload it so the player sees the new details. */
   onListingChanged: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +83,7 @@ export function HomeCourtCheckCard({
   if (done) {
     return (
       <View style={[s.card, s.cardDone]} accessibilityLiveRegion="polite">
-        <Ionicons name="checkmark-circle" size={22} color={colors.success} />
+        <Ionicons name="checkmark-circle" size={22} color={th.success} />
         <Text style={s.doneText}>Thanks for keeping {facility.name} accurate for everyone who plays there.</Text>
       </View>
     );
@@ -90,7 +92,7 @@ export function HomeCourtCheckCard({
   return (
     <View style={s.card}>
       <View style={s.header}>
-        <Ionicons name="home-outline" size={16} color={colors.navy} />
+        <Ionicons name="home-outline" size={16} color={th.textPrimary} />
         <Text style={s.eyebrow}>Your home court</Text>
       </View>
       <Text style={s.title}>Is this right?</Text>
@@ -114,7 +116,7 @@ export function HomeCourtCheckCard({
           activeOpacity={0.85}
           accessibilityRole="button"
         >
-          {busy ? <ActivityIndicator color={colors.bg} /> : <Text style={s.primaryText}>All correct</Text>}
+          {busy ? <ActivityIndicator color={th.onPrimary} /> : <Text style={s.primaryText}>All correct</Text>}
         </TouchableOpacity>
         <TouchableOpacity
           style={s.secondary}
@@ -130,32 +132,32 @@ export function HomeCourtCheckCard({
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: colors.bg, borderRadius: shape.card, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: spacing.md, gap: spacing.sm,
   },
   cardDone: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  eyebrow: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '700' },
-  title: { color: colors.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
+  eyebrow: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '700' },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
   rows: { gap: 6 },
   row: { flexDirection: 'row', gap: spacing.sm },
-  rowLabel: { width: 84, color: colors.textSub, fontSize: text.caption.size, fontWeight: '600' },
-  rowValue: { flex: 1, color: colors.navy, fontSize: text.caption.size, fontWeight: '700' },
-  rowMissing: { color: colors.textSub, fontStyle: 'italic', fontWeight: '500' },
-  error: { color: colors.danger, fontSize: text.caption.size, fontWeight: '600' },
+  rowLabel: { width: 84, color: th.textSecondary, fontSize: text.caption.size, fontWeight: '600' },
+  rowValue: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
+  rowMissing: { color: th.textSecondary, fontStyle: 'italic', fontWeight: '500' },
+  error: { color: th.danger, fontSize: text.caption.size, fontWeight: '600' },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: 4 },
   primary: {
-    flex: 1, backgroundColor: colors.navy, borderRadius: shape.cta, paddingVertical: 12,
+    flex: 1, backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 12,
     alignItems: 'center', justifyContent: 'center',
   },
-  primaryText: { color: colors.bg, fontSize: text.action.size, fontWeight: '800' },
+  primaryText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
   secondary: {
-    flex: 1, borderRadius: shape.cta, paddingVertical: 12, borderWidth: 1, borderColor: colors.navy,
+    flex: 1, borderRadius: shape.cta, paddingVertical: 12, borderWidth: 1, borderColor: th.textPrimary,
     alignItems: 'center', justifyContent: 'center',
   },
-  secondaryText: { color: colors.navy, fontSize: text.action.size, fontWeight: '800' },
+  secondaryText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
   disabled: { opacity: 0.6 },
-  doneText: { flex: 1, color: colors.navy, fontSize: text.caption.size, fontWeight: '700', lineHeight: 19 },
+  doneText: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700', lineHeight: 19 },
 });

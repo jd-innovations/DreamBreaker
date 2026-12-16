@@ -10,7 +10,7 @@ import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
   StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import { FIELD_LABELS } from '@shared/facilitySubmissions';
 import { submitFacilitySubmission } from '@/lib/supabase/facilitySubmissions';
@@ -52,6 +52,8 @@ export function SuggestEditSheet({ facility, visible, onClose, onSubmitted }: {
   /** Called after a fix is accepted into the review queue. */
   onSubmitted?: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const base = useMemo(() => fromFacility(facility), [facility]);
   const [form, setForm] = useState<Form>(base);
   const [note, setNote] = useState('');
@@ -129,7 +131,7 @@ export function SuggestEditSheet({ facility, visible, onClose, onSubmitted }: {
                       onChangeText={v => set(k, v.replace(/[^0-9]/g, '').slice(0, 3))}
                       keyboardType="number-pad"
                       placeholder="?"
-                      placeholderTextColor={colors.textSub}
+                      placeholderTextColor={th.textSecondary}
                       accessibilityLabel={FIELD_LABELS[k]}
                     />
                   </View>
@@ -167,7 +169,7 @@ export function SuggestEditSheet({ facility, visible, onClose, onSubmitted }: {
                     autoCapitalize={k === 'website' ? 'none' : 'sentences'}
                     autoCorrect={k === 'hours_summary'}
                     placeholder={k === 'hours_summary' ? 'e.g. Daily 7am–10pm' : k === 'surface_type' ? 'e.g. Concrete, asphalt, sport court' : k === 'website' ? 'https://' : ''}
-                    placeholderTextColor={colors.textSub}
+                    placeholderTextColor={th.textSecondary}
                   />
                 </View>
               ))}
@@ -179,7 +181,7 @@ export function SuggestEditSheet({ facility, visible, onClose, onSubmitted }: {
                   value={note}
                   onChangeText={v => { setNote(v); setError(null); }}
                   placeholder="e.g. It closed, it moved, the courts were resurfaced…"
-                  placeholderTextColor={colors.textSub}
+                  placeholderTextColor={th.textSecondary}
                   multiline
                   textAlignVertical="top"
                   maxLength={1000}
@@ -195,7 +197,7 @@ export function SuggestEditSheet({ facility, visible, onClose, onSubmitted }: {
                 activeOpacity={0.85}
                 accessibilityRole="button"
               >
-                {busy ? <ActivityIndicator color={colors.bg} /> : <Text style={s.submitText}>Send for review</Text>}
+                {busy ? <ActivityIndicator color={th.onPrimary} /> : <Text style={s.submitText}>Send for review</Text>}
               </TouchableOpacity>
               <TouchableOpacity style={s.cancel} onPress={close} disabled={busy}>
                 <Text style={s.cancelText}>Cancel</Text>
@@ -208,35 +210,35 @@ export function SuggestEditSheet({ facility, visible, onClose, onSubmitted }: {
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   sheet: {
-    maxHeight: '90%', backgroundColor: colors.bg, borderTopLeftRadius: 22, borderTopRightRadius: 22,
+    maxHeight: '90%', backgroundColor: th.surface, borderTopLeftRadius: 22, borderTopRightRadius: 22,
     paddingHorizontal: 20, paddingTop: 10, paddingBottom: 28,
   },
-  handle: { alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: 12 },
-  title: { color: colors.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
-  sub: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
-  label: { color: colors.navy, fontSize: text.caption.size, fontWeight: '700' },
+  handle: { alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: th.border, marginBottom: 12 },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
+  label: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
   row: { flexDirection: 'row', gap: spacing.sm },
   numCell: { flex: 1, gap: 6 },
   input: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 11,
-    color: colors.navy, fontSize: text.body.size, backgroundColor: colors.page,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 11,
+    color: th.textPrimary, fontSize: text.body.size, backgroundColor: th.background,
   },
   numInput: { textAlign: 'center', fontWeight: '800' },
   noteInput: { minHeight: 80 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  toggleLabel: { flex: 1, color: colors.navy, fontSize: text.body.size, fontWeight: '600' },
+  toggleLabel: { flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '600' },
   chips: { flexDirection: 'row', gap: 8 },
-  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg },
-  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  chipText: { color: colors.navy, fontSize: text.caption.size, fontWeight: '700' },
-  chipTextOn: { color: colors.bg },
-  error: { color: colors.danger, fontSize: text.caption.size, fontWeight: '600' },
-  submit: { backgroundColor: colors.navy, borderRadius: shape.cta, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' },
+  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: th.border, backgroundColor: th.surface },
+  chipOn: { backgroundColor: th.primary, borderColor: th.primary },
+  chipText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
+  chipTextOn: { color: th.onPrimary },
+  error: { color: th.danger, fontSize: text.caption.size, fontWeight: '600' },
+  submit: { backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' },
   submitDisabled: { opacity: 0.45 },
-  submitText: { color: colors.bg, fontSize: text.actionLarge.size, fontWeight: '800' },
+  submitText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   cancel: { alignItems: 'center', paddingVertical: 6 },
-  cancelText: { color: colors.textSub, fontSize: text.action.size, fontWeight: '800' },
+  cancelText: { color: th.textSecondary, fontSize: text.action.size, fontWeight: '800' },
 });

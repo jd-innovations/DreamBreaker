@@ -5,7 +5,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { fixedColors, spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -31,6 +31,8 @@ type Mode = 'scan' | 'manual';
 const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
 
 export default function FacilityCheckInScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<Mode>('scan');
   const [code, setCode] = useState('');
@@ -87,10 +89,10 @@ export default function FacilityCheckInScreen() {
   if (result) {
     return (
       <View style={[s.root, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <View style={s.successWrap}>
           <View style={s.successIcon}>
-            <Ionicons name="checkmark" size={44} color={colors.white} />
+            <Ionicons name="checkmark" size={44} color={fixedColors.onStatus} />
           </View>
           <Text style={s.successTitle}>
             {result.alreadyCheckedIn ? 'Already checked in' : 'Checked in'}
@@ -135,7 +137,7 @@ export default function FacilityCheckInScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <TouchableOpacity style={s.back} onPress={() => goBack('/facility/manage')} activeOpacity={0.7}>
-            <Ionicons name="chevron-back" size={24} color={colors.navy} />
+            <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
           </TouchableOpacity>
 
           <Text style={s.manualTitle}>Enter the code</Text>
@@ -148,7 +150,7 @@ export default function FacilityCheckInScreen() {
             value={code}
             onChangeText={t => setCode(t.toUpperCase())}
             placeholder="ABC234"
-            placeholderTextColor={colors.textSub}
+            placeholderTextColor={th.textSecondary}
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={6}
@@ -162,7 +164,7 @@ export default function FacilityCheckInScreen() {
             onPress={() => submit(code, 'manual')}
           >
             {busy
-              ? <ActivityIndicator size="small" color={colors.white} />
+              ? <ActivityIndicator size="small" color={th.onPrimary} />
               : <Text style={s.submitText}>Check In</Text>}
           </TouchableOpacity>
         </ScrollView>
@@ -174,7 +176,7 @@ export default function FacilityCheckInScreen() {
           onPress={() => setMode('scan')}
           activeOpacity={0.85}
         >
-          <Ionicons name="qr-code-outline" size={18} color={mode === 'scan' ? colors.navy : colors.textSub} />
+          <Ionicons name="qr-code-outline" size={18} color={mode === 'scan' ? th.textPrimary : th.textSecondary} />
           <Text style={[s.modeText, mode === 'scan' && s.modeTextOn]}>Scan</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -182,7 +184,7 @@ export default function FacilityCheckInScreen() {
           onPress={() => setMode('manual')}
           activeOpacity={0.85}
         >
-          <Ionicons name="keypad-outline" size={18} color={mode === 'manual' ? colors.navy : colors.textSub} />
+          <Ionicons name="keypad-outline" size={18} color={mode === 'manual' ? th.textPrimary : th.textSecondary} />
           <Text style={[s.modeText, mode === 'manual' && s.modeTextOn]}>Enter code</Text>
         </TouchableOpacity>
       </View>
@@ -190,51 +192,51 @@ export default function FacilityCheckInScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 
-  manualTitle: { color: colors.navy, fontSize: text.cardTitle.size, fontWeight: '800' },
-  manualBody: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, lineHeight: 21 },
+  manualTitle: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800' },
+  manualBody: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, lineHeight: 21 },
   codeInput: {
-    borderWidth: 1.5, borderColor: colors.border, borderRadius: shape.card,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, backgroundColor: colors.bg,
-    color: colors.navy, fontSize: 30, fontWeight: '900', letterSpacing: 6, textAlign: 'center',
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.card,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, backgroundColor: th.surface,
+    color: th.textPrimary, fontSize: 30, fontWeight: '900', letterSpacing: 6, textAlign: 'center',
   },
   submitBtn: {
-    backgroundColor: colors.navy, borderRadius: shape.cta, paddingVertical: 15,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 15,
     alignItems: 'center', justifyContent: 'center', minHeight: 52,
   },
   submitDisabled: { opacity: 0.4 },
-  submitText: { color: colors.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  submitText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   modeBar: {
     flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md,
-    backgroundColor: colors.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border,
+    backgroundColor: th.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
   modeBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: spacing.sm, paddingVertical: spacing.md, borderRadius: shape.cta,
-    borderWidth: 1.5, borderColor: colors.border,
+    borderWidth: 1.5, borderColor: th.border,
   },
-  modeBtnOn: { borderColor: colors.gold, backgroundColor: colors.goldBg },
-  modeText: { color: colors.textSub, fontSize: text.rowTitle.size, fontWeight: '700' },
-  modeTextOn: { color: colors.navy, fontWeight: '800' },
+  modeBtnOn: { borderColor: th.accent, backgroundColor: th.accentBg },
+  modeText: { color: th.textSecondary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  modeTextOn: { color: th.textPrimary, fontWeight: '800' },
 
   successWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.sm },
   successIcon: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.success,
+    width: 88, height: 88, borderRadius: 44, backgroundColor: th.success,
     alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm,
   },
-  successTitle: { color: colors.navy, fontSize: text.cardTitle.size, fontWeight: '800' },
-  successPlayer: { fontSize: text.sectionTitle.size, fontWeight: '900', color: colors.navy, },
-  successAsset: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, },
-  successNote: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, textAlign: 'center' },
+  successTitle: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800' },
+  successPlayer: { fontSize: text.sectionTitle.size, fontWeight: '900', color: th.textPrimary, },
+  successAsset: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, },
+  successNote: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center' },
   againBtn: {
-    marginTop: spacing.xl, backgroundColor: colors.navy, borderRadius: shape.cta,
+    marginTop: spacing.xl, backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 15, paddingHorizontal: spacing.xxxl, minHeight: 52, justifyContent: 'center',
   },
-  againBtnText: { color: colors.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  againBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   doneBtn: { marginTop: spacing.sm, paddingVertical: spacing.md, paddingHorizontal: spacing.xxl },
-  doneBtnText: { color: colors.textSub, fontSize: text.actionLarge.size, fontWeight: '800' },
+  doneBtnText: { color: th.textSecondary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

@@ -5,7 +5,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -81,6 +81,8 @@ function toProposed(d: Draft): ProposedFacility {
 }
 
 export default function FacilityApplyScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
 
@@ -199,10 +201,10 @@ export default function FacilityApplyScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
         <TouchableOpacity style={s.back} onPress={() => goBack('/(tabs)/profile')} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={colors.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Facility Manager</Text>
         <View style={{ width: 40 }} />
@@ -212,14 +214,14 @@ export default function FacilityApplyScreen() {
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xxxl, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled"
       >
-        {loadingMine && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {loadingMine && <ActivityIndicator size="large" color={th.accent} style={{ marginTop: spacing.xxl }} />}
 
         {/* ── Pending / decided applications ─────────────────────────────── */}
         {!loadingMine && step === 'status' && (
           <>
             {pending.length > 0 ? (
               <View style={s.card}>
-                <Ionicons name="time-outline" size={28} color={colors.gold} />
+                <Ionicons name="time-outline" size={28} color={th.accent} />
                 <Text style={s.cardTitle}>Application pending</Text>
                 <Text style={s.cardBody}>
                   We are reviewing your request. You will be notified once a decision is made.
@@ -256,18 +258,18 @@ export default function FacilityApplyScreen() {
             </Text>
 
             <View style={s.searchRow}>
-              <Ionicons name="search" size={18} color={colors.textSub} />
+              <Ionicons name="search" size={18} color={th.textSecondary} />
               <TextInput
                 style={s.searchInput}
                 value={query}
                 onChangeText={setQuery}
                 onSubmitEditing={search}
                 placeholder="Search by facility name"
-                placeholderTextColor={colors.textSub}
+                placeholderTextColor={th.textSecondary}
                 returnKeyType="search"
                 autoCorrect={false}
               />
-              {searching && <ActivityIndicator size="small" color={colors.gold} />}
+              {searching && <ActivityIndicator size="small" color={th.accent} />}
             </View>
 
             {results.map(f => (
@@ -278,13 +280,13 @@ export default function FacilityApplyScreen() {
                     {[f.address, f.city, f.state].filter(Boolean).join(', ')}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.textSub} />
+                <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
               </TouchableOpacity>
             ))}
 
             {query.trim().length >= 3 && !searching && (
               <TouchableOpacity style={s.addNew} onPress={startNew} activeOpacity={0.8}>
-                <Ionicons name="add-circle-outline" size={20} color={colors.gold} />
+                <Ionicons name="add-circle-outline" size={20} color={th.accent} />
                 <Text style={s.addNewText}>Not listed? Add “{query.trim()}”</Text>
               </TouchableOpacity>
             )}
@@ -295,13 +297,13 @@ export default function FacilityApplyScreen() {
         {!loadingMine && step === 'edit' && (
           <>
             <TouchableOpacity onPress={() => setStep('search')} activeOpacity={0.7} style={s.backLink}>
-              <Ionicons name="chevron-back" size={16} color={colors.textSub} />
+              <Ionicons name="chevron-back" size={16} color={th.textSecondary} />
               <Text style={s.backLinkText}>Choose a different facility</Text>
             </TouchableOpacity>
 
             {dupes.length > 0 && (
               <View style={s.warn}>
-                <Ionicons name="alert-circle-outline" size={18} color={colors.gold} />
+                <Ionicons name="alert-circle-outline" size={18} color={th.accent} />
                 <View style={{ flex: 1, gap: spacing.xs }}>
                   <Text style={s.warnText}>
                     These are already listed nearby. Pick one instead of adding a duplicate.
@@ -351,7 +353,7 @@ export default function FacilityApplyScreen() {
               value={note}
               onChangeText={setNote}
               placeholder="What is your role at this facility, and how can we reach you to confirm?"
-              placeholderTextColor={colors.textSub}
+              placeholderTextColor={th.textSecondary}
               multiline
               textAlignVertical="top"
               maxLength={1000}
@@ -365,7 +367,7 @@ export default function FacilityApplyScreen() {
               onPress={submit}
             >
               {busy
-                ? <ActivityIndicator size="small" color={colors.white} />
+                ? <ActivityIndicator size="small" color={th.onPrimary} />
                 : <Text style={s.submitText}>Submit Application</Text>}
             </TouchableOpacity>
           </>
@@ -381,6 +383,8 @@ function Field(props: {
   autoCapitalize?: 'none' | 'characters' | 'sentences';
   maxLength?: number; flex?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={[{ gap: spacing.xs }, props.flex && { flex: 1, minWidth: 0 }]}>
       <Text style={s.fieldLabel}>{props.label}</Text>
@@ -391,97 +395,97 @@ function Field(props: {
         keyboardType={props.keyboardType ?? 'default'}
         autoCapitalize={props.autoCapitalize ?? 'sentences'}
         maxLength={props.maxLength}
-        placeholderTextColor={colors.textSub}
+        placeholderTextColor={th.textSecondary}
       />
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingBottom: spacing.md, backgroundColor: colors.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+    paddingHorizontal: spacing.screenH, paddingBottom: spacing.md, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: text.pageTitle.size, fontWeight: '900', color: colors.navy, },
+  headerTitle: { fontSize: text.pageTitle.size, fontWeight: '900', color: th.textPrimary, },
 
-  intro: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, lineHeight: 21 },
+  intro: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, lineHeight: 21 },
 
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.bg, borderRadius: shape.card, borderWidth: 1,
-    borderColor: colors.border, paddingHorizontal: spacing.md, minHeight: 48,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1,
+    borderColor: th.border, paddingHorizontal: spacing.md, minHeight: 48,
   },
-  searchInput: { flex: 1, color: colors.navy, fontSize: text.body.size, fontWeight: '500' },
+  searchInput: { flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
 
   resultRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md,
-    backgroundColor: colors.bg, borderRadius: shape.card, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
   },
-  resultName: { fontSize: text.actionLarge.size, fontWeight: '800', color: colors.navy, },
-  resultSub: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, },
+  resultName: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary, },
+  resultSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, },
 
   addNew: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md,
-    borderRadius: shape.card, borderWidth: 1.5, borderColor: colors.goldBorder,
-    backgroundColor: colors.goldBg,
+    borderRadius: shape.card, borderWidth: 1.5, borderColor: th.accentBorder,
+    backgroundColor: th.accentBg,
   },
-  addNewText: { color: colors.navy, fontWeight: '800', flex: 1 },
+  addNewText: { color: th.textPrimary, fontWeight: '800', flex: 1 },
 
   backLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  backLinkText: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, },
+  backLinkText: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, },
 
   warn: {
     flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: shape.card,
-    backgroundColor: colors.goldBg, borderWidth: 1, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
   },
-  warnText: { fontSize: text.caption.size, fontWeight: '500', color: colors.text, lineHeight: 17 },
-  warnItem: { fontSize: text.chipValue.size, color: colors.navy, fontWeight: '800' },
+  warnText: { fontSize: text.caption.size, fontWeight: '500', color: th.textPrimary, lineHeight: 17 },
+  warnItem: { fontSize: text.chipValue.size, color: th.textPrimary, fontWeight: '800' },
 
   sectionLabel: {
-    color: colors.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
+    color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
     marginTop: spacing.sm,
   },
-  fieldLabel: { fontSize: text.fieldLabel.size, color: colors.textSub, fontWeight: '800' },
+  fieldLabel: { fontSize: text.fieldLabel.size, color: th.textSecondary, fontWeight: '800' },
   input: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-    color: colors.navy, fontSize: text.body.size, fontWeight: '500', backgroundColor: colors.bg, minHeight: 44,
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', backgroundColor: th.surface, minHeight: 44,
   },
   courtRow: { flexDirection: 'row', gap: spacing.sm },
-  error: { fontSize: text.caption.size, fontWeight: '500', color: colors.danger, },
-  hoursNote: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, marginTop: -spacing.xs },
+  error: { fontSize: text.caption.size, fontWeight: '500', color: th.danger, },
+  hoursNote: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: -spacing.xs },
 
   textarea: {
-    minHeight: 110, borderWidth: 1, borderColor: colors.border, borderRadius: shape.card,
-    padding: spacing.md, color: colors.navy, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, backgroundColor: colors.bg,
+    minHeight: 110, borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
+    padding: spacing.md, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, backgroundColor: th.surface,
   },
 
   card: {
-    padding: spacing.xl, backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', gap: spacing.sm,
+    padding: spacing.xl, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, alignItems: 'center', gap: spacing.sm,
   },
-  cardTitle: { fontSize: text.sectionTitle.size, fontWeight: '900', color: colors.navy, textAlign: 'center' },
-  cardBody: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, textAlign: 'center', lineHeight: 21 },
+  cardTitle: { fontSize: text.sectionTitle.size, fontWeight: '900', color: th.textPrimary, textAlign: 'center' },
+  cardBody: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center', lineHeight: 21 },
 
   historyRow: {
-    padding: spacing.md, backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.border, gap: spacing.xs,
+    padding: spacing.md, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, gap: spacing.xs,
   },
-  historyStatus: { color: colors.navy, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  historyStatus: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 
   secondary: {
     marginTop: spacing.sm, paddingVertical: spacing.md, paddingHorizontal: spacing.xxl,
-    borderRadius: shape.cta, borderWidth: 1.5, borderColor: colors.border,
+    borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.border,
   },
-  secondaryText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  secondaryText: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   submit: {
-    backgroundColor: colors.navy, borderRadius: shape.cta, paddingVertical: 15,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 15,
     alignItems: 'center', justifyContent: 'center', minHeight: 52, marginTop: spacing.sm,
   },
   submitDisabled: { opacity: 0.4 },
-  submitText: { color: colors.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  submitText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

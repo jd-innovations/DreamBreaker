@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -69,6 +69,8 @@ function dollarsToCents(v: string): number | null {
 const money = (cents: number | null | undefined) => `$${((cents ?? 0) / 100).toFixed(2)}`;
 
 export default function FacilityManageScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
 
@@ -260,7 +262,7 @@ export default function FacilityManageScreen() {
       {isManagerOrAbove && (
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           <TouchableOpacity onPress={onEdit} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Ionicons name="create-outline" size={20} color={colors.navy} />
+            <Ionicons name="create-outline" size={20} color={th.textPrimary} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => toggleAsset(kind, id, name, isActive)}
@@ -270,7 +272,7 @@ export default function FacilityManageScreen() {
             <Ionicons
               name={isActive ? 'archive-outline' : 'refresh-outline'}
               size={20}
-              color={colors.textSub}
+              color={th.textSecondary}
             />
           </TouchableOpacity>
         </View>
@@ -280,10 +282,10 @@ export default function FacilityManageScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
         <TouchableOpacity style={s.back} onPress={() => goBack('/(tabs)/profile')} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={colors.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>My Facility</Text>
         <View style={{ width: 40 }} />
@@ -293,11 +295,11 @@ export default function FacilityManageScreen() {
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xxxl, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled"
       >
-        {loading && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {loading && <ActivityIndicator size="large" color={th.accent} style={{ marginTop: spacing.xxl }} />}
 
         {!loading && facilities.length === 0 && (
           <View style={s.card}>
-            <Ionicons name="business-outline" size={30} color={colors.textSub} />
+            <Ionicons name="business-outline" size={30} color={th.textSecondary} />
             <Text style={s.cardTitle}>You don&rsquo;t manage a facility yet</Text>
             <Text style={s.cardBody}>
               Apply to manage your courts, and once approved you can set them up here.
@@ -337,9 +339,9 @@ export default function FacilityManageScreen() {
               onPress={() => router.push('/facility/check-in' as never)}
               activeOpacity={0.85}
             >
-              <Ionicons name="qr-code-outline" size={20} color={colors.navy} />
+              <Ionicons name="qr-code-outline" size={20} color={th.textPrimary} />
               <Text style={s.checkInBtnText}>Check in a player</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.textSub} />
+              <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
             </TouchableOpacity>
 
             {isManagerOrAbove && (
@@ -348,9 +350,9 @@ export default function FacilityManageScreen() {
                 onPress={() => router.push(`/facility/deals?facilityId=${active.id}` as never)}
                 activeOpacity={0.85}
               >
-                <Ionicons name="flash-outline" size={20} color={colors.navy} />
+                <Ionicons name="flash-outline" size={20} color={th.textPrimary} />
                 <Text style={s.checkInBtnText}>Flash deals</Text>
-                <Ionicons name="chevron-forward" size={18} color={colors.textSub} />
+                <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
               </TouchableOpacity>
             )}
 
@@ -418,7 +420,7 @@ export default function FacilityManageScreen() {
                   value={draft.name}
                   onChangeText={v => setDraft({ ...draft, name: v })}
                   placeholder={draft.kind === 'court' ? 'Court 1' : 'Machine 1'}
-                  placeholderTextColor={colors.textSub}
+                  placeholderTextColor={th.textSecondary}
                 />
 
                 {draft.kind === 'court' && (
@@ -445,7 +447,7 @@ export default function FacilityManageScreen() {
                   value={draft.rateDollars}
                   onChangeText={v => setDraft({ ...draft, rateDollars: v })}
                   placeholder="25.00"
-                  placeholderTextColor={colors.textSub}
+                  placeholderTextColor={th.textSecondary}
                   keyboardType="decimal-pad"
                 />
 
@@ -455,7 +457,7 @@ export default function FacilityManageScreen() {
                     <Switch
                       value={draft.isActive}
                       onValueChange={v => setDraft({ ...draft, isActive: v })}
-                      trackColor={{ true: colors.gold, false: colors.border }}
+                      trackColor={{ true: th.accent, false: th.border }}
                     />
                   </View>
                 )}
@@ -471,7 +473,7 @@ export default function FacilityManageScreen() {
                     activeOpacity={0.85}
                   >
                     {busy
-                      ? <ActivityIndicator size="small" color={colors.white} />
+                      ? <ActivityIndicator size="small" color={th.onPrimary} />
                       : <Text style={s.saveText}>Save</Text>}
                   </TouchableOpacity>
                 </View>
@@ -504,7 +506,7 @@ export default function FacilityManageScreen() {
                     </Text>
                     <Text style={s.assetSub}>{m.role}</Text>
                   </View>
-                  {canEdit && <Ionicons name="chevron-forward" size={18} color={colors.textSub} />}
+                  {canEdit && <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />}
                 </TouchableOpacity>
               );
             })}
@@ -517,7 +519,7 @@ export default function FacilityManageScreen() {
             {payout?.onboarded ? (
               <>
                 <View style={s.payoutReady}>
-                  <Ionicons name="checkmark-circle" size={20} color={colors.success} />
+                  <Ionicons name="checkmark-circle" size={20} color={th.success} />
                   <Text style={s.payoutReadyText}>This facility can receive payouts.</Text>
                 </View>
 
@@ -559,7 +561,7 @@ export default function FacilityManageScreen() {
                     activeOpacity={0.85}
                   >
                     {connecting
-                      ? <ActivityIndicator size="small" color={colors.white} />
+                      ? <ActivityIndicator size="small" color={th.onPrimary} />
                       : <Text style={s.saveText}>
                           {payout?.hasAccount ? 'Continue setup' : 'Set up payouts'}
                         </Text>}
@@ -576,113 +578,113 @@ export default function FacilityManageScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingBottom: spacing.md, backgroundColor: colors.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+    paddingHorizontal: spacing.screenH, paddingBottom: spacing.md, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   // sectionTitle, not pageTitle. tokens.ts draws the line explicitly: pageTitle
   // (28/900) is the large LEFT-ALIGNED title on a TAB ROOT, sectionTitle
   // (17/900) is the small centred title a PUSHED screen puts beside its back
   // button. This is the latter.
-  headerTitle: { fontSize: text.sectionTitle.size, fontWeight: '900', color: colors.navy },
+  headerTitle: { fontSize: text.sectionTitle.size, fontWeight: '900', color: th.textPrimary },
 
   switcher: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   switchChip: {
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: shape.pill,
-    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, maxWidth: 200,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface, maxWidth: 200,
   },
-  switchChipOn: { borderColor: colors.gold, backgroundColor: colors.goldBg },
-  switchText: { fontSize: text.chipValue.size, color: colors.textSub, fontWeight: '800' },
-  switchTextOn: { color: colors.navy },
+  switchChipOn: { borderColor: th.accent, backgroundColor: th.accentBg },
+  switchText: { fontSize: text.chipValue.size, color: th.textSecondary, fontWeight: '800' },
+  switchTextOn: { color: th.textPrimary },
 
   facilityCard: {
-    padding: spacing.lg, backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.border, gap: spacing.xs,
+    padding: spacing.lg, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, gap: spacing.xs,
   },
-  facilityName: { fontSize: text.sectionTitle.size, fontWeight: '900', color: colors.navy, },
-  facilitySub: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, textTransform: 'capitalize' },
+  facilityName: { fontSize: text.sectionTitle.size, fontWeight: '900', color: th.textPrimary, },
+  facilitySub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, textTransform: 'capitalize' },
 
   checkInBtn: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.lg,
-    backgroundColor: colors.goldBg, borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderRadius: shape.card,
+    borderWidth: 1.5, borderColor: th.accentBorder,
   },
-  checkInBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', flex: 1, color: colors.navy, },
+  checkInBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', flex: 1, color: th.textPrimary, },
 
   sectionHead: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginTop: spacing.sm,
   },
-  sectionLabel: { color: colors.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
-  addLink: { color: colors.gold, fontSize: text.link.size, fontWeight: '700' },
-  empty: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, lineHeight: 21 },
+  sectionLabel: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
+  addLink: { color: th.accent, fontSize: text.link.size, fontWeight: '700' },
+  empty: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, lineHeight: 21 },
 
   assetRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md,
-    backgroundColor: colors.bg, borderRadius: shape.card, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
   },
   assetRetired: { opacity: 0.55 },
-  assetName: { fontSize: text.actionLarge.size, fontWeight: '800', color: colors.navy, },
-  assetSub: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, textTransform: 'capitalize' },
+  assetName: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary, },
+  assetSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, textTransform: 'capitalize' },
 
   editor: {
-    padding: spacing.lg, backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: colors.goldBorder, gap: spacing.sm,
+    padding: spacing.lg, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1.5, borderColor: th.accentBorder, gap: spacing.sm,
   },
-  editorTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: colors.navy, marginBottom: spacing.xs },
-  fieldLabel: { fontSize: text.fieldLabel.size, color: colors.textSub, fontWeight: '800' },
+  editorTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary, marginBottom: spacing.xs },
+  fieldLabel: { fontSize: text.fieldLabel.size, color: th.textSecondary, fontWeight: '800' },
   input: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-    color: colors.navy, fontSize: text.body.size, fontWeight: '500', backgroundColor: colors.bg, minHeight: 44,
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', backgroundColor: th.surface, minHeight: 44,
   },
   typeChip: {
     flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: shape.cta,
-    borderWidth: 1.5, borderColor: colors.border,
+    borderWidth: 1.5, borderColor: th.border,
   },
-  typeChipOn: { borderColor: colors.gold, backgroundColor: colors.goldBg },
-  typeText: { color: colors.textSub, fontSize: text.rowTitle.size, fontWeight: '700', textTransform: 'capitalize' },
-  typeTextOn: { color: colors.navy, fontWeight: '800' },
+  typeChipOn: { borderColor: th.accent, backgroundColor: th.accentBg },
+  typeText: { color: th.textSecondary, fontSize: text.rowTitle.size, fontWeight: '700', textTransform: 'capitalize' },
+  typeTextOn: { color: th.textPrimary, fontWeight: '800' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 
   card: {
-    padding: spacing.xl, backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', gap: spacing.sm,
+    padding: spacing.xl, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, alignItems: 'center', gap: spacing.sm,
   },
-  cardTitle: { fontSize: text.sectionTitle.size, fontWeight: '900', color: colors.navy, textAlign: 'center' },
-  cardBody: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, textAlign: 'center', lineHeight: 21 },
+  cardTitle: { fontSize: text.sectionTitle.size, fontWeight: '900', color: th.textPrimary, textAlign: 'center' },
+  cardBody: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center', lineHeight: 21 },
 
   secondary: {
     paddingVertical: spacing.md, paddingHorizontal: spacing.xxl,
-    borderRadius: shape.cta, borderWidth: 1.5, borderColor: colors.border,
+    borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.border,
   },
-  secondaryText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  secondaryText: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   saveBtn: {
-    backgroundColor: colors.navy, borderRadius: shape.cta, paddingVertical: spacing.md,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: spacing.md,
     alignItems: 'center', justifyContent: 'center',
   },
-  saveText: { color: colors.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  saveText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   submitDisabled: { opacity: 0.4 },
 
-  footnote: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, marginTop: spacing.sm },
+  footnote: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: spacing.sm },
 
   payoutCard: {
-    padding: spacing.lg, backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.border, gap: spacing.sm,
+    padding: spacing.lg, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, gap: spacing.sm,
   },
-  payoutTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: colors.navy, },
-  payoutBody: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, lineHeight: 21 },
+  payoutTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary, },
+  payoutBody: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, lineHeight: 21 },
   payoutReady: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md,
-    backgroundColor: colors.successBg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.success,
+    backgroundColor: th.successBg, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.success,
   },
-  payoutReadyText: { fontSize: text.body.size, fontWeight: '500', color: colors.navy, flex: 1 },
+  payoutReadyText: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, flex: 1 },
   earningsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  earningsLabel: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, },
-  earningsValue: { color: colors.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  earningsLabel: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, },
+  earningsValue: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 });

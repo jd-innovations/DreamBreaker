@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, spacing, displayText } from '@/theme';
+import { spacing, displayText, useThemedStyles, useTheme, fixedColors, type ThemeRoles } from '@/theme';
+import { facilityAccessColors } from '@/lib/facilityAccessColors';
 // Shapes come from the shared token source. `radius` is aliased because
 // @/theme exports its own with different values. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -46,18 +47,6 @@ import { fetchEventWeather, type EventWeatherResult } from '@/lib/supabase/weath
 import { EventWeatherCard } from '@/components/EventWeatherCard';
 import { getBookingSearch, setBookingSearch, setBookingFacility, setBookingSelection } from '@/lib/bookingStore';
 
-const L = {
-  bg:       colors.bg,
-  page:     colors.page,
-  navy:     colors.navy,
-  gold:     colors.gold,
-  goldBg:   colors.goldBg,
-  text:     colors.text,
-  textSub:  colors.textSub,
-  textMuted:colors.textSub,
-  border:   colors.border,
-  white:    '#FFFFFF',
-};
 
 // ─── Access badge config ───────────────────────────────────────────────────────
 
@@ -190,6 +179,7 @@ function InventoryCard({
   priceCents: number | null;
   dealPercent: number | null;
 }) {
+  const ic = useThemedStyles(icStyles);
   const hasDeal = dealPercent != null && priceCents != null;
   const finalPrice = hasDeal ? Math.round(priceCents! * (100 - dealPercent!) / 100) : priceCents;
 
@@ -213,13 +203,13 @@ function InventoryCard({
     </View>
   );
 }
-const ic = StyleSheet.create({
-  card:     { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border },
-  name:     { color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
-  subtitle: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  price:        { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  priceStrike:  { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textDecorationLine: 'line-through' },
-  priceUnavailable: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+const icStyles = (th: ThemeRoles) => StyleSheet.create({
+  card:     { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
+  name:     { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  price:        { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  priceStrike:  { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textDecorationLine: 'line-through' },
+  priceUnavailable: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });
 
 // ─── Hero photo backdrop ──────────────────────────────────────────────────────
@@ -234,6 +224,7 @@ const ic = StyleSheet.create({
 // painted the whole screen; there is no reason for the two paths to differ
 // structurally when only the source changes.
 function HeroPhoto({ uri, height }: { uri: string | null; height: number }) {
+  const s = useThemedStyles(sStyles);
   return (
     <Image
       source={uri ? { uri } : DEFAULT_FACILITY_COVER}
@@ -246,25 +237,27 @@ function HeroPhoto({ uri, height }: { uri: string | null; height: number }) {
 // ─── Amenity chip (compact, horizontal) ────────────────────────────────────────
 
 function AmenityChip({ icon, label, active }: { icon: keyof typeof Ionicons.glyphMap; label: string; active: boolean }) {
+  const a = useThemedStyles(aStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={[a.chip, !active && a.chipInactive]}>
-      <Ionicons name={icon} size={15} color={active ? L.navy : L.textSub} />
+      <Ionicons name={icon} size={15} color={active ? th.textPrimary : th.textSecondary} />
       <Text style={[a.label, !active && a.labelInactive]}>{label}</Text>
     </View>
   );
 }
-const a = StyleSheet.create({
+const aStyles = (th: ThemeRoles) => StyleSheet.create({
   // Same fix as the Nearby card (2026-11-25): inactive used a border-colour
   // icon AND 40% opacity, which stacked into near-invisible. Available reads
   // navy on a gold tint; not listed reads as a quiet grey outline.
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1, borderColor: colors.goldBorder, backgroundColor: L.goldBg, borderRadius: shape.pill,
+    borderWidth: 1, borderColor: th.accentBorder, backgroundColor: th.accentBg, borderRadius: shape.pill,
     paddingHorizontal: 10, paddingVertical: 7,
   },
-  chipInactive: { borderColor: L.border, backgroundColor: 'transparent' },
-  label:        { color: L.navy, fontSize: text.caption.size, fontWeight: '700' },
-  labelInactive:{ color: L.textMuted, fontWeight: '600' },
+  chipInactive: { borderColor: th.border, backgroundColor: 'transparent' },
+  label:        { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
+  labelInactive:{ color: th.textSecondary, fontWeight: '600' },
 });
 
 // ─── Map bottom sheet ───────────────────────────────────────────────────────────
@@ -277,6 +270,8 @@ function MapSheet({
   facility: FacilityDetail;
   onGetDirections: () => void;
 }) {
+  const ms = useThemedStyles(msStyles);
+  const { roles: th } = useTheme();
   const latNum = Number(facility.latitude);
   const lngNum = Number(facility.longitude);
   const lat = Number.isFinite(latNum) ? latNum : null;
@@ -288,11 +283,11 @@ function MapSheet({
         <Pressable style={ms.sheet} onPress={(e) => e.stopPropagation()}>
           <View style={ms.header}>
             <View style={ms.headerTitleRow}>
-              <Ionicons name="location" size={16} color={L.navy} />
+              <Ionicons name="location" size={16} color={th.textPrimary} />
               <Text style={ms.headerTitle}>Map</Text>
             </View>
             <TouchableOpacity style={ms.closeBtn} onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="close" size={18} color={L.white} />
+              <Ionicons name="close" size={18} color={th.onPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -301,7 +296,7 @@ function MapSheet({
               <VenueMapCard latitude={lat} longitude={lng} name={facility.name} />
             ) : (
               <View style={ms.mapUnavailable}>
-                <Ionicons name="map-outline" size={28} color={L.border} />
+                <Ionicons name="map-outline" size={28} color={th.border} />
                 <Text style={ms.mapUnavailableText}>Map preview unavailable</Text>
               </View>
             )}
@@ -318,10 +313,10 @@ function MapSheet({
     </Modal>
   );
 }
-const ms = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(10,18,40,0.45)', justifyContent: 'flex-end' },
+const msStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: th.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderTopLeftRadius: shape.card + 8,
     borderTopRightRadius: shape.card + 8,
     paddingHorizontal: spacing.lg,
@@ -330,24 +325,26 @@ const ms = StyleSheet.create({
   },
   header:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
   headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  headerTitle:    { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle:    { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   closeBtn: {
     width: 28, height: 28, borderRadius: 14,
-    backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center',
   },
   mapWrap: {
     height: 220, borderRadius: shape.panel, overflow: 'hidden',
-    backgroundColor: L.page, marginBottom: spacing.md,
+    backgroundColor: th.background, marginBottom: spacing.md,
   },
   mapUnavailable: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  mapUnavailableText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  name:    { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 2 },
-  address: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginBottom: spacing.md },
+  mapUnavailableText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  name:    { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 2 },
+  address: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginBottom: spacing.md },
 });
 
 // ─── Play event card ──────────────────────────────────────────────────────────
 
 function PlayEventCard({ event }: { event: FacilityPlayEvent }) {
+  const ec = useThemedStyles(ecStyles);
+  const { roles: th } = useTheme();
   const typeLabel   = eventTypeLabel(event.event_type ?? '');
   const statColor   = statusColor(event.status ?? '');
   const dateLabel   = fmtEventDate(event.event_date, event.start_time);
@@ -356,7 +353,7 @@ function PlayEventCard({ event }: { event: FacilityPlayEvent }) {
   return (
     <TouchableOpacity style={ec.card} activeOpacity={0.8} onPress={() => router.push(route as never)}>
       <View style={ec.left}>
-        <View style={[ec.typePill, { backgroundColor: L.navy }]}>
+        <View style={[ec.typePill, { backgroundColor: th.primary }]}>
           <Text style={ec.typeText}>{typeLabel.toUpperCase()}</Text>
         </View>
         <Text style={ec.name} numberOfLines={1}>{event.name}</Text>
@@ -367,18 +364,18 @@ function PlayEventCard({ event }: { event: FacilityPlayEvent }) {
         <Text style={[ec.statusText, { color: statColor }]}>
           {(event.status ?? 'open').charAt(0).toUpperCase() + (event.status ?? 'open').slice(1)}
         </Text>
-        <Ionicons name="chevron-forward" size={14} color={L.border} style={{ marginTop: 2 }} />
+        <Ionicons name="chevron-forward" size={14} color={th.border} style={{ marginTop: 2 }} />
       </View>
     </TouchableOpacity>
   );
 }
-const ec = StyleSheet.create({
-  card:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border, gap: 12 },
+const ecStyles = (th: ThemeRoles) => StyleSheet.create({
+  card:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border, gap: 12 },
   left:      { flex: 1, gap: 4 },
   typePill:  { alignSelf: 'flex-start', borderRadius: shape.badge, paddingHorizontal: 7, paddingVertical: 2, marginBottom: 2 },
-  typeText:  { color: L.gold, fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
-  name:      { ...displayText(17, { color: L.navy }) },
-  date:      { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  typeText:  { color: th.accent, fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
+  name:      { ...displayText(17, { color: th.textPrimary }) },
+  date:      { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   right:     { alignItems: 'flex-end', gap: 3 },
   statusDot: { width: 7, height: 7, borderRadius: 4 },
   statusText:{ fontSize: text.cardLabel.size, fontWeight: '800' },
@@ -387,6 +384,8 @@ const ec = StyleSheet.create({
 // ─── Tournament card ──────────────────────────────────────────────────────────
 
 function TournamentCard({ tournament }: { tournament: FacilityTournament }) {
+  const tc = useThemedStyles(tcStyles);
+  const { roles: th } = useTheme();
   const dateLabel  = fmtTournamentDate(tournament.event_date);
   const statColor  = statusColor(tournament.status ?? '');
   const statusLabel = (tournament.status ?? 'draft').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -406,17 +405,17 @@ function TournamentCard({ tournament }: { tournament: FacilityTournament }) {
         <View style={[tc.statusPill, { backgroundColor: statColor + '22' }]}>
           <Text style={[tc.statusText, { color: statColor }]}>{statusLabel}</Text>
         </View>
-        <Ionicons name="chevron-forward" size={14} color={L.border} />
+        <Ionicons name="chevron-forward" size={14} color={th.border} />
       </View>
     </TouchableOpacity>
   );
 }
-const tc = StyleSheet.create({
-  card:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border, gap: 12 },
+const tcStyles = (th: ThemeRoles) => StyleSheet.create({
+  card:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border, gap: 12 },
   left:       { flex: 1, gap: 3 },
-  name:       { ...displayText(17, { color: L.navy }) },
-  date:       { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  loc:        { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  name:       { ...displayText(17, { color: th.textPrimary }) },
+  date:       { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  loc:        { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   right:      { alignItems: 'flex-end', gap: 6 },
   statusPill: { borderRadius: shape.pill, paddingHorizontal: 9, paddingVertical: 3 },
   statusText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
@@ -425,21 +424,25 @@ const tc = StyleSheet.create({
 // ─── Section header ───────────────────────────────────────────────────────────
 
 function SectionHeader({ title, loading }: { title: string; loading?: boolean }) {
+  const sh = useThemedStyles(shStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={sh.row}>
       <Text style={sh.title}>{title}</Text>
-      {loading && <ActivityIndicator size="small" color={L.gold} style={{ marginLeft: 8 }} />}
+      {loading && <ActivityIndicator size="small" color={th.accent} style={{ marginLeft: 8 }} />}
     </View>
   );
 }
-const sh = StyleSheet.create({
+const shStyles = (th: ThemeRoles) => StyleSheet.create({
   row:   { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  title: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase' },
+  title: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase' },
 });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function FacilityDetailScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, scheme, statusBarStyle } = useTheme();
   const { id, check } = useLocalSearchParams<{ id: string; check?: string }>();
   const insets   = useSafeAreaInsets();
 
@@ -618,8 +621,8 @@ export default function FacilityDetailScreen() {
   if (loading) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.navy} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.textPrimary} />
       </View>
     );
   }
@@ -627,8 +630,8 @@ export default function FacilityDetailScreen() {
   if (error || !facility) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <Ionicons name="alert-circle-outline" size={40} color={L.border} />
+        <StatusBar style={statusBarStyle} />
+        <Ionicons name="alert-circle-outline" size={40} color={th.border} />
         <Text style={s.errorText}>{error ?? 'Facility not found.'}</Text>
         <TouchableOpacity onPress={() => goBack()} style={s.errorBackBtn}>
           <Text style={s.errorBackText}>Go Back</Text>
@@ -639,6 +642,7 @@ export default function FacilityDetailScreen() {
 
   const access = facilityAccessType(facility);
   const badge  = ACCESS_BADGE[access];
+  const ac     = facilityAccessColors(access, th, scheme);
 
   const courtsSummary = [
     `${facility.court_count} ${facility.court_count === 1 ? 'Court' : 'Courts'}`,
@@ -697,21 +701,21 @@ export default function FacilityDetailScreen() {
 
           <View style={[s.topControls, { marginTop: insets.top + 8 }]}>
             <TouchableOpacity style={s.circleBtn} onPress={() => goBack()} activeOpacity={0.85}>
-              <Ionicons name="chevron-back" size={20} color={L.white} />
+              <Ionicons name="chevron-back" size={20} color={fixedColors.onMedia} />
             </TouchableOpacity>
             <TouchableOpacity style={s.circleBtn} onPress={handleShare} activeOpacity={0.85}>
-              <Ionicons name="share-outline" size={20} color={L.white} />
+              <Ionicons name="share-outline" size={20} color={fixedColors.onMedia} />
             </TouchableOpacity>
           </View>
 
           <View style={s.heroContent}>
             <View style={s.badgeRow}>
-              <View style={[s.badge, { backgroundColor: badge.bg }]}>
-                <Text style={[s.badgeText, { color: badge.color }]}>{badge.label}</Text>
+              <View style={[s.badge, { backgroundColor: ac.bg }]}>
+                <Text style={[s.badgeText, { color: ac.color }]}>{badge.label}</Text>
               </View>
               {facility.verified && (
                 <View style={s.verifiedBadge}>
-                  <Ionicons name="shield-checkmark" size={12} color="#2563EB" />
+                  <Ionicons name="shield-checkmark" size={12} color={th.info} />
                   <Text style={s.verifiedText}>Verified</Text>
                 </View>
               )}
@@ -721,7 +725,7 @@ export default function FacilityDetailScreen() {
               <Ionicons name="location-outline" size={13} color="rgba(255,255,255,0.85)" />
               <Text style={s.heroMetaText}>{facility.city}, {facility.state}</Text>
               <View style={s.mapPill}>
-                <Ionicons name="map-outline" size={12} color={L.navy} />
+                <Ionicons name="map-outline" size={12} color={th.textPrimary} />
                 <Text style={s.mapPillText}>Map</Text>
               </View>
             </TouchableOpacity>
@@ -734,7 +738,7 @@ export default function FacilityDetailScreen() {
           {/* ── HOME COURT CHECK ── */}
           {!!localConfirmationsLabel(locals) && (
             <View style={s.localsLine}>
-              <Ionicons name="people-outline" size={14} color={L.textSub} />
+              <Ionicons name="people-outline" size={14} color={th.textSecondary} />
               <Text style={s.localsText}>{localConfirmationsLabel(locals)}</Text>
             </View>
           )}
@@ -775,14 +779,14 @@ export default function FacilityDetailScreen() {
                   disabled={summaryDate <= todayIsoDate()}
                   onPress={() => changeSummaryDate(addDaysIso(summaryDate, -1))}
                 >
-                  <Ionicons name="chevron-back" size={18} color={summaryDate <= todayIsoDate() ? L.border : L.navy} />
+                  <Ionicons name="chevron-back" size={18} color={summaryDate <= todayIsoDate() ? th.border : th.textPrimary} />
                 </TouchableOpacity>
                 <View style={s.dateNavLabel}>
-                  <Ionicons name="calendar-outline" size={14} color={L.navy} />
+                  <Ionicons name="calendar-outline" size={14} color={th.textPrimary} />
                   <Text style={s.dateNavText}>{formatSummaryDateLabel(summaryDate)}</Text>
                 </View>
                 <TouchableOpacity style={s.dateNavBtn} activeOpacity={0.75} onPress={() => changeSummaryDate(addDaysIso(summaryDate, 1))}>
-                  <Ionicons name="chevron-forward" size={18} color={L.navy} />
+                  <Ionicons name="chevron-forward" size={18} color={th.textPrimary} />
                 </TouchableOpacity>
               </View>
 
@@ -793,7 +797,7 @@ export default function FacilityDetailScreen() {
                   activeOpacity={0.75}
                   onPress={() => setDealsOnly(v => !v)}
                 >
-                  <Ionicons name="flash" size={13} color={dealsOnly ? L.navy : L.textMuted} />
+                  <Ionicons name="flash" size={13} color={dealsOnly ? th.textPrimary : th.textSecondary} />
                   <Text style={[s.filterChipText, dealsOnly && s.filterChipTextActive]}>Flash Deals</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -801,7 +805,7 @@ export default function FacilityDetailScreen() {
                   activeOpacity={0.75}
                   onPress={() => setPriceSortAsc(v => !v)}
                 >
-                  <Ionicons name="swap-vertical" size={13} color={priceSortAsc ? L.navy : L.textMuted} />
+                  <Ionicons name="swap-vertical" size={13} color={priceSortAsc ? th.textPrimary : th.textSecondary} />
                   <Text style={[s.filterChipText, priceSortAsc && s.filterChipTextActive]}>Price: Low to High</Text>
                 </TouchableOpacity>
               </View>
@@ -837,7 +841,7 @@ export default function FacilityDetailScreen() {
 
               {!inventoryLoading && visibleAssets.length === 0 && (
                 <View style={s.emptyState}>
-                  <Ionicons name="pricetag-outline" size={24} color={L.border} />
+                  <Ionicons name="pricetag-outline" size={24} color={th.border} />
                   <Text style={s.emptyText}>
                     {rawAssets.length > 0
                       ? 'No courts match these filters.'
@@ -853,7 +857,7 @@ export default function FacilityDetailScreen() {
                     {formatSummaryDateLabel(summaryDate)} Availability
                   </Text>
                   {summaryLoading ? (
-                    <ActivityIndicator size="small" color={L.gold} style={{ marginTop: 8 }} />
+                    <ActivityIndicator size="small" color={th.accent} style={{ marginTop: 8 }} />
                   ) : (
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4 }}>
                       {hourlyOpenCounts!.map(({ hour, open, joinable }) => (
@@ -883,7 +887,7 @@ export default function FacilityDetailScreen() {
                     router.push('/booking/choose-time' as never);
                   }}
                 >
-                  <Ionicons name="time-outline" size={18} color={L.navy} />
+                  <Ionicons name="time-outline" size={18} color={th.textPrimary} />
                   <Text style={s.ctaSecondaryText}>Choose Time</Text>
                 </TouchableOpacity>
               )}
@@ -895,25 +899,25 @@ export default function FacilityDetailScreen() {
             <Text style={s.sectionTitle}>Details</Text>
 
             <TouchableOpacity style={s.detailRow} onPress={() => setMapSheetOpen(true)} activeOpacity={0.75}>
-              <AppIcon name="location-outline" size={16} color={L.gold} />
+              <AppIcon name="location-outline" size={16} color={th.accent} />
               <View style={{ flex: 1 }}>
                 <Text style={s.infoText}>{facility.address}</Text>
                 <Text style={s.infoSub}>{facility.city}, {facility.state}{facility.postal_code ? ` ${facility.postal_code}` : ''}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={L.border} />
+              <Ionicons name="chevron-forward" size={16} color={th.border} />
             </TouchableOpacity>
 
             {(facility.phone || facility.website) && (
               <View style={s.contactRow}>
                 {facility.phone && (
                   <TouchableOpacity style={s.contactChip} onPress={() => Linking.openURL(`tel:${facility!.phone}`)} activeOpacity={0.75}>
-                    <Ionicons name="call-outline" size={14} color={L.navy} />
+                    <Ionicons name="call-outline" size={14} color={th.textPrimary} />
                     <Text style={s.contactChipText}>Call</Text>
                   </TouchableOpacity>
                 )}
                 {facility.website && (
                   <TouchableOpacity style={s.contactChip} onPress={() => Linking.openURL(facility!.website!)} activeOpacity={0.75}>
-                    <Ionicons name="globe-outline" size={14} color={L.navy} />
+                    <Ionicons name="globe-outline" size={14} color={th.textPrimary} />
                     <Text style={s.contactChipText}>Website</Text>
                   </TouchableOpacity>
                 )}
@@ -939,7 +943,7 @@ export default function FacilityDetailScreen() {
               ? playEvents.map(e => <PlayEventCard key={e.id} event={e} />)
               : !eventsLoading && (
                   <View style={s.emptyState}>
-                    <Ionicons name="people-outline" size={28} color={L.border} />
+                    <Ionicons name="people-outline" size={28} color={th.border} />
                     <Text style={s.emptyText}>No community events here yet.</Text>
                   </View>
                 )}
@@ -948,7 +952,7 @@ export default function FacilityDetailScreen() {
               activeOpacity={0.85}
               onPress={() => router.push(`/play-pickleball?facilityId=${facility.id}` as never)}
             >
-              <Ionicons name="add-circle-outline" size={17} color={L.navy} />
+              <Ionicons name="add-circle-outline" size={17} color={th.textPrimary} />
               <Text style={s.ctaGhostText}>Create Event Here</Text>
             </TouchableOpacity>
           </View>
@@ -960,7 +964,7 @@ export default function FacilityDetailScreen() {
               ? tournaments.map(t => <TournamentCard key={t.id} tournament={t} />)
               : !tournsLoading && (
                   <View style={s.emptyState}>
-                    <Ionicons name="trophy-outline" size={28} color={L.border} />
+                    <Ionicons name="trophy-outline" size={28} color={th.border} />
                     <Text style={s.emptyText}>No tournaments scheduled here yet.</Text>
                   </View>
                 )}
@@ -969,7 +973,7 @@ export default function FacilityDetailScreen() {
               activeOpacity={0.85}
               onPress={() => Alert.alert('Coming Soon', 'Tournament hosting from facility pages is in progress.')}
             >
-              <Ionicons name="trophy-outline" size={17} color={L.navy} />
+              <Ionicons name="trophy-outline" size={17} color={th.textPrimary} />
               <Text style={s.ctaGhostText}>Host Tournament Here</Text>
             </TouchableOpacity>
           </View>
@@ -977,7 +981,7 @@ export default function FacilityDetailScreen() {
           {/* ── CTAS ── */}
           <View style={s.ctaStack}>
             <TouchableOpacity style={s.ctaPrimary} activeOpacity={0.85} onPress={handleDirections}>
-              <Ionicons name="navigate-outline" size={18} color={L.white} />
+              <Ionicons name="navigate-outline" size={18} color={th.onPrimary} />
               <Text style={s.ctaPrimaryText}>Directions</Text>
             </TouchableOpacity>
 
@@ -992,7 +996,7 @@ export default function FacilityDetailScreen() {
                 setEditOpen(true);
               }}
             >
-              <Ionicons name="create-outline" size={17} color={L.navy} />
+              <Ionicons name="create-outline" size={17} color={th.textPrimary} />
               <Text style={s.ctaGhostText}>Suggest an Edit</Text>
             </TouchableOpacity>
           </View>
@@ -1035,9 +1039,9 @@ export default function FacilityDetailScreen() {
 
 const HERO_H = 300;
 
-const s = StyleSheet.create({
-  root:   { flex: 1, backgroundColor: L.bg },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root:   { flex: 1, backgroundColor: th.surface },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: th.surface },
 
   // Height is applied at the call site as HERO_H + the top inset, so the photo
   // fills the status-bar area too and HERO_H stays the height of what is
@@ -1061,95 +1065,95 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   heroContent: { position: 'absolute', bottom: 0, left: spacing.screenH, right: spacing.screenH, paddingBottom: spacing.lg },
-  heroTitle:   { color: L.white, fontSize: text.heroTitle.size, fontWeight: '800', lineHeight: text.heroTitle.lineHeight, marginBottom: 6 },
+  heroTitle:   { color: fixedColors.onMedia, fontSize: text.heroTitle.size, fontWeight: '800', lineHeight: text.heroTitle.lineHeight, marginBottom: 6 },
   heroMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
   heroMetaText:{ color: 'rgba(255,255,255,0.88)', fontSize: text.caption.size, fontWeight: '500' },
   heroFacts:   { color: 'rgba(255,255,255,0.75)', fontSize: text.caption.size, fontWeight: '500' },
   mapPill: {
     flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 4,
-    backgroundColor: L.white, borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 3,
+    backgroundColor: th.surface, borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 3,
   },
-  mapPillText: { color: L.navy, fontSize: text.cardLabel.size, fontWeight: '800' },
+  mapPillText: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800' },
 
   body:      { padding: spacing.screenH },
   badgeRow:  { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   badge:     { borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 4 },
   badgeText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: 0.4 },
-  verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#DBEAFE', borderRadius: shape.pill, paddingHorizontal: 9, paddingVertical: 4 },
-  verifiedText:  { fontSize: 10, fontWeight: '800', color: '#2563EB', letterSpacing: 0.3 },
+  verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: th.infoBg, borderRadius: shape.pill, paddingHorizontal: 9, paddingVertical: 4 },
+  verifiedText:  { fontSize: 10, fontWeight: '800', color: th.info, letterSpacing: 0.3 },
 
   weatherStrip: { marginTop: 4, marginBottom: 18 },
   localsLine:   { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
-  localsText:   { color: L.textSub, fontSize: text.caption.size, fontWeight: '600' },
+  localsText:   { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '600' },
   checkCard:    { marginBottom: 18 },
 
   section:      { marginTop: 20 },
-  sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, textTransform: 'uppercase' },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, textTransform: 'uppercase' },
 
-  infoText: { color: L.text,    fontSize: text.rowTitle.size, fontWeight: '700' },
-  infoSub:  { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
-  description: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, marginTop: 14 },
+  infoText: { color: th.textPrimary,    fontSize: text.rowTitle.size, fontWeight: '700' },
+  infoSub:  { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  description: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, marginTop: 14 },
 
   detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 6 },
   contactRow:  { flexDirection: 'row', gap: 8, marginTop: 10 },
   contactChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.pill,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.pill,
     paddingHorizontal: 12, paddingVertical: 7,
   },
-  contactChipText: { color: L.navy, fontSize: text.controlLabel.size, fontWeight: '700' },
+  contactChipText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
 
   amenityWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
 
   emptyState: { alignItems: 'center', paddingVertical: 20, gap: 8 },
-  emptyText:  { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  emptyText:  { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   dateNavRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   dateNavBtn: {
-    width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: L.border,
+    width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
   dateNavBtnDisabled: { opacity: 0.4 },
   dateNavLabel: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dateNavText:  { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  dateNavText:  { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   filterRow:  { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   filterChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.pill,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.pill,
     paddingHorizontal: 10, paddingVertical: 7,
   },
-  filterChipActive:     { borderColor: L.gold, backgroundColor: L.goldBg },
-  filterChipText:       { color: L.textMuted, fontSize: text.controlLabel.size, fontWeight: '700' },
-  filterChipTextActive: { color: L.navy },
+  filterChipActive:     { borderColor: th.accent, backgroundColor: th.accentBg },
+  filterChipText:       { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  filterChipTextActive: { color: th.textPrimary },
 
   invTabRow:  { flexDirection: 'row', gap: spacing.sm, marginBottom: 8 },
-  invTab:     { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: shape.pill, borderWidth: 1, borderColor: L.border },
-  invTabActive: { borderColor: L.gold, backgroundColor: L.goldBg },
-  invTabText:   { color: L.textMuted, fontSize: text.controlLabel.size, fontWeight: '700' },
-  invTabTextActive: { color: L.navy },
+  invTab:     { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: shape.pill, borderWidth: 1, borderColor: th.border },
+  invTabActive: { borderColor: th.accent, backgroundColor: th.accentBg },
+  invTabText:   { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  invTabTextActive: { color: th.textPrimary },
 
   hourChip: {
-    alignItems: 'center', gap: 2, borderWidth: 1, borderColor: L.border, borderRadius: shape.panel,
+    alignItems: 'center', gap: 2, borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
     paddingVertical: 8, paddingHorizontal: 12, marginRight: 8,
   },
-  hourChipJoinable: { borderColor: L.gold, backgroundColor: L.goldBg },
-  hourChipTime:  { color: L.navy, fontSize: text.chipValue.size, fontWeight: '800' },
+  hourChipJoinable: { borderColor: th.accent, backgroundColor: th.accentBg },
+  hourChipTime:  { color: th.textPrimary, fontSize: text.chipValue.size, fontWeight: '800' },
   hourChipCount: { color: '#16A34A', fontSize: text.chipValue.size, fontWeight: '800' },
-  hourChipCountFull: { color: L.textMuted },
-  hourChipJoinableText: { color: L.navy, fontSize: text.chipValue.size, fontWeight: '800' },
+  hourChipCountFull: { color: th.textSecondary },
+  hourChipJoinableText: { color: th.textPrimary, fontSize: text.chipValue.size, fontWeight: '800' },
 
   ctaStack:        { marginTop: 28, gap: 10 },
-  osmCredit:       { marginTop: 18, textAlign: 'center', color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  ctaPrimary:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 14 },
-  ctaPrimaryText:  { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
-  ctaSecondary:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: L.gold + '22', borderWidth: 1.5, borderColor: L.gold, borderRadius: shape.cta, paddingVertical: 13 },
-  ctaSecondaryText:{ color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
-  ctaGhost:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: L.border, borderRadius: shape.cta, paddingVertical: 13 },
-  ctaGhostText:    { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  osmCredit:       { marginTop: 18, textAlign: 'center', color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  ctaPrimary:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 14 },
+  ctaPrimaryText:  { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  ctaSecondary:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: th.accent + '22', borderWidth: 1.5, borderColor: th.accent, borderRadius: shape.cta, paddingVertical: 13 },
+  ctaSecondaryText:{ color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  ctaGhost:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: th.border, borderRadius: shape.cta, paddingVertical: 13 },
+  ctaGhostText:    { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
-  errorText:    { color: L.textMuted, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', paddingHorizontal: 32 },
-  errorBackBtn: { marginTop: 8, backgroundColor: L.navy, borderRadius: shape.cta, paddingHorizontal: 24, paddingVertical: 12 },
-  errorBackText:{ color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  errorText:    { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', paddingHorizontal: 32 },
+  errorBackBtn: { marginTop: 8, backgroundColor: th.primary, borderRadius: shape.cta, paddingHorizontal: 24, paddingVertical: 12 },
+  errorBackText:{ color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });
 

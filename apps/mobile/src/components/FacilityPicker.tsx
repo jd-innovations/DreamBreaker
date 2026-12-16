@@ -5,7 +5,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
+import { facilityAccessColors } from '@/lib/facilityAccessColors';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import {
@@ -36,23 +37,7 @@ interface Props {
 
 // ─── Theme ───────────────────────────────────────────────────────────────────
 
-const L = {
-  navy:    colors.navy,
-  gold:    colors.gold,
-  text:    colors.text,
-  textSub: colors.textSub,
-  bg:      colors.bg,
-  page:    colors.page,
-  border:  colors.border,
-  white:   colors.white,
-};
 
-
-const ACCESS_COLOR: Record<string, string> = {
-  public:     '#16A34A',
-  membership: '#CA8A04',
-  private:    '#DC2626',
-};
 
 // ─── Facility row in the modal list ──────────────────────────────────────────
 
@@ -63,6 +48,8 @@ function FacilityRow({
   facility: FacilityWithPrimaryPhoto;
   onSelect: () => void;
 }) {
+  const fr = useThemedStyles(frStyles);
+  const { roles: th, scheme } = useTheme();
   const access = facilityAccessType(facility);
   const dist   = facility.distanceMeters != null
     ? ` · ${(facility.distanceMeters / 1609.344).toFixed(1)} mi`
@@ -70,14 +57,14 @@ function FacilityRow({
   return (
     <TouchableOpacity style={fr.row} onPress={onSelect} activeOpacity={0.75}>
       <View style={fr.iconWrap}>
-        <PickleballIcon size={18} color={L.gold} />
+        <PickleballIcon size={18} color={th.accent} />
       </View>
       <View style={fr.body}>
         <Text style={fr.name} numberOfLines={1}>{facility.name}</Text>
         <Text style={fr.meta}>
           {facility.city}, {facility.state}{dist}
           {'  ·  '}
-          <Text style={[fr.access, { color: ACCESS_COLOR[access] }]}>
+          <Text style={[fr.access, { color: facilityAccessColors(access, th, scheme).color }]}>
             {access.charAt(0).toUpperCase() + access.slice(1)}
           </Text>
         </Text>
@@ -89,14 +76,14 @@ function FacilityRow({
   );
 }
 
-const fr = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border },
-  iconWrap: { width: 34, height: 34, borderRadius: 17, backgroundColor: L.bg, borderWidth: 1, borderColor: L.border, alignItems: 'center', justifyContent: 'center' },
+const frStyles = (th: ThemeRoles) => StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
+  iconWrap: { width: 34, height: 34, borderRadius: 17, backgroundColor: th.surface, borderWidth: 1, borderColor: th.border, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1 },
-  name: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  meta: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  name: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  meta: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
   access: { fontWeight: '700' },
-  courts: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: L.textSub },
+  courts: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: th.textSecondary },
 });
 
 // ─── Picker modal ─────────────────────────────────────────────────────────────
@@ -118,6 +105,8 @@ export function FacilityPickerModal({
   lng: number;
   radiusMiles?: number;
 }) {
+  const m = useThemedStyles(mStyles);
+  const { roles: th } = useTheme();
   const [query,    setQuery]    = useState('');
   const [list,     setList]     = useState<FacilityWithPrimaryPhoto[]>([]);
   const [loading,  setLoading]  = useState(false);
@@ -201,35 +190,35 @@ export function FacilityPickerModal({
         <View style={m.header}>
           <Text style={m.title}>Select Facility</Text>
           <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Ionicons name="close" size={22} color={L.navy} />
+            <Ionicons name="close" size={22} color={th.textPrimary} />
           </TouchableOpacity>
         </View>
 
         {/* Search */}
         <View style={m.searchWrap}>
-          <Ionicons name="search-outline" size={16} color={L.textSub} />
+          <Ionicons name="search-outline" size={16} color={th.textSecondary} />
           <TextInput
             style={m.searchInput}
             value={query}
             onChangeText={setQuery}
             placeholder="Search by name or city…"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             autoCorrect={false}
             returnKeyType="search"
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="close-circle" size={16} color={L.textSub} />
+              <Ionicons name="close-circle" size={16} color={th.textSecondary} />
             </TouchableOpacity>
           )}
         </View>
 
         {/* List */}
         {loading || searching ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={L.navy} />
+          <ActivityIndicator style={{ marginTop: 40 }} color={th.textPrimary} />
         ) : error && list.length === 0 ? (
           <View style={m.empty}>
-            <Ionicons name="cloud-offline-outline" size={30} color={L.border} />
+            <Ionicons name="cloud-offline-outline" size={30} color={th.border} />
             <Text style={m.emptyText}>{error}</Text>
             <TouchableOpacity onPress={retry} style={m.retryBtn} activeOpacity={0.8}>
               <Text style={m.retryText}>Try again</Text>
@@ -247,7 +236,7 @@ export function FacilityPickerModal({
             )}
             ListEmptyComponent={
               <View style={m.empty}>
-                <PickleballIcon size={32} color={L.border} />
+                <PickleballIcon size={32} color={th.border} />
                 <Text style={m.emptyText}>
                   {query.trim()
                     ? `No facilities matching "${query.trim()}"`
@@ -264,7 +253,7 @@ export function FacilityPickerModal({
         {onSelectManual && (
           <View style={m.footer}>
             <TouchableOpacity style={m.manualBtn} onPress={() => { onSelectManual(); onClose(); }} activeOpacity={0.8}>
-              <Ionicons name="create-outline" size={16} color={L.textSub} />
+              <Ionicons name="create-outline" size={16} color={th.textSecondary} />
               <Text style={m.manualText}>Facility not listed? Enter manually</Text>
             </TouchableOpacity>
             {/* Typing a venue only fixes this one event; this puts the court in
@@ -274,7 +263,7 @@ export function FacilityPickerModal({
               onPress={() => { onClose(); router.push({ pathname: '/facility/add', params: query.trim() ? { name: query.trim() } : {} } as never); }}
               activeOpacity={0.8}
             >
-              <Ionicons name="add-circle-outline" size={16} color={L.textSub} />
+              <Ionicons name="add-circle-outline" size={16} color={th.textSecondary} />
               <Text style={m.manualText}>Add it to the court directory</Text>
             </TouchableOpacity>
           </View>
@@ -284,24 +273,26 @@ export function FacilityPickerModal({
   );
 }
 
-const m = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.white },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border },
-  title: { fontSize: text.titleSm.size, fontWeight: '800', color: L.navy },
-  retryBtn: { marginTop: 10, borderWidth: 1.5, borderColor: L.navy, borderRadius: shape.pill, paddingHorizontal: 18, paddingVertical: 8 },
-  retryText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
-  searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingHorizontal: 12, height: 44 },
-  searchInput: { flex: 1, fontSize: text.body.size, fontWeight: '500', color: L.text },
+const mStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
+  title: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary },
+  retryBtn: { marginTop: 10, borderWidth: 1.5, borderColor: th.textPrimary, borderRadius: shape.pill, paddingHorizontal: 18, paddingVertical: 8 },
+  retryText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
+  searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 12, height: 44 },
+  searchInput: { flex: 1, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
   empty: { alignItems: 'center', paddingTop: 60, gap: 10 },
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  footer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border, padding: 12 },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  footer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border, padding: 12 },
   manualBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12 },
-  manualText: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500' },
+  manualText: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500' },
 });
 
 // ─── FacilityPicker (exported) ────────────────────────────────────────────────
 
 export function FacilityPicker({ value, onChange, lat, lng, radiusMiles = 20 }: Props) {
+  const p = useThemedStyles(pStyles);
+  const { roles: th } = useTheme();
   const [modalOpen, setModalOpen] = useState(false);
   const location = useCurrentLocation();
   const pickerLat = lat ?? location.lat ?? FALLBACK_LOCATION.lat;
@@ -328,7 +319,7 @@ export function FacilityPicker({ value, onChange, lat, lng, radiusMiles = 20 }: 
     return (
       <>
         <TouchableOpacity style={p.chipWrap} onPress={() => setModalOpen(true)} activeOpacity={0.8}>
-          <Ionicons name="location" size={16} color={L.gold} />
+          <Ionicons name="location" size={16} color={th.accent} />
           <View style={{ flex: 1 }}>
             <Text style={p.chipName} numberOfLines={1}>{value.name}</Text>
             <Text style={p.chipSub}>
@@ -336,7 +327,7 @@ export function FacilityPicker({ value, onChange, lat, lng, radiusMiles = 20 }: 
               {value.courtCount ? ` · ${value.courtCount} ${value.courtCount === 1 ? 'court' : 'courts'}` : ''}
             </Text>
           </View>
-          <Ionicons name="chevron-down" size={14} color={L.textSub} />
+          <Ionicons name="chevron-down" size={14} color={th.textSecondary} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -369,18 +360,18 @@ export function FacilityPicker({ value, onChange, lat, lng, radiusMiles = 20 }: 
           onPress={() => setModalOpen(true)}
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         >
-          <Ionicons name="search-outline" size={13} color={L.gold} />
-          <Text style={[p.switchText, { color: L.gold }]}>Search facility directory</Text>
+          <Ionicons name="search-outline" size={13} color={th.accent} />
+          <Text style={[p.switchText, { color: th.accent }]}>Search facility directory</Text>
         </TouchableOpacity>
 
         <View style={p.inputWrap}>
-          <Ionicons name="location-outline" size={16} color={L.textSub} />
+          <Ionicons name="location-outline" size={16} color={th.textSecondary} />
           <TextInput
             style={p.input}
             value={value.text}
             onChangeText={t => onChange({ mode: 'manual', text: t })}
             placeholder="Enter court name or address"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             returnKeyType="done"
           />
           {value.text.length > 0 && (
@@ -388,7 +379,7 @@ export function FacilityPicker({ value, onChange, lat, lng, radiusMiles = 20 }: 
               onPress={() => onChange({ mode: 'manual', text: '' })}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="close-circle" size={18} color={L.textSub} />
+              <Ionicons name="close-circle" size={18} color={th.textSecondary} />
             </TouchableOpacity>
           )}
         </View>
@@ -410,9 +401,9 @@ export function FacilityPicker({ value, onChange, lat, lng, radiusMiles = 20 }: 
   return (
     <>
       <TouchableOpacity style={p.placeholder} onPress={() => setModalOpen(true)} activeOpacity={0.8}>
-        <Ionicons name="search-outline" size={16} color={L.textSub} />
+        <Ionicons name="search-outline" size={16} color={th.textSecondary} />
         <Text style={p.placeholderText}>Search nearby facilities…</Text>
-        <Ionicons name="chevron-down" size={14} color={L.textSub} />
+        <Ionicons name="chevron-down" size={14} color={th.textSecondary} />
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -436,16 +427,16 @@ export function FacilityPicker({ value, onChange, lat, lng, radiusMiles = 20 }: 
   );
 }
 
-const p = StyleSheet.create({
-  placeholder: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingHorizontal: 12, height: 46, backgroundColor: L.bg },
-  placeholderText: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
-  chipWrap: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: L.gold, borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: L.bg },
-  chipName: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  chipSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+const pStyles = (th: ThemeRoles) => StyleSheet.create({
+  placeholder: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 12, height: 46, backgroundColor: th.surface },
+  placeholderText: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
+  chipWrap: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: th.accent, borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: th.surface },
+  chipName: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  chipSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
   switchLink: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 },
-  switchText: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500', textDecorationLine: 'underline' },
-  inputWrap: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingHorizontal: 12, height: 46, backgroundColor: L.bg, marginTop: 8 },
-  input: { flex: 1, fontSize: text.body.size, fontWeight: '500', color: L.text },
+  switchText: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500', textDecorationLine: 'underline' },
+  inputWrap: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 12, height: 46, backgroundColor: th.surface, marginTop: 8 },
+  input: { flex: 1, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
 });
 
 

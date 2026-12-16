@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -69,6 +69,8 @@ function fmtTime(d: string | Date) {
 }
 
 export default function FacilityDealsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const params = useLocalSearchParams<{ facilityId?: string }>();
@@ -220,10 +222,10 @@ export default function FacilityDealsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
         <TouchableOpacity style={s.back} onPress={() => goBack('/facility/manage')} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={colors.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Flash Deals</Text>
         <View style={{ width: 40 }} />
@@ -233,7 +235,7 @@ export default function FacilityDealsScreen() {
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xxxl, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled"
       >
-        {loading && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {loading && <ActivityIndicator size="large" color={th.accent} style={{ marginTop: spacing.xxl }} />}
 
         {!loading && facilities.length > 1 && (
           <View style={s.switcher}>
@@ -260,7 +262,7 @@ export default function FacilityDealsScreen() {
             </Text>
             {isManagerOrAbove && (
               <TouchableOpacity style={s.newBtn} onPress={startDraft} activeOpacity={0.85}>
-                <Ionicons name="flash" size={18} color={colors.navy} />
+                <Ionicons name="flash" size={18} color={th.textPrimary} />
                 <Text style={s.newBtnText}>New deal</Text>
               </TouchableOpacity>
             )}
@@ -294,7 +296,7 @@ export default function FacilityDealsScreen() {
 
             <Text style={s.fieldLabel}>Date</Text>
             <TouchableOpacity style={s.pickerBtn} onPress={() => setPicker(picker === 'date' ? null : 'date')} activeOpacity={0.8}>
-              <Ionicons name="calendar-outline" size={16} color={colors.gold} />
+              <Ionicons name="calendar-outline" size={16} color={th.accent} />
               <Text style={s.pickerText}>{fmtDay(draft.date)}</Text>
             </TouchableOpacity>
             {picker === 'date' && (
@@ -302,7 +304,7 @@ export default function FacilityDealsScreen() {
                 value={draft.date}
                 mode="date"
                 display="spinner"
-                textColor={colors.navy}
+                textColor={th.textPrimary}
                 onChange={(_, sel) => { if (sel) setDraft({ ...draft, date: sel }); }}
               />
             )}
@@ -311,14 +313,14 @@ export default function FacilityDealsScreen() {
               <View style={{ flex: 1, gap: spacing.xs }}>
                 <Text style={s.fieldLabel}>Starts</Text>
                 <TouchableOpacity style={s.pickerBtn} onPress={() => setPicker(picker === 'start' ? null : 'start')} activeOpacity={0.8}>
-                  <Ionicons name="time-outline" size={16} color={colors.gold} />
+                  <Ionicons name="time-outline" size={16} color={th.accent} />
                   <Text style={s.pickerText}>{fmtTime(draft.start)}</Text>
                 </TouchableOpacity>
               </View>
               <View style={{ flex: 1, gap: spacing.xs }}>
                 <Text style={s.fieldLabel}>Ends</Text>
                 <TouchableOpacity style={s.pickerBtn} onPress={() => setPicker(picker === 'end' ? null : 'end')} activeOpacity={0.8}>
-                  <Ionicons name="time-outline" size={16} color={colors.gold} />
+                  <Ionicons name="time-outline" size={16} color={th.accent} />
                   <Text style={s.pickerText}>{fmtTime(draft.end)}</Text>
                 </TouchableOpacity>
               </View>
@@ -326,13 +328,13 @@ export default function FacilityDealsScreen() {
 
             {picker === 'start' && (
               <DateTimePicker
-                value={draft.start} mode="time" display="spinner" textColor={colors.navy}
+                value={draft.start} mode="time" display="spinner" textColor={th.textPrimary}
                 onChange={(_, sel) => { if (sel) setDraft({ ...draft, start: sel }); }}
               />
             )}
             {picker === 'end' && (
               <DateTimePicker
-                value={draft.end} mode="time" display="spinner" textColor={colors.navy}
+                value={draft.end} mode="time" display="spinner" textColor={th.textPrimary}
                 onChange={(_, sel) => { if (sel) setDraft({ ...draft, end: sel }); }}
               />
             )}
@@ -345,7 +347,7 @@ export default function FacilityDealsScreen() {
               onChangeText={v => setDraft({ ...draft, discount: v.replace(/[^0-9]/g, '').slice(0, 2) })}
               keyboardType="number-pad"
               placeholder="20"
-              placeholderTextColor={colors.textSub}
+              placeholderTextColor={th.textSecondary}
             />
             {!discountValid && (
               <Text style={s.error}>Between {DISCOUNT_MIN} and {DISCOUNT_MAX}.</Text>
@@ -363,7 +365,7 @@ export default function FacilityDealsScreen() {
 
             {overlapping.length > 0 && (
               <View style={s.warn}>
-                <Ionicons name="information-circle-outline" size={16} color={colors.gold} />
+                <Ionicons name="information-circle-outline" size={16} color={th.accent} />
                 <Text style={s.warnText}>
                   {overlapping.length} other deal{overlapping.length === 1 ? '' : 's'} overlap this
                   window on {assetName(draft.ownerId)}. The biggest discount wins — currently{' '}
@@ -387,7 +389,7 @@ export default function FacilityDealsScreen() {
                 activeOpacity={0.85}
               >
                 {busy
-                  ? <ActivityIndicator size="small" color={colors.white} />
+                  ? <ActivityIndicator size="small" color={th.onPrimary} />
                   : <Text style={s.saveText}>{draft.id ? 'Save' : 'Publish'}</Text>}
               </TouchableOpacity>
             </View>
@@ -428,14 +430,14 @@ export default function FacilityDealsScreen() {
                     activeOpacity={0.7}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Ionicons name="create-outline" size={20} color={colors.navy} />
+                    <Ionicons name="create-outline" size={20} color={th.textPrimary} />
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => confirmEnd(d)}
                     activeOpacity={0.7}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Ionicons name="stop-circle-outline" size={20} color={colors.textSub} />
+                    <Ionicons name="stop-circle-outline" size={20} color={th.textSecondary} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -447,105 +449,105 @@ export default function FacilityDealsScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingBottom: spacing.md, backgroundColor: colors.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+    paddingHorizontal: spacing.screenH, paddingBottom: spacing.md, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: text.pageTitle.size, fontWeight: '900', color: colors.navy, },
+  headerTitle: { fontSize: text.pageTitle.size, fontWeight: '900', color: th.textPrimary, },
 
-  intro: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, lineHeight: 21 },
+  intro: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, lineHeight: 21 },
 
   switcher: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   switchChip: {
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: shape.pill,
-    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, maxWidth: 200,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface, maxWidth: 200,
   },
-  switchChipOn: { borderColor: colors.gold, backgroundColor: colors.goldBg },
-  switchText: { fontSize: text.chipValue.size, color: colors.textSub, fontWeight: '800' },
-  switchTextOn: { color: colors.navy },
+  switchChipOn: { borderColor: th.accent, backgroundColor: th.accentBg },
+  switchText: { fontSize: text.chipValue.size, color: th.textSecondary, fontWeight: '800' },
+  switchTextOn: { color: th.textPrimary },
 
   newBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
     padding: spacing.lg, borderRadius: shape.card,
-    backgroundColor: colors.goldBg, borderWidth: 1.5, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1.5, borderColor: th.accentBorder,
   },
-  newBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: colors.navy, },
+  newBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary, },
 
   editor: {
-    padding: spacing.lg, backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: colors.goldBorder, gap: spacing.sm,
+    padding: spacing.lg, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1.5, borderColor: th.accentBorder, gap: spacing.sm,
   },
-  editorTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: colors.navy, marginBottom: spacing.xs },
-  fieldLabel: { fontSize: text.fieldLabel.size, color: colors.textSub, fontWeight: '800' },
-  hint: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, },
-  error: { fontSize: text.caption.size, fontWeight: '500', color: colors.danger, },
+  editorTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary, marginBottom: spacing.xs },
+  fieldLabel: { fontSize: text.fieldLabel.size, color: th.textSecondary, fontWeight: '800' },
+  hint: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, },
+  error: { fontSize: text.caption.size, fontWeight: '500', color: th.danger, },
 
   assetWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   assetChip: {
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: shape.pill,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.bg,
+    borderWidth: 1.5, borderColor: th.border, backgroundColor: th.surface,
   },
-  assetChipOn: { borderColor: colors.gold, backgroundColor: colors.goldBg },
-  assetChipText: { color: colors.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  assetChipTextOn: { color: colors.navy, fontWeight: '800' },
+  assetChipOn: { borderColor: th.accent, backgroundColor: th.accentBg },
+  assetChipText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  assetChipTextOn: { color: th.textPrimary, fontWeight: '800' },
 
   pickerBtn: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.panel,
-    paddingHorizontal: spacing.md, minHeight: 44, backgroundColor: colors.bg,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
+    paddingHorizontal: spacing.md, minHeight: 44, backgroundColor: th.surface,
   },
-  pickerText: { color: colors.navy, fontSize: text.body.size, fontWeight: '500' },
+  pickerText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
 
   input: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-    color: colors.navy, fontSize: text.body.size, fontWeight: '500', backgroundColor: colors.bg, minHeight: 44,
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', backgroundColor: th.surface, minHeight: 44,
   },
 
   preview: {
     padding: spacing.md, borderRadius: shape.card,
-    backgroundColor: colors.page, borderWidth: 1, borderColor: colors.border, gap: spacing.xs,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border, gap: spacing.xs,
   },
-  previewLabel: { fontSize: text.fieldLabel.size, color: colors.textSub, fontWeight: '800' },
-  previewWas: { color: colors.textSub, fontSize: text.body.size, fontWeight: '500', textDecorationLine: 'line-through' },
-  previewNow: { color: colors.navy, fontSize: text.cardTitle.size, fontWeight: '800' },
+  previewLabel: { fontSize: text.fieldLabel.size, color: th.textSecondary, fontWeight: '800' },
+  previewWas: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textDecorationLine: 'line-through' },
+  previewNow: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800' },
 
   warn: {
     flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: shape.card,
-    backgroundColor: colors.goldBg, borderWidth: 1, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
   },
-  warnText: { fontSize: text.caption.size, fontWeight: '500', flex: 1, color: colors.text, lineHeight: 17 },
+  warnText: { fontSize: text.caption.size, fontWeight: '500', flex: 1, color: th.textPrimary, lineHeight: 17 },
 
-  empty: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, },
+  empty: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, },
 
   dealRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md,
-    backgroundColor: colors.bg, borderRadius: shape.card, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
   },
   dealDim: { opacity: 0.55 },
-  dealDiscount: { fontSize: text.actionLarge.size, fontWeight: '800', color: colors.navy, },
-  dealAsset: { fontSize: text.chipValue.size, color: colors.navy, fontWeight: '800' },
-  dealWhen: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, },
+  dealDiscount: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary, },
+  dealAsset: { fontSize: text.chipValue.size, color: th.textPrimary, fontWeight: '800' },
+  dealWhen: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, },
   badge: {
-    color: colors.textSub, fontSize: 10, fontWeight: '900', letterSpacing: 0.6,
+    color: th.textSecondary, fontSize: 10, fontWeight: '900', letterSpacing: 0.6,
     paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: shape.pill,
-    backgroundColor: colors.page, overflow: 'hidden',
+    backgroundColor: th.background, overflow: 'hidden',
   },
-  badgeLive: { color: colors.navy, backgroundColor: colors.goldBg },
+  badgeLive: { color: th.textPrimary, backgroundColor: th.accentBg },
 
   secondary: {
     paddingVertical: spacing.md, paddingHorizontal: spacing.xxl,
-    borderRadius: shape.cta, borderWidth: 1.5, borderColor: colors.border,
+    borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.border,
   },
-  secondaryText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  secondaryText: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   saveBtn: {
-    backgroundColor: colors.navy, borderRadius: shape.cta, paddingVertical: spacing.md,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: spacing.md,
     alignItems: 'center', justifyContent: 'center',
   },
-  saveText: { color: colors.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  saveText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   disabled: { opacity: 0.4 },
 });

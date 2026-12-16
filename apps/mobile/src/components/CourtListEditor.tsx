@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { courtLabel, courtCountLabel, defaultCourts, mergeCourts } from '@/lib/tournamentCourts';
@@ -21,6 +21,8 @@ export function CourtListEditor({
   /** The linked facility's court count, offered as a 1..N starting point when > 0. */
   venueCourtCount?: number | null;
 }) {
+  const st = useThemedStyles(stStyles);
+  const { roles: th } = useTheme();
   const [draft, setDraft] = useState('');
 
   function add() {
@@ -39,7 +41,7 @@ export function CourtListEditor({
           value={draft}
           onChangeText={setDraft}
           placeholder="e.g. 7-12, 14, Stadium"
-          placeholderTextColor={colors.textSub}
+          placeholderTextColor={th.textSecondary}
           autoCorrect={false}
           autoCapitalize="words"
           returnKeyType="done"
@@ -61,7 +63,7 @@ export function CourtListEditor({
 
       {suggestion.length > 0 && (
         <TouchableOpacity style={st.suggest} onPress={() => onChange(suggestion)} activeOpacity={0.8}>
-          <Ionicons name="flash-outline" size={14} color={colors.navy} />
+          <Ionicons name="flash-outline" size={14} color={th.textPrimary} />
           <Text style={st.suggestText}>
             Use the venue&apos;s {suggestion.length} courts (1-{suggestion.length})
           </Text>
@@ -82,7 +84,7 @@ export function CourtListEditor({
                 accessibilityLabel={`Remove ${courtLabel(c)}`}
               >
                 <Text style={st.chipText}>{courtLabel(c)}</Text>
-                <Ionicons name="close" size={13} color={colors.textSub} />
+                <Ionicons name="close" size={13} color={th.textSecondary} />
               </TouchableOpacity>
             ))}
           </View>
@@ -92,34 +94,34 @@ export function CourtListEditor({
   );
 }
 
-const st = StyleSheet.create({
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
   inputRow: { flexDirection: 'row', gap: spacing.sm },
   input: {
-    flex: 1, color: colors.text, fontSize: text.body.size,
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.cta,
-    paddingHorizontal: 12, paddingVertical: 10, backgroundColor: colors.bg,
+    flex: 1, color: th.textPrimary, fontSize: text.body.size,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 12, paddingVertical: 10, backgroundColor: th.surface,
   },
   addBtn: {
-    backgroundColor: colors.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingHorizontal: 16, justifyContent: 'center',
   },
-  addText: { color: colors.white, fontSize: text.action.size, fontWeight: '800' },
-  hint: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 6 },
+  addText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
+  hint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 6 },
   suggest: {
     flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start',
     marginTop: spacing.sm, paddingHorizontal: 12, paddingVertical: 7,
-    borderRadius: shape.pill, borderWidth: 1, borderColor: colors.goldBorder, backgroundColor: colors.goldBg,
+    borderRadius: shape.pill, borderWidth: 1, borderColor: th.accentBorder, backgroundColor: th.accentBg,
   },
-  suggestText: { color: colors.navy, fontSize: text.caption.size, fontWeight: '700' },
+  suggestText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
   count: {
-    color: colors.navy, fontSize: text.cardLabel.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800',
     letterSpacing: text.cardLabel.letterSpacing, marginTop: spacing.md, textTransform: 'uppercase',
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 10, paddingVertical: 6,
-    borderRadius: shape.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg,
+    borderRadius: shape.pill, borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
   },
-  chipText: { color: colors.navy, fontSize: text.caption.size, fontWeight: '700' },
+  chipText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
 });

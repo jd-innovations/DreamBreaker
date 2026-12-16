@@ -18,7 +18,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import { stateCode } from '@shared/usStates';
 import { useSession } from '@/hooks/useSession';
@@ -34,6 +34,8 @@ type Pin = { latitude: number; longitude: number; label: string };
 const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
 
 export default function AddCourtScreen() {
+  const st = useThemedStyles(stStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const params = useLocalSearchParams<{ name?: string }>();
@@ -176,17 +178,17 @@ export default function AddCourtScreen() {
     <View style={{ gap: 6 }}>
       <Text style={st.label}>{label}</Text>
       <TextInput style={st.input} value={value} onChangeText={v => { set(v); setError(null); }}
-        placeholderTextColor={colors.textSub} {...opts} />
+        placeholderTextColor={th.textSecondary} {...opts} />
     </View>
   );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.page }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: th.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={[st.container, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 32 }]}
         keyboardShouldPersistTaps="handled">
         <TouchableOpacity style={st.back} onPress={() => goBack('/(tabs)/nearby')} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={26} color={colors.navy} />
+          <Ionicons name="chevron-back" size={26} color={th.textPrimary} />
         </TouchableOpacity>
 
         <Text style={st.title}>Add a court</Text>
@@ -206,11 +208,11 @@ export default function AddCourtScreen() {
           <Text style={st.label}>Map pin *</Text>
           <View style={st.row}>
             <TouchableOpacity style={st.pinBtn} onPress={() => { void locateMe(); }} disabled={!!busy}>
-              {busy === 'gps' ? <ActivityIndicator color={colors.navy} /> : <Ionicons name="navigate-outline" size={17} color={colors.navy} />}
+              {busy === 'gps' ? <ActivityIndicator color={th.textPrimary} /> : <Ionicons name="navigate-outline" size={17} color={th.textPrimary} />}
               <Text style={st.pinText}>I’m at the court</Text>
             </TouchableOpacity>
             <TouchableOpacity style={st.pinBtn} onPress={() => { void lookUp(); }} disabled={!!busy}>
-              {busy === 'lookup' ? <ActivityIndicator color={colors.navy} /> : <Ionicons name="location-outline" size={17} color={colors.navy} />}
+              {busy === 'lookup' ? <ActivityIndicator color={th.textPrimary} /> : <Ionicons name="location-outline" size={17} color={th.textPrimary} />}
               <Text style={st.pinText}>Find this address</Text>
             </TouchableOpacity>
           </View>
@@ -254,47 +256,47 @@ export default function AddCourtScreen() {
 
         <TouchableOpacity style={[st.submit, busy === 'send' && { opacity: 0.6 }]} onPress={() => { void send(); }} disabled={!!busy}
           accessibilityRole="button">
-          {busy === 'send' ? <ActivityIndicator color={colors.bg} /> : <Text style={st.submitText}>Send for review</Text>}
+          {busy === 'send' ? <ActivityIndicator color={th.onPrimary} /> : <Text style={st.submitText}>Send for review</Text>}
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-const st = StyleSheet.create({
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
   container: { paddingHorizontal: spacing.lg, gap: spacing.md },
-  center: { flex: 1, alignItems: 'center', paddingHorizontal: spacing.xl, gap: spacing.md, backgroundColor: colors.page },
+  center: { flex: 1, alignItems: 'center', paddingHorizontal: spacing.xl, gap: spacing.md, backgroundColor: th.background },
   back: { alignSelf: 'flex-start', paddingVertical: 4 },
-  title: { color: colors.navy, fontSize: text.titleSm.size, fontWeight: '900' },
-  sub: { color: colors.textSub, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
-  card: { backgroundColor: colors.bg, borderRadius: shape.card, borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: spacing.md },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '900' },
+  sub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
+  card: { backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border, padding: spacing.md, gap: spacing.md },
   row: { flexDirection: 'row', gap: spacing.sm },
-  label: { color: colors.navy, fontSize: text.caption.size, fontWeight: '700' },
+  label: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
   input: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 11,
-    color: colors.navy, fontSize: text.body.size, backgroundColor: colors.page,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 11,
+    color: th.textPrimary, fontSize: text.body.size, backgroundColor: th.background,
   },
   pinBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.cta, paddingVertical: 12, backgroundColor: colors.bg,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta, paddingVertical: 12, backgroundColor: th.surface,
   },
-  pinText: { color: colors.navy, fontSize: text.caption.size, fontWeight: '800' },
-  pinSet: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
-  link: { color: colors.navy, fontWeight: '700', textDecorationLine: 'underline' },
-  dupes: { backgroundColor: colors.goldBg, borderRadius: shape.cta, padding: spacing.md, gap: 8 },
-  dupesTitle: { color: colors.navy, fontSize: text.caption.size, fontWeight: '800' },
+  pinText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '800' },
+  pinSet: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
+  link: { color: th.textPrimary, fontWeight: '700', textDecorationLine: 'underline' },
+  dupes: { backgroundColor: th.accentBg, borderRadius: shape.cta, padding: spacing.md, gap: 8 },
+  dupesTitle: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '800' },
   dupeRow: { gap: 2 },
-  dupeName: { color: colors.navy, fontSize: text.body.size, fontWeight: '700', textDecorationLine: 'underline' },
-  dupeMeta: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  dupeHint: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  dupeName: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '700', textDecorationLine: 'underline' },
+  dupeMeta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  dupeHint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  toggleLabel: { flex: 1, color: colors.navy, fontSize: text.body.size, fontWeight: '600' },
+  toggleLabel: { flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '600' },
   chips: { flexDirection: 'row', gap: 8 },
-  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg },
-  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  chipText: { color: colors.navy, fontSize: text.caption.size, fontWeight: '700' },
-  chipTextOn: { color: colors.bg },
-  error: { color: colors.danger, fontSize: text.caption.size, fontWeight: '600' },
-  submit: { backgroundColor: colors.navy, borderRadius: shape.cta, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
-  submitText: { color: colors.bg, fontSize: text.actionLarge.size, fontWeight: '800' },
+  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: th.border, backgroundColor: th.surface },
+  chipOn: { backgroundColor: th.primary, borderColor: th.primary },
+  chipText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
+  chipTextOn: { color: th.onPrimary },
+  error: { color: th.danger, fontSize: text.caption.size, fontWeight: '600' },
+  submit: { backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
+  submitText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
