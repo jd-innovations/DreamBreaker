@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { StatusChip } from '@/components';
@@ -23,22 +23,6 @@ import { fetchBracketDivisions } from '@/lib/supabase/brackets';
 
 // ─── Theme alias ──────────────────────────────────────────────────────────────
 
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  border:     colors.border,
-  success:    colors.success,
-  successBg:  colors.successBg,
-  danger:     colors.danger,
-  dangerBg:   colors.dangerBg,
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -88,9 +72,11 @@ function SummaryCard({
 }: {
   label: string; value: string | number; accent?: boolean; warn?: boolean;
 }) {
-  const bg  = accent ? L.goldLight : warn ? L.dangerBg  : L.bg;
-  const bd  = accent ? L.goldBorder : warn ? 'rgba(239,68,68,0.25)' : L.border;
-  const col = accent ? L.gold      : warn ? L.danger    : L.navy;
+  const sc = useThemedStyles(scStyles);
+  const { roles: th } = useTheme();
+  const bg  = accent ? th.accentSurface : warn ? th.dangerBg  : th.surface;
+  const bd  = accent ? th.accentBorder : warn ? 'rgba(239,68,68,0.25)' : th.border;
+  const col = accent ? th.accent      : warn ? th.danger    : th.textPrimary;
   return (
     <View style={[sc.card, { backgroundColor: bg, borderColor: bd }]}>
       <Text style={[sc.value, { color: col }]} numberOfLines={1} adjustsFontSizeToFit>
@@ -101,14 +87,14 @@ function SummaryCard({
   );
 }
 
-const sc = StyleSheet.create({
+const scStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderRadius: shape.card,
     paddingVertical: 12, paddingHorizontal: 4, gap: 3, minHeight: 70,
   },
   value: { fontSize: text.cardTitle.size, fontWeight: '800' },
-  label: { color: L.textSub, fontSize: 9, fontWeight: '700', letterSpacing: 0.5, textAlign: 'center' },
+  label: { color: th.textSecondary, fontSize: 9, fontWeight: '700', letterSpacing: 0.5, textAlign: 'center' },
 });
 
 // ─── Quick action button ──────────────────────────────────────────────────────
@@ -122,6 +108,8 @@ function QuickAction({
   accent?: boolean;
   disabled?: boolean;
 }) {
+  const qa = useThemedStyles(qaStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity
       style={[qa.btn, accent && qa.btnAccent, disabled && qa.btnDisabled]}
@@ -131,7 +119,7 @@ function QuickAction({
       <Ionicons
         name={icon}
         size={20}
-        color={disabled ? L.textSub : accent ? L.bg : L.navy}
+        color={disabled ? th.textSecondary : accent ? th.onPrimary : th.textPrimary}
       />
       <Text
         style={[qa.label, accent && qa.labelAccent, disabled && qa.labelDisabled]}
@@ -145,18 +133,18 @@ function QuickAction({
   );
 }
 
-const qa = StyleSheet.create({
+const qaStyles = (th: ThemeRoles) => StyleSheet.create({
   btn: {
     flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, paddingVertical: 14, paddingHorizontal: 4,
     minWidth: 72, minHeight: 76,
   },
-  btnAccent: { backgroundColor: L.navy, borderColor: L.navy },
+  btnAccent: { backgroundColor: th.primary, borderColor: th.textPrimary },
   btnDisabled: { opacity: 0.5 },
-  label: { color: L.navy, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, textAlign: 'center' },
-  labelAccent: { color: L.bg },
-  labelDisabled: { color: L.textSub },
+  label: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, textAlign: 'center' },
+  labelAccent: { color: th.onPrimary },
+  labelDisabled: { color: th.textSecondary },
 });
 
 // ─── Tournament card ──────────────────────────────────────────────────────────
@@ -172,20 +160,22 @@ function TournamentCard({
   bracketCount: number;
   divCount: number;
 }) {
+  const tc = useThemedStyles(tcStyles);
+  const { roles: th } = useTheme();
   const statusKey  = getTournamentStatus(t);
   const statusInfo = getTournamentStatusInfo(statusKey);
   const fillPct    = pct(t.spotsFilled, t.drawSize);
   const spotsLeft  = t.drawSize - t.spotsFilled;
   const barColor   =
-    fillPct >= 90 ? L.danger :
-    fillPct >= 70 ? L.gold   : L.success;
+    fillPct >= 90 ? th.danger :
+    fillPct >= 70 ? th.accent   : th.success;
 
   return (
     <View style={tc.card}>
       {/* ── Card header ── */}
       <View style={tc.cardHeader}>
         <View style={tc.logoBox}>
-          <Ionicons name="trophy-outline" size={20} color={L.gold} />
+          <Ionicons name="trophy-outline" size={20} color={th.accent} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={tc.name} numberOfLines={1}>{t.name}</Text>
@@ -214,14 +204,14 @@ function TournamentCard({
         </View>
         <View style={tc.healthDivider} />
         <View style={tc.healthCell}>
-          <Text style={[tc.healthValue, metrics.waitlisted > 0 && { color: L.gold }]}>
+          <Text style={[tc.healthValue, metrics.waitlisted > 0 && { color: th.accent }]}>
             {metrics.waitlisted}
           </Text>
           <Text style={tc.healthLabel}>Waitlisted</Text>
         </View>
         <View style={tc.healthDivider} />
         <View style={tc.healthCell}>
-          <Text style={[tc.healthValue, metrics.checkedIn > 0 && { color: L.success }]}>
+          <Text style={[tc.healthValue, metrics.checkedIn > 0 && { color: th.success }]}>
             {metrics.checkedIn}
           </Text>
           <Text style={tc.healthLabel}>Checked In</Text>
@@ -252,7 +242,7 @@ function TournamentCard({
           activeOpacity={0.8}
           onPress={() => router.push(`/tournament/${t.id}/command-center` as never)}
         >
-          <Ionicons name="construct-outline" size={18} color={L.bg} />
+          <Ionicons name="construct-outline" size={18} color={th.onPrimary} />
           <Text style={[tc.actionLabel, tc.actionLabelPrimary]} numberOfLines={1}>MANAGE</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -260,7 +250,7 @@ function TournamentCard({
           activeOpacity={0.8}
           onPress={() => router.push(`/tournament/${t.id}/workspace` as never)}
         >
-          <Ionicons name="people-outline" size={18} color={L.navy} />
+          <Ionicons name="people-outline" size={18} color={th.textPrimary} />
           <Text style={tc.actionLabel} numberOfLines={1}>REGISTRATIONS</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -268,7 +258,7 @@ function TournamentCard({
           activeOpacity={0.8}
           onPress={() => router.push(`/tournament/${t.id}/brackets` as never)}
         >
-          <Ionicons name="git-branch-outline" size={18} color={L.navy} />
+          <Ionicons name="git-branch-outline" size={18} color={th.textPrimary} />
           <Text style={tc.actionLabel} numberOfLines={1}>BRACKETS</Text>
         </TouchableOpacity>
       </View>
@@ -276,9 +266,9 @@ function TournamentCard({
   );
 }
 
-const tc = StyleSheet.create({
+const tcStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, marginBottom: 12, overflow: 'hidden',
   },
   cardHeader: {
@@ -287,32 +277,32 @@ const tc = StyleSheet.create({
   },
   logoBox: {
     width: 40, height: 40, borderRadius: shape.cta, flexShrink: 0,
-    backgroundColor: L.goldBg, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.accentBg, alignItems: 'center', justifyContent: 'center',
   },
-  name: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', lineHeight: 22, marginBottom: 2 },
-  sub: { color: L.textSub, fontSize: 11 },
+  name: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', lineHeight: 22, marginBottom: 2 },
+  sub: { color: th.textSecondary, fontSize: 11 },
 
   healthRow: {
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
   healthRowContent: {
     flexDirection: 'row', alignItems: 'center',
     paddingVertical: 10, paddingHorizontal: 14, gap: 14,
   },
   healthCell: { alignItems: 'center', gap: 2, minWidth: 58 },
-  healthDivider: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: L.border },
-  healthValue: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  healthLabel: { color: L.textSub, fontSize: 9, fontWeight: '600', letterSpacing: 0.3 },
+  healthDivider: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: th.border },
+  healthValue: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  healthLabel: { color: th.textSecondary, fontSize: 9, fontWeight: '600', letterSpacing: 0.3 },
 
   fillSection: {
     paddingHorizontal: 14, paddingBottom: 12,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
     paddingTop: 10,
   },
   fillRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  fillTrack: { flex: 1, height: 5, backgroundColor: L.page, borderRadius: 3, overflow: 'hidden' },
+  fillTrack: { flex: 1, height: 5, backgroundColor: th.background, borderRadius: 3, overflow: 'hidden' },
   fillBar: { height: '100%', borderRadius: 3 },
-  fillLabel: { color: L.textSub, fontSize: text.microLabel.size, fontWeight: '700', minWidth: 40, textAlign: 'right' },
+  fillLabel: { color: th.textSecondary, fontSize: text.microLabel.size, fontWeight: '700', minWidth: 40, textAlign: 'right' },
 
   actions: {
     flexDirection: 'row', gap: 10,
@@ -320,17 +310,18 @@ const tc = StyleSheet.create({
   },
   actionBtn: {
     flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.cta, paddingVertical: 12, minHeight: 64,
   },
-  actionBtnPrimary: { backgroundColor: L.navy, borderColor: L.navy },
-  actionLabel: { color: L.navy,    fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
-  actionLabelPrimary: { color: L.bg },
+  actionBtnPrimary: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  actionLabel: { color: th.textPrimary,    fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
+  actionLabelPrimary: { color: th.onPrimary },
 });
 
 // ─── Section header ───────────────────────────────────────────────────────────
 
 function SectionHeader({ title, count }: { title: string; count: number }) {
+  const sh = useThemedStyles(shStyles);
   return (
     <View style={sh.row}>
       <Text style={sh.title}>{title}</Text>
@@ -341,20 +332,22 @@ function SectionHeader({ title, count }: { title: string; count: number }) {
   );
 }
 
-const sh = StyleSheet.create({
+const shStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  title: { color: L.navy, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
-  badge: { backgroundColor: L.goldBg, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
-  badgeText: { color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  title: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  badge: { backgroundColor: th.accentBg, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
+  badgeText: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 });
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 function EmptyState() {
+  const es = useThemedStyles(esStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={es.root}>
       <View style={es.iconWrap}>
-        <Ionicons name="trophy-outline" size={44} color={L.textSub} />
+        <Ionicons name="trophy-outline" size={44} color={th.textSecondary} />
       </View>
       <Text style={es.title}>No tournaments yet</Text>
       <Text style={es.sub}>
@@ -366,42 +359,42 @@ function EmptyState() {
         onPress={() => router.push('/director/create-tournament' as never)}
       >
         <Text style={es.ctaText}>Create Your First Tournament</Text>
-        <Ionicons name="arrow-forward" size={14} color={L.bg} />
+        <Ionicons name="arrow-forward" size={14} color={th.onPrimary} />
       </TouchableOpacity>
     </View>
   );
 }
 
-const es = StyleSheet.create({
+const esStyles = (th: ThemeRoles) => StyleSheet.create({
   root: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 32, gap: 12 },
   iconWrap: {
-    width: 80, height: 80, borderRadius: 40, backgroundColor: L.page,
+    width: 80, height: 80, borderRadius: 40, backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center', marginBottom: 4,
   },
-  title: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900', textAlign: 'center' },
-  sub: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, textAlign: 'center' },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900', textAlign: 'center' },
+  sub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, textAlign: 'center' },
   cta: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingHorizontal: 20, paddingVertical: 12, marginTop: 8,
   },
-  ctaText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  ctaText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // ─── Not-a-director / pending states ──────────────────────────────────────────
 
-const notDirector = StyleSheet.create({
+const notDirectorStyles = (th: ThemeRoles) => StyleSheet.create({
   root: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: 32, gap: 12,
   },
-  title: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center', marginTop: 4 },
-  sub: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, textAlign: 'center' },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center', marginTop: 4 },
+  sub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21, textAlign: 'center' },
   cta: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingHorizontal: 20, paddingVertical: 12, marginTop: 8,
   },
-  ctaText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  ctaText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // ─── Snapshot type (avoids re-computing on every render) ─────────────────────
@@ -432,6 +425,9 @@ const STATUS_FILTERS: { value: Tournament['rawStatus'] | 'all'; label: string }[
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function DirectorDashboard() {
+  const notDirector = useThemedStyles(notDirectorStyles);
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user, profile, loading: authLoading } = useProfile();
   const avatarUrl = profile?.avatar_url ?? readAuthAvatarUrl(user?.user_metadata) ?? null;
@@ -510,8 +506,8 @@ export default function DirectorDashboard() {
 
   if (loading || authLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={colors.gold} />
+      <View style={{ flex: 1, backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
@@ -520,10 +516,10 @@ export default function DirectorDashboard() {
   // links here for directors), but guard direct/deep-linked navigation.
   if (!profile?.is_director) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.page }}>
-        <StatusBar style="dark" />
+      <View style={{ flex: 1, backgroundColor: th.background }}>
+        <StatusBar style={statusBarStyle} />
         <View style={notDirector.root}>
-          <Ionicons name="shield-outline" size={44} color={L.textSub} />
+          <Ionicons name="shield-outline" size={44} color={th.textSecondary} />
           <Text style={notDirector.title}>Director Access Required</Text>
           <Text style={notDirector.sub}>You need to apply to be a tournament director to access this page.</Text>
           <TouchableOpacity
@@ -543,13 +539,13 @@ export default function DirectorDashboard() {
   if (profile.director_status !== 'approved') {
     const suspended = profile.director_status === 'suspended';
     return (
-      <View style={{ flex: 1, backgroundColor: colors.page }}>
-        <StatusBar style="dark" />
+      <View style={{ flex: 1, backgroundColor: th.background }}>
+        <StatusBar style={statusBarStyle} />
         <View style={notDirector.root}>
           <Ionicons
             name={suspended ? 'alert-circle-outline' : 'time-outline'}
             size={44}
-            color={suspended ? colors.danger : L.gold}
+            color={suspended ? th.danger : th.accent}
           />
           <Text style={notDirector.title}>
             {suspended ? 'Director Access Suspended' : 'Application Pending Review'}
@@ -570,20 +566,20 @@ export default function DirectorDashboard() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.headerTitle}>Director Hub</Text>
         </View>
         <View style={s.directorPill}>
-          <Ionicons name="sync-circle-outline" size={12} color={L.gold} />
+          <Ionicons name="sync-circle-outline" size={12} color={th.accent} />
           <Text style={s.directorPillText}>DIRECTOR</Text>
         </View>
       </View>
@@ -615,7 +611,7 @@ export default function DirectorDashboard() {
           </View>
           {/* Reaching this point already guarantees director_status === 'approved' — see the gate above */}
           <View style={s.verifiedBadge}>
-            <Ionicons name="shield-checkmark" size={14} color="#3B82F6" />
+            <Ionicons name="shield-checkmark" size={14} color={th.info} />
             <Text style={s.verifiedText}>Verified</Text>
           </View>
         </View>
@@ -741,40 +737,40 @@ export default function DirectorDashboard() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   directorPill: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.goldBg, borderRadius: shape.panel, paddingHorizontal: 9, paddingVertical: 4,
-    borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderRadius: shape.panel, paddingHorizontal: 9, paddingVertical: 4,
+    borderWidth: 1, borderColor: th.accentBorder,
   },
-  directorPillText: { color: L.gold, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
+  directorPillText: { color: th.accent, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
 
   scroll: { paddingHorizontal: 16, paddingTop: 16 },
 
   identityCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, padding: 14, marginBottom: 16,
   },
   avatar: {
     width: 48, height: 48, borderRadius: 24, flexShrink: 0,
-    backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center',
   },
   avatarImg: { width: 48, height: 48, borderRadius: 24, flexShrink: 0 },
-  avatarText: { color: L.bg, fontSize: 16, fontWeight: '800' },
-  directorName: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 2, letterSpacing: 0.3 },
-  directorSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  avatarText: { color: th.onPrimary, fontSize: 16, fontWeight: '800' },
+  directorName: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2, letterSpacing: 0.3 },
+  directorSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  verifiedText: { color: '#3B82F6', fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  verifiedText: { color: th.info, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 
   summaryRow: {
     flexDirection: 'row', gap: 8, marginBottom: 20,
@@ -782,32 +778,32 @@ const s = StyleSheet.create({
 
   section: { marginBottom: 20 },
   sectionTitle: {
-    color: L.navy, fontSize: text.cardLabel.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800',
     letterSpacing: text.cardLabel.letterSpacing, marginBottom: 10,
   },
   actionsRow: { flexDirection: 'row', gap: 8 },
   filterRow: { flexDirection: 'row', gap: 8, paddingRight: 4 },
   filterChip: {
     paddingHorizontal: 14, paddingVertical: 8,
-    borderRadius: shape.pill, borderWidth: 1, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderRadius: shape.pill, borderWidth: 1, borderColor: th.border,
+    backgroundColor: th.surface,
   },
   filterChipSelected: {
-    backgroundColor: L.navy, borderColor: L.navy,
+    backgroundColor: th.primary, borderColor: th.textPrimary,
   },
   filterChipText: {
-    color: L.text, fontSize: text.body.size, fontWeight: '700',
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '700',
   },
   filterChipTextSelected: {
-    color: L.page,
+    color: th.background,
   },
   noMatches: {
     alignItems: 'center', paddingVertical: 24, gap: 6,
   },
   noMatchesText: {
-    color: L.textSub, fontSize: text.body.size, textAlign: 'center',
+    color: th.textSecondary, fontSize: text.body.size, textAlign: 'center',
   },
   noMatchesLink: {
-    color: L.gold, fontSize: text.body.size, fontWeight: '700',
+    color: th.accent, fontSize: text.body.size, fontWeight: '700',
   },
 });

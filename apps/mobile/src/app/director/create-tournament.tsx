@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -26,21 +26,6 @@ import { useSupportContext } from '@/lib/support/supportContext';
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  border:     colors.border,
-  danger:     colors.danger,
-  dangerBg:   colors.dangerBg,
-  success:    colors.success,
-};
 
 // ─── Step definitions ─────────────────────────────────────────────────────────
 
@@ -102,6 +87,8 @@ function Field({
   error?: string;
   hint?: string;
 }) {
+  const f = useThemedStyles(fStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={f.wrap}>
       <Text style={f.label}>{label}</Text>
@@ -111,14 +98,14 @@ function Field({
         value={value}
         onChangeText={onChange}
         placeholder={placeholder ?? ''}
-        placeholderTextColor={L.textSub}
+        placeholderTextColor={th.textSecondary}
         keyboardType={keyboardType ?? 'default'}
         autoCorrect={false}
         autoCapitalize={keyboardType ? 'none' : 'words'}
       />
       {error && (
         <View style={f.errorRow}>
-          <Ionicons name="alert-circle-outline" size={12} color={L.danger} />
+          <Ionicons name="alert-circle-outline" size={12} color={th.danger} />
           <Text style={f.errorText}>{error}</Text>
         </View>
       )}
@@ -135,6 +122,8 @@ function DateField({
   error?: string;
   hint?: string;
 }) {
+  const f = useThemedStyles(fStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={f.wrap}>
       <Text style={f.label}>{label}</Text>
@@ -144,14 +133,14 @@ function DateField({
         onPress={onPress}
         activeOpacity={0.7}
       >
-        <Ionicons name="calendar-outline" size={16} color={L.textSub} />
+        <Ionicons name="calendar-outline" size={16} color={th.textSecondary} />
         <Text style={value ? f.dateValue : f.dateValuePlaceholder}>
           {value || 'Select a date'}
         </Text>
       </TouchableOpacity>
       {error && (
         <View style={f.errorRow}>
-          <Ionicons name="alert-circle-outline" size={12} color={L.danger} />
+          <Ionicons name="alert-circle-outline" size={12} color={th.danger} />
           <Text style={f.errorText}>{error}</Text>
         </View>
       )}
@@ -159,27 +148,28 @@ function DateField({
   );
 }
 
-const f = StyleSheet.create({
+const fStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { marginBottom: 18 },
-  label: { color: L.navy, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 4 },
-  hint: { color: L.textSub, fontSize: 11, marginBottom: 6 },
+  label: { color: th.textPrimary, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 4 },
+  hint: { color: th.textSecondary, fontSize: 11, marginBottom: 6 },
   input: {
-    backgroundColor: L.bg, borderWidth: 1.5, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.panel, paddingHorizontal: 14, paddingVertical: 13,
-    fontSize: text.body.size, fontWeight: '500', color: L.text,
+    fontSize: text.body.size, fontWeight: '500', color: th.textPrimary,
   },
-  inputError: { borderColor: L.danger },
+  inputError: { borderColor: th.danger },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 5 },
-  errorText: { color: L.danger, fontSize: 11, fontWeight: '600' },
+  errorText: { color: th.danger, fontSize: 11, fontWeight: '600' },
 
   dateInput: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dateValue: { fontSize: text.body.size, fontWeight: '500', color: L.text },
-  dateValuePlaceholder: { fontSize: text.body.size, fontWeight: '500', color: L.textSub },
+  dateValue: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  dateValuePlaceholder: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary },
 });
 
 // ─── Step progress bar ────────────────────────────────────────────────────────
 
 function StepBar({ currentIdx }: { currentIdx: number }) {
+  const sb = useThemedStyles(sbStyles);
   return (
     <View style={sb.row}>
       {STEPS.map((step, i) => {
@@ -189,7 +179,7 @@ function StepBar({ currentIdx }: { currentIdx: number }) {
           <React.Fragment key={step.key}>
             <View style={[sb.dot, done && sb.dotDone, active && sb.dotActive]}>
               {done
-                ? <Ionicons name="checkmark" size={12} color={L.bg} />
+                ? <Ionicons name="checkmark" size={12} color={fixedColors.onStatus} />
                 : <Text style={[sb.dotNum, active && sb.dotNumActive]}>{i + 1}</Text>
               }
             </View>
@@ -203,28 +193,29 @@ function StepBar({ currentIdx }: { currentIdx: number }) {
   );
 }
 
-const sb = StyleSheet.create({
+const sbStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 20, paddingVertical: 14,
-    backgroundColor: L.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   dot: {
     width: 28, height: 28, borderRadius: 14,
-    backgroundColor: L.page, borderWidth: 1.5, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1.5, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  dotActive: { backgroundColor: L.navy, borderColor: L.navy },
-  dotDone: { backgroundColor: L.success, borderColor: L.success },
-  dotNum: { color: L.textSub, fontSize: 11, fontWeight: '800' },
-  dotNumActive: { color: L.bg },
-  line: { flex: 1, height: 2, backgroundColor: L.border },
-  lineDone: { backgroundColor: L.success },
+  dotActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  dotDone: { backgroundColor: th.success, borderColor: th.success },
+  dotNum: { color: th.textSecondary, fontSize: 11, fontWeight: '800' },
+  dotNumActive: { color: th.onPrimary },
+  line: { flex: 1, height: 2, backgroundColor: th.border },
+  lineDone: { backgroundColor: th.success },
 });
 
 // ─── Review row ───────────────────────────────────────────────────────────────
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
+  const rv = useThemedStyles(rvStyles);
   return (
     <View style={rv.row}>
       <Text style={rv.label}>{label}</Text>
@@ -233,14 +224,14 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const rv = StyleSheet.create({
+const rvStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'flex-start',
     paddingVertical: 11,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
-  label: { flex: 1, color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  value: { flex: 2, color: L.navy,    fontSize: text.fieldLabel.size, fontWeight: '800', textAlign: 'right' },
+  label: { flex: 1, color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  value: { flex: 2, color: th.textPrimary,    fontSize: text.fieldLabel.size, fontWeight: '800', textAlign: 'right' },
 });
 
 // ─── Date parsing ─────────────────────────────────────────────────────────────
@@ -370,6 +361,9 @@ function fmt(dollarStr: string): string {
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function CreateTournamentScreen() {
+  const f = useThemedStyles(fStyles);
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets       = useSafeAreaInsets();
   const { user, loading: authLoading } = useSession();
   const { profile } = useProfile();
@@ -568,14 +562,14 @@ export default function CreateTournamentScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={goBack} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.headerTitle}>Create Tournament</Text>
@@ -601,7 +595,7 @@ export default function CreateTournamentScreen() {
           {currentStep.key === 'basics' && (
             <View style={s.stepBody}>
               <View style={s.stepHero}>
-                <Ionicons name="create-outline" size={28} color={L.gold} />
+                <Ionicons name="create-outline" size={28} color={th.accent} />
                 <Text style={s.stepHeroTitle}>Tournament Basics</Text>
                 <Text style={s.stepHeroSub}>Give your tournament a name and location.</Text>
               </View>
@@ -614,7 +608,7 @@ export default function CreateTournamentScreen() {
               />
               {/* Facility picker — optional; auto-fills venue/city/state */}
               <View style={{ marginBottom: 6 }}>
-                <Text style={f.label}>Facility Directory <Text style={{ color: L.textSub, fontWeight: '400' }}>(optional)</Text></Text>
+                <Text style={f.label}>Facility Directory <Text style={{ color: th.textSecondary, fontWeight: '400' }}>(optional)</Text></Text>
                 <FacilityPicker value={pickerValue} onChange={handlePickerChange} />
               </View>
 
@@ -641,7 +635,7 @@ export default function CreateTournamentScreen() {
               />
 
               <View style={{ marginTop: 6, marginBottom: 14 }}>
-                <Text style={f.label}>Courts <Text style={{ color: L.textSub, fontWeight: '400' }}>(optional)</Text></Text>
+                <Text style={f.label}>Courts <Text style={{ color: th.textSecondary, fontWeight: '400' }}>(optional)</Text></Text>
                 <CourtListEditor
                   value={courts}
                   onChange={setCourts}
@@ -659,7 +653,7 @@ export default function CreateTournamentScreen() {
           {currentStep.key === 'dates' && (
             <View style={s.stepBody}>
               <View style={s.stepHero}>
-                <Ionicons name="calendar-outline" size={28} color={L.gold} />
+                <Ionicons name="calendar-outline" size={28} color={th.accent} />
                 <Text style={s.stepHeroTitle}>Tournament Dates</Text>
                 <Text style={s.stepHeroSub}>Set when the tournament runs and when registration is open.</Text>
               </View>
@@ -696,7 +690,7 @@ export default function CreateTournamentScreen() {
           {currentStep.key === 'registration' && (
             <View style={s.stepBody}>
               <View style={s.stepHero}>
-                <Ionicons name="card-outline" size={28} color={L.gold} />
+                <Ionicons name="card-outline" size={28} color={th.accent} />
                 <Text style={s.stepHeroTitle}>Registration Settings</Text>
                 <Text style={s.stepHeroSub}>Set your fees and draw size. Enter dollar amounts.</Text>
               </View>
@@ -745,7 +739,7 @@ export default function CreateTournamentScreen() {
           {currentStep.key === 'image' && (
             <View style={s.stepBody}>
               <View style={s.stepHero}>
-                <Ionicons name="image-outline" size={28} color={L.gold} />
+                <Ionicons name="image-outline" size={28} color={th.accent} />
                 <Text style={s.stepHeroTitle}>Hero Image</Text>
                 <Text style={s.stepHeroSub}>
                   The photo players see on your tournament card and page. Optional — you can add or
@@ -770,7 +764,7 @@ export default function CreateTournamentScreen() {
           {currentStep.key === 'review' && (
             <View style={s.stepBody}>
               <View style={s.stepHero}>
-                <Ionicons name="checkmark-circle-outline" size={28} color={L.gold} />
+                <Ionicons name="checkmark-circle-outline" size={28} color={th.accent} />
                 <Text style={s.stepHeroTitle}>Review & Create</Text>
                 <Text style={s.stepHeroSub}>Confirm your tournament details before creating it.</Text>
               </View>
@@ -811,10 +805,10 @@ export default function CreateTournamentScreen() {
               </View>
 
               <View style={s.reviewNote}>
-                <Ionicons name="information-circle-outline" size={16} color={L.textSub} />
+                <Ionicons name="information-circle-outline" size={16} color={th.textSecondary} />
                 <Text style={s.reviewNoteText}>
                   After creating, you can add divisions in the Command Center. The tournament starts as a{' '}
-                  <Text style={{ fontWeight: '700', color: L.navy }}>Draft</Text> — submit it for approval when
+                  <Text style={{ fontWeight: '700', color: th.textPrimary }}>Draft</Text> — submit it for approval when
                   you&rsquo;re ready to go live.
                 </Text>
               </View>
@@ -828,7 +822,7 @@ export default function CreateTournamentScreen() {
       <View style={[s.bottomBar, { paddingBottom: insets.bottom + 8 }]}>
         {stepIdx > 0 && (
           <TouchableOpacity style={s.backBtnBottom} activeOpacity={0.8} onPress={goBack}>
-            <Ionicons name="chevron-back" size={16} color={L.navy} />
+            <Ionicons name="chevron-back" size={16} color={th.textPrimary} />
             <Text style={s.backBtnText}>Back</Text>
           </TouchableOpacity>
         )}
@@ -836,7 +830,7 @@ export default function CreateTournamentScreen() {
         {currentStep.key !== 'review' ? (
           <TouchableOpacity style={s.nextBtn} activeOpacity={0.85} onPress={tryNext}>
             <Text style={s.nextBtnText}>Continue</Text>
-            <Ionicons name="chevron-forward" size={16} color={L.bg} />
+            <Ionicons name="chevron-forward" size={16} color={th.onPrimary} />
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -844,7 +838,7 @@ export default function CreateTournamentScreen() {
             activeOpacity={submitting ? 1 : 0.85}
             onPress={submitting ? undefined : submit}
           >
-            <Ionicons name="add-circle-outline" size={16} color={L.bg} />
+            <Ionicons name="add-circle-outline" size={16} color={th.onPrimary} />
             <Text style={s.nextBtnText}>{submitting ? 'Creating…' : 'Create Tournament'}</Text>
           </TouchableOpacity>
         )}
@@ -928,83 +922,83 @@ export default function CreateTournamentScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  headerSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
 
   scroll: { paddingHorizontal: 20, paddingTop: 24 },
 
   stepBody: {},
 
   stepHero: { alignItems: 'center', marginBottom: 28, gap: 8 },
-  stepHeroTitle: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900', textAlign: 'center' },
-  stepHeroSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 19 },
+  stepHeroTitle: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900', textAlign: 'center' },
+  stepHeroSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 19 },
 
   // No negative margin: this sits under two different elements (the picker
   // tile, which carries its own 20px bottom margin, and the review preview
   // below) and a negative top margin made it overlap the second one.
   coverHint: {
-    color: L.textSub, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', marginBottom: 16,
   },
   reviewCover: { width: '100%', height: 140, borderRadius: shape.panel, marginBottom: 8 },
   reviewCard: {
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, padding: 16, marginBottom: 16,
   },
   reviewSection: {
-    color: L.textSub, fontSize: 10, fontWeight: '900', letterSpacing: 0.8,
+    color: th.textSecondary, fontSize: 10, fontWeight: '900', letterSpacing: 0.8,
     marginBottom: 4,
   },
   reviewNote: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-    backgroundColor: L.goldLight, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentSurface, borderWidth: 1, borderColor: th.accentBorder,
     borderRadius: shape.panel, padding: 12,
   },
-  reviewNoteText: { flex: 1, color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
+  reviewNoteText: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
 
   bottomBar: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 20, paddingTop: 12,
-    backgroundColor: L.bg,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    backgroundColor: th.surface,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
   backBtnBottom: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 14, paddingVertical: 12,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
   },
-  backBtnText: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
+  backBtnText: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
 
   nextBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingHorizontal: 22, paddingVertical: 13,
   },
-  nextBtnText: { color: L.bg, fontSize: text.actionLarge.size, fontWeight: '800' },
-  createBtn: { backgroundColor: L.success },
+  nextBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  createBtn: { backgroundColor: th.success },
   btnDisabled: { opacity: 0.5 },
 
   // Date picker sheet (iOS)
   pickerSheetOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' },
   pickerSheet: {
-    backgroundColor: L.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20,
+    backgroundColor: th.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20,
     paddingBottom: 32,
   },
   pickerSheetHeader: {
     flexDirection: 'row', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
-  pickerCancel: { color: L.textSub, fontSize: text.actionLarge.size, fontWeight: '800' },
-  pickerDone: { color: L.gold, fontSize: text.actionLarge.size, fontWeight: '800' },
+  pickerCancel: { color: th.textSecondary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  pickerDone: { color: th.accent, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

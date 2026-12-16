@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import type { BracketPlan } from '@/lib/supabase/pools';
@@ -24,6 +24,8 @@ export function BuildBracketSheet({
   rebuilding: boolean;
   onConfirm: () => Promise<void>;
 }) {
+  const st = useThemedStyles(stStyles);
+  const { roles: th } = useTheme();
   const [busy, setBusy] = useState(false);
   const blocked = plan.unmatched.length > 0;
 
@@ -63,7 +65,7 @@ export function BuildBracketSheet({
 
           {plan.cutoffTiePools.length > 0 && (
             <View style={st.warn}>
-              <Ionicons name="alert-circle-outline" size={14} color={colors.gold} />
+              <Ionicons name="alert-circle-outline" size={14} color={th.accent} />
               <Text style={st.warnText}>
                 Exact tie at the cut in Pool {plan.cutoffTiePools.join(', ')}: level on wins, head-to-head, point
                 difference and points scored. The order shown was decided by the system. Settle it before building if needed.
@@ -73,8 +75,8 @@ export function BuildBracketSheet({
 
           {blocked && (
             <View style={[st.warn, st.warnDanger]}>
-              <Ionicons name="close-circle-outline" size={14} color={colors.danger} />
-              <Text style={[st.warnText, { color: colors.danger }]}>
+              <Ionicons name="close-circle-outline" size={14} color={th.danger} />
+              <Text style={[st.warnText, { color: th.danger }]}>
                 Can&apos;t find the registration for {plan.unmatched.join(', ')}. Check they&apos;re still registered.
               </Text>
             </View>
@@ -82,8 +84,8 @@ export function BuildBracketSheet({
 
           {rebuilding && !blocked && (
             <View style={[st.warn, st.warnDanger]}>
-              <Ionicons name="warning-outline" size={14} color={colors.danger} />
-              <Text style={[st.warnText, { color: colors.danger }]}>
+              <Ionicons name="warning-outline" size={14} color={th.danger} />
+              <Text style={[st.warnText, { color: th.danger }]}>
                 This replaces the current bracket and deletes its results. Pool results are kept.
               </Text>
             </View>
@@ -96,7 +98,7 @@ export function BuildBracketSheet({
             activeOpacity={0.88}
           >
             {busy
-              ? <ActivityIndicator size="small" color={colors.white} />
+              ? <ActivityIndicator size="small" color={th.onPrimary} />
               : <Text style={st.primaryText}>{rebuilding ? 'Delete and rebuild bracket' : 'Build bracket'}</Text>}
           </TouchableOpacity>
           <TouchableOpacity style={st.cancel} onPress={onClose} activeOpacity={0.7}>
@@ -108,46 +110,46 @@ export function BuildBracketSheet({
   );
 }
 
-const st = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,18,40,0.45)' },
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: th.overlay },
   anchor: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     borderTopLeftRadius: shape.card + 8, borderTopRightRadius: shape.card + 8,
     paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.xxxl, maxHeight: '88%',
   },
   grabber: {
     width: 38, height: 4, borderRadius: 2, alignSelf: 'center',
-    backgroundColor: colors.border, marginBottom: spacing.lg,
+    backgroundColor: th.border, marginBottom: spacing.lg,
   },
-  title: { color: colors.navy, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 4 },
-  sub: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginBottom: spacing.md },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 4 },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginBottom: spacing.md },
   list: {
-    maxHeight: 320, borderWidth: 1, borderColor: colors.border, borderRadius: shape.card,
+    maxHeight: 320, borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
   },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 9,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
-  seed: { width: 22, color: colors.navy, fontSize: text.rowTitle.size, fontWeight: '900' },
-  name: { flex: 1, color: colors.navy, fontSize: text.caption.size, fontWeight: '700' },
+  seed: { width: 22, color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '900' },
+  name: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
   poolTag: {
     paddingHorizontal: 7, paddingVertical: 2, borderRadius: shape.pill,
-    backgroundColor: colors.goldBg, borderWidth: 1, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
   },
-  poolTagText: { color: colors.navy, fontSize: 11, fontWeight: '800' },
-  record: { width: 64, textAlign: 'right', color: colors.textSub, fontSize: 11, fontWeight: '600' },
+  poolTagText: { color: th.textPrimary, fontSize: 11, fontWeight: '800' },
+  record: { width: 64, textAlign: 'right', color: th.textSecondary, fontSize: 11, fontWeight: '600' },
   warn: {
     flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: spacing.md,
-    padding: spacing.md, borderRadius: shape.cta, backgroundColor: colors.goldBg,
+    padding: spacing.md, borderRadius: shape.cta, backgroundColor: th.accentBg,
   },
-  warnDanger: { backgroundColor: colors.dangerBg },
-  warnText: { flex: 1, color: colors.navy, fontSize: text.caption.size, fontWeight: '600', lineHeight: 18 },
+  warnDanger: { backgroundColor: th.dangerBg },
+  warnText: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '600', lineHeight: 18 },
   primary: {
-    marginTop: spacing.lg, backgroundColor: colors.navy, borderRadius: shape.cta,
+    marginTop: spacing.lg, backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 14, alignItems: 'center',
   },
-  primaryText: { color: colors.white, fontSize: text.action.size, fontWeight: '800' },
+  primaryText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
   cancel: { alignItems: 'center', paddingVertical: 12 },
-  cancelText: { color: colors.textSub, fontSize: text.action.size, fontWeight: '800' },
+  cancelText: { color: th.textSecondary, fontSize: text.action.size, fontWeight: '800' },
 });

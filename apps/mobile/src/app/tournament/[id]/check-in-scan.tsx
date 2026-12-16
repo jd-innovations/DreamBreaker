@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams } from 'expo-router';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -71,6 +71,7 @@ function resultCopy(outcome: ScanOutcome): {
 }
 
 function CheckInScanScreen() {
+  const s = useThemedStyles(sStyles);
   const { id: tournamentId } = useLocalSearchParams<{ id: string }>();
   const scannerRef = useRef<QRScannerHandle>(null);
   const [state, setState] = useState<ScreenState>({ kind: 'scanning' });
@@ -138,8 +139,10 @@ function ResultView({
   onScanNext: () => void;
   onClose: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const { icon, tone, title, body } = resultCopy(outcome);
-  const toneColor = tone === 'success' ? colors.success : tone === 'error' ? colors.danger : colors.gold;
+  const toneColor = tone === 'success' ? th.success : tone === 'error' ? th.danger : th.accent;
 
   return (
     <View style={[s.root, s.centered]}>
@@ -171,8 +174,8 @@ function ResultView({
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.navy },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.primary },
   centered: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
 
   checkingOverlay: {
@@ -180,7 +183,7 @@ const s = StyleSheet.create({
     alignItems: 'center', paddingTop: 120,
   },
   checkingText: {
-    color: '#FFFFFF', fontSize: text.rowTitle.size, fontWeight: '700',
+    color: fixedColors.onMedia, fontSize: text.rowTitle.size, fontWeight: '700',
     backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: shape.pill,
     paddingHorizontal: 16, paddingVertical: 8, overflow: 'hidden',
   },
@@ -189,14 +192,14 @@ const s = StyleSheet.create({
     width: 84, height: 84, borderRadius: 42,
     alignItems: 'center', justifyContent: 'center', marginBottom: 20,
   },
-  resultTitle: { color: '#FFFFFF', fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 10, textAlign: 'center' },
+  resultTitle: { color: fixedColors.onMedia, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 10, textAlign: 'center' },
   resultBody: { color: 'rgba(255,255,255,0.75)', fontSize: text.caption.size, fontWeight: '500', lineHeight: 20, textAlign: 'center', marginBottom: 28 },
 
   primaryBtn: {
-    backgroundColor: colors.gold, borderRadius: shape.cta,
+    backgroundColor: th.accent, borderRadius: shape.cta,
     paddingVertical: 14, paddingHorizontal: 32, marginBottom: 12, minWidth: 220, alignItems: 'center',
   },
-  primaryBtnText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtnText: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   secondaryBtn: { paddingVertical: 8, paddingHorizontal: 16 },
   secondaryBtnText: { color: 'rgba(255,255,255,0.7)', fontSize: text.action.size, fontWeight: '800' },
 });

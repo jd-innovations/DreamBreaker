@@ -7,7 +7,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -31,11 +31,6 @@ import {
 // screen mounts, so nothing below runs for a non-director. RLS and
 // director_add_tournament_registration() remain the real enforcement.
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  goldBg: colors.goldBg, text: colors.text, textSub: colors.textSub, border: colors.border,
-  white: colors.white, success: colors.success,
-};
 
 type Slot = 'player' | 'partner';
 
@@ -87,6 +82,8 @@ function slotLabel(slot: SlotDraft): string {
 }
 
 function AddRegistrationScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id: tournamentId } = useLocalSearchParams<{ id: string }>();
   const { user, loading: sessionLoading } = useSession();
@@ -214,8 +211,8 @@ function AddRegistrationScreen() {
   if (loading || sessionLoading) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.navy} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.textPrimary} />
       </View>
     );
   }
@@ -226,13 +223,13 @@ function AddRegistrationScreen() {
       style={s.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.screenV }]}>
         <TouchableOpacity style={s.iconBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>Add Registration</Text>
         <View style={{ width: 36 }} />
@@ -264,7 +261,7 @@ function AddRegistrationScreen() {
                   <Ionicons
                     name={active ? 'radio-button-on' : 'radio-button-off'}
                     size={18}
-                    color={active ? L.navy : L.border}
+                    color={active ? th.textPrimary : th.border}
                   />
                   <View style={{ flex: 1 }}>
                     <Text style={s.choiceLabel}>{d.name}</Text>
@@ -332,7 +329,7 @@ function AddRegistrationScreen() {
               onPress={handleSubmit}
               disabled={submitting}
             >
-              {submitting ? <ActivityIndicator size="small" color={L.white} /> : (
+              {submitting ? <ActivityIndicator size="small" color={th.onPrimary} /> : (
                 <Text style={s.primaryBtnText}>
                   {division.requiresPartner ? 'Add Team' : 'Add Player'}
                 </Text>
@@ -358,7 +355,7 @@ function AddRegistrationScreen() {
                   <Ionicons
                     name={r.isGuest ? 'person-outline' : 'person-circle-outline'}
                     size={16}
-                    color={r.isGuest ? L.textSub : L.gold}
+                    color={r.isGuest ? th.textSecondary : th.accent}
                   />
                   <Text style={s.rosterName} numberOfLines={1}>
                     {r.playerName}{r.partnerName ? ` & ${r.partnerName}` : ''}
@@ -384,6 +381,8 @@ function SlotEditor({
   setSlot: React.Dispatch<React.SetStateAction<SlotDraft>>;
   onQuery: (q: string) => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.card}>
       <Text style={s.sectionTitle}>{heading}</Text>
@@ -409,7 +408,7 @@ function SlotEditor({
       {slot.mode === 'profile' ? (
         slot.chosen ? (
           <View style={s.chosenRow}>
-            <Ionicons name="checkmark-circle" size={18} color={L.success} />
+            <Ionicons name="checkmark-circle" size={18} color={th.success} />
             <Text style={s.chosenName}>{slot.chosen.fullName}</Text>
             <TouchableOpacity onPress={() => setSlot(x => ({ ...x, chosen: null, query: '', results: [] }))}>
               <Text style={s.clearText}>Change</Text>
@@ -420,12 +419,12 @@ function SlotEditor({
             <TextInput
               style={s.input}
               placeholder="Search players by name"
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               value={slot.query}
               onChangeText={onQuery}
               autoCorrect={false}
             />
-            {slot.searching && <ActivityIndicator size="small" color={L.navy} style={{ marginTop: 8 }} />}
+            {slot.searching && <ActivityIndicator size="small" color={th.textPrimary} style={{ marginTop: 8 }} />}
             {slot.results.map(p => (
               <TouchableOpacity
                 key={p.id}
@@ -433,7 +432,7 @@ function SlotEditor({
                 activeOpacity={0.8}
                 onPress={() => setSlot(x => ({ ...x, chosen: p, results: [], query: '' }))}
               >
-                <Ionicons name="person-circle-outline" size={18} color={L.gold} />
+                <Ionicons name="person-circle-outline" size={18} color={th.accent} />
                 <Text style={s.resultName}>{p.fullName}</Text>
               </TouchableOpacity>
             ))}
@@ -449,14 +448,14 @@ function SlotEditor({
           <TextInput
             style={s.input}
             placeholder="Full name (required)"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             value={slot.guestName}
             onChangeText={t => setSlot(x => ({ ...x, guestName: t }))}
           />
           <TextInput
             style={s.input}
             placeholder="Phone (optional)"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             value={slot.guestPhone}
             onChangeText={t => setSlot(x => ({ ...x, guestPhone: t }))}
             keyboardType="phone-pad"
@@ -464,7 +463,7 @@ function SlotEditor({
           <TextInput
             style={s.input}
             placeholder="Email (optional)"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             value={slot.guestEmail}
             onChangeText={t => setSlot(x => ({ ...x, guestEmail: t }))}
             keyboardType="email-address"
@@ -479,66 +478,66 @@ function SlotEditor({
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: L.bg, paddingHorizontal: 32 },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: th.surface, paddingHorizontal: 32 },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: L.bg,
+    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: th.surface,
   },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  title: { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
-  subtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: spacing.sm },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: spacing.sm },
 
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: spacing.lg, marginTop: spacing.md,
   },
-  sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginBottom: spacing.sm },
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginBottom: spacing.sm },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
 
   choiceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   choiceRowActive: {},
-  choiceLabel: { color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
-  choiceMeta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  choiceLabel: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  choiceMeta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
 
   noticeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: spacing.sm },
   tenderRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   tenderChip: {
     flex: 1, alignItems: 'center', paddingVertical: 10,
-    borderRadius: shape.pill, borderWidth: 1, borderColor: L.border, backgroundColor: L.bg,
+    borderRadius: shape.pill, borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
   },
-  tenderChipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  tenderText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
-  tenderTextActive: { color: L.white },
-  noticeText: { flex: 1, color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginTop: 6 },
+  tenderChipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  tenderText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
+  tenderTextActive: { color: th.onPrimary },
+  noticeText: { flex: 1, color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginTop: 6 },
 
-  segment: { flexDirection: 'row', backgroundColor: L.page, borderRadius: shape.cta, padding: 3, marginBottom: spacing.sm },
+  segment: { flexDirection: 'row', backgroundColor: th.background, borderRadius: shape.cta, padding: 3, marginBottom: spacing.sm },
   segmentBtn: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: shape.cta - 2 },
-  segmentBtnActive: { backgroundColor: L.navy },
-  segmentText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  segmentTextActive: { color: L.white },
+  segmentBtnActive: { backgroundColor: th.primary },
+  segmentText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  segmentTextActive: { color: th.onPrimary },
 
   input: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: 12, paddingVertical: 10, color: L.text, fontSize: text.body.size, fontWeight: '500', marginTop: 8,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 12, paddingVertical: 10, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginTop: 8,
   },
 
-  resultRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: L.border },
-  resultName: { flex: 1, color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
+  resultRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: th.border },
+  resultName: { flex: 1, color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
 
   chosenRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  chosenName: { flex: 1, color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
-  clearText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  chosenName: { flex: 1, color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  clearText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 
-  rosterRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: L.border },
-  rosterName: { flex: 1, color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
-  rosterTag: { color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, textTransform: 'uppercase' },
+  rosterRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: th.border },
+  rosterName: { flex: 1, color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  rosterTag: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, textTransform: 'uppercase' },
 
-  primaryBtn: { backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center', marginTop: spacing.xl },
-  primaryBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
-  footnote: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.md },
+  primaryBtn: { backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center', marginTop: spacing.xl },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  footnote: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.md },
 });
 
 // Director-only route. The screen body above is mounted only after DirectorOnly

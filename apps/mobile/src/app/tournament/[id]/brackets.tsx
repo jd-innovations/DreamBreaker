@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { StatusChip } from '@/components';
@@ -32,22 +32,6 @@ import { fetchCourtsInUse, onCourtByDivision } from '@/lib/supabase/matches';
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  border:     colors.border,
-  success:    colors.success,
-  successBg:  colors.successBg,
-  danger:     colors.danger,
-  dangerBg:   colors.dangerBg,
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -94,6 +78,8 @@ function DivisionBracketCard({
   /** This division's unfinished matches holding a court. */
   onCourt?: number;
 }) {
+  const dbc = useThemedStyles(dbcStyles);
+  const { roles: th } = useTheme();
   const registeredCount = registrations.filter(
     r => r.status === 'registered' || r.status === 'checked_in',
   ).length;
@@ -146,12 +132,12 @@ function DivisionBracketCard({
       {/* Stats row */}
       <View style={dbc.stats}>
         <View style={dbc.stat}>
-          <Text style={[dbc.statNum, { color: L.gold }]}>{registeredCount}</Text>
+          <Text style={[dbc.statNum, { color: th.accent }]}>{registeredCount}</Text>
           <Text style={dbc.statLabel}>REGISTERED</Text>
         </View>
         <View style={dbc.statDiv} />
         <View style={dbc.stat}>
-          <Text style={[dbc.statNum, { color: L.success }]}>{checkedInCount}</Text>
+          <Text style={[dbc.statNum, { color: th.success }]}>{checkedInCount}</Text>
           <Text style={dbc.statLabel}>CHECKED IN</Text>
         </View>
         <View style={dbc.statDiv} />
@@ -161,7 +147,7 @@ function DivisionBracketCard({
         </View>
         <View style={dbc.statDiv} />
         <View style={dbc.stat}>
-          <Text style={[dbc.statNum, { color: L.navy }]}>
+          <Text style={[dbc.statNum, { color: th.textPrimary }]}>
             {bracket ? bracket.bracketSize : '—'}
           </Text>
           <Text style={dbc.statLabel}>BRACKET SIZE</Text>
@@ -170,7 +156,7 @@ function DivisionBracketCard({
 
       {!canGenerate && (
         <View style={dbc.warningRow}>
-          <Ionicons name="alert-circle-outline" size={13} color={L.gold} />
+          <Ionicons name="alert-circle-outline" size={13} color={th.accent} />
           <Text style={dbc.warningText}>Need at least 4 registered or checked-in players</Text>
         </View>
       )}
@@ -181,11 +167,11 @@ function DivisionBracketCard({
           poolProgress ? (
             <>
               <TouchableOpacity style={dbc.viewBtn} activeOpacity={0.8} onPress={onView}>
-                <Ionicons name="grid-outline" size={15} color={L.bg} />
+                <Ionicons name="grid-outline" size={15} color={th.onPrimary} />
                 <Text style={dbc.viewBtnText}>View Pools</Text>
               </TouchableOpacity>
               <TouchableOpacity style={dbc.regenBtn} activeOpacity={0.8} onPress={onSetupPools}>
-                <Ionicons name="refresh-outline" size={15} color={L.navy} />
+                <Ionicons name="refresh-outline" size={15} color={th.textPrimary} />
                 <Text style={dbc.regenBtnText}>Redo Pools</Text>
               </TouchableOpacity>
             </>
@@ -195,14 +181,14 @@ function DivisionBracketCard({
               activeOpacity={canGenerate ? 0.8 : 1}
               onPress={canGenerate ? onSetupPools : undefined}
             >
-              <Ionicons name="grid-outline" size={15} color={canGenerate ? L.bg : L.textSub} />
+              <Ionicons name="grid-outline" size={15} color={canGenerate ? th.onPrimary : th.textSecondary} />
               <Text style={[dbc.generateBtnText, !canGenerate && dbc.btnTextDisabled]}>Generate Pools</Text>
             </TouchableOpacity>
           )
         ) : bracket ? (
           <>
             <TouchableOpacity style={dbc.viewBtn} activeOpacity={0.8} onPress={onView}>
-              <Ionicons name="git-branch-outline" size={15} color={L.bg} />
+              <Ionicons name="git-branch-outline" size={15} color={th.onPrimary} />
               <Text style={dbc.viewBtnText}>View Bracket</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -212,7 +198,7 @@ function DivisionBracketCard({
               // division screen (Pools tab), never re-seeded by registration.
               onPress={poolMode && poolProgress ? onView : onGenerate}
             >
-              <Ionicons name="refresh-outline" size={15} color={L.navy} />
+              <Ionicons name="refresh-outline" size={15} color={th.textPrimary} />
               <Text style={dbc.regenBtnText}>Regenerate</Text>
             </TouchableOpacity>
           </>
@@ -225,7 +211,7 @@ function DivisionBracketCard({
             <Ionicons
               name="git-branch-outline"
               size={15}
-              color={canGenerate ? L.bg : L.textSub}
+              color={canGenerate ? th.onPrimary : th.textSecondary}
             />
             <Text style={[dbc.generateBtnText, !canGenerate && dbc.btnTextDisabled]}>
               Generate Bracket
@@ -237,68 +223,70 @@ function DivisionBracketCard({
   );
 }
 
-const dbc = StyleSheet.create({
+const dbcStyles = (th: ThemeRoles) => StyleSheet.create({
   playRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 12,
   },
   card: {
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, padding: 16, marginBottom: 12,
   },
   header: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 14 },
-  name: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 6 },
+  name: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 6 },
   levelRow: { flexDirection: 'row' },
   levelBadge: {
     borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 2,
-    borderWidth: 1, borderColor: L.border, backgroundColor: L.page,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.background,
   },
-  levelBadgeNavy: { backgroundColor: L.navy, borderColor: L.navy },
-  levelText: { color: L.textSub, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
-  levelTextNavy: { color: L.bg },
+  levelBadgeNavy: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  levelText: { color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  levelTextNavy: { color: th.onPrimary },
 
   stats: { flexDirection: 'row', marginBottom: 12 },
   stat: { flex: 1, alignItems: 'center', gap: 3 },
-  statDiv: { width: StyleSheet.hairlineWidth, backgroundColor: L.border },
-  statNum: { color: L.navy, fontSize: text.statValueSm.size, fontWeight: '900' },
-  statLabel: { color: L.textSub, fontSize: 9, fontWeight: '700', letterSpacing: 0.4 },
+  statDiv: { width: StyleSheet.hairlineWidth, backgroundColor: th.border },
+  statNum: { color: th.textPrimary, fontSize: text.statValueSm.size, fontWeight: '900' },
+  statLabel: { color: th.textSecondary, fontSize: 9, fontWeight: '700', letterSpacing: 0.4 },
 
   warningRow: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: L.goldBg, borderRadius: shape.panel,
+    backgroundColor: th.accentBg, borderRadius: shape.panel,
     paddingHorizontal: 10, paddingVertical: 7, marginBottom: 12,
-    borderWidth: 1, borderColor: L.goldBorder,
+    borderWidth: 1, borderColor: th.accentBorder,
   },
-  warningText: { color: L.gold, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
+  warningText: { color: th.accent, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
 
   actions: { flexDirection: 'row', gap: 8 },
 
   generateBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 12,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 12,
   },
-  generateBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  generateBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   viewBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 12,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 12,
   },
-  viewBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  viewBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   regenBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
     paddingVertical: 12, paddingHorizontal: 16,
   },
-  regenBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  regenBtnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 
-  btnDisabled: { backgroundColor: L.page, borderWidth: 1, borderColor: L.border },
-  btnTextDisabled: { color: L.textSub },
+  btnDisabled: { backgroundColor: th.background, borderWidth: 1, borderColor: th.border },
+  btnTextDisabled: { color: th.textSecondary },
 });
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 function BracketsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, loading: authLoading } = useSession();
@@ -343,8 +331,8 @@ function BracketsScreen() {
 
   if (loading || !tournament) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page }}>
-        <ActivityIndicator color={colors.gold} size="large" />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: th.background }}>
+        <ActivityIndicator color={th.accent} size="large" />
       </View>
     );
   }
@@ -425,14 +413,14 @@ function BracketsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Brackets</Text>
@@ -454,7 +442,7 @@ function BracketsScreen() {
             </View>
             <View style={s.summaryDiv} />
             <View style={s.summaryItem}>
-              <Text style={[s.summaryNum, { color: generatedCount === divisions.length && divisions.length > 0 ? L.success : L.navy }]}>
+              <Text style={[s.summaryNum, { color: generatedCount === divisions.length && divisions.length > 0 ? th.success : th.textPrimary }]}>
                 {generatedCount}
               </Text>
               <Text style={s.summaryLabel}>GENERATED</Text>
@@ -466,7 +454,7 @@ function BracketsScreen() {
             </View>
             <View style={s.summaryDiv} />
             <View style={s.summaryItem}>
-              <Text style={[s.summaryNum, { color: L.gold }]}>
+              <Text style={[s.summaryNum, { color: th.accent }]}>
                 {generatedCount === divisions.length && divisions.length > 0 ? '✓' : `${divisions.length - generatedCount}`}
               </Text>
               <Text style={s.summaryLabel}>
@@ -479,7 +467,7 @@ function BracketsScreen() {
         {/* ── Division bracket cards ── */}
         {divisions.length === 0 ? (
           <View style={s.empty}>
-            <Ionicons name="layers-outline" size={48} color={L.textSub} />
+            <Ionicons name="layers-outline" size={48} color={th.textSecondary} />
             <Text style={s.emptyTitle}>No divisions configured</Text>
             <Text style={s.emptySub}>Divisions will appear once configured for this tournament.</Text>
           </View>
@@ -528,39 +516,39 @@ function BracketsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   scroll: { padding: 16, gap: 4 },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  sub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
 
   summaryCard: {
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, padding: 16, marginBottom: 16,
   },
   summaryTournament: {
-    color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 14,
+    color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 14,
   },
   summaryRow: { flexDirection: 'row' },
   summaryItem: { flex: 1, alignItems: 'center', gap: 4 },
-  summaryDiv: { width: StyleSheet.hairlineWidth, backgroundColor: L.border },
-  summaryNum: { color: L.navy, fontSize: text.statValueSm.size, fontWeight: '900' },
-  summaryLabel: { color: L.textSub, fontSize: 9, fontWeight: '700', letterSpacing: 0.4 },
+  summaryDiv: { width: StyleSheet.hairlineWidth, backgroundColor: th.border },
+  summaryNum: { color: th.textPrimary, fontSize: text.statValueSm.size, fontWeight: '900' },
+  summaryLabel: { color: th.textSecondary, fontSize: 9, fontWeight: '700', letterSpacing: 0.4 },
 
   empty: {
     alignItems: 'center', justifyContent: 'center',
     paddingVertical: 64, gap: 10,
   },
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  emptySub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingHorizontal: 24 },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  emptySub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingHorizontal: 24 },
 });
 
 // Director-only route. The screen body above is mounted only after

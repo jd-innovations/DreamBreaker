@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { setDivisionPlayStatus, type DivisionPlayStatus } from '@/lib/supabase/divisions';
@@ -15,12 +15,12 @@ export const PLAY_STATE_LABEL: Record<DivisionPlayState, string> = {
   complete:    'Complete',
 };
 
-const TONE: Record<DivisionPlayState, { bg: string; fg: string; border: string }> = {
-  not_started: { bg: colors.page,       fg: colors.textSub, border: colors.border },
-  live:        { bg: colors.successBg,  fg: colors.success, border: colors.success },
-  paused:      { bg: colors.goldBg,     fg: colors.gold,    border: colors.goldBorder },
-  complete:    { bg: colors.navy,       fg: colors.white,   border: colors.navy },
-};
+const tones = (th: ThemeRoles): Record<DivisionPlayState, { bg: string; fg: string; border: string }> => ({
+  not_started: { bg: th.background,       fg: th.textSecondary, border: th.border },
+  live:        { bg: th.successBg,  fg: th.success, border: th.success },
+  paused:      { bg: th.accentBg,     fg: th.accent,    border: th.accentBorder },
+  complete:    { bg: th.primary,       fg: th.onPrimary,   border: th.primary },
+});
 
 /** "Complete" isn't stored: it's the stored status overridden by a finished bracket. */
 export function playState(status: DivisionPlayStatus | undefined, bracketComplete: boolean): DivisionPlayState {
@@ -35,6 +35,9 @@ export function playState(status: DivisionPlayStatus | undefined, bracketComplet
  * happening while its matches occupy courts.
  */
 export function DivisionPlayChip({ state, onCourt = 0 }: { state: DivisionPlayState; onCourt?: number }) {
+  const st = useThemedStyles(stStyles);
+  const { roles: th } = useTheme();
+  const TONE = tones(th);
   const flagged = state !== 'live' && state !== 'complete' && onCourt > 0;
   const t = flagged ? TONE.paused : TONE[state];
   return (
@@ -63,6 +66,8 @@ export function DivisionPlayControl({
   onChanged: (status: DivisionPlayStatus) => void;
   compact?: boolean;
 }) {
+  const st = useThemedStyles(stStyles);
+  const { roles: th } = useTheme();
   const [busy, setBusy] = useState(false);
   if (state === 'complete') return null;
 
@@ -103,18 +108,18 @@ export function DivisionPlayControl({
       accessibilityLabel={`${label} division`}
     >
       {busy
-        ? <ActivityIndicator size="small" color={state === 'live' ? colors.navy : colors.white} />
+        ? <ActivityIndicator size="small" color={state === 'live' ? th.textPrimary : fixedColors.onStatus} />
         : (
           <>
-            <Ionicons name={icon} size={compact ? 12 : 14} color={state === 'live' ? colors.navy : colors.white} />
-            <Text style={[st.btnText, state === 'live' && { color: colors.navy }]}>{label}</Text>
+            <Ionicons name={icon} size={compact ? 12 : 14} color={state === 'live' ? th.textPrimary : fixedColors.onStatus} />
+            <Text style={[st.btnText, state === 'live' && { color: th.textPrimary }]}>{label}</Text>
           </>
         )}
     </TouchableOpacity>
   );
 }
 
-const st = StyleSheet.create({
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingHorizontal: 9, paddingVertical: 3, borderRadius: shape.pill, borderWidth: 1,
@@ -126,7 +131,7 @@ const st = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: shape.cta, minWidth: 84,
   },
   btnCompact: { paddingHorizontal: 10, paddingVertical: 6, minWidth: 0 },
-  btnStart: { backgroundColor: colors.success },
-  btnPause: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border },
-  btnText: { color: colors.white, fontSize: text.action.size, fontWeight: '800' },
+  btnStart: { backgroundColor: th.success },
+  btnPause: { backgroundColor: th.surface, borderWidth: 1, borderColor: th.border },
+  btnText: { color: fixedColors.onStatus, fontSize: text.action.size, fontWeight: '800' },
 });

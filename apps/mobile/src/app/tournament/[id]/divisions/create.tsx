@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -17,20 +17,6 @@ import { DirectorOnly } from '@/components/DirectorOnly';
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  textMuted:  colors.textMuted,
-  border:     colors.border,
-  danger:     colors.danger,
-  dangerBg:   colors.dangerBg,
-};
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -87,6 +73,8 @@ function Field({
   error?: string;
   hint?: string;
 }) {
+  const f = useThemedStyles(fStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={f.wrap}>
       <Text style={f.label}>{label}</Text>
@@ -95,7 +83,7 @@ function Field({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={L.textMuted}
+        placeholderTextColor={th.textSecondary}
         keyboardType={keyboardType ?? 'default'}
         autoCapitalize="none"
       />
@@ -115,6 +103,7 @@ function ChipSelector({
   error?: string;
   disabledOptions?: string[];
 }) {
+  const cs = useThemedStyles(csStyles);
   return (
     <View style={cs.wrap}>
       <Text style={cs.label}>{label}</Text>
@@ -192,6 +181,8 @@ function validate(form: FormState): FormErrors {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 function CreateDivisionScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets           = useSafeAreaInsets();
   const { id }           = useLocalSearchParams<{ id: string }>();
   const { user, loading: authLoading } = useSession();
@@ -295,14 +286,14 @@ function CreateDivisionScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={s.root}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
 
         {/* ── Header ── */}
         {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 14 }]}>
           <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-            <Ionicons name="chevron-back" size={24} color={L.navy} />
+            <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={s.title}>Add Division</Text>
@@ -413,63 +404,63 @@ function CreateDivisionScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingHorizontal: 20, paddingVertical: 14,
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
   },
   backBtn: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: L.page, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.background, alignItems: 'center', justifyContent: 'center',
   },
-  title: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  sub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
 
   scroll: { padding: 16, gap: 12 },
-  card: { backgroundColor: L.bg, borderRadius: shape.card, padding: 16, gap: 14 },
+  card: { backgroundColor: th.surface, borderRadius: shape.card, padding: 16, gap: 14 },
   sectionTitle: {
-    color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginBottom: 2,
   },
   row2: { flexDirection: 'row', gap: 12 },
 
   submitBtn: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 16, alignItems: 'center', marginTop: 8,
   },
   submitBtnDisabled: { opacity: 0.6 },
-  submitBtnText: { color: L.bg, fontSize: text.actionLarge.size, fontWeight: '800' },
+  submitBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
 
-const f = StyleSheet.create({
+const fStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { gap: 6 },
-  label: { color: L.textSub, fontSize: text.fieldLabel.size, fontWeight: '800' },
+  label: { color: th.textSecondary, fontSize: text.fieldLabel.size, fontWeight: '800' },
   input: {
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 14, paddingVertical: 12,
-    color: L.navy, fontSize: text.body.size, fontWeight: '500',
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '500',
   },
-  inputError: { borderColor: L.danger },
-  hint: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 15 },
-  error: { color: L.danger, fontSize: text.caption.size, fontWeight: '500' },
+  inputError: { borderColor: th.danger },
+  hint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 15 },
+  error: { color: th.danger, fontSize: text.caption.size, fontWeight: '500' },
 });
 
-const cs = StyleSheet.create({
+const csStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { gap: 8 },
-  label: { color: L.textSub, fontSize: text.fieldLabel.size, fontWeight: '800' },
+  label: { color: th.textSecondary, fontSize: text.fieldLabel.size, fontWeight: '800' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingHorizontal: 14, paddingVertical: 8,
     borderRadius: shape.pill,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
   },
-  chipActive: { backgroundColor: L.navy, borderColor: L.navy },
+  chipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
   chipDisabled: { opacity: 0.35 },
-  chipText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  chipTextActive: { color: L.bg },
-  error: { color: L.danger, fontSize: text.caption.size, fontWeight: '500' },
+  chipText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  chipTextActive: { color: th.onPrimary },
+  error: { color: th.danger, fontSize: text.caption.size, fontWeight: '500' },
 });
 
 // Director-only route. The screen body above is mounted only after

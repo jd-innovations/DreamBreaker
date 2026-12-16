@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { StatusChip } from '@/components';
@@ -22,18 +22,6 @@ import {
 import type { Tournament } from '@/lib/tournamentTypes';
 import { DirectorOnly } from '@/components/DirectorOnly';
 
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldLight: colors.goldLight,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  border:    colors.border,
-  success:   colors.success,
-  successBg: colors.successBg,
-};
 
 function initials(name: string): string {
   return name.split(' ').map(w => w[0] ?? '').join('').slice(0, 2).toUpperCase();
@@ -56,13 +44,15 @@ function CheckInRow({
   onCheckIn: () => void;
   onUndo: () => void;
 }) {
+  const cr = useThemedStyles(crStyles);
+  const { roles: th } = useTheme();
   const isCheckedIn = reg.status === 'checked_in';
 
   return (
     <View style={cr.row}>
       <View style={[cr.avatar, isCheckedIn && cr.avatarDone]}>
         {isCheckedIn
-          ? <Ionicons name="checkmark" size={22} color={L.bg} />
+          ? <Ionicons name="checkmark" size={22} color={th.onPrimary} />
           : <Text style={cr.avatarText}>{initials(reg.playerName)}</Text>
         }
       </View>
@@ -76,7 +66,7 @@ function CheckInRow({
       {isCheckedIn ? (
         <View style={cr.doneGroup}>
           <View style={cr.donePill}>
-            <Ionicons name="checkmark-circle" size={16} color={L.success} />
+            <Ionicons name="checkmark-circle" size={16} color={th.success} />
             <Text style={cr.doneText}>Checked In</Text>
           </View>
           <TouchableOpacity style={cr.undoBtn} activeOpacity={0.8} onPress={onUndo}>
@@ -92,46 +82,48 @@ function CheckInRow({
   );
 }
 
-const cr = StyleSheet.create({
+const crStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
     paddingHorizontal: 16, paddingVertical: 16,
-    backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   avatar: {
     width: 48, height: 48, borderRadius: 24,
-    backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  avatarDone: { backgroundColor: L.success },
-  avatarText: { color: L.bg, fontSize: 16, fontWeight: '800' },
+  avatarDone: { backgroundColor: th.success },
+  avatarText: { color: th.onPrimary, fontSize: 16, fontWeight: '800' },
   center: { flex: 1, minWidth: 0 },
-  name: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
-  sub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 1 },
-  partner: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  name: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 1 },
+  partner: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   doneGroup: { alignItems: 'flex-end', gap: 6 },
   donePill: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: L.successBg, borderRadius: shape.pill,
+    backgroundColor: th.successBg, borderRadius: shape.pill,
     paddingHorizontal: 10, paddingVertical: 6,
   },
-  doneText: { color: L.success, fontSize: text.chipValue.size, fontWeight: '800' },
+  doneText: { color: th.success, fontSize: text.chipValue.size, fontWeight: '800' },
   undoBtn: {
-    borderWidth: 1, borderColor: colors.goldBorder, borderRadius: shape.cta,
+    borderWidth: 1, borderColor: th.accentBorder, borderRadius: shape.cta,
     paddingHorizontal: 10, paddingVertical: 5,
-    backgroundColor: colors.goldLight,
+    backgroundColor: th.accentSurface,
   },
-  undoBtnText: { color: colors.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  undoBtnText: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   checkBtn: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingHorizontal: 14, paddingVertical: 10,
   },
-  checkBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  checkBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 function CheckInScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, loading: authLoading } = useSession();
@@ -170,14 +162,14 @@ function CheckInScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.headerTitle} numberOfLines={1}>Check In</Text>
@@ -202,7 +194,7 @@ function CheckInScreen() {
           accessibilityRole="button"
           accessibilityLabel="Scan Player QR"
         >
-          <Ionicons name="qr-code-outline" size={18} color={L.bg} />
+          <Ionicons name="qr-code-outline" size={18} color={th.onPrimary} />
           <Text style={s.scanBtnText}>Scan Player QR</Text>
         </TouchableOpacity>
       </View>
@@ -226,7 +218,7 @@ function CheckInScreen() {
       {/* ── List ── */}
       {displayed.length === 0 ? (
         <View style={s.empty}>
-          <Ionicons name="checkmark-done-circle-outline" size={52} color={L.textSub} />
+          <Ionicons name="checkmark-done-circle-outline" size={52} color={th.textSecondary} />
           <Text style={s.emptyTitle}>
             {filter === 'checked_in' ? 'No one checked in yet' :
              filter === 'pending'    ? 'All players checked in!' :
@@ -271,54 +263,54 @@ function CheckInScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  headerSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
   progressPill: {
-    backgroundColor: L.navy, borderRadius: shape.pill,
+    backgroundColor: th.primary, borderRadius: shape.pill,
     paddingHorizontal: 10, paddingVertical: 5,
   },
-  progressText: { color: L.bg, fontSize: text.chipValue.size, fontWeight: '800' },
+  progressText: { color: th.onPrimary, fontSize: text.chipValue.size, fontWeight: '800' },
 
   progressBarBg: {
-    height: 4, backgroundColor: L.border,
+    height: 4, backgroundColor: th.border,
   },
   progressBarFill: {
-    height: 4, backgroundColor: L.success,
+    height: 4, backgroundColor: th.success,
   },
 
-  scanBar: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, backgroundColor: L.bg },
+  scanBar: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, backgroundColor: th.surface },
   scanBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 13,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 13,
   },
-  scanBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  scanBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   filterRow: {
     flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 8, gap: 8,
-    backgroundColor: L.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   filterBtn: {
     flex: 1, alignItems: 'center', paddingVertical: 7,
-    borderRadius: shape.cta, borderWidth: 1, borderColor: L.border,
+    borderRadius: shape.cta, borderWidth: 1, borderColor: th.border,
   },
-  filterBtnActive: { backgroundColor: L.navy, borderColor: L.navy },
-  filterLabel: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  filterLabelActive: { color: L.bg },
+  filterBtnActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  filterLabel: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  filterLabelActive: { color: th.onPrimary },
 
   empty: {
     flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 40,
   },
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
 });
 
 // Director-only route. The screen body above is mounted only after

@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { fetchTournamentForEdit, updateTournamentDetails } from '@/lib/supabase/tournaments';
@@ -24,17 +24,6 @@ import { DEFAULT_POOL_COUNT, normalizeFormat, type TournamentFormatKey } from '@
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  border:     colors.border,
-  danger:     colors.danger,
-  success:    colors.success,
-};
 
 // ─── Form state ───────────────────────────────────────────────────────────────
 
@@ -147,6 +136,8 @@ function Field({
   multiline?: boolean;
   maxLength?: number;
 }) {
+  const f = useThemedStyles(fStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={f.wrap}>
       <Text style={f.label}>{label}</Text>
@@ -156,7 +147,7 @@ function Field({
         value={value}
         onChangeText={onChange}
         placeholder={placeholder ?? ''}
-        placeholderTextColor={L.textSub}
+        placeholderTextColor={th.textSecondary}
         keyboardType={keyboardType ?? 'default'}
         autoCorrect={!!multiline}
         autoCapitalize={keyboardType ? 'none' : multiline ? 'sentences' : 'words'}
@@ -166,7 +157,7 @@ function Field({
       />
       {error && (
         <View style={f.errorRow}>
-          <Ionicons name="alert-circle-outline" size={12} color={L.danger} />
+          <Ionicons name="alert-circle-outline" size={12} color={th.danger} />
           <Text style={f.errorText}>{error}</Text>
         </View>
       )}
@@ -183,6 +174,8 @@ function DateField({
   error?: string;
   hint?: string;
 }) {
+  const f = useThemedStyles(fStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={f.wrap}>
       <Text style={f.label}>{label}</Text>
@@ -192,14 +185,14 @@ function DateField({
         onPress={onPress}
         activeOpacity={0.7}
       >
-        <Ionicons name="calendar-outline" size={16} color={L.textSub} />
+        <Ionicons name="calendar-outline" size={16} color={th.textSecondary} />
         <Text style={value ? f.dateValue : f.dateValuePlaceholder}>
           {value || 'Select a date'}
         </Text>
       </TouchableOpacity>
       {error && (
         <View style={f.errorRow}>
-          <Ionicons name="alert-circle-outline" size={12} color={L.danger} />
+          <Ionicons name="alert-circle-outline" size={12} color={th.danger} />
           <Text style={f.errorText}>{error}</Text>
         </View>
       )}
@@ -207,28 +200,31 @@ function DateField({
   );
 }
 
-const f = StyleSheet.create({
+const fStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { marginBottom: 18 },
-  label: { color: L.navy, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 4 },
-  hint: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 6 },
+  label: { color: th.textPrimary, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 4 },
+  hint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 6 },
   input: {
-    backgroundColor: L.bg, borderWidth: 1.5, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 14, paddingVertical: 13,
-    fontSize: text.body.size, fontWeight: '500', color: L.text,
+    fontSize: text.body.size, fontWeight: '500', color: th.textPrimary,
   },
   inputMultiline: { minHeight: 120, paddingTop: 13 },
-  inputError: { borderColor: L.danger },
+  inputError: { borderColor: th.danger },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 5 },
-  errorText: { color: L.danger, fontSize: text.caption.size, fontWeight: '500' },
+  errorText: { color: th.danger, fontSize: text.caption.size, fontWeight: '500' },
 
   dateInput: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dateValue: { fontSize: text.body.size, fontWeight: '500', color: L.text },
-  dateValuePlaceholder: { fontSize: text.body.size, fontWeight: '500', color: L.textSub },
+  dateValue: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  dateValuePlaceholder: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary },
 });
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 function EditTournamentScreen() {
+  const f = useThemedStyles(fStyles);
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, profile, loading: profileLoading } = useProfile();
@@ -516,7 +512,7 @@ function EditTournamentScreen() {
   if (loadError) {
     return (
       <View style={[s.root, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <ErrorState title="Can't open the editor" message={loadError}
           action={{ label: 'Retry', onPress: () => { void load(true); } }} />
       </View>
@@ -526,7 +522,7 @@ function EditTournamentScreen() {
   if (notApproved) {
     return (
       <View style={[s.root, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <ErrorState
           title="Director approval required"
           message="Your director approval is not active, so this tournament cannot be edited right now. Contact support if you think this is a mistake."
@@ -539,23 +535,23 @@ function EditTournamentScreen() {
   if (loading || profileLoading || !form || !tournament) {
     return (
       <View style={[s.root, { paddingTop: insets.top, alignItems: 'center', justifyContent: 'center' }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.gold} />
-        <Text style={{ marginTop: 12, color: L.textSub }}>Loading tournament…</Text>
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.accent} />
+        <Text style={{ marginTop: 12, color: th.textSecondary }}>Loading tournament…</Text>
       </View>
     );
   }
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.headerTitle}>Edit Tournament</Text>
@@ -597,7 +593,7 @@ function EditTournamentScreen() {
             maxLength={2000}
           />
           <View style={{ marginBottom: 6 }}>
-            <Text style={f.label}>Facility Directory <Text style={{ color: L.textSub, fontWeight: '400' }}>(optional)</Text></Text>
+            <Text style={f.label}>Facility Directory <Text style={{ color: th.textSecondary, fontWeight: '400' }}>(optional)</Text></Text>
             <FacilityPicker value={pickerValue} onChange={handlePickerChange} />
           </View>
           <Field label="Venue / Location *" value={form.venue} onChange={v => set('venue', v)} error={errors.venue} />
@@ -677,7 +673,7 @@ function EditTournamentScreen() {
           activeOpacity={saving ? 1 : 0.85}
           onPress={saving ? undefined : save}
         >
-          <Ionicons name="checkmark-circle-outline" size={16} color={L.bg} />
+          <Ionicons name="checkmark-circle-outline" size={16} color={fixedColors.onStatus} />
           <Text style={s.saveBtnText}>{saving ? 'Saving…' : 'Save Changes'}</Text>
         </TouchableOpacity>
       </View>
@@ -754,50 +750,50 @@ function EditTournamentScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  headerSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
 
   scroll: { paddingHorizontal: 20, paddingTop: 24 },
 
   sectionTitle: {
-    color: L.textSub, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
     marginBottom: 14, marginTop: 4,
   },
 
   bottomBar: {
     paddingHorizontal: 20, paddingTop: 12,
-    backgroundColor: L.bg,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    backgroundColor: th.surface,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
   saveBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: L.success, borderRadius: shape.cta, paddingVertical: 14,
+    backgroundColor: th.success, borderRadius: shape.cta, paddingVertical: 14,
   },
-  saveBtnText: { color: L.bg, fontSize: text.actionLarge.size, fontWeight: '800' },
+  saveBtnText: { color: fixedColors.onStatus, fontSize: text.actionLarge.size, fontWeight: '800' },
   btnDisabled: { opacity: 0.5 },
 
   pickerSheetOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' },
   pickerSheet: {
-    backgroundColor: L.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20,
+    backgroundColor: th.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20,
     paddingBottom: 32,
   },
   pickerSheetHeader: {
     flexDirection: 'row', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
-  pickerCancel: { color: L.textSub, fontSize: text.action.size, fontWeight: '800' },
-  pickerDone: { color: L.gold, fontSize: text.action.size, fontWeight: '800' },
+  pickerCancel: { color: th.textSecondary, fontSize: text.action.size, fontWeight: '800' },
+  pickerDone: { color: th.accent, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // No wrapper guard. Ownership is enforced by the query itself
