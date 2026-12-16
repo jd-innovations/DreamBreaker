@@ -21,7 +21,7 @@ import { fetchProfile, type UserProfile } from '@/lib/services/profile';
 import { conditionLabel, formatPriceCents, listingAgeLabel, type MarketplaceBrand } from '@/lib/marketplace/constants';
 import { renewListing, setListingStatus, deleteListing, fetchSellerInsight } from '@/lib/marketplace/listingService';
 import { listingTip, type ListingTip } from '@shared/listingTip';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { isListingSaved, saveListing, unsaveListing } from '@/lib/marketplace/savedListings';
 import { BRAND_LOGOS } from '@/lib/marketplace/brandLogos';
 import LocationCard from '@/components/LocationCard';
@@ -33,10 +33,6 @@ import { shareEntity } from '@/lib/share';
 import { radius as shape, text } from '@shared/tokens';
 import { reportSilentFailure } from '@/lib/observability/reportError';
 
-const L = {
-  navy: '#0A1228', gold: '#C9A84C', text: '#0A1228', textMuted: '#9AAABF',
-  border: '#E0E8F5', green: '#16A34A', danger: '#EF4444', dangerBg: '#FEE2E2',
-};
 
 const { height: SCREEN_H } = Dimensions.get('window');
 
@@ -54,6 +50,8 @@ function memberSinceLabel(createdAt: string | null): string {
 }
 
 export default function ListingDetailScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const { id, action } = useLocalSearchParams<{ id: string; action?: string }>();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
@@ -212,10 +210,10 @@ export default function ListingDetailScreen() {
   }
   if (!listing) {
     return (
-      <View style={[s.centerFill, { backgroundColor: '#FFFFFF' }]}>
-        <Text style={{ color: L.textMuted }}>This listing is no longer available.</Text>
+      <View style={[s.centerFill, { backgroundColor: th.surface }]}>
+        <Text style={{ color: th.textMuted }}>This listing is no longer available.</Text>
         <TouchableOpacity onPress={() => router.back()} style={{ marginTop: 12 }}>
-          <Text style={{ color: L.navy, fontWeight: '700' }}>Go back</Text>
+          <Text style={{ color: th.textPrimary, fontWeight: '700' }}>Go back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -405,7 +403,7 @@ export default function ListingDetailScreen() {
       <ProgressiveImageViewer photos={photos.length ? photos : ['']} index={photoIndex} onIndexChange={setPhotoIndex} topInset={insets.top}>
         <View style={[s.topControls, { top: insets.top + 12 }]}>
           <TouchableOpacity style={s.topBtn} onPress={() => router.back()}>
-            <Ionicons name="close" size={20} color="#FFFFFF" />
+            <Ionicons name="close" size={20} color={fixedColors.onMedia} />
           </TouchableOpacity>
           <View style={s.topRight}>
             <TouchableOpacity
@@ -415,7 +413,7 @@ export default function ListingDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel={favorited ? 'Remove from saved' : 'Save listing'}
             >
-              <Ionicons name={favorited ? 'heart' : 'heart-outline'} size={18} color={favorited ? L.gold : '#FFFFFF'} />
+              <Ionicons name={favorited ? 'heart' : 'heart-outline'} size={18} color={favorited ? th.accent : fixedColors.onMedia} />
             </TouchableOpacity>
             <TouchableOpacity
               style={s.topBtn}
@@ -423,7 +421,7 @@ export default function ListingDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel="More options"
             >
-              <Ionicons name="ellipsis-horizontal" size={18} color="#FFFFFF" />
+              <Ionicons name="ellipsis-horizontal" size={18} color={fixedColors.onMedia} />
             </TouchableOpacity>
           </View>
         </View>
@@ -522,6 +520,8 @@ function CollapsedContent({ listing, isOwner, blockedSeller, onExpand, onMakeOff
   onExpand: () => void; onMakeOffer: () => void; onMessageSeller: () => void;
   onMeasure?: (height: number) => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity
       activeOpacity={0.9}
@@ -560,7 +560,7 @@ function CollapsedContent({ listing, isOwner, blockedSeller, onExpand, onMakeOff
         // it plainly leaks nothing, since this state is only ever reachable by
         // the person who did the blocking.
         <View style={s.blockedNotice}>
-          <Ionicons name="hand-left-outline" size={16} color={L.textMuted} />
+          <Ionicons name="hand-left-outline" size={16} color={th.textMuted} />
           <Text style={s.blockedNoticeText}>
             You blocked this seller, so you can&rsquo;t contact them about this listing.{' '}
             <Text style={s.blockedNoticeLink} onPress={() => router.push('/blocked-accounts' as never)}>
@@ -575,7 +575,7 @@ function CollapsedContent({ listing, isOwner, blockedSeller, onExpand, onMakeOff
             <Text style={s.offerBtnText}>Make Offer</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.msgBtn} onPress={onMessageSeller}>
-            <Ionicons name="chatbubble-outline" size={16} color={L.navy} />
+            <Ionicons name="chatbubble-outline" size={16} color={th.textPrimary} />
             <Text style={s.msgBtnText}>Message Seller</Text>
           </TouchableOpacity>
         </View>
@@ -593,7 +593,7 @@ function CollapsedContent({ listing, isOwner, blockedSeller, onExpand, onMakeOff
                 name={listing.status === 'expired' ? 'time-outline'
                   : listing.status === 'sold' ? 'checkmark-circle-outline' : 'pause-circle-outline'}
                 size={16}
-                color={L.navy}
+                color={th.textPrimary}
               />
               <Text style={s.ownerBannerText}>
                 {listing.status === 'expired'
@@ -636,6 +636,7 @@ function HalfContent(props: {
   onExpand: () => void; onMakeOffer: () => void; onMessageSeller: () => void;
   onRenew: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
   const { listing, seller } = props;
   // Not scrollable: the sheet owns vertical drags at this height, and the
   // content (three description lines, the seller) is sized to fit it.
@@ -659,6 +660,8 @@ function FullContent({ listing, seller, onReport, scrollProps }: {
   listing: MarketplaceListingWithPhotos; seller: UserProfile | null; onReport: () => void;
   scrollProps: SheetScrollProps;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <ScrollView {...scrollProps} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
       <Text style={s.title}>{listing.title}</Text>
@@ -711,7 +714,7 @@ function FullContent({ listing, seller, onReport, scrollProps }: {
       />
 
       <TouchableOpacity style={s.reportLink} onPress={onReport}>
-        <Ionicons name="flag-outline" size={14} color={L.textMuted} />
+        <Ionicons name="flag-outline" size={14} color={th.textMuted} />
         <Text style={s.reportLinkText}>Report Listing</Text>
       </TouchableOpacity>
     </ScrollView>
@@ -719,6 +722,7 @@ function FullContent({ listing, seller, onReport, scrollProps }: {
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
+  const s = useThemedStyles(sStyles);
   return (
     <View style={s.detailRow}>
       <Text style={s.detailLabel}>{label}</Text>
@@ -731,6 +735,8 @@ function MakeOfferModal({ visible, onClose, listing, onSubmit }: {
   visible: boolean; onClose: () => void; listing: MarketplaceListingWithPhotos;
   onSubmit: (offerCents: number) => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const [amount, setAmount] = useState(String(Math.round(listing.asking_price_cents / 100)));
   const insets = useSafeAreaInsets();
 
@@ -765,7 +771,7 @@ function MakeOfferModal({ visible, onClose, listing, onSubmit }: {
           <Pressable style={[s.offerSheet, { paddingBottom: insets.bottom + 12 }]} onPress={() => {}}>
           <View style={s.reportHeader}>
             <Text style={s.reportTitle}>Make Offer</Text>
-            <TouchableOpacity onPress={onClose}><Ionicons name="close" size={22} color={L.navy} /></TouchableOpacity>
+            <TouchableOpacity onPress={onClose}><Ionicons name="close" size={22} color={th.textPrimary} /></TouchableOpacity>
           </View>
           <Text style={s.meta}>Asking price: {formatPriceCents(listing.asking_price_cents)}</Text>
           <Text style={s.meta}>Seller accepts offers from {formatPriceCents(minCents)}</Text>
@@ -798,6 +804,7 @@ function MakeOfferModal({ visible, onClose, listing, onSubmit }: {
 }
 
 function TextInputAmount({ value, onChangeText }: { value: string; onChangeText: (v: string) => void }) {
+  const s = useThemedStyles(sStyles);
   return (
     <TextInput
       style={s.amountInput}
@@ -809,7 +816,7 @@ function TextInputAmount({ value, onChangeText }: { value: string; onChangeText:
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   root: { flex: 1, backgroundColor: '#111' },
   centerFill: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#111' },
 
@@ -817,64 +824,64 @@ const s = StyleSheet.create({
   topRight: { flexDirection: 'row', gap: 8 },
   topBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.38)', alignItems: 'center', justifyContent: 'center' },
 
-  title: { color: L.text, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 6 },
+  title: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 6 },
   brandRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  brandLine: { color: L.text, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 2, textTransform: 'uppercase' },
-  modelLine: { color: L.text, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 6 },
+  brandLine: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 2, textTransform: 'uppercase' },
+  modelLine: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 6 },
   brandLogo: { width: 80, height: 80 / (320 / 84), marginTop: 2 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  price: { color: L.green, fontSize: text.cardTitle.size, fontWeight: '800' },
-  conditionBadge: { backgroundColor: '#F0F4FF', borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 3 },
-  conditionText: { color: L.navy, fontSize: text.chipValue.size, fontWeight: '800' },
-  meta: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginBottom: 4 },
-  offerError: { color: L.danger, fontSize: text.caption.size, fontWeight: '600', marginBottom: 8 },
+  price: { color: th.successText, fontSize: text.cardTitle.size, fontWeight: '800' },
+  conditionBadge: { backgroundColor: th.infoBg, borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  conditionText: { color: th.textPrimary, fontSize: text.chipValue.size, fontWeight: '800' },
+  meta: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', marginBottom: 4 },
+  offerError: { color: th.danger, fontSize: text.caption.size, fontWeight: '600', marginBottom: 8 },
   offerBtnDisabled: { opacity: 0.4 },
   ownerBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: 'rgba(201,168,76,0.12)',
+    backgroundColor: th.accentBg,
     borderRadius: shape.card, paddingHorizontal: 12, paddingVertical: 10,
     marginBottom: 10,
   },
-  ownerBannerText: { flex: 1, color: L.text, fontSize: text.caption.size, fontWeight: '600' },
+  ownerBannerText: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '600' },
   // Seller tip (2026-10-04): goldLight card, goldDeep action (readable on white).
-  tipCard: { backgroundColor: colors.goldLight, borderRadius: shape.card, padding: 14, gap: 8, marginBottom: 10 },
-  tipText: { color: L.text, fontSize: text.caption.size, fontWeight: '600', lineHeight: 18 },
-  tipCta: { color: colors.goldDeep, fontSize: text.caption.size, fontWeight: '800' },
-  locationText: { color: L.text, fontSize: text.caption.size, fontWeight: '500', marginBottom: 4 },
-  pickupHint: { color: L.textMuted, fontSize: text.caption.size, lineHeight: 17, marginBottom: 10 },
-  description: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, marginTop: 12 },
-  sectionLabel: { color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginTop: 20, marginBottom: 8 },
+  tipCard: { backgroundColor: th.accentSurface, borderRadius: shape.card, padding: 14, gap: 8, marginBottom: 10 },
+  tipText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '600', lineHeight: 18 },
+  tipCta: { color: th.accentDeep, fontSize: text.caption.size, fontWeight: '800' },
+  locationText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 4 },
+  pickupHint: { color: th.textMuted, fontSize: text.caption.size, lineHeight: 17, marginBottom: 10 },
+  description: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, marginTop: 12 },
+  sectionLabel: { color: th.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginTop: 20, marginBottom: 8 },
   sellerRow: { marginTop: 14 },
-  sellerName: { color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
+  sellerName: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
 
   ctaRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
   blockedNotice: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 14,
-    backgroundColor: '#F5F7FB', borderRadius: shape.cta, padding: 12,
+    backgroundColor: th.surfaceElevated, borderRadius: shape.cta, padding: 12,
   },
-  blockedNoticeText: { flex: 1, color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
-  blockedNoticeLink: { color: L.navy, fontWeight: '800' },
-  offerBtn: { flex: 1, backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 14, alignItems: 'center' },
+  blockedNoticeText: { flex: 1, color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
+  blockedNoticeLink: { color: th.textPrimary, fontWeight: '800' },
+  offerBtn: { flex: 1, backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 14, alignItems: 'center' },
   // Undoes offerBtn's row-oriented flex:1 when the button is a column child
   // (the Make Offer sheet) — see the comment at its usage.
   offerBtnBlock: { flex: 0, alignSelf: 'stretch' },
-  offerBtnText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
-  msgBtn: { flex: 1, flexDirection: 'row', gap: 6, borderWidth: 1.5, borderColor: L.gold, borderRadius: shape.cta, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' },
-  msgBtnText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  offerBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  msgBtn: { flex: 1, flexDirection: 'row', gap: 6, borderWidth: 1.5, borderColor: th.accent, borderRadius: shape.cta, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' },
+  msgBtnText: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
-  detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: L.border },
-  detailLabel: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  detailValue: { color: L.text, fontSize: text.caption.size, fontWeight: '500' },
+  detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: th.border },
+  detailLabel: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  detailValue: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500' },
   reportLink: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 24, alignSelf: 'center' },
-  reportLinkText: { color: L.textMuted, fontSize: text.link.size, fontWeight: '700' },
+  reportLinkText: { color: th.textMuted, fontSize: text.link.size, fontWeight: '700' },
 
   modalScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
 
   reportHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  reportTitle: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
+  reportTitle: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
 
-  offerSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 32 },
-  amountRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingHorizontal: 16, marginVertical: 16 },
-  amountPrefix: { color: L.text, fontSize: text.cardTitle.size, fontWeight: '800', marginRight: 4 },
-  amountInput: { flex: 1, fontSize: text.cardTitle.size, fontWeight: '800', color: L.text, paddingVertical: 12 },
+  offerSheet: { backgroundColor: th.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 32 },
+  amountRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 16, marginVertical: 16 },
+  amountPrefix: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', marginRight: 4 },
+  amountInput: { flex: 1, fontSize: text.cardTitle.size, fontWeight: '800', color: th.textPrimary, paddingVertical: 12 },
 });

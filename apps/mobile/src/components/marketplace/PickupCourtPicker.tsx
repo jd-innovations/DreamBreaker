@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { fetchFacilities } from '@/lib/supabase/facilities';
@@ -18,10 +18,6 @@ import { useCurrentLocation } from '@/lib/location';
 // than adding a listing-specific search: courts are courts, and that query is
 // already the app's one real proximity search.
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text,
-  textMuted: colors.textSub, border: colors.border,
-};
 
 /** Only what the UI shows plus the id the server derives the coordinate from. */
 export type PickupFacility = {
@@ -42,6 +38,8 @@ type Props = {
 };
 
 export function PickupCourtPicker({ facility, onPick, onClear, hint }: Props) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const { lat, lng } = useCurrentLocation();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Awaited<ReturnType<typeof fetchFacilities>>>([]);
@@ -65,7 +63,7 @@ export function PickupCourtPicker({ facility, onPick, onClear, hint }: Props) {
   if (facility) {
     return (
       <View style={s.selected}>
-        <Ionicons name="location" size={18} color={L.gold} />
+        <Ionicons name="location" size={18} color={th.accent} />
         <View style={{ flex: 1 }}>
           <Text style={s.selectedName} numberOfLines={1}>{facility.name}</Text>
           <Text style={s.selectedSub} numberOfLines={1}>
@@ -87,9 +85,9 @@ export function PickupCourtPicker({ facility, onPick, onClear, hint }: Props) {
         value={query}
         onChangeText={setQuery}
         placeholder="Search courts near you"
-        placeholderTextColor={L.textMuted}
+        placeholderTextColor={th.textSecondary}
       />
-      {loading && <ActivityIndicator style={{ marginTop: 12 }} color={L.gold} />}
+      {loading && <ActivityIndicator style={{ marginTop: 12 }} color={th.accent} />}
       {!loading && results.length === 0 && (
         <Text style={s.empty}>No courts found nearby. You can leave this blank and just use your city.</Text>
       )}
@@ -107,7 +105,7 @@ export function PickupCourtPicker({ facility, onPick, onClear, hint }: Props) {
             longitude: Number(f.longitude),
           })}
         >
-          <Ionicons name="tennisball-outline" size={18} color={L.navy} />
+          <Ionicons name="tennisball-outline" size={18} color={th.textPrimary} />
           <View style={{ flex: 1 }}>
             <Text style={s.rowName} numberOfLines={1}>{f.name}</Text>
             <Text style={s.rowSub} numberOfLines={1}>
@@ -121,27 +119,27 @@ export function PickupCourtPicker({ facility, onPick, onClear, hint }: Props) {
   );
 }
 
-const s = StyleSheet.create({
-  hint: { color: L.textMuted, fontSize: text.caption.size, lineHeight: 18, marginBottom: 10 },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  hint: { color: th.textSecondary, fontSize: text.caption.size, lineHeight: 18, marginBottom: 10 },
   input: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
     paddingHorizontal: 14, paddingVertical: 12,
-    fontSize: text.rowTitle.size, color: L.text,
+    fontSize: text.rowTitle.size, color: th.textPrimary,
   },
   selected: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1, borderColor: L.gold, borderRadius: shape.card,
-    paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors.goldLight,
+    borderWidth: 1, borderColor: th.accent, borderRadius: shape.card,
+    paddingHorizontal: 14, paddingVertical: 12, backgroundColor: th.accentSurface,
   },
-  selectedName: { color: L.text, fontWeight: '800', fontSize: text.rowTitle.size },
-  selectedSub: { color: L.textMuted, fontSize: text.caption.size, marginTop: 2 },
-  change: { color: L.gold, fontWeight: '800', fontSize: text.caption.size },
+  selectedName: { color: th.textPrimary, fontWeight: '800', fontSize: text.rowTitle.size },
+  selectedSub: { color: th.textSecondary, fontSize: text.caption.size, marginTop: 2 },
+  change: { color: th.accent, fontWeight: '800', fontSize: text.caption.size },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
     paddingHorizontal: 14, paddingVertical: 12, marginTop: 8,
   },
-  rowName: { color: L.text, fontWeight: '700', fontSize: text.rowTitle.size },
-  rowSub: { color: L.textMuted, fontSize: text.caption.size, marginTop: 2 },
-  empty: { color: L.textMuted, fontSize: text.caption.size, marginTop: 12 },
+  rowName: { color: th.textPrimary, fontWeight: '700', fontSize: text.rowTitle.size },
+  rowSub: { color: th.textSecondary, fontSize: text.caption.size, marginTop: 2 },
+  empty: { color: th.textSecondary, fontSize: text.caption.size, marginTop: 12 },
 });

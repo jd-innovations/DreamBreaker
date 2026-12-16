@@ -25,6 +25,7 @@ import type { Database } from '@shared/database.types';
 
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 
 type Fulfillment = Database['public']['Enums']['marketplace_fulfillment'];
 
@@ -34,12 +35,10 @@ const FULFILLMENT_OPTIONS: { value: Fulfillment; label: string }[] = [
   { value: 'both',         label: 'Either' },
 ];
 
-const L = {
-  navy: '#0A1228', gold: '#C9A84C', text: '#0A1228', textMuted: '#9AAABF',
-  border: '#E0E8F5', danger: '#EF4444', bg: '#FFFFFF',
-};
 
 export default function EditListingScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   // suggestedPrice (cents): from the seller tip's "Lower the price"
   // (2026-10-04). Prefills the asking price; nothing saves until the seller does.
   const { id, suggestedPrice } = useLocalSearchParams<{ id: string; suggestedPrice?: string }>();
@@ -179,14 +178,14 @@ export default function EditListingScreen() {
   }
 
   if (loading) {
-    return <View style={s.centerFill}><ActivityIndicator color={L.navy} /></View>;
+    return <View style={s.centerFill}><ActivityIndicator color={th.textPrimary} /></View>;
   }
 
   return (
     <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="close" size={22} color={L.navy} />
+          <Ionicons name="close" size={22} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Edit Listing</Text>
         <View style={{ width: 22 }} />
@@ -217,15 +216,15 @@ export default function EditListingScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Remove photo"
               >
-                <Ionicons name="close" size={13} color="#FFFFFF" />
+                <Ionicons name="close" size={13} color={fixedColors.onStatus} />
               </TouchableOpacity>
             </View>
           ))}
           {photoUrls.length < MAX_LISTING_PHOTOS && (
             <TouchableOpacity style={s.photoAdd} onPress={pickPhotos} disabled={uploading} activeOpacity={0.8}>
               {uploading
-                ? <ActivityIndicator color={L.navy} />
-                : <Ionicons name="add" size={22} color={L.navy} />}
+                ? <ActivityIndicator color={th.textPrimary} />
+                : <Ionicons name="add" size={22} color={th.textPrimary} />}
             </TouchableOpacity>
           )}
         </ScrollView>
@@ -254,7 +253,7 @@ export default function EditListingScreen() {
             onPress={() => setCondition(c.value)}
           >
             <Text style={[s.optionRowText, condition === c.value && s.optionRowTextActive]}>{c.label}</Text>
-            {condition === c.value && <Ionicons name="checkmark-circle" size={20} color={L.navy} />}
+            {condition === c.value && <Ionicons name="checkmark-circle" size={20} color={th.textPrimary} />}
           </TouchableOpacity>
         ))}
 
@@ -322,85 +321,85 @@ export default function EditListingScreen() {
         </View>
 
         <Text style={[s.fieldLabel, { marginTop: 20 }]}>City</Text>
-        <TextInput style={s.textInput} value={locationCity} onChangeText={setLocationCity} placeholder="Sarasota" placeholderTextColor={L.textMuted} />
+        <TextInput style={s.textInput} value={locationCity} onChangeText={setLocationCity} placeholder="Sarasota" placeholderTextColor={th.textMuted} />
         <Text style={[s.fieldLabel, { marginTop: 16 }]}>State</Text>
         <TextInput
           style={s.textInput} value={locationState}
           onChangeText={(v) => setLocationState(v.toUpperCase().slice(0, 2))}
-          placeholder="FL" placeholderTextColor={L.textMuted} autoCapitalize="characters" maxLength={2}
+          placeholder="FL" placeholderTextColor={th.textMuted} autoCapitalize="characters" maxLength={2}
         />
       </ScrollView>
 
       <View style={[s.footer, { paddingBottom: insets.bottom + 12 }]}>
         <TouchableOpacity style={[s.saveBtn, !canSave && s.saveBtnDisabled]} disabled={!canSave || saving} onPress={handleSave}>
-          {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.saveBtnText}>Save Changes</Text>}
+          {saving ? <ActivityIndicator color={th.onPrimary} /> : <Text style={s.saveBtnText}>Save Changes</Text>}
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
-  centerFill: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
+  centerFill: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: th.surface },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12 },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   body: { paddingHorizontal: 20, paddingBottom: 40 },
-  footer: { paddingHorizontal: 20, paddingTop: 8, borderTopWidth: 1, borderTopColor: L.border },
+  footer: { paddingHorizontal: 20, paddingTop: 8, borderTopWidth: 1, borderTopColor: th.border },
 
-  fieldLabel: { color: L.text, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 8 },
-  stepHint: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginBottom: 8 },
+  fieldLabel: { color: th.textPrimary, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 8 },
+  stepHint: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', marginBottom: 8 },
 
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pickChip: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border },
-  pickChipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  pickChipText: { color: L.text, fontSize: text.controlLabel.size, fontWeight: '700' },
-  pickChipTextActive: { color: '#FFFFFF' },
+  pickChip: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border },
+  pickChipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  pickChipText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  pickChipTextActive: { color: th.onPrimary },
 
-  textInput: { borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingHorizontal: 16, paddingVertical: 14, fontSize: text.body.size, fontWeight: '500', color: L.text },
-  titlePreview: { color: L.navy, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
+  textInput: { borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 16, paddingVertical: 14, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  titlePreview: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
 
-  optionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 16, borderRadius: shape.cta, borderWidth: 1.5, borderColor: L.border, marginBottom: 8 },
-  optionRowActive: { borderColor: L.navy, backgroundColor: '#F0F4FF' },
-  optionRowText: { color: L.text, fontSize: text.body.size, fontWeight: '500' },
-  optionRowTextActive: { color: L.navy, fontWeight: '800' },
+  optionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 16, borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.border, marginBottom: 8 },
+  optionRowActive: { borderColor: th.textPrimary, backgroundColor: th.infoBg },
+  optionRowText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  optionRowTextActive: { color: th.textPrimary, fontWeight: '800' },
 
-  amountRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingHorizontal: 16 },
-  amountPrefix: { color: L.text, fontSize: text.cardTitle.size, fontWeight: '800', marginRight: 4 },
-  amountInput: { flex: 1, fontSize: text.cardTitle.size, fontWeight: '800', color: L.text, paddingVertical: 12 },
-  errorText: { color: L.danger, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
+  amountRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 16 },
+  amountPrefix: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', marginRight: 4 },
+  amountInput: { flex: 1, fontSize: text.cardTitle.size, fontWeight: '800', color: th.textPrimary, paddingVertical: 12 },
+  errorText: { color: th.danger, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
 
-  descInput: { borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, padding: 16, fontSize: text.body.size, fontWeight: '500', color: L.text, minHeight: 100, textAlignVertical: 'top' },
-  charCount: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'right', marginTop: 4 },
+  descInput: { borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, padding: 16, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, minHeight: 100, textAlignVertical: 'top' },
+  charCount: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'right', marginTop: 4 },
 
-  photoHint: { color: L.textMuted, fontSize: text.caption.size, marginBottom: 10 },
+  photoHint: { color: th.textMuted, fontSize: text.caption.size, marginBottom: 10 },
   photoWrap: { marginRight: 10, position: 'relative' },
-  photo: { width: 92, height: 92, borderRadius: shape.card, backgroundColor: L.border },
+  photo: { width: 92, height: 92, borderRadius: shape.card, backgroundColor: th.border },
   coverBadge: {
     position: 'absolute', left: 6, bottom: 6,
     backgroundColor: 'rgba(10,18,40,0.78)', borderRadius: 4,
     paddingHorizontal: 5, paddingVertical: 2,
   },
-  coverBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800', letterSpacing: 0.4 },
+  coverBadgeText: { color: fixedColors.onMedia, fontSize: 9, fontWeight: '800', letterSpacing: 0.4 },
   photoRemove: {
     position: 'absolute', top: -6, right: -6,
-    width: 22, height: 22, borderRadius: 11, backgroundColor: L.danger,
+    width: 22, height: 22, borderRadius: 11, backgroundColor: th.danger,
     alignItems: 'center', justifyContent: 'center',
   },
   photoAdd: {
     width: 92, height: 92, borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: L.border, borderStyle: 'dashed',
+    borderWidth: 1.5, borderColor: th.border, borderStyle: 'dashed',
     alignItems: 'center', justifyContent: 'center',
   },
   chipRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   chip: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.pill ?? 20,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.pill ?? 20,
     paddingHorizontal: 14, paddingVertical: 9,
   },
-  chipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  chipText: { color: L.text, fontSize: text.caption.size, fontWeight: '700' },
-  chipTextActive: { color: '#FFFFFF' },
-  saveBtn: { backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center' },
+  chipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  chipText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
+  chipTextActive: { color: th.onPrimary },
+  saveBtn: { backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center' },
   saveBtnDisabled: { opacity: 0.4 },
-  saveBtnText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  saveBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

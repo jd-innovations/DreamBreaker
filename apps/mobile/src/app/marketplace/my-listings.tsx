@@ -17,17 +17,14 @@ import { ContextMenu, useContextMenu, type MenuItem } from '@/components/Context
 
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
-import { useThemeRoles } from '@/theme';
+import { useThemeRoles, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 
-const L = {
-  navy: '#0A1228', text: '#0A1228', textMuted: '#9AAABF', border: '#E0E8F5',
-  green: '#16A34A', gold: '#C9A84C', danger: '#EF4444', bg: '#FFFFFF',
-};
 
 const STATUS_LABEL: Record<string, string> = { active: 'Active', pending: 'Pending', sold: 'Sold', expired: 'Expired', deleted: 'Deleted' };
-const STATUS_COLOR: Record<string, string> = { active: L.green, pending: L.gold, sold: L.textMuted, expired: L.danger, deleted: L.danger };
 
 export default function MyListingsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const t = useThemeRoles();
   const { user } = useSession();
@@ -148,7 +145,7 @@ export default function MyListingsScreen() {
   return (
     <View style={s.root}>
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => router.back()}><Ionicons name="arrow-back" size={22} color={L.navy} /></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.back()}><Ionicons name="arrow-back" size={22} color={th.textPrimary} /></TouchableOpacity>
         <Text style={s.headerTitle}>My Listings</Text>
         {/* Same "+ Sell" as the Marketplace header: before this, the only way to
             list another item from here was the empty state, gone after the
@@ -170,10 +167,10 @@ export default function MyListingsScreen() {
       )}
 
       {loading ? (
-        <View style={s.centerFill}><ActivityIndicator color={L.navy} /></View>
+        <View style={s.centerFill}><ActivityIndicator color={th.textPrimary} /></View>
       ) : listings.length === 0 ? (
         <View style={s.centerFill}>
-          <Ionicons name="pricetag-outline" size={32} color={L.textMuted} />
+          <Ionicons name="pricetag-outline" size={32} color={th.textMuted} />
           <Text style={s.emptyText}>You haven't listed anything yet.</Text>
           <TouchableOpacity style={s.sellBtn} onPress={() => router.push('/marketplace/create' as never)}>
             <Text style={s.sellBtnText}>Sell a Paddle</Text>
@@ -233,6 +230,9 @@ function ListingRow({
 }: {
   item: MarketplaceListingCard; onOpenMenu: (item: MarketplaceListingCard, top: number) => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
+  const STATUS_COLOR: Record<string, string> = { active: th.successText, pending: th.accent, sold: th.textMuted, expired: th.danger, deleted: th.danger };
   const triggerRef = useRef<View>(null);
 
   function handlePress() {
@@ -246,7 +246,7 @@ function ListingRow({
       {item.primaryPhotoUrl ? (
         <Image source={{ uri: item.primaryPhotoUrl }} style={s.thumb} />
       ) : (
-        <View style={[s.thumb, s.thumbPlaceholder]}><Ionicons name="image-outline" size={20} color={L.textMuted} /></View>
+        <View style={[s.thumb, s.thumbPlaceholder]}><Ionicons name="image-outline" size={20} color={th.textMuted} /></View>
       )}
       <View style={{ flex: 1 }}>
         <Text style={s.title} numberOfLines={1}>{item.title}</Text>
@@ -256,30 +256,30 @@ function ListingRow({
       </View>
       <View ref={triggerRef} collapsable={false}>
         <TouchableOpacity style={s.moreBtn} onPress={handlePress} hitSlop={8}>
-          <Ionicons name="ellipsis-horizontal" size={20} color={L.navy} />
+          <Ionicons name="ellipsis-horizontal" size={20} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12 },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  limitLine: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginBottom: 8 },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  limitLine: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginBottom: 8 },
   centerFill: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  emptyText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  emptyText: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500' },
   headerSellBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
   headerSellText: { fontSize: text.action.size, fontWeight: '800' },
-  sellBtn: { marginTop: 8, backgroundColor: L.navy, borderRadius: shape.pill, paddingHorizontal: 20, paddingVertical: 10 },
-  sellBtnText: { color: '#FFFFFF', fontSize: text.action.size, fontWeight: '800' },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 14, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: L.border },
+  sellBtn: { marginTop: 8, backgroundColor: th.primary, borderRadius: shape.pill, paddingHorizontal: 20, paddingVertical: 10 },
+  sellBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 14, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: th.border },
   thumb: { width: 68, height: 68, borderRadius: shape.panel },
-  thumbPlaceholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F7FB' },
-  title: { color: L.text, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
-  meta: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginBottom: 2 },
-  expiry: { fontSize: text.caption.size, color: L.textMuted, marginTop: 2 },
+  thumbPlaceholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: th.surfaceElevated },
+  title: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
+  meta: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', marginBottom: 2 },
+  expiry: { fontSize: text.caption.size, color: th.textMuted, marginTop: 2 },
   status: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   moreBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 });

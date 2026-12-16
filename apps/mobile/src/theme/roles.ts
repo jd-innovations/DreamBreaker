@@ -104,6 +104,8 @@ export type ThemeRoles = {
    * `accentBorder`, so they compose over either theme's surface.
    */
   successBorder: string;
+  /** Green for text on a plain surface (prices, 'Active'): readable on white and on charcoal. */
+  successText: string;
   danger: string;
   /** Text/icons on a solid `danger` fill (the offline banner). */
   onDanger: string;
@@ -161,6 +163,7 @@ export const lightRoles: ThemeRoles = {
   success: '#22C55E',
   successBg: '#F0FDF4',
   successBorder: 'rgba(34,197,94,0.35)',
+  successText: '#16A34A',
   danger: '#EF4444',
   onDanger: '#FFFFFF',
   dangerBg: '#FEF2F2',
@@ -234,6 +237,7 @@ export const darkRoles: ThemeRoles = {
   success: '#34D399',
   successBg: 'rgba(52,211,153,0.12)',
   successBorder: 'rgba(52,211,153,0.35)',
+  successText: '#34D399',
   danger: '#EF4444',
   onDanger: '#FFFFFF',
   dangerBg: 'rgba(239,68,68,0.12)',

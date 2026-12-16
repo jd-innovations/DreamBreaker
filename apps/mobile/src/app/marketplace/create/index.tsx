@@ -26,14 +26,10 @@ import type { Database } from '@shared/database.types';
 import { improveListing } from '@/lib/marketplace/improveListing';
 import { isFeatureEnabled } from '@/lib/featureFlags';
 
-import { spacing } from '@/theme';
+import { fixedColors, spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
-const L = {
-  navy: '#0A1228', gold: '#C9A84C', text: '#0A1228', textMuted: '#9AAABF',
-  border: '#E0E8F5', green: '#16A34A', danger: '#EF4444', bg: '#FFFFFF',
-};
 
 type Fulfillment = Database['public']['Enums']['marketplace_fulfillment'];
 
@@ -62,6 +58,8 @@ type Draft = {
 };
 
 export default function CreateListingScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { profile } = useProfile();
@@ -202,7 +200,7 @@ export default function CreateListingScreen() {
   if (limitBlocked) {
     return (
       <View style={[s.root, s.centerFill, { paddingTop: insets.top }]}>
-        <Ionicons name="pricetag-outline" size={32} color={L.textMuted} />
+        <Ionicons name="pricetag-outline" size={32} color={th.textMuted} />
         <Text style={s.limitTitle}>Listing limit reached</Text>
         <Text style={s.limitBody}>
           You have {limitBlocked.activeCount} active listing{limitBlocked.activeCount === 1 ? '' : 's'} —
@@ -219,7 +217,7 @@ export default function CreateListingScreen() {
     <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => (step === 0 ? router.back() : setStep((n) => n - 1))}>
-          <Ionicons name={step === 0 ? 'close' : 'arrow-back'} size={22} color={L.navy} />
+          <Ionicons name={step === 0 ? 'close' : 'arrow-back'} size={22} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>{STEPS[step]}</Text>
         <Text style={s.stepCount}>{step + 1}/{STEPS.length}</Text>
@@ -277,7 +275,7 @@ export default function CreateListingScreen() {
       <View style={[s.footer, { paddingBottom: insets.bottom + 12 }]}>
         {STEPS[step] === 'Preview' ? (
           <TouchableOpacity style={s.primaryBtn} onPress={handlePublish} disabled={publishing}>
-            {publishing ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.primaryBtnText}>Publish</Text>}
+            {publishing ? <ActivityIndicator color={th.onPrimary} /> : <Text style={s.primaryBtnText}>Publish</Text>}
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -298,6 +296,8 @@ export default function CreateListingScreen() {
 function PhotosStep({ draft, uploading, onPick, onRemove }: {
   draft: Draft; uploading: boolean; onPick: () => void; onRemove: (url: string) => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View>
       <Text style={s.stepHint}>Add {MIN_LISTING_PHOTOS}–{MAX_LISTING_PHOTOS} photos. First photo is the cover image.</Text>
@@ -306,15 +306,15 @@ function PhotosStep({ draft, uploading, onPick, onRemove }: {
           <View key={url} style={s.photoTile}>
             <Image source={{ uri: url }} style={s.photoImg} />
             <TouchableOpacity style={s.photoRemove} onPress={() => onRemove(url)}>
-              <Ionicons name="close-circle" size={20} color="#FFFFFF" />
+              <Ionicons name="close-circle" size={20} color={fixedColors.onMedia} />
             </TouchableOpacity>
           </View>
         ))}
         {draft.photoUrls.length < MAX_LISTING_PHOTOS && (
           <TouchableOpacity style={s.photoAdd} onPress={onPick} disabled={uploading}>
-            {uploading ? <ActivityIndicator color={L.navy} /> : (
+            {uploading ? <ActivityIndicator color={th.textPrimary} /> : (
               <>
-                <Ionicons name="camera-outline" size={24} color={L.navy} />
+                <Ionicons name="camera-outline" size={24} color={th.textPrimary} />
                 <Text style={s.photoAddText}>Add</Text>
               </>
             )}
@@ -326,6 +326,7 @@ function PhotosStep({ draft, uploading, onPick, onRemove }: {
 }
 
 function BrandStep({ value, onChange }: { value: string | null; onChange: (b: string) => void }) {
+  const s = useThemedStyles(sStyles);
   return (
     <View style={s.chipWrap}>
       {MARKETPLACE_BRANDS.map((b) => (
@@ -338,13 +339,15 @@ function BrandStep({ value, onChange }: { value: string | null; onChange: (b: st
 }
 
 function ModelStep({ value, onChange, title }: { value: string; onChange: (m: string) => void; title: string }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View>
       <Text style={s.stepHint}>Enter the paddle model. We'll clean up the formatting automatically.</Text>
       <TextInput
         style={s.textInput}
         placeholder="e.g. perseus 3s 16mm"
-        placeholderTextColor={L.textMuted}
+        placeholderTextColor={th.textMuted}
         value={value}
         onChangeText={onChange}
         autoCapitalize="none"
@@ -360,6 +363,8 @@ function ModelStep({ value, onChange, title }: { value: string; onChange: (m: st
 }
 
 function ConditionStep({ value, onChange }: { value: MarketplaceCondition | null; onChange: (c: MarketplaceCondition) => void }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View>
       {CONDITION_OPTIONS.map((c) => (
@@ -369,7 +374,7 @@ function ConditionStep({ value, onChange }: { value: MarketplaceCondition | null
           onPress={() => onChange(c.value)}
         >
           <Text style={[s.optionRowText, value === c.value && s.optionRowTextActive]}>{c.label}</Text>
-          {value === c.value && <Ionicons name="checkmark-circle" size={20} color={L.navy} />}
+          {value === c.value && <Ionicons name="checkmark-circle" size={20} color={th.textPrimary} />}
         </TouchableOpacity>
       ))}
     </View>
@@ -379,6 +384,7 @@ function ConditionStep({ value, onChange }: { value: MarketplaceCondition | null
 function PricingStep({ askingPrice, minOffer, onAskingChange, onMinChange }: {
   askingPrice: string; minOffer: string; onAskingChange: (v: string) => void; onMinChange: (v: string) => void;
 }) {
+  const s = useThemedStyles(sStyles);
   const asking = parseFloat(askingPrice);
   const min = parseFloat(minOffer);
   const invalid = !!minOffer && !!askingPrice && (min > asking || min <= 0);
@@ -413,6 +419,8 @@ function PricingStep({ askingPrice, minOffer, onAskingChange, onMinChange }: {
 }
 
 function DescriptionStep({ draft, onChange }: { draft: Draft; onChange: (v: string) => void }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const [improving, setImproving] = useState(false);
   const [warnings, setWarnings] = useState<string[]>([]);
 
@@ -443,7 +451,7 @@ function DescriptionStep({ draft, onChange }: { draft: Draft; onChange: (v: stri
         multiline
         maxLength={DESCRIPTION_MAX_LENGTH}
         placeholder="Describe your paddle..."
-        placeholderTextColor={L.textMuted}
+        placeholderTextColor={th.textMuted}
         value={draft.description}
         onChangeText={onChange}
       />
@@ -454,7 +462,7 @@ function DescriptionStep({ draft, onChange }: { draft: Draft; onChange: (v: stri
           the button is hidden rather than left to fail at tap time. */}
       {isFeatureEnabled('marketplaceAiAssist') && (
         <TouchableOpacity style={s.improveBtn} onPress={handleImprove} disabled={improving}>
-          {improving ? <ActivityIndicator color={L.navy} /> : (
+          {improving ? <ActivityIndicator color={th.textPrimary} /> : (
             <Text style={s.improveBtnText}>✨ Improve Listing</Text>
           )}
         </TouchableOpacity>
@@ -462,7 +470,7 @@ function DescriptionStep({ draft, onChange }: { draft: Draft; onChange: (v: stri
 
       {warnings.map((w, i) => (
         <View key={i} style={s.warningRow}>
-          <Ionicons name="warning-outline" size={16} color={L.danger} />
+          <Ionicons name="warning-outline" size={16} color={th.danger} />
           <Text style={s.warningText}>{w}</Text>
         </View>
       ))}
@@ -484,6 +492,8 @@ function LocationStep({
   fulfillment: Fulfillment;
   onFulfillmentChange: (f: Fulfillment) => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View>
       <Text style={s.stepHint}>
@@ -508,18 +518,19 @@ function LocationStep({
       </View>
 
       <Text style={[s.fieldLabel, { marginTop: 20 }]}>City</Text>
-      <TextInput style={s.textInput} value={city} onChangeText={onCityChange} placeholder="Sarasota" placeholderTextColor={L.textMuted} />
+      <TextInput style={s.textInput} value={city} onChangeText={onCityChange} placeholder="Sarasota" placeholderTextColor={th.textMuted} />
       <Text style={[s.fieldLabel, { marginTop: 16 }]}>State</Text>
       <TextInput
         style={s.textInput} value={state}
         onChangeText={(v) => onStateChange(v.toUpperCase().slice(0, 2))}
-        placeholder="FL" placeholderTextColor={L.textMuted} autoCapitalize="characters" maxLength={2}
+        placeholder="FL" placeholderTextColor={th.textMuted} autoCapitalize="characters" maxLength={2}
       />
     </View>
   );
 }
 
 function PreviewStep({ draft, title }: { draft: Draft; title: string }) {
+  const s = useThemedStyles(sStyles);
   const conditionLabel = CONDITION_OPTIONS.find((c) => c.value === draft.condition)?.label ?? '';
   return (
     <View>
@@ -541,87 +552,87 @@ function PreviewStep({ draft, title }: { draft: Draft; title: string }) {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   centerFill: { alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingHorizontal: spacing.xxxl },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12 },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  stepCount: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  stepCount: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500' },
   progressRow: { flexDirection: 'row', gap: 4, paddingHorizontal: 20, marginBottom: 16 },
-  progressSeg: { flex: 1, height: 3, borderRadius: 2, backgroundColor: L.border },
-  progressActive: { backgroundColor: L.navy },
+  progressSeg: { flex: 1, height: 3, borderRadius: 2, backgroundColor: th.border },
+  progressActive: { backgroundColor: th.primary },
   body: { paddingHorizontal: 20, paddingBottom: 40 },
-  footer: { paddingHorizontal: 20, paddingTop: 8, borderTopWidth: 1, borderTopColor: L.border },
+  footer: { paddingHorizontal: 20, paddingTop: 8, borderTopWidth: 1, borderTopColor: th.border },
 
-  stepHint: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginBottom: 14, lineHeight: 18 },
-  fieldLabel: { color: L.text, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 8 },
+  stepHint: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', marginBottom: 14, lineHeight: 18 },
+  fieldLabel: { color: th.textPrimary, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 8 },
 
-  primaryBtn: { backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center' },
+  primaryBtn: { backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center' },
   // primaryBtn carries no horizontal padding because in the footer it is a
   // full-width block. Here it sits inside centerFill's alignItems:'center', so
   // it shrinks to its text -- and with no side padding "Go back" touched both
   // edges of the navy box. minWidth keeps a two-word label from rendering as a
   // small tight pill.
   limitBtn: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 16, paddingHorizontal: spacing.xxl,
     minWidth: 200, alignItems: 'center', marginTop: spacing.sm,
   },
   primaryBtnDisabled: { opacity: 0.4 },
-  primaryBtnText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   photoTile: { width: 100, height: 100, borderRadius: shape.panel, overflow: 'hidden' },
   photoImg: { width: '100%', height: '100%' },
   photoRemove: { position: 'absolute', top: 4, right: 4 },
-  photoAdd: { width: 100, height: 100, borderRadius: shape.panel, borderWidth: 1.5, borderColor: L.border, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  photoAddText: { color: L.navy, fontSize: text.caption.size, fontWeight: '500' },
+  photoAdd: { width: 100, height: 100, borderRadius: shape.panel, borderWidth: 1.5, borderColor: th.border, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  photoAddText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500' },
 
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pickChip: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border },
-  pickChipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  pickChipText: { color: L.text, fontSize: text.controlLabel.size, fontWeight: '700' },
-  pickChipTextActive: { color: '#FFFFFF' },
+  pickChip: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border },
+  pickChipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  pickChipText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  pickChipTextActive: { color: th.onPrimary },
 
   chipRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   chip: {
-    borderWidth: 1, borderColor: L.border, borderRadius: 20,
+    borderWidth: 1, borderColor: th.border, borderRadius: 20,
     paddingHorizontal: 14, paddingVertical: 9,
   },
-  chipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  chipText: { color: L.text, fontSize: text.caption.size, fontWeight: '700' },
-  chipTextActive: { color: '#FFFFFF' },
-  textInput: { borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingHorizontal: 16, paddingVertical: 14, fontSize: text.body.size, fontWeight: '500', color: L.text },
-  titlePreview: { marginTop: 16, padding: 14, backgroundColor: '#F5F7FB', borderRadius: shape.panel },
-  titlePreviewLabel: { color: L.textMuted, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 4 },
-  titlePreviewValue: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  chipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  chipText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
+  chipTextActive: { color: th.onPrimary },
+  textInput: { borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 16, paddingVertical: 14, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  titlePreview: { marginTop: 16, padding: 14, backgroundColor: th.surfaceElevated, borderRadius: shape.panel },
+  titlePreviewLabel: { color: th.textMuted, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 4 },
+  titlePreviewValue: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
-  optionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16, paddingHorizontal: 16, borderRadius: shape.cta, borderWidth: 1.5, borderColor: L.border, marginBottom: 10 },
-  optionRowActive: { borderColor: L.navy, backgroundColor: '#F0F4FF' },
-  optionRowText: { color: L.text, fontSize: text.body.size, fontWeight: '500' },
-  optionRowTextActive: { color: L.navy, fontWeight: '800' },
+  optionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16, paddingHorizontal: 16, borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.border, marginBottom: 10 },
+  optionRowActive: { borderColor: th.textPrimary, backgroundColor: th.infoBg },
+  optionRowText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  optionRowTextActive: { color: th.textPrimary, fontWeight: '800' },
 
-  amountRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingHorizontal: 16 },
-  amountPrefix: { color: L.text, fontSize: text.cardTitle.size, fontWeight: '800', marginRight: 4 },
-  amountInput: { flex: 1, fontSize: text.cardTitle.size, fontWeight: '800', color: L.text, paddingVertical: 14 },
-  errorText: { color: L.danger, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
+  amountRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 16 },
+  amountPrefix: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', marginRight: 4 },
+  amountInput: { flex: 1, fontSize: text.cardTitle.size, fontWeight: '800', color: th.textPrimary, paddingVertical: 14 },
+  errorText: { color: th.danger, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
 
-  descInput: { borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, padding: 16, fontSize: text.body.size, fontWeight: '500', color: L.text, minHeight: 100, textAlignVertical: 'top' },
-  charCount: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'right', marginTop: 4 },
-  improveBtn: { marginTop: 14, alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 10, borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.gold },
-  improveBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
-  warningRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12, padding: 12, backgroundColor: '#FEE2E2', borderRadius: shape.cta },
-  warningText: { flex: 1, color: L.danger, fontSize: text.caption.size, fontWeight: '500', lineHeight: 16 },
-  promptText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 4 },
+  descInput: { borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, padding: 16, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, minHeight: 100, textAlignVertical: 'top' },
+  charCount: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', textAlign: 'right', marginTop: 4 },
+  improveBtn: { marginTop: 14, alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 10, borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.accent },
+  improveBtnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
+  warningRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12, padding: 12, backgroundColor: th.dangerBg, borderRadius: shape.cta },
+  warningText: { flex: 1, color: th.danger, fontSize: text.caption.size, fontWeight: '500', lineHeight: 16 },
+  promptText: { color: th.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 4 },
 
-  title: { color: L.text, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 8 },
+  title: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 8 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  price: { color: L.green, fontSize: text.cardTitle.size, fontWeight: '800' },
-  conditionBadge: { backgroundColor: '#F0F4FF', borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 3 },
-  conditionText: { color: L.navy, fontSize: text.chipValue.size, fontWeight: '800' },
-  description: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, marginTop: 12 },
+  price: { color: th.successText, fontSize: text.cardTitle.size, fontWeight: '800' },
+  conditionBadge: { backgroundColor: th.infoBg, borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  conditionText: { color: th.textPrimary, fontSize: text.chipValue.size, fontWeight: '800' },
+  description: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, marginTop: 12 },
   previewPhoto: { width: 220, height: 220, borderRadius: shape.card, marginRight: 10 },
 
-  limitTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  limitBody: { color: L.textMuted, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20 },
+  limitTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  limitBody: { color: th.textMuted, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20 },
 });
