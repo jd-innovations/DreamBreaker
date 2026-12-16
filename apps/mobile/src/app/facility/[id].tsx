@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
   ScrollView, Image, ActivityIndicator, Linking, Alert, Modal, Pressable,
@@ -48,7 +48,7 @@ import { EventWeatherCard } from '@/components/EventWeatherCard';
 import { getBookingSearch, setBookingSearch, setBookingFacility, setBookingSelection } from '@/lib/bookingStore';
 
 
-// ─── Access badge config ───────────────────────────────────────────────────────
+// â”€â”€â”€ Access badge config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const ACCESS_BADGE = {
   public:     { label: 'Public',     bg: '#DCFCE7', color: '#16A34A' },
@@ -56,7 +56,7 @@ const ACCESS_BADGE = {
   private:    { label: 'Private',    bg: '#FEE2E2', color: '#DC2626' },
 };
 
-// ─── Event type helpers ────────────────────────────────────────────────────────
+// â”€â”€â”€ Event type helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function eventTypeLabel(t: string) {
   switch (t) {
@@ -94,7 +94,7 @@ function fmtEventDate(dateStr: string, timeStr: string | null): string {
   try {
     const d = new Date(`${dateStr}T${timeStr ?? '00:00:00'}`);
     return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) +
-      (timeStr ? ' · ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : '');
+      (timeStr ? ' Â· ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : '');
   } catch { return dateStr; }
 }
 
@@ -105,7 +105,7 @@ function fmtTournamentDate(dateStr: string): string {
   } catch { return dateStr; }
 }
 
-// ─── Availability summary helpers ──────────────────────────────────────────────
+// â”€â”€â”€ Availability summary helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // "N courts open" per hour, derived from real Phase 2 occupancy data
 // (fetchAssetAvailability), never from operating_hours -- an asset only
 // counts as "open" at an hour if no held/confirmed reservation overlaps it.
@@ -169,7 +169,7 @@ function computeHourlyOpenCounts(
 }
 
 
-// ─── Inventory card (court / ball machine) ─────────────────────────────────────
+// â”€â”€â”€ Inventory card (court / ball machine) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function InventoryCard({
   name, subtitle, priceCents, dealPercent,
@@ -212,7 +212,7 @@ const icStyles = (th: ThemeRoles) => StyleSheet.create({
   priceUnavailable: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });
 
-// ─── Hero photo backdrop ──────────────────────────────────────────────────────
+// â”€â”€â”€ Hero photo backdrop â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 // A facility with no photo of its own shows a bundled courts image rather than
 // the flat navy block with venue initials it used to get, which read as a
@@ -234,7 +234,7 @@ function HeroPhoto({ uri, height }: { uri: string | null; height: number }) {
   );
 }
 
-// ─── Amenity chip (compact, horizontal) ────────────────────────────────────────
+// â”€â”€â”€ Amenity chip (compact, horizontal) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function AmenityChip({ icon, label, active }: { icon: keyof typeof Ionicons.glyphMap; label: string; active: boolean }) {
   const a = useThemedStyles(aStyles);
@@ -260,7 +260,7 @@ const aStyles = (th: ThemeRoles) => StyleSheet.create({
   labelInactive:{ color: th.textSecondary, fontWeight: '600' },
 });
 
-// ─── Map bottom sheet ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Map bottom sheet â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function MapSheet({
   visible, onClose, facility, onGetDirections,
@@ -340,7 +340,7 @@ const msStyles = (th: ThemeRoles) => StyleSheet.create({
   address: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginBottom: spacing.md },
 });
 
-// ─── Play event card ──────────────────────────────────────────────────────────
+// â”€â”€â”€ Play event card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function PlayEventCard({ event }: { event: FacilityPlayEvent }) {
   const ec = useThemedStyles(ecStyles);
@@ -373,7 +373,7 @@ const ecStyles = (th: ThemeRoles) => StyleSheet.create({
   card:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border, gap: 12 },
   left:      { flex: 1, gap: 4 },
   typePill:  { alignSelf: 'flex-start', borderRadius: shape.badge, paddingHorizontal: 7, paddingVertical: 2, marginBottom: 2 },
-  typeText:  { color: th.accent, fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
+  typeText:  { color: th.accentOnPrimary, fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
   name:      { ...displayText(17, { color: th.textPrimary }) },
   date:      { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   right:     { alignItems: 'flex-end', gap: 3 },
@@ -381,7 +381,7 @@ const ecStyles = (th: ThemeRoles) => StyleSheet.create({
   statusText:{ fontSize: text.cardLabel.size, fontWeight: '800' },
 });
 
-// ─── Tournament card ──────────────────────────────────────────────────────────
+// â”€â”€â”€ Tournament card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function TournamentCard({ tournament }: { tournament: FacilityTournament }) {
   const tc = useThemedStyles(tcStyles);
@@ -421,7 +421,7 @@ const tcStyles = (th: ThemeRoles) => StyleSheet.create({
   statusText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
 });
 
-// ─── Section header ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Section header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function SectionHeader({ title, loading }: { title: string; loading?: boolean }) {
   const sh = useThemedStyles(shStyles);
@@ -438,7 +438,7 @@ const shStyles = (th: ThemeRoles) => StyleSheet.create({
   title: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase' },
 });
 
-// ─── Screen ───────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Screen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export default function FacilityDetailScreen() {
   const s = useThemedStyles(sStyles);
@@ -454,7 +454,7 @@ export default function FacilityDetailScreen() {
   const [eventsLoading,  setEventsLoading]  = useState(false);
   const [tournsLoading,  setTournsLoading]  = useState(false);
 
-  // ── Booking inventory / availability (read-only this phase) ──
+  // â”€â”€ Booking inventory / availability (read-only this phase) â”€â”€
   // Honours what the search screen was asked for. Arriving here after picking
   // "Ball Machine" and landing on Courts makes the choice look ignored, and the
   // date beside this already reads from the same place. null means "no
@@ -482,7 +482,7 @@ export default function FacilityDetailScreen() {
   const { user } = useSession();
   const [editOpen, setEditOpen] = useState(false);
 
-  // ── Home Court Check (docs/HOME_COURT_CHECK_DESIGN.md) ──
+  // â”€â”€ Home Court Check (docs/HOME_COURT_CHECK_DESIGN.md) â”€â”€
   // undefined = not loaded yet; null = never confirmed. The card stays hidden
   // until the read succeeds, so a failed read never shows a misleading prompt.
   const { profile } = useProfile();
@@ -562,7 +562,7 @@ export default function FacilityDetailScreen() {
     }, [id]),
   );
 
-  // Active Flash Deal per asset, for the inventory list badges/pricing —
+  // Active Flash Deal per asset, for the inventory list badges/pricing â€”
   // re-runs whenever the inventory or selected tab's asset list changes.
   useEffect(() => {
     const assets = inventoryTab === 'court' ? courts : ballMachines;
@@ -584,7 +584,7 @@ export default function FacilityDetailScreen() {
   }, [inventoryTab, courts, ballMachines]);
 
   // Today's (or the search date's) hourly availability summary for the
-  // selected tab — read-only occupancy, no reservation writes.
+  // selected tab â€” read-only occupancy, no reservation writes.
   useEffect(() => {
     const assets = inventoryTab === 'court' ? courts : ballMachines;
     if (inventoryLoading) return;
@@ -650,7 +650,7 @@ export default function FacilityDetailScreen() {
     facility.indoor_courts > 0 && facility.outdoor_courts > 0
       ? `${facility.indoor_courts} indoor, ${facility.outdoor_courts} outdoor`
       : facility.indoor_courts > 0 ? 'Indoor' : facility.outdoor_courts > 0 ? 'Outdoor' : null,
-  ].filter(Boolean).join('  ·  ');
+  ].filter(Boolean).join('  Â·  ');
 
   const rawAssets: (Court | BallMachine)[] = inventoryTab === 'court' ? courts : ballMachines;
   const visibleAssets = rawAssets
@@ -674,7 +674,7 @@ export default function FacilityDetailScreen() {
     try {
       await shareEntity({ type: 'facility', id: facility!.id, name: facility!.name });
     } catch {
-      // user cancelled or share unavailable — nothing to do
+      // user cancelled or share unavailable â€” nothing to do
     }
   }
 
@@ -690,7 +690,7 @@ export default function FacilityDetailScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
       >
-        {/* ── HERO ── */}
+        {/* â”€â”€ HERO â”€â”€ */}
         <View style={[s.hero, { height: HERO_H + insets.top }]}>
           <HeroPhoto uri={facility.primaryPhotoUrl} height={HERO_H + insets.top} />
           <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.35)' }]} />
@@ -735,7 +735,7 @@ export default function FacilityDetailScreen() {
 
         <View style={s.body}>
 
-          {/* ── HOME COURT CHECK ── */}
+          {/* â”€â”€ HOME COURT CHECK â”€â”€ */}
           {!!localConfirmationsLabel(locals) && (
             <View style={s.localsLine}>
               <Ionicons name="people-outline" size={14} color={th.textSecondary} />
@@ -756,14 +756,14 @@ export default function FacilityDetailScreen() {
             </View>
           )}
 
-          {/* ── WEATHER ── */}
+          {/* â”€â”€ WEATHER â”€â”€ */}
           {weather != null && (
             <View style={s.weatherStrip}>
               <EventWeatherCard w={weather} locationLabel={`${facility.city}, ${facility.state}`} />
             </View>
           )}
 
-          {/* ── COURTS / BALL MACHINES ── */}
+          {/* â”€â”€ COURTS / BALL MACHINES â”€â”€ */}
           {(courts.length > 0 || ballMachines.length > 0 || inventoryLoading) && (
             <View style={s.section}>
               <SectionHeader
@@ -894,7 +894,7 @@ export default function FacilityDetailScreen() {
             </View>
           )}
 
-          {/* ── DETAILS (compact) ── */}
+          {/* â”€â”€ DETAILS (compact) â”€â”€ */}
           <View style={s.section}>
             <Text style={s.sectionTitle}>Details</Text>
 
@@ -936,7 +936,7 @@ export default function FacilityDetailScreen() {
             )}
           </View>
 
-          {/* ── COMMUNITY PLAY ── */}
+          {/* â”€â”€ COMMUNITY PLAY â”€â”€ */}
           <View style={s.section}>
             <SectionHeader title="Community Play" loading={eventsLoading} />
             {playEvents.length > 0
@@ -957,7 +957,7 @@ export default function FacilityDetailScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* ── TOURNAMENTS ── */}
+          {/* â”€â”€ TOURNAMENTS â”€â”€ */}
           <View style={s.section}>
             <SectionHeader title="Tournaments" loading={tournsLoading} />
             {tournaments.length > 0
@@ -978,7 +978,7 @@ export default function FacilityDetailScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* ── CTAS ── */}
+          {/* â”€â”€ CTAS â”€â”€ */}
           <View style={s.ctaStack}>
             <TouchableOpacity style={s.ctaPrimary} activeOpacity={0.85} onPress={handleDirections}>
               <Ionicons name="navigate-outline" size={18} color={th.onPrimary} />
@@ -1009,14 +1009,14 @@ export default function FacilityDetailScreen() {
               accessibilityRole="link"
               onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => {})}
             >
-              Court data © OpenStreetMap contributors
+              Court data Â© OpenStreetMap contributors
             </Text>
           )}
 
         </View>
       </ScrollView>
 
-      {/* ── SUGGEST AN EDIT ── structured, into the admin review queue
+      {/* â”€â”€ SUGGEST AN EDIT â”€â”€ structured, into the admin review queue
           (Phase 4, 2026-11-25; was a free-text support ticket). */}
       <SuggestEditSheet
         facility={facility}
@@ -1035,7 +1035,7 @@ export default function FacilityDetailScreen() {
   );
 }
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Styles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const HERO_H = 300;
 

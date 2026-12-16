@@ -303,7 +303,7 @@ function PinPhoto({
 }
 
 const phStyles = (th: ThemeRoles) => StyleSheet.create({
-  wrap: { backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center' },
+  wrap: { backgroundColor: th.heroBg, alignItems: 'center', justifyContent: 'center' },
   initials: { color: th.accent, fontSize: 13, fontWeight: '900', letterSpacing: 0.5 },
 });
 
