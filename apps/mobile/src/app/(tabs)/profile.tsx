@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { router, useFocusEffect } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { tabBarClearance } from '@/constants/tabBar';
@@ -97,6 +97,7 @@ function getRatingInfo(profile: UserProfile | null): RatingInfo {
 // ─── Detail row ───────────────────────────────────────────────────────────────
 
 function DetailRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
+  const dr = useThemedStyles(drStyles);
   return (
     <View style={[dr.row, last && dr.rowLast]}>
       <Text style={dr.label}>{label}</Text>
@@ -105,24 +106,26 @@ function DetailRow({ label, value, last }: { label: string; value: string; last?
   );
 }
 
-const dr = StyleSheet.create({
+const drStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'flex-start',
     paddingHorizontal: 14, paddingVertical: 11,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   rowLast: { borderBottomWidth: 0 },
-  label: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', width: 110, paddingTop: 1 },
-  value: { color: colors.text, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
+  label: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', width: 110, paddingTop: 1 },
+  value: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
 });
 
 // ─── Guest state ─────────────────────────────────────────────────────────────
 
 function GuestView({ insets }: { insets: { bottom: number } }) {
+  const g = useThemedStyles(gStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={[g.root, { paddingBottom: insets.bottom + 32 }]}>
       <View style={g.iconCircle}>
-        <Ionicons name="person-outline" size={36} color={colors.gold} />
+        <Ionicons name="person-outline" size={36} color={th.accent} />
       </View>
       <Text style={g.title}>Welcome to Pickleball App</Text>
       <Text style={g.sub}>
@@ -138,31 +141,33 @@ function GuestView({ insets }: { insets: { bottom: number } }) {
   );
 }
 
-const g = StyleSheet.create({
+const gStyles = (th: ThemeRoles) => StyleSheet.create({
   root: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: 32, gap: 0,
   },
   iconCircle: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: colors.goldBg, borderWidth: 1, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', marginBottom: 24,
   },
-  title: { color: colors.navy, fontSize: text.cardTitle.size, fontWeight: '800', textAlign: 'center', marginBottom: 12 },
-  sub: { color: colors.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 22, marginBottom: 32 },
+  title: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', textAlign: 'center', marginBottom: 12 },
+  sub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 22, marginBottom: 32 },
   primaryBtn: {
-    width: '100%', backgroundColor: colors.navy,
+    width: '100%', backgroundColor: th.primary,
     borderRadius: shape.cta, paddingVertical: 15,
     alignItems: 'center', marginBottom: 12,
   },
-  primaryBtnText: { color: colors.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   secondaryBtn: { paddingVertical: 10 },
-  secondaryBtnText: { color: colors.gold, fontSize: text.actionLarge.size, fontWeight: '800' },
+  secondaryBtnText: { color: th.accent, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function ProfileScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user, loading, profile, status: profileStatus } = useProfile();
 
@@ -263,7 +268,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <View style={styles.headerLeft}>
@@ -317,7 +322,7 @@ export default function ProfileScreen() {
               </View>
               {(profile?.director_status === 'approved' || profile?.is_director) && (
                 <View style={[styles.directorBadge, { marginTop: 6 }]}>
-                  <Ionicons name="shield-checkmark" size={10} color={colors.gold} />
+                  <Ionicons name="shield-checkmark" size={10} color={th.accent} />
                   <Text style={styles.directorBadgeText}>Director</Text>
                 </View>
               )}
@@ -414,7 +419,7 @@ export default function ProfileScreen() {
             }
             activeOpacity={0.7}
           >
-            <Ionicons name="log-out-outline" size={16} color={colors.danger} />
+            <Ionicons name="log-out-outline" size={16} color={th.danger} />
             <Text style={styles.signOutText}>Sign out</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -423,8 +428,8 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.page },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: th.background },
 
   // Mirrors the Explore (Nearby) header: large title + subtitle, hamburger-cleared.
   header: {
@@ -432,63 +437,63 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenH, paddingTop: 10, paddingBottom: 14,
   },
   headerLeft: { flex: 1 },
-  title: { color: colors.navy, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 32 },
+  title: { color: th.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: 32 },
 
   profileCard: {
-    backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14,
     marginBottom: 12,
   },
   avatar: {
-    width: 52, height: 52, borderRadius: 26, backgroundColor: colors.navy,
+    width: 52, height: 52, borderRadius: 26, backgroundColor: th.primary,
     alignItems: 'center', justifyContent: 'center',
   },
   avatarImg: { width: 52, height: 52, borderRadius: 26 },
   completionBadge: {
     position: 'absolute', bottom: -4, alignSelf: 'center',
-    backgroundColor: colors.navy, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1,
-    borderWidth: 1.5, borderColor: colors.bg,
+    backgroundColor: th.primary, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1,
+    borderWidth: 1.5, borderColor: th.surface,
   },
-  completionBadgeText: { color: colors.white, fontSize: 9, fontWeight: '800' },
-  avatarInitials: { color: colors.white, fontSize: 18, fontWeight: '800' },
-  playerName: { color: colors.text, fontSize: text.actionLarge.size, fontWeight: '800', marginBottom: 2, letterSpacing: 0.3, lineHeight: 19 },
-  playerHandle: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 2 },
-  playerSub: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  directorBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, borderWidth: 1, borderColor: colors.goldBorder, backgroundColor: colors.goldBg },
-  directorBadgeText: { color: colors.gold, fontSize: 9, fontWeight: '700', letterSpacing: 0.3 },
+  completionBadgeText: { color: th.onPrimary, fontSize: 9, fontWeight: '800' },
+  avatarInitials: { color: th.onPrimary, fontSize: 18, fontWeight: '800' },
+  playerName: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800', marginBottom: 2, letterSpacing: 0.3, lineHeight: 19 },
+  playerHandle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 2 },
+  playerSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  directorBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, borderWidth: 1, borderColor: th.accentBorder, backgroundColor: th.accentBg },
+  directorBadgeText: { color: th.accent, fontSize: 9, fontWeight: '700', letterSpacing: 0.3 },
 
   ratingBox: {
-    alignItems: 'center', backgroundColor: colors.goldBg,
-    borderWidth: 1, borderColor: colors.goldBorder, borderRadius: shape.cta,
+    alignItems: 'center', backgroundColor: th.accentBg,
+    borderWidth: 1, borderColor: th.accentBorder, borderRadius: shape.cta,
     paddingHorizontal: 10, paddingVertical: 6, minWidth: 64,
   },
-  ratingLabel: { color: colors.gold, fontSize: 7, fontWeight: '800', letterSpacing: 0.8 },
-  ratingValue: { color: colors.gold, fontSize: text.titleSm.size, fontWeight: '800' },
-  ratingVerified: { color: colors.gold, fontSize: 7, fontWeight: '700', letterSpacing: 0.5, marginTop: 2 },
+  ratingLabel: { color: th.accent, fontSize: 7, fontWeight: '800', letterSpacing: 0.8 },
+  ratingValue: { color: th.accent, fontSize: text.titleSm.size, fontWeight: '800' },
+  ratingVerified: { color: th.accent, fontSize: 7, fontWeight: '700', letterSpacing: 0.5, marginTop: 2 },
 
   statsRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   statBox: {
-    flex: 1, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    flex: 1, backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center',
   },
-  statValue: { color: colors.text, fontSize: text.statValueSm.size, fontWeight: '900', marginBottom: 3 },
-  statLabel: { color: colors.textSub, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 },
+  statValue: { color: th.textPrimary, fontSize: text.statValueSm.size, fontWeight: '900', marginBottom: 3 },
+  statLabel: { color: th.textSecondary, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 },
 
   infoCard: {
-    backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, overflow: 'hidden', marginBottom: 12,
   },
   infoCardTitle: { fontSize: text.actionLarge.size, fontWeight: '800',
-    color: colors.navy, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8,
+    color: th.textPrimary, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8,
   },
-  infoCardDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+  infoCardDivider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
   bioText: {
-    color: colors.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 20,
+    color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 20,
     paddingHorizontal: 14, paddingVertical: 12,
   },
 
   menu: {
-    backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, overflow: 'hidden', marginBottom: 16,
   },
 
@@ -496,5 +501,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 8, paddingVertical: 14,
   },
-  signOutText: { color: colors.danger, fontSize: text.body.size, fontWeight: '500' },
+  signOutText: { color: th.danger, fontSize: text.body.size, fontWeight: '500' },
 });

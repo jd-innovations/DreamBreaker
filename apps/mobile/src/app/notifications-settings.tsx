@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { goBack } from '@/lib/navigation';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -22,40 +22,30 @@ import { haptics } from '@/lib/haptics';
 
 // Theme-backed alias — all brand values resolve from @/theme.
 // `blue` is the iOS system color retained for back actions (not a brand token).
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  blue:       '#007AFF',
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-  div:        colors.border,
-  green:      colors.success,
-};
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 
 function SectionHeader({ label }: { label: string }) {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.sectionHeader}>{label}</Text>;
 }
 
 function Group({ children }: { children: React.ReactNode }) {
+  const s = useThemedStyles(sStyles);
   return <View style={s.group}>{children}</View>;
 }
 
 function Div() {
+  const s = useThemedStyles(sStyles);
   return <View style={s.div} />;
 }
 
 function IconCircle({ name }: { name: string }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.iconCircle}>
-      <Ionicons name={name as never} size={18} color={L.gold} />
+      <Ionicons name={name as never} size={18} color={th.accent} />
     </View>
   );
 }
@@ -80,6 +70,8 @@ function ToggleRow({
    */
   pending?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.row}>
@@ -89,13 +81,13 @@ function ToggleRow({
           <Text style={s.rowSub}>{sub}</Text>
         </View>
         {pending ? (
-          <ActivityIndicator size="small" color={L.textMuted} style={s.switchSlot} />
+          <ActivityIndicator size="small" color={th.textSecondary} style={s.switchSlot} />
         ) : (
           <Switch
             value={value}
             onValueChange={onChange}
             disabled={disabled}
-            trackColor={{ false: '#D1D1D6', true: L.green }}
+            trackColor={{ false: '#D1D1D6', true: th.success }}
             thumbColor="#FFFFFF"
             ios_backgroundColor="#D1D1D6"
           />
@@ -112,6 +104,8 @@ function ToggleRow({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function NotificationsSettingsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
 
@@ -235,12 +229,12 @@ export default function NotificationsSettingsScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.blue} />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={s.headerTitle}>Notifications</Text>
@@ -384,7 +378,7 @@ export default function NotificationsSettingsScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Open iOS Settings to enable notifications"
               >
-                <Ionicons name="open-outline" size={16} color={L.blue} />
+                <Ionicons name="open-outline" size={16} color={th.info} />
                 <Text style={s.openSettingsText}>Open Settings</Text>
               </TouchableOpacity>
             )}
@@ -403,7 +397,7 @@ export default function NotificationsSettingsScreen() {
 
         {/* ── Footer ── */}
         <View style={s.footer}>
-          <Ionicons name="lock-closed-outline" size={14} color={L.textMuted} />
+          <Ionicons name="lock-closed-outline" size={14} color={th.textSecondary} />
           <View>
             <Text style={s.footerLine}>Changes save as you make them.</Text>
             <Text style={s.footerLine}>You can change these preferences at any time.</Text>
@@ -416,40 +410,40 @@ export default function NotificationsSettingsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
     paddingHorizontal: 8, paddingVertical: 12,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minWidth: 80 },
-  backText: { color: L.blue, fontSize: 17, fontWeight: '400' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  backText: { color: th.info, fontSize: 17, fontWeight: '400' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { padding: 20 },
 
   intro: {
-    color: L.textMuted, fontSize: text.body.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 20, marginBottom: 4,
   },
 
   sectionHeader: {
-    color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase',
     marginBottom: 8, marginTop: 24, paddingHorizontal: 4,
   },
 
   group: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border, overflow: 'hidden',
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden',
   },
 
-  div: { height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 68 },
+  div: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 68 },
 
   groupNote: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     paddingHorizontal: 4, marginTop: 8,
   },
   openSettingsBtn: {
@@ -460,36 +454,36 @@ const s = StyleSheet.create({
     paddingVertical: 10,
     marginTop: 2,
   },
-  openSettingsText: { color: L.blue, fontSize: text.rowTitle.size, fontWeight: '700' },
+  openSettingsText: { color: th.info, fontSize: text.rowTitle.size, fontWeight: '700' },
 
   row: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 13, gap: 12,
   },
   rowCenter: { flex: 1 },
-  rowLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
-  rowSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  rowLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
+  rowSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   // iOS Switch is 51x31. Matching it keeps the row from reflowing when the
   // spinner is replaced by the real control.
   switchSlot: { width: 51, height: 31 },
 
   iconCircle: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
 
   // Time rows
-  timeLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', flex: 1, paddingLeft: 4 },
+  timeLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', flex: 1, paddingLeft: 4 },
   timeRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  timeValue: { color: L.gold, fontSize: text.body.size, fontWeight: '500' },
+  timeValue: { color: th.accent, fontSize: text.body.size, fontWeight: '500' },
 
   footer: {
     flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center',
     gap: 8, marginTop: 28, paddingHorizontal: 16,
   },
   footerLine: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 20,
   },
 });

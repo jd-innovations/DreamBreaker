@@ -9,46 +9,35 @@ import { router } from 'expo-router';
 import { goBack } from '@/lib/navigation';
 import { StatusBar } from 'expo-status-bar';
 
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
 // Theme-backed alias — brand values resolve from @/theme.
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  blue:       '#007AFF',
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-  div:        colors.border,
-  green:      colors.success,
-  greenBg:    colors.successBg,
-};
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 
 function SectionHeader({ label }: { label: string }) {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.sectionHeader}>{label}</Text>;
 }
 
 function Group({ children }: { children: React.ReactNode }) {
+  const s = useThemedStyles(sStyles);
   return <View style={s.group}>{children}</View>;
 }
 
 function Div({ indent = 76 }: { indent?: number }) {
+  const s = useThemedStyles(sStyles);
   return <View style={[s.div, { marginLeft: indent }]} />;
 }
 
 function IconCircle({ name }: { name: string }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.iconCircle}>
-      <Ionicons name={name as never} size={18} color={L.gold} />
+      <Ionicons name={name as never} size={18} color={th.accent} />
     </View>
   );
 }
@@ -60,6 +49,8 @@ function ContactRow({
 }: {
   icon: string; label: string; value: string; verified?: boolean; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <TouchableOpacity style={s.row} activeOpacity={0.7}>
@@ -71,10 +62,10 @@ function ContactRow({
         {verified && (
           <View style={s.verifiedBadge}>
             <Text style={s.verifiedText}>Verified</Text>
-            <Ionicons name="checkmark-circle" size={15} color={L.green} />
+            <Ionicons name="checkmark-circle" size={15} color={th.success} />
           </View>
         )}
-        <Ionicons name="chevron-forward" size={16} color={L.textMuted} style={{ marginLeft: 6 }} />
+        <Ionicons name="chevron-forward" size={16} color={th.textSecondary} style={{ marginLeft: 6 }} />
       </TouchableOpacity>
       {!last && <Div />}
     </>
@@ -89,6 +80,8 @@ function ToggleRow({
   icon: string; label: string; sub?: string;
   value: boolean; onChange: (v: boolean) => void; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.row}>
@@ -100,7 +93,7 @@ function ToggleRow({
         <Switch
           value={value}
           onValueChange={onChange}
-          trackColor={{ false: '#D1D1D6', true: L.green }}
+          trackColor={{ false: '#D1D1D6', true: th.success }}
           thumbColor="#FFFFFF"
           ios_backgroundColor="#D1D1D6"
         />
@@ -120,6 +113,8 @@ function NotifRow({
   icon: string; label: string;
   value: NotifState; onChange: (v: NotifState) => void; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const toggle = (key: 'push' | 'email') =>
     onChange({ ...value, [key]: !value[key] });
 
@@ -138,7 +133,7 @@ function NotifRow({
           <Text style={s.notifColLabel}>Push</Text>
           <TouchableOpacity onPress={() => toggle('push')} activeOpacity={0.75}>
             <View style={[s.notifCheck, value.push && s.notifCheckOn]}>
-              {value.push && <Ionicons name="checkmark" size={11} color="#FFFFFF" />}
+              {value.push && <Ionicons name="checkmark" size={11} color={fixedColors.onStatus} />}
             </View>
           </TouchableOpacity>
         </View>
@@ -148,12 +143,12 @@ function NotifRow({
           <Text style={s.notifColLabel}>Email</Text>
           <TouchableOpacity onPress={() => toggle('email')} activeOpacity={0.75}>
             <View style={[s.notifCheck, value.email && s.notifCheckOn]}>
-              {value.email && <Ionicons name="checkmark" size={11} color="#FFFFFF" />}
+              {value.email && <Ionicons name="checkmark" size={11} color={fixedColors.onStatus} />}
             </View>
           </TouchableOpacity>
         </View>
 
-        <Ionicons name="chevron-forward" size={16} color={L.textMuted} style={{ marginLeft: 8 }} />
+        <Ionicons name="chevron-forward" size={16} color={th.textSecondary} style={{ marginLeft: 8 }} />
       </TouchableOpacity>
       {!last && <Div />}
     </>
@@ -163,6 +158,8 @@ function NotifRow({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function CommunicationSettingsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
 
   // How players can reach me
@@ -185,12 +182,12 @@ export default function CommunicationSettingsScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.blue} />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={s.headerTitle}>Communication</Text>
@@ -268,13 +265,13 @@ export default function CommunicationSettingsScreen() {
               <Text style={s.rowSub}>Victoria Dominguez</Text>
               <Text style={s.rowSub}>(941) 555-9876</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={L.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
           </TouchableOpacity>
         </Group>
 
         {/* ── Footer ── */}
         <View style={s.footer}>
-          <Ionicons name="lock-closed-outline" size={14} color={L.textMuted} />
+          <Ionicons name="lock-closed-outline" size={14} color={th.textSecondary} />
           <View style={s.footerText}>
             <Text style={s.footerLine}>Your contact information is private and secure.</Text>
             <Text style={s.footerLine}>We will never share it without your permission.</Text>
@@ -287,38 +284,38 @@ export default function CommunicationSettingsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
     paddingHorizontal: 8, paddingVertical: 12,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minWidth: 80 },
-  backText: { color: L.blue, fontSize: 17, fontWeight: '400' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  backText: { color: th.info, fontSize: 17, fontWeight: '400' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { padding: 20 },
 
   intro: {
-    color: L.textMuted, fontSize: text.body.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 20, marginBottom: 4,
   },
 
   sectionHeader: {
-    color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase',
     marginBottom: 8, marginTop: 24, paddingHorizontal: 4,
   },
 
   group: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border, overflow: 'hidden',
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden',
   },
 
-  div: { height: StyleSheet.hairlineWidth, backgroundColor: L.div },
+  div: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
 
   // Row
   row: {
@@ -326,30 +323,30 @@ const s = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 13, gap: 12,
   },
   rowCenter: { flex: 1 },
-  rowLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 1 },
-  rowSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  rowLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 1 },
+  rowSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
 
   // Icon circle
   iconCircle: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
 
   // Verified badge
   verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  verifiedText: { color: L.green, fontSize: text.caption.size, fontWeight: '500' },
+  verifiedText: { color: th.success, fontSize: text.caption.size, fontWeight: '500' },
 
   // Notification columns
   notifCol: { alignItems: 'center', gap: 5, marginHorizontal: 4 },
-  notifColLabel: { color: L.textMuted, fontSize: 11, fontWeight: '500' },
+  notifColLabel: { color: th.textSecondary, fontSize: 11, fontWeight: '500' },
   notifCheck: {
     width: 22, height: 22, borderRadius: 11,
-    borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.page,
+    borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center',
   },
-  notifCheckOn: { backgroundColor: L.green, borderColor: L.green },
+  notifCheckOn: { backgroundColor: th.success, borderColor: th.success },
 
   // Footer
   footer: {
@@ -358,7 +355,7 @@ const s = StyleSheet.create({
   },
   footerText: { fontSize: text.caption.size, fontWeight: '500', alignItems: 'center' },
   footerLine: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 20,
   },
 });

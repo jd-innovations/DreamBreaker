@@ -10,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { PressableCTA } from '@/components';
 import { ContextMenu, useContextMenu, type MenuItem } from '@/components/ContextMenu';
 import { formatPlayerRating } from '@/lib/playerRating';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { EmptyState } from '@/components/states/ScreenState';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, space, text } from '@shared/tokens';
@@ -37,12 +37,6 @@ import { ReportUserSheet } from '@/components/safety/ReportUserSheet';
  * @shared/public-profile so web cannot drift from it again.
  */
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldBg: colors.goldBg, goldBorder: colors.goldBorder,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-  success: colors.success, white: colors.white,
-};
 
 type Tab = 'overview' | 'events' | 'marketplace';
 
@@ -52,10 +46,13 @@ const TOUCH_TARGET = 46;
 const AVATAR = 96;
 
 function SectionLabel({ label }: { label: string }) {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.sectionLabel}>{label}</Text>;
 }
 
 export default function PartnerProfileScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -284,8 +281,8 @@ export default function PartnerProfileScreen() {
   if (loading) {
     return (
       <View style={[s.root, { alignItems: 'center', justifyContent: 'center' }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.navy} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.textPrimary} />
       </View>
     );
   }
@@ -293,7 +290,7 @@ export default function PartnerProfileScreen() {
   if (!profile) {
     return (
       <View style={[s.root, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <EmptyState
           icon="person-outline"
           title="Profile not found"
@@ -310,7 +307,7 @@ export default function PartnerProfileScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. On the root, the status-bar
@@ -318,7 +315,7 @@ export default function PartnerProfileScreen() {
           floating below it. Pattern and rationale from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + space.gap }]}>
         <TouchableOpacity style={s.headerBack} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
           <Text style={s.headerBackText}>Back</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -328,7 +325,7 @@ export default function PartnerProfileScreen() {
           accessibilityRole="button"
           accessibilityLabel="More actions"
         >
-          <Ionicons name="ellipsis-horizontal" size={20} color={L.navy} />
+          <Ionicons name="ellipsis-horizontal" size={20} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -357,14 +354,14 @@ export default function PartnerProfileScreen() {
             <View style={s.heroNameRow}>
               <Text style={s.heroName} numberOfLines={2}>{profile.name}</Text>
               {profile.duprVerified && (
-                <Ionicons name="shield-checkmark" size={17} color={L.gold} />
+                <Ionicons name="shield-checkmark" size={17} color={th.accent} />
               )}
             </View>
 
             <View style={s.heroChips}>
               {profile.ratingSource !== 'none' && (
                 <View style={[s.heroChip, s.heroChipRating]}>
-                  <Ionicons name="speedometer-outline" size={12} color={L.navy} />
+                  <Ionicons name="speedometer-outline" size={12} color={th.textPrimary} />
                   <Text style={s.heroChipText}>
                     {formatPlayerRating({ value: profile.ratingValue, source: profile.ratingSource })}
                   </Text>
@@ -376,7 +373,7 @@ export default function PartnerProfileScreen() {
 
             {(!!profile.location || !!distanceLabel) && (
               <View style={s.heroMeta}>
-                <Ionicons name="location-outline" size={13} color={L.textSub} />
+                <Ionicons name="location-outline" size={13} color={th.textSecondary} />
                 <Text style={s.heroMetaText} numberOfLines={1}>
                   {profile.location}
                   {distanceLabel ? ` · ` : ''}
@@ -392,7 +389,7 @@ export default function PartnerProfileScreen() {
           <View style={s.actions}>
             <TouchableOpacity style={s.actionPrimary} onPress={handleMessage} disabled={msgLoading} activeOpacity={0.85}>
               {msgLoading
-                ? <ActivityIndicator size="small" color={L.white} />
+                ? <ActivityIndicator size="small" color={th.onPrimary} />
                 : <Text style={s.actionPrimaryText}>Message</Text>}
             </TouchableOpacity>
 
@@ -403,7 +400,7 @@ export default function PartnerProfileScreen() {
               activeOpacity={0.85}
             >
               {connectLoading
-                ? <ActivityIndicator size="small" color={L.navy} />
+                ? <ActivityIndicator size="small" color={th.textPrimary} />
                 : <Text style={s.actionSecondaryText}>{connected ? 'Connected' : pending ? 'Pending' : 'Connect'}</Text>}
             </TouchableOpacity>
 
@@ -422,7 +419,7 @@ export default function PartnerProfileScreen() {
               pulseOn={bookmarked}
               accessibilityLabel={bookmarked ? 'Remove from contacts' : 'Save to contacts'}
             >
-              <Ionicons name={bookmarked ? 'bookmark' : 'bookmark-outline'} size={19} color={bookmarked ? L.gold : L.navy} />
+              <Ionicons name={bookmarked ? 'bookmark' : 'bookmark-outline'} size={19} color={bookmarked ? th.accent : th.textPrimary} />
             </PressableCTA>
           </View>
         )}
@@ -473,7 +470,7 @@ export default function PartnerProfileScreen() {
                     <Ionicons
                       name={profile.availabilityIsShared ? 'people-outline' : 'calendar-outline'}
                       size={16}
-                      color={profile.availabilityIsShared ? L.success : L.gold}
+                      color={profile.availabilityIsShared ? th.success : th.accent}
                     />
                     <Text style={s.infoText}>{profile.availabilityLabel}</Text>
                   </View>
@@ -507,10 +504,10 @@ export default function PartnerProfileScreen() {
                       accessibilityRole={profile.homeCourtId ? 'link' : undefined}
                       accessibilityLabel={profile.homeCourtId ? `Home court ${profile.homeCourt}, open facility` : undefined}
                     >
-                      <Ionicons name="location-outline" size={16} color={L.gold} />
+                      <Ionicons name="location-outline" size={16} color={th.accent} />
                       <Text style={s.infoText}>Home court: {profile.homeCourt}</Text>
                       {!!profile.homeCourtId && (
-                        <Ionicons name="chevron-forward" size={15} color={L.textSub} />
+                        <Ionicons name="chevron-forward" size={15} color={th.textSecondary} />
                       )}
                     </TouchableOpacity>
                   )}
@@ -540,7 +537,7 @@ export default function PartnerProfileScreen() {
                 <View style={s.card}>
                   {profile.groups.map((g, i) => (
                     <View key={g.name} style={[s.listRow, i > 0 && s.listRowBorder]}>
-                      <Ionicons name="people-outline" size={16} color={L.textSub} />
+                      <Ionicons name="people-outline" size={16} color={th.textSecondary} />
                       <View style={{ flex: 1 }}>
                         <Text style={s.rowTitle}>{g.name}</Text>
                         <Text style={s.rowMeta}>{g.role}</Text>
@@ -563,7 +560,7 @@ export default function PartnerProfileScreen() {
                     <Ionicons
                       name={a.kind === 'tournament' ? 'trophy-outline' : 'people-circle-outline'}
                       size={16}
-                      color={L.gold}
+                      color={th.accent}
                     />
                     <View style={{ flex: 1 }}>
                       <Text style={s.rowTitle}>{a.name}</Text>
@@ -600,7 +597,7 @@ export default function PartnerProfileScreen() {
                       <Image source={{ uri: l.photo }} style={s.listingPhoto} resizeMode="cover" />
                     ) : (
                       <View style={[s.listingPhoto, s.listingPhotoEmpty]}>
-                        <Ionicons name="pricetag-outline" size={22} color={L.textSub} />
+                        <Ionicons name="pricetag-outline" size={22} color={th.textSecondary} />
                       </View>
                     )}
                     <Text style={s.listingTitle} numberOfLines={1}>{l.title}</Text>
@@ -645,6 +642,7 @@ export default function PartnerProfileScreen() {
 }
 
 function AttrCol({ value, label, last }: { value: string; label: string; last?: boolean }) {
+  const s = useThemedStyles(sStyles);
   return (
     <View style={[s.statCol, !last && s.colBorder]}>
       <Text style={s.attrValue} numberOfLines={1}>{value}</Text>
@@ -653,98 +651,98 @@ function AttrCol({ value, label, last }: { value: string; label: string; last?: 
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: space.gap, paddingBottom: space.gap, backgroundColor: L.bg,
-    borderBottomWidth: 1, borderBottomColor: L.border,
+    paddingHorizontal: space.gap, paddingBottom: space.gap, backgroundColor: th.surface,
+    borderBottomWidth: 1, borderBottomColor: th.border,
   },
   headerBack: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: space.gapTight },
-  headerBackText: { color: L.navy, fontSize: text.body.size, fontWeight: text.body.weight },
+  headerBackText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: text.body.weight },
   headerOverflow: { minWidth: TOUCH_TARGET, minHeight: TOUCH_TARGET, alignItems: 'flex-end', justifyContent: 'center' },
 
   hero: { flexDirection: 'row', gap: space.sectionBottom, alignItems: 'flex-start', paddingHorizontal: space.gutter, paddingTop: space.gutter },
-  avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, borderWidth: 2, borderColor: L.goldBorder },
-  avatarEmpty: { backgroundColor: L.page, alignItems: 'center', justifyContent: 'center' },
-  avatarInitials: { color: L.textSub, fontSize: text.heroTitle.size, fontWeight: '700' },
+  avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, borderWidth: 2, borderColor: th.accentBorder },
+  avatarEmpty: { backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' },
+  avatarInitials: { color: th.textSecondary, fontSize: text.heroTitle.size, fontWeight: '700' },
   heroInfo: { flex: 1, gap: 6, paddingTop: space.gapTight / 2 },
   heroNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   heroName: {
-    color: L.navy, fontSize: text.heroTitle.size, fontWeight: text.heroTitle.weight,
+    color: th.textPrimary, fontSize: text.heroTitle.size, fontWeight: text.heroTitle.weight,
     lineHeight: text.heroTitle.lineHeight, flexShrink: 1,
   },
   heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   heroChip: {
     borderRadius: shape.pill, paddingHorizontal: space.gapTight + 2, paddingVertical: 4,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
   },
   heroChipRating: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  heroChipText: { color: L.navy, fontSize: text.controlLabel.size, fontWeight: text.controlLabel.weight },
+  heroChipText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: text.controlLabel.weight },
   heroMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  heroMetaText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', flexShrink: 1 },
-  heroDistance: { color: L.navy, fontSize: text.caption.size, fontWeight: '700' },
+  heroMetaText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', flexShrink: 1 },
+  heroDistance: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
 
   actions: { flexDirection: 'row', gap: space.gapTight, paddingHorizontal: space.gutter, paddingTop: space.sectionBottom },
   actionPrimary: {
-    flex: 1, minHeight: TOUCH_TARGET, borderRadius: shape.cta, backgroundColor: L.navy,
+    flex: 1, minHeight: TOUCH_TARGET, borderRadius: shape.cta, backgroundColor: th.primary,
     alignItems: 'center', justifyContent: 'center',
   },
-  actionPrimaryText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  actionPrimaryText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
   actionSecondary: {
-    flex: 1, minHeight: TOUCH_TARGET, borderRadius: shape.cta, backgroundColor: L.bg,
-    borderWidth: 1.5, borderColor: L.goldBorder, alignItems: 'center', justifyContent: 'center',
+    flex: 1, minHeight: TOUCH_TARGET, borderRadius: shape.cta, backgroundColor: th.surface,
+    borderWidth: 1.5, borderColor: th.accentBorder, alignItems: 'center', justifyContent: 'center',
   },
-  actionDone: { borderColor: L.success },
-  actionSecondaryText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  actionDone: { borderColor: th.success },
+  actionSecondaryText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
   actionGhost: {
-    flex: 1, minHeight: TOUCH_TARGET, borderRadius: shape.cta, backgroundColor: L.bg,
-    borderWidth: 1.5, borderColor: L.border, alignItems: 'center', justifyContent: 'center',
+    flex: 1, minHeight: TOUCH_TARGET, borderRadius: shape.cta, backgroundColor: th.surface,
+    borderWidth: 1.5, borderColor: th.border, alignItems: 'center', justifyContent: 'center',
   },
-  actionGhostText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  actionGhostText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
   actionIcon: {
-    width: TOUCH_TARGET, minHeight: TOUCH_TARGET, borderRadius: shape.cta, backgroundColor: L.bg,
-    borderWidth: 1.5, borderColor: L.border, alignItems: 'center', justifyContent: 'center',
+    width: TOUCH_TARGET, minHeight: TOUCH_TARGET, borderRadius: shape.cta, backgroundColor: th.surface,
+    borderWidth: 1.5, borderColor: th.border, alignItems: 'center', justifyContent: 'center',
   },
 
   gridCard: {
     flexDirection: 'row', marginHorizontal: space.gutter, marginTop: space.gap,
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
   },
   statCol: { flex: 1, paddingVertical: space.sectionBottom, paddingHorizontal: 6, alignItems: 'center' },
-  colBorder: { borderRightWidth: 1, borderRightColor: L.border },
-  attrValue: { color: L.navy, fontSize: text.rowValue.size, fontWeight: text.rowValue.weight },
+  colBorder: { borderRightWidth: 1, borderRightColor: th.border },
+  attrValue: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: text.rowValue.weight },
   // statValueSm is the named role for exactly this: "a stat value smaller
   // than statNumber -- a profile stat, a rating".
-  statValue: { color: L.navy, fontSize: text.statValueSm.size, fontWeight: text.statValueSm.weight },
+  statValue: { color: th.textPrimary, fontSize: text.statValueSm.size, fontWeight: text.statValueSm.weight },
   statLabel: {
-    color: L.textSub, fontSize: text.caption.size, fontWeight: text.caption.weight,
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: text.caption.weight,
     marginTop: 2, textAlign: 'center',
   },
 
   tabs: {
     flexDirection: 'row', gap: space.sectionTop - 4, marginHorizontal: space.gutter, marginTop: space.gutter,
-    borderBottomWidth: 1, borderBottomColor: L.border,
+    borderBottomWidth: 1, borderBottomColor: th.border,
   },
   tab: { paddingVertical: space.gapTight + 2, paddingHorizontal: 2, borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  tabActive: { borderBottomColor: L.gold },
-  tabText: { color: L.textSub, fontSize: text.rowTitle.size, fontWeight: '600' },
-  tabTextActive: { color: L.navy, fontWeight: '800' },
+  tabActive: { borderBottomColor: th.accent },
+  tabText: { color: th.textSecondary, fontSize: text.rowTitle.size, fontWeight: '600' },
+  tabTextActive: { color: th.textPrimary, fontWeight: '800' },
 
   section: { paddingHorizontal: space.gutter, paddingTop: space.gutter },
   sectionLabel: {
-    color: L.textSub, fontSize: text.cardLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800',
     letterSpacing: text.cardLabel.letterSpacing, marginBottom: space.gapTight,
   },
-  card: { backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border, overflow: 'hidden' },
+  card: { backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border, overflow: 'hidden' },
   cardCentered: { alignItems: 'center', paddingVertical: space.sectionTop - 2 },
 
   infoRow: {
     flexDirection: 'row', alignItems: 'center', gap: space.gapTight,
     paddingHorizontal: space.gutter, paddingVertical: space.gapTight + 2,
   },
-  infoText: { color: L.text, fontSize: text.rowTitle.size, fontWeight: text.rowTitle.weight, flex: 1, lineHeight: 20 },
+  infoText: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: text.rowTitle.weight, flex: 1, lineHeight: 20 },
 
   chipWrap: {
     flexDirection: 'row', flexWrap: 'wrap', gap: 6,
@@ -752,15 +750,15 @@ const s = StyleSheet.create({
   },
   chip: {
     borderRadius: shape.pill, paddingHorizontal: space.gapTight + 2, paddingVertical: 5,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.border,
   },
-  chipText: { color: L.navy, fontSize: text.controlLabel.size, fontWeight: text.controlLabel.weight },
+  chipText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: text.controlLabel.weight },
 
-  lookingValue: { color: L.navy, fontSize: text.titleSm.size, fontWeight: text.titleSm.weight },
-  lookingLabel: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  lookingValue: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: text.titleSm.weight },
+  lookingLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
 
   bioText: {
-    color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 21,
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21,
     padding: space.gutter,
   },
 
@@ -768,18 +766,18 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: space.gap,
     paddingHorizontal: space.gutter, paddingVertical: space.sectionBottom,
   },
-  listRowBorder: { borderTopWidth: 1, borderTopColor: L.border },
-  rowTitle: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: text.rowTitle.weight },
-  rowMeta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  emptyText: { color: L.textSub, fontSize: text.body.size, fontWeight: '500' },
+  listRowBorder: { borderTopWidth: 1, borderTopColor: th.border },
+  rowTitle: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: text.rowTitle.weight },
+  rowMeta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  emptyText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500' },
 
   listingGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   listingCard: { width: '47%' },
   listingPhoto: {
     width: '100%', height: 110, borderRadius: shape.panel,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
   },
   listingPhotoEmpty: { alignItems: 'center', justifyContent: 'center' },
-  listingTitle: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: text.rowTitle.weight, marginTop: 6 },
-  listingPrice: { color: L.gold, fontSize: text.chipValue.size, fontWeight: text.chipValue.weight, marginTop: 2 },
+  listingTitle: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: text.rowTitle.weight, marginTop: 6 },
+  listingPrice: { color: th.accent, fontSize: text.chipValue.size, fontWeight: text.chipValue.weight, marginTop: 2 },
 });

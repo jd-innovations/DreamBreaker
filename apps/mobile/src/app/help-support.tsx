@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { goBack } from '@/lib/navigation';
 import { StatusBar } from 'expo-status-bar';
 
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import {
@@ -21,40 +21,30 @@ import {
 } from '@/lib/legal';
 
 // Theme-backed alias — brand values resolve from @/theme.
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  blue:       '#007AFF',
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  blueIconBg: 'rgba(0,122,255,0.06)',
-  text:       colors.text,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-  div:        colors.border,
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function CardTitle({ label }: { label: string }) {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.cardTitle}>{label}</Text>;
 }
 
 function Card({ children }: { children: React.ReactNode }) {
+  const s = useThemedStyles(sStyles);
   return <View style={s.card}>{children}</View>;
 }
 
 function Div() {
+  const s = useThemedStyles(sStyles);
   return <View style={s.div} />;
 }
 
 function IconCircle({ name }: { name: string }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.iconCircle}>
-      <Ionicons name={name as never} size={20} color={L.gold} />
+      <Ionicons name={name as never} size={20} color={th.accent} />
     </View>
   );
 }
@@ -67,6 +57,8 @@ function SupportRow({
   icon: string; label: string; sub: string;
   trailing?: 'chevron' | 'external'; onPress?: () => void; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <TouchableOpacity style={s.row} activeOpacity={0.7} onPress={onPress}>
@@ -78,7 +70,7 @@ function SupportRow({
         <Ionicons
           name={trailing === 'external' ? 'open-outline' : 'chevron-forward'}
           size={trailing === 'external' ? 18 : 16}
-          color={L.textMuted}
+          color={th.textSecondary}
         />
       </TouchableOpacity>
       {!last && <Div />}
@@ -89,16 +81,18 @@ function SupportRow({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function HelpSupportScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.blue} />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={s.headerTitle}>Contact</Text>
@@ -112,9 +106,9 @@ export default function HelpSupportScreen() {
         {/* ── Hero ── */}
         <View style={s.hero}>
           <View style={s.heroIconWrap}>
-            <Ionicons name="chatbubble-ellipses-outline" size={44} color={L.navy} />
+            <Ionicons name="chatbubble-ellipses-outline" size={44} color={th.textPrimary} />
             <View style={s.heroMailBadge}>
-              <Ionicons name="mail" size={16} color={L.gold} />
+              <Ionicons name="mail" size={16} color={th.accent} />
             </View>
           </View>
           <Text style={s.heroTitle}>We're here to help</Text>
@@ -177,7 +171,7 @@ export default function HelpSupportScreen() {
           <Div />
           <TouchableOpacity style={s.viewAllRow} activeOpacity={0.7}>
             <Text style={s.viewAllText}>View all help topics</Text>
-            <Ionicons name="chevron-forward" size={15} color={L.gold} />
+            <Ionicons name="chevron-forward" size={15} color={th.accent} />
           </TouchableOpacity>
         </Card>
 
@@ -222,7 +216,7 @@ export default function HelpSupportScreen() {
 
         {/* ── Footer ── */}
         <View style={s.footer}>
-          <Ionicons name="lock-closed-outline" size={14} color={L.textMuted} />
+          <Ionicons name="lock-closed-outline" size={14} color={th.textSecondary} />
           <Text style={s.footerText}>
             We respect your privacy and will never share your information.
           </Text>
@@ -234,17 +228,17 @@ export default function HelpSupportScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
     paddingHorizontal: 8, paddingVertical: 12,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minWidth: 80 },
-  backText: { color: L.blue, fontSize: 17, fontWeight: '400' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  backText: { color: th.info, fontSize: 17, fontWeight: '400' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { padding: 20 },
 
@@ -252,7 +246,7 @@ const s = StyleSheet.create({
   hero: { alignItems: 'center', marginTop: 8, marginBottom: 28 },
   heroIconWrap: {
     width: 92, height: 92, borderRadius: 46,
-    backgroundColor: L.blueIconBg,
+    backgroundColor: th.infoBg,
     alignItems: 'center', justifyContent: 'center', marginBottom: 18,
     position: 'relative',
   },
@@ -260,26 +254,26 @@ const s = StyleSheet.create({
     position: 'absolute', bottom: 22, right: 22,
   },
   heroTitle: {
-    color: L.navy, fontSize: text.heroTitle.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.heroTitle.size, fontWeight: '800',
     marginBottom: 10, letterSpacing: 0.2,
   },
   heroSub: {
-    color: L.textMuted, fontSize: text.body.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 22,
   },
 
   // ── Card ──
   card: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border,
     paddingTop: 16, paddingBottom: 6, marginBottom: 16,
   },
   cardTitle: {
-    color: L.navy, fontSize: text.titleSm.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800',
     paddingHorizontal: 16, marginBottom: 6,
   },
 
-  div: { height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 68 },
+  div: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 68 },
 
   // ── Row ──
   row: {
@@ -287,12 +281,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 13, gap: 14,
   },
   rowCenter: { flex: 1 },
-  rowLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
-  rowSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  rowLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
+  rowSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   iconCircle: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
 
@@ -301,7 +295,7 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     paddingVertical: 14, gap: 6,
   },
-  viewAllText: { color: L.gold, fontSize: text.body.size, fontWeight: '500' },
+  viewAllText: { color: th.accent, fontSize: text.body.size, fontWeight: '500' },
 
   // Footer
   footer: {
@@ -309,7 +303,7 @@ const s = StyleSheet.create({
     gap: 8, marginTop: 12, paddingHorizontal: 16,
   },
   footerText: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 19,
   },
 });

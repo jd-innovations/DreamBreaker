@@ -15,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { goBack } from '@/lib/navigation';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { supabase } from '@/lib/supabase';
@@ -27,16 +27,6 @@ import { deleteAccount, AccountDeletionError, DELETE_ACCOUNT_MESSAGES } from '@/
 // to take by accident. It never deletes anything itself and never signs the user
 // out unless the backend confirms the account is actually gone.
 
-const L = {
-  bg: colors.bg,
-  navy: colors.navy,
-  text: colors.text,
-  textSub: colors.textSub,
-  border: colors.border,
-  danger: colors.danger,
-  dangerBg: colors.dangerBg,
-  white: colors.white,
-};
 
 const CONFIRM_WORD = 'DELETE';
 
@@ -55,6 +45,8 @@ const WILL_BE_KEPT = [
 ];
 
 export default function DeleteAccountScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const [confirmText, setConfirmText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -95,7 +87,7 @@ export default function DeleteAccountScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity
@@ -105,7 +97,7 @@ export default function DeleteAccountScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="chevron-back" size={20} color={busy ? L.textSub : L.navy} />
+          <Ionicons name="chevron-back" size={20} color={busy ? th.textSecondary : th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>DELETE ACCOUNT</Text>
         <View style={styles.headerBtn} />
@@ -121,7 +113,7 @@ export default function DeleteAccountScreen() {
           contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 32 }]}
         >
           <View style={styles.warningCard}>
-            <Ionicons name="warning-outline" size={24} color={L.danger} />
+            <Ionicons name="warning-outline" size={24} color={th.danger} />
             <Text style={styles.warningTitle}>This cannot be undone</Text>
             <Text style={styles.warningBody}>
               Deleting your account is permanent and takes effect immediately. There is no grace
@@ -134,7 +126,7 @@ export default function DeleteAccountScreen() {
             <Text style={styles.sectionTitle}>What gets deleted</Text>
             {WILL_BE_DELETED.map((item) => (
               <View key={item} style={styles.bulletRow}>
-                <Ionicons name="close-circle" size={16} color={L.danger} style={styles.bulletIcon} />
+                <Ionicons name="close-circle" size={16} color={th.danger} style={styles.bulletIcon} />
                 <Text style={styles.bulletText}>{item}</Text>
               </View>
             ))}
@@ -151,7 +143,7 @@ export default function DeleteAccountScreen() {
                 <Ionicons
                   name="archive-outline"
                   size={16}
-                  color={L.textSub}
+                  color={th.textSecondary}
                   style={styles.bulletIcon}
                 />
                 <Text style={styles.bulletText}>{item}</Text>
@@ -172,7 +164,7 @@ export default function DeleteAccountScreen() {
                 if (error) setError(null);
               }}
               placeholder={CONFIRM_WORD}
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               autoCapitalize="characters"
               autoCorrect={false}
               editable={!busy}
@@ -182,7 +174,7 @@ export default function DeleteAccountScreen() {
 
           {error ? (
             <View style={styles.errorCard}>
-              <Ionicons name="alert-circle-outline" size={18} color={L.danger} />
+              <Ionicons name="alert-circle-outline" size={18} color={th.danger} />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : null}
@@ -196,7 +188,7 @@ export default function DeleteAccountScreen() {
             accessibilityLabel="Permanently delete my account"
           >
             {busy ? (
-              <ActivityIndicator color={L.white} />
+              <ActivityIndicator color={fixedColors.onStatus} />
             ) : (
               <Text style={styles.deleteBtnText}>Permanently delete my account</Text>
             )}
@@ -208,7 +200,7 @@ export default function DeleteAccountScreen() {
             disabled={busy}
             activeOpacity={0.7}
           >
-            <Text style={[styles.cancelText, busy && { color: L.textSub }]}>Keep my account</Text>
+            <Text style={[styles.cancelText, busy && { color: th.textSecondary }]}>Keep my account</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -216,18 +208,18 @@ export default function DeleteAccountScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: L.border,
+    borderBottomColor: th.border,
   },
   headerBtn: {
     width: 38,
@@ -236,58 +228,58 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
+  headerTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
 
   scrollContent: { padding: 16, gap: 18 },
 
   warningCard: {
-    backgroundColor: L.dangerBg,
+    backgroundColor: th.dangerBg,
     borderRadius: shape.card,
     borderWidth: 1,
-    borderColor: L.danger,
+    borderColor: th.danger,
     padding: 16,
     gap: 8,
   },
-  warningTitle: { color: L.danger, fontSize: text.sectionTitle.size, fontWeight: '900' },
-  warningBody: { color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
+  warningTitle: { color: th.danger, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  warningBody: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
 
   section: { gap: 8 },
-  sectionTitle: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
-  sectionIntro: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
+  sectionTitle: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  sectionIntro: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
 
   bulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   bulletIcon: { marginTop: 2, flexShrink: 0 },
-  bulletText: { flex: 1, color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
+  bulletText: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
 
-  confirmWord: { color: L.danger, fontWeight: '900' },
+  confirmWord: { color: th.danger, fontWeight: '900' },
 
   input: {
     borderWidth: 1,
-    borderColor: L.border,
+    borderColor: th.border,
     borderRadius: shape.panel,
     paddingHorizontal: 14,
     paddingVertical: 14,
     fontSize: text.actionLarge.size,
     fontWeight: '800',
     letterSpacing: 2,
-    color: L.text,
-    backgroundColor: L.white,
+    color: th.textPrimary,
+    backgroundColor: th.surface,
   },
 
   errorCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: L.dangerBg,
+    backgroundColor: th.dangerBg,
     borderRadius: shape.panel,
     borderWidth: 1,
-    borderColor: L.danger,
+    borderColor: th.danger,
     padding: 12,
   },
-  errorText: { flex: 1, color: L.danger, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
+  errorText: { flex: 1, color: th.danger, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
 
   deleteBtn: {
-    backgroundColor: L.danger,
+    backgroundColor: th.danger,
     borderRadius: shape.cta,
     paddingVertical: 16,
     alignItems: 'center',
@@ -295,8 +287,8 @@ const styles = StyleSheet.create({
     minHeight: 54,
   },
   deleteBtnDisabled: { opacity: 0.4 },
-  deleteBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  deleteBtnText: { color: fixedColors.onStatus, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   cancelBtn: { paddingVertical: 12, alignItems: 'center' },
-  cancelText: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
+  cancelText: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
 });

@@ -16,45 +16,33 @@ import { PickleballIcon } from '@/components/PickleballIcon';
 import { goBack } from '@/lib/navigation';
 import { StatusBar } from 'expo-status-bar';
 
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
 // Theme-backed alias — brand values resolve from @/theme.
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  blue:       '#007AFF',
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-  div:        colors.border,
-  green:      colors.success,
-  greenBg:    colors.successBg,
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function SectionHeader({ label }: { label: string }) {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.sectionHeader}>{label}</Text>;
 }
 
 function Group({ children }: { children: React.ReactNode }) {
+  const s = useThemedStyles(sStyles);
   return <View style={s.group}>{children}</View>;
 }
 
 function Div() {
+  const s = useThemedStyles(sStyles);
   return <View style={s.div} />;
 }
 
 // ─── DUPR logo box ────────────────────────────────────────────────────────────
 
 function DUPRBox({ size = 46 }: { size?: number }) {
+  const s = useThemedStyles(sStyles);
   return (
     <View style={[s.duprBox, { width: size, height: size, borderRadius: size * 0.22 }]}>
       <Text style={[s.duprText, { fontSize: size * 0.26 }]}>DUPR</Text>
@@ -65,17 +53,21 @@ function DUPRBox({ size = 46 }: { size?: number }) {
 // ─── Gold icon circle ─────────────────────────────────────────────────────────
 
 function IconCircle({ name }: { name: string }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.iconCircle}>
-      <Ionicons name={name as never} size={18} color={L.gold} />
+      <Ionicons name={name as never} size={18} color={th.accent} />
     </View>
   );
 }
 
 function PARBox() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.parBox}>
-      <PickleballIcon size={24} color={L.gold} />
+      <PickleballIcon size={24} color={th.accent} />
     </View>
   );
 }
@@ -90,6 +82,8 @@ function RatingRow({
   /** Renders a pill instead of a value, and no chevron — nothing to open. */
   comingSoon?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   // A plain View when there is nowhere to go: a TouchableOpacity that dims on
   // press and then does nothing reads as a broken link.
   const Row = comingSoon ? View : TouchableOpacity;
@@ -103,7 +97,7 @@ function RatingRow({
             <View style={s.connectedRow}>
               {connected ? (
                 <>
-                  <Ionicons name="checkmark-circle" size={13} color={L.green} />
+                  <Ionicons name="checkmark-circle" size={13} color={th.success} />
                   <Text style={s.connectedText}>{sub}</Text>
                 </>
               ) : (
@@ -119,7 +113,7 @@ function RatingRow({
         ) : (
           <>
             <Text style={s.ratingValue}>{value}</Text>
-            <Ionicons name="chevron-forward" size={16} color={L.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
           </>
         )}
       </Row>
@@ -136,6 +130,8 @@ function ToggleRow({
   icon: string; label: string; sub: string;
   value: boolean; onChange: (v: boolean) => void; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.row}>
@@ -147,7 +143,7 @@ function ToggleRow({
         <Switch
           value={value}
           onValueChange={onChange}
-          trackColor={{ false: '#D1D1D6', true: L.green }}
+          trackColor={{ false: '#D1D1D6', true: th.success }}
           thumbColor="#FFFFFF"
           ios_backgroundColor="#D1D1D6"
         />
@@ -160,6 +156,8 @@ function ToggleRow({
 // ─── Tappable nav row ─────────────────────────────────────────────────────────
 
 function NavRow({ icon, label, sub, last }: { icon: string; label: string; sub: string; last?: boolean }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <TouchableOpacity style={s.row} activeOpacity={0.7}>
@@ -168,7 +166,7 @@ function NavRow({ icon, label, sub, last }: { icon: string; label: string; sub: 
           <Text style={s.rowLabel}>{label}</Text>
           <Text style={s.rowSub}>{sub}</Text>
         </View>
-        <Ionicons name="chevron-forward" size={16} color={L.textMuted} />
+        <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
       </TouchableOpacity>
       {!last && <Div />}
     </>
@@ -178,6 +176,8 @@ function NavRow({ icon, label, sub, last }: { icon: string; label: string; sub: 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function RatingSettingsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   // self_rating is real: collected at onboarding/self-rating.tsx, editable in
   // edit-profile, stored as TEXT on profiles. It was hardcoded "4.0" here while
@@ -255,12 +255,12 @@ export default function RatingSettingsScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.blue} />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={s.headerTitle}>Player Rating</Text>
@@ -327,7 +327,7 @@ export default function RatingSettingsScreen() {
               <Text style={s.rowSub}>Set in Partner Preferences</Text>
             </View>
             <Text style={s.rangeValue}>{skillRangeLabel}</Text>
-            <Ionicons name="chevron-forward" size={16} color={L.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
           </TouchableOpacity>
           <Div />
           <ToggleRow
@@ -426,7 +426,7 @@ export default function RatingSettingsScreen() {
             nothing. A claim about someone's data has to be true, and that one
             was not. */}
         <View style={s.footer}>
-          <Ionicons name="information-circle-outline" size={13} color={L.textMuted} />
+          <Ionicons name="information-circle-outline" size={13} color={th.textSecondary} />
           <Text style={s.footerText}>Rating preferences are coming soon</Text>
         </View>
       </ScrollView>
@@ -436,42 +436,42 @@ export default function RatingSettingsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
     paddingHorizontal: 8, paddingVertical: 12,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minWidth: 80 },
-  backText: { color: L.blue, fontSize: 17, fontWeight: '400' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  backText: { color: th.info, fontSize: 17, fontWeight: '400' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { padding: 20 },
 
   // Intro
   intro: {
-    color: L.textMuted, fontSize: text.body.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 20, marginBottom: 4,
   },
 
   // Section header
   sectionHeader: {
-    color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase',
     marginBottom: 8, marginTop: 24, paddingHorizontal: 4,
   },
 
   // Group
   group: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border, overflow: 'hidden',
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden',
   },
 
   // Divider
-  div: { height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 68 },
+  div: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 68 },
 
   // Row
   row: {
@@ -479,41 +479,41 @@ const s = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 13, gap: 12,
   },
   rowCenter: { flex: 1 },
-  rowLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
-  rowSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  rowLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
+  rowSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // Connected badge inline
   connectedRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  connectedText: { color: L.green, fontSize: text.caption.size, fontWeight: '500' },
+  connectedText: { color: th.success, fontSize: text.caption.size, fontWeight: '500' },
 
   // Rating value
-  ratingValue: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', marginRight: 4 },
+  ratingValue: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginRight: 4 },
 
   // Skill range value
-  rangeValue: { color: L.gold, fontSize: text.body.size, fontWeight: '500', marginRight: 4 },
+  rangeValue: { color: th.accent, fontSize: text.body.size, fontWeight: '500', marginRight: 4 },
 
   // DUPR logo box
   duprBox: {
-    backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  duprText: { color: '#FFFFFF', fontWeight: '900', letterSpacing: 0.5 },
+  duprText: { color: th.onPrimary, fontWeight: '900', letterSpacing: 0.5 },
 
   // Self rating icon box
   selfIconBox: {
     width: 46, height: 46, borderRadius: shape.cta,
-    backgroundColor: L.gold, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    backgroundColor: th.accent, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
 
   parBox: {
     width: 46, height: 46, borderRadius: shape.cta,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
 
   // Icon circle
   iconCircle: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
 
@@ -523,16 +523,16 @@ const s = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 14, gap: 14,
   },
   sourceInfo: { flex: 1 },
-  sourceTitle: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800', marginBottom: 3 },
-  sourceDate: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 3 },
+  sourceTitle: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800', marginBottom: 3 },
+  sourceDate: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 3 },
   // Dimmed, so the logo reads as an upcoming partner rather than a live link.
   sourceLogoMuted: { opacity: 0.45 },
   comingSoonPill: {
     paddingHorizontal: 10, paddingVertical: 5, borderRadius: shape.pill,
-    backgroundColor: colors.goldBg, borderWidth: 1, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
   },
   comingSoonText: {
-    color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800',
+    color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800',
     letterSpacing: text.cardLabel.letterSpacing,
   },
 
@@ -541,5 +541,5 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, marginTop: 28,
   },
-  footerText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  footerText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, iconCircle } from '@/theme';
+import { iconCircle, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 
@@ -11,8 +11,8 @@ import { text } from '@shared/tokens';
  * Used across Profile, Location, Communication, Notifications, Permissions, Payments.
  */
 export function SettingsRow({
-  icon, label, sub, value, onPress, showChevron = true, iconColor = colors.gold,
-  iconBg = colors.goldBg, right, last,
+  icon, label, sub, value, onPress, showChevron = true, iconColor: iconColorProp,
+  iconBg: iconBgProp, right, last,
 }: {
   icon?: keyof typeof Ionicons.glyphMap;
   label: string;
@@ -25,6 +25,10 @@ export function SettingsRow({
   right?: React.ReactNode;
   last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
+  const iconColor = iconColorProp ?? th.accent;
+  const iconBg = iconBgProp ?? th.accentBg;
   const Container: any = onPress ? TouchableOpacity : View;
   return (
     <Container
@@ -44,27 +48,27 @@ export function SettingsRow({
       {right}
       {value && <Text style={s.value}>{value}</Text>}
       {showChevron && onPress && (
-        <Ionicons name="chevron-forward" size={18} color={colors.textSub} />
+        <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
       )}
     </Container>
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingHorizontal: 16, paddingVertical: 13,
   },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: th.border },
   iconCircle: {
     width: iconCircle.standard, height: iconCircle.standard,
     borderRadius: iconCircle.standard / 2,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   body: { flex: 1 },
-  label: { color: colors.navy, fontSize: text.body.size, fontWeight: '500' },
-  sub: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  value: { color: colors.textSub, fontSize: text.body.size, fontWeight: '500' },
+  label: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  value: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500' },
 });
 
 export default SettingsRow;

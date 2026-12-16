@@ -10,7 +10,7 @@ import { router } from 'expo-router';
 import { goBack } from '@/lib/navigation';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -43,37 +43,26 @@ const GAME_TYPE_SUBS: Record<GameType, string> = {
 
 // Theme-backed alias — brand values resolve from @/theme.
 // blue = iOS system color for Cancel/Done modal actions (kept intentionally).
-const L = {
-  bg:       colors.bg,
-  page:     colors.page,
-  navy:     colors.navy,
-  blue:     '#007AFF',
-  gold:     colors.gold,
-  text:     colors.text,
-  textSub:  colors.textSub,
-  textMuted:colors.textSub,
-  border:   colors.border,
-  div:      colors.border,
-  green:    colors.success,
-  danger:   colors.danger,
-};
 
 
 // ─── Section header ───────────────────────────────────────────────────────────
 
 function SectionHeader({ label }: { label: string }) {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.sectionHeader}>{label}</Text>;
 }
 
 // ─── Group container ──────────────────────────────────────────────────────────
 
 function Group({ children }: { children: React.ReactNode }) {
+  const s = useThemedStyles(sStyles);
   return <View style={s.group}>{children}</View>;
 }
 
 // ─── Thin divider ─────────────────────────────────────────────────────────────
 
 function Div() {
+  const s = useThemedStyles(sStyles);
   return <View style={s.div} />;
 }
 
@@ -86,6 +75,8 @@ function FieldRow({
   onChangeText: (t: string) => void;
   placeholder?: string; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.fieldRow}>
@@ -95,8 +86,8 @@ function FieldRow({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder ?? label}
-          placeholderTextColor={L.textMuted}
-          selectionColor={L.navy}
+          placeholderTextColor={th.textSecondary}
+          selectionColor={th.textPrimary}
           underlineColorAndroid="transparent"
           returnKeyType="done"
         />
@@ -128,6 +119,8 @@ function HandleField({
   savedHandle: string | null;
   last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const normalized = normalizeHandle(value);
   const unchanged = normalized === (savedHandle ?? '');
 
@@ -172,8 +165,8 @@ function HandleField({
             value={value}
             onChangeText={onChangeText}
             placeholder="yourname"
-            placeholderTextColor={L.textMuted}
-            selectionColor={L.navy}
+            placeholderTextColor={th.textSecondary}
+            selectionColor={th.textPrimary}
             underlineColorAndroid="transparent"
             returnKeyType="done"
             // The server lowercases anyway; letting the keyboard capitalise
@@ -205,6 +198,8 @@ function HandleField({
 // deleting; the old guard rejected every edit while a bio was over the limit,
 // so a longer bio written on web could not even be shortened here.
 function BioField({ value, onChangeText }: { value: string; onChangeText: (t: string) => void }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <Div />
@@ -216,8 +211,8 @@ function BioField({ value, onChangeText }: { value: string; onChangeText: (t: st
           onChangeText={onChangeText}
           maxLength={BIO_MAX_LENGTH}
           placeholder="Tell players about yourself…"
-          placeholderTextColor={L.textMuted}
-          selectionColor={L.navy}
+          placeholderTextColor={th.textSecondary}
+          selectionColor={th.textPrimary}
           underlineColorAndroid="transparent"
           multiline
           textAlignVertical="top"
@@ -232,13 +227,15 @@ function BioField({ value, onChangeText }: { value: string; onChangeText: (t: st
 // ─── Rating row (tappable, shows gold value + chevron) ────────────────────────
 
 function RatingRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <TouchableOpacity style={s.fieldRow} activeOpacity={0.7}>
         <Text style={s.fieldLabel}>{label}</Text>
         <View style={s.ratingRight}>
           <Text style={s.ratingValue}>{value}</Text>
-          <Ionicons name="chevron-forward" size={16} color={L.textMuted} />
+          <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
         </View>
       </TouchableOpacity>
       {!last && <Div />}
@@ -253,6 +250,7 @@ function SegmentRow({
 }: {
   label: string; options: string[]; value: string; onChange: (v: string) => void;
 }) {
+  const s = useThemedStyles(sStyles);
   return (
     <>
       <Div />
@@ -286,6 +284,7 @@ function SegmentRow({
 // ─── Stepper row ──────────────────────────────────────────────────────────────
 
 function StepperRow({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  const s = useThemedStyles(sStyles);
   return (
     <>
       <Div />
@@ -315,6 +314,7 @@ function PlayStyleField({
   value: string[];
   onChange: (v: string[]) => void;
 }) {
+  const s = useThemedStyles(sStyles);
   // Multi-select over the shared key set, with no "Other" escape hatch.
   //
   // This used to be single-select chips plus an "Other" free-text box, and that
@@ -364,6 +364,7 @@ function ChipRow({
 }: {
   label: string; options: string[]; value: string; onChange: (v: string) => void;
 }) {
+  const s = useThemedStyles(sStyles);
   return (
     <>
       <Div />
@@ -410,6 +411,7 @@ function AvailabilityWeekGrid({
   value: AvailabilitySchedule;
   onChange: (v: AvailabilitySchedule) => void;
 }) {
+  const s = useThemedStyles(sStyles);
   const toggle = (day: AvailabilityDay, block: AvailabilityBlock) => {
     const current = value[day] ?? [];
     const next = current.includes(block)
@@ -457,6 +459,8 @@ function ToggleRow({
 }: {
   label: string; sub: string; value: boolean; onChange: (v: boolean) => void; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.toggleRow}>
@@ -467,7 +471,7 @@ function ToggleRow({
         <Switch
           value={value}
           onValueChange={onChange}
-          trackColor={{ false: '#D1D1D6', true: L.green }}
+          trackColor={{ false: '#D1D1D6', true: th.success }}
           thumbColor="#FFFFFF"
           ios_backgroundColor="#D1D1D6"
         />
@@ -480,6 +484,8 @@ function ToggleRow({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function EditProfileScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user, loading: authLoading } = useSession();
 
@@ -720,15 +726,15 @@ export default function EditProfileScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: L.page, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={L.gold} size="large" />
+      <View style={{ flex: 1, backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={th.accent} size="large" />
       </View>
     );
   }
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header (fixed) ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
@@ -742,7 +748,7 @@ export default function EditProfileScreen() {
         <Text style={s.headerTitle}>Edit Profile</Text>
         <TouchableOpacity onPress={handleSave} disabled={saving} style={[s.headerSide, s.headerRight]}>
           {saving
-            ? <ActivityIndicator color={L.blue} size="small" />
+            ? <ActivityIndicator color={th.info} size="small" />
             : <Text style={[s.headerAction, s.headerDone]}>Done</Text>}
         </TouchableOpacity>
       </View>
@@ -767,7 +773,7 @@ export default function EditProfileScreen() {
             {avatarUri ? (
               <Image source={{ uri: avatarUri }} style={s.avatar} />
             ) : (
-              <View style={[s.avatar, { backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center' }]}>
+              <View style={[s.avatar, { backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center' }]}>
                 <Ionicons name="person" size={40} color="#fff" />
               </View>
             )}
@@ -830,7 +836,7 @@ export default function EditProfileScreen() {
           <TouchableOpacity style={s.homeCourtRow} activeOpacity={0.7} onPress={() => setHomeCourtPickerOpen(true)}>
             <View style={s.homeCourtHead}>
               <Text style={[s.fieldLabel, s.homeCourtLabel]}>Home Court</Text>
-              <Ionicons name="chevron-forward" size={16} color={L.textMuted} />
+              <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
             </View>
             <Text style={s.homeCourtValue} numberOfLines={2}>
               {homeCourtName ?? 'Not set'}
@@ -901,20 +907,20 @@ export default function EditProfileScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   scrollView: { flex: 1 },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
     paddingHorizontal: 16, paddingVertical: 13,
   },
   headerSide: { minWidth: 70 },
   headerRight: { alignItems: 'flex-end' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  headerAction: { color: L.blue, fontSize: 17, fontWeight: '400' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerAction: { color: th.info, fontSize: 17, fontWeight: '400' },
   headerDone: { fontWeight: '600' },
 
   scroll: { padding: 20, gap: 0 },
@@ -924,58 +930,58 @@ const s = StyleSheet.create({
   avatarWrap: { position: 'relative', marginBottom: 10 },
   avatar: {
     width: 90, height: 90, borderRadius: 45,
-    borderWidth: 2, borderColor: L.border,
+    borderWidth: 2, borderColor: th.border,
   },
   cameraOverlay: {
     position: 'absolute', bottom: 0, right: 0,
     width: 28, height: 28, borderRadius: 14,
-    backgroundColor: L.navy, borderWidth: 2, borderColor: L.bg,
+    backgroundColor: th.primary, borderWidth: 2, borderColor: th.surface,
     alignItems: 'center', justifyContent: 'center',
   },
-  changePhoto: { color: L.blue, fontSize: text.body.size, fontWeight: '500' },
+  changePhoto: { color: th.info, fontSize: text.body.size, fontWeight: '500' },
 
   // Section header
   sectionHeader: {
-    color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase',
     marginBottom: 8, marginTop: 24, paddingHorizontal: 4,
   },
 
   // Group
   group: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border,
   },
 
   // Divider
-  div: { height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 16 },
+  div: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 16 },
 
   // Field row
   fieldRow: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 13, minHeight: 46,
   },
-  fieldLabel: { color: L.text, fontSize: text.body.size, fontWeight: '500', width: 130 },
+  fieldLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', width: 130 },
 
   // The "@" is a fixed prefix, not part of the value -- the stored handle has
   // no "@" and neither does anything the user types.
   handleInputWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
-  handleAt: { color: L.textMuted, fontSize: text.body.size, fontWeight: '500' },
+  handleAt: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500' },
   handleInput: {
-    color: L.text, fontSize: text.body.size, fontWeight: '500',
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'right', padding: 0, minWidth: 90,
     borderWidth: 0, backgroundColor: 'transparent',
     shadowColor: 'transparent', elevation: 0,
   },
   handleHint: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     paddingHorizontal: 16, paddingBottom: 12, marginTop: -6,
     textAlign: 'right',
   },
-  handleHintGood: { color: L.green },
-  handleHintBad:  { color: L.danger },
+  handleHintGood: { color: th.success },
+  handleHintBad:  { color: th.danger },
   fieldInput: {
-    flex: 1, color: L.text, fontSize: text.body.size, fontWeight: '500',
+    flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'right', padding: 0,
     borderWidth: 0, backgroundColor: 'transparent',
     // suppress iOS focus shadow
@@ -984,23 +990,23 @@ const s = StyleSheet.create({
 
   // Bio
   bioBlock: { paddingHorizontal: 16, paddingTop: 13, paddingBottom: 10, gap: 8 },
-  bioLabel: { color: L.text, fontSize: text.body.size, fontWeight: '500' },
+  bioLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
   bioInput: {
-    color: L.text, fontSize: text.body.size, fontWeight: '500',
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'left', minHeight: 96,
     paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
     backgroundColor: 'transparent',
     shadowColor: 'transparent', elevation: 0,
   },
   bioCount: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'right', marginTop: 4,
   },
 
   // Rating
   ratingRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  ratingValue: { color: L.gold, fontSize: text.body.size, fontWeight: '500' },
+  ratingValue: { color: th.accent, fontSize: text.body.size, fontWeight: '500' },
 
   // Home court
   // 'auto', not undefined: an undefined value can be skipped during style
@@ -1011,30 +1017,30 @@ const s = StyleSheet.create({
   // rather than floating beside a two-line venue name.
   homeCourtHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   // No maxWidth: the name gets the full width and up to two lines.
-  homeCourtValue: { color: L.gold, fontSize: text.body.size, fontWeight: '500' },
-  homeCourtSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  homeCourtValue: { color: th.accent, fontSize: text.body.size, fontWeight: '500' },
+  homeCourtSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // Segmented control
-  segmented: { flexDirection: 'row', borderRadius: shape.cta, borderWidth: 1, borderColor: L.border, overflow: 'hidden' },
-  segBtn: { paddingHorizontal: 16, paddingVertical: 6, backgroundColor: L.bg },
-  segBtnLeft: { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: L.border },
+  segmented: { flexDirection: 'row', borderRadius: shape.cta, borderWidth: 1, borderColor: th.border, overflow: 'hidden' },
+  segBtn: { paddingHorizontal: 16, paddingVertical: 6, backgroundColor: th.surface },
+  segBtnLeft: { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: th.border },
   segBtnRight: {},
-  segBtnActive: { backgroundColor: L.navy },
-  segText: { color: L.textMuted, fontSize: text.controlLabel.size, fontWeight: '700' },
-  segTextActive: { color: '#FFFFFF', fontWeight: '600' },
+  segBtnActive: { backgroundColor: th.primary },
+  segText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  segTextActive: { color: th.onPrimary, fontWeight: '600' },
 
   // Chip selector
   chipSection: { paddingHorizontal: 14, paddingVertical: 10 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: shape.pill, borderWidth: 1, borderColor: L.border, backgroundColor: L.bg },
-  chipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  chipText: { color: L.textMuted, fontSize: text.controlLabel.size, fontWeight: '700' },
-  chipTextActive: { color: '#FFFFFF', fontWeight: '600' },
+  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: shape.pill, borderWidth: 1, borderColor: th.border, backgroundColor: th.surface },
+  chipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  chipText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  chipTextActive: { color: th.onPrimary, fontWeight: '600' },
   otherInput: {
-    marginTop: 10, color: L.text, fontSize: text.body.size, fontWeight: '500',
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
+    marginTop: 10, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500',
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
     paddingHorizontal: 12, paddingVertical: 10,
-    backgroundColor: L.page,
+    backgroundColor: th.background,
   },
 
   // Availability week grid
@@ -1046,7 +1052,7 @@ const s = StyleSheet.create({
   // default size the row was over budget on a 375pt device once the three
   // pills and gaps were counted.
   availRow: { paddingVertical: 6, gap: 8 },
-  availDayLabel: { color: L.text, fontSize: text.caption.size, fontWeight: '500' },
+  availDayLabel: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500' },
   // Equal thirds: "Afternoon" can no longer widen its own pill and push the
   // row past the screen, and each target is a third of the width rather than
   // as small as its label.
@@ -1054,17 +1060,17 @@ const s = StyleSheet.create({
   availPill: {
     flex: 1, alignItems: 'center',
     paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: shape.pill,
-    borderWidth: 1, borderColor: L.border, backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
   },
-  availPillActive: { backgroundColor: L.navy, borderColor: L.navy },
-  availPillText: { color: L.textMuted, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
-  availPillTextActive: { color: '#FFFFFF' },
+  availPillActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  availPillText: { color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  availPillTextActive: { color: th.onPrimary },
 
   // Stepper
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 0, borderWidth: 1, borderColor: L.border, borderRadius: shape.cta, overflow: 'hidden' },
-  stepBtn: { paddingHorizontal: 14, paddingVertical: 6, backgroundColor: L.page },
-  stepIcon: { color: L.navy, fontSize: 18, fontWeight: '400', lineHeight: 22 },
-  stepValue: { color: L.navy, fontSize: text.body.size, fontWeight: '500', paddingHorizontal: 16, borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: L.border, paddingVertical: 6 },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 0, borderWidth: 1, borderColor: th.border, borderRadius: shape.cta, overflow: 'hidden' },
+  stepBtn: { paddingHorizontal: 14, paddingVertical: 6, backgroundColor: th.background },
+  stepIcon: { color: th.textPrimary, fontSize: 18, fontWeight: '400', lineHeight: 22 },
+  stepValue: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', paddingHorizontal: 16, borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: th.border, paddingVertical: 6 },
 
   // Toggle row
   toggleRow: {
@@ -1072,12 +1078,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 11,
   },
   toggleText: { flex: 1, marginRight: 12 },
-  toggleLabel: { color: L.text, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
-  toggleSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  toggleLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
+  toggleSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // Footer
   footer: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', marginTop: 28,
   },
 });

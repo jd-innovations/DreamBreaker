@@ -9,7 +9,7 @@ import * as Location from 'expo-location';
 import { goBack } from '@/lib/navigation';
 import { StatusBar } from 'expo-status-bar';
 
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useCurrentLocation, FALLBACK_LOCATION_LABEL } from '@/lib/location';
@@ -19,39 +19,25 @@ import { describeCoords, searchPlace, type PlaceEstimate } from '@/lib/geocode';
 import { fetchProfile, updateProfile } from '@/lib/services/profile';
 
 // Theme-backed alias — brand values resolve from @/theme.
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  blue:      '#007AFF',
-  gold:      colors.gold,
-  goldBg:    colors.goldBg,
-  goldBorder:colors.goldBorder,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  textMuted: colors.textSub,
-  border:    colors.border,
-  div:       colors.border,
-  green:     colors.success,
-  white:     colors.white,
-  greenBg:   colors.successBg,
-};
 
 // ─── Section header ───────────────────────────────────────────────────────────
 
 function SectionHeader({ label }: { label: string }) {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.sectionHeader}>{label}</Text>;
 }
 
 // ─── Group container ──────────────────────────────────────────────────────────
 
 function Group({ children, style }: { children: React.ReactNode; style?: object }) {
+  const s = useThemedStyles(sStyles);
   return <View style={[s.group, style]}>{children}</View>;
 }
 
 // ─── Thin divider ─────────────────────────────────────────────────────────────
 
 function Div() {
+  const s = useThemedStyles(sStyles);
   return <View style={s.div} />;
 }
 
@@ -63,6 +49,8 @@ function RadiusControl({
   label: string; sub: string;
   options: string[]; value: string; onChange: (v: string) => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.radiusWrap}>
       <View style={s.radiusHeader}>
@@ -70,7 +58,7 @@ function RadiusControl({
           <Text style={s.radiusLabel}>{label}</Text>
           <Text style={s.radiusSub}>{sub}</Text>
         </View>
-        <Ionicons name="information-circle-outline" size={20} color={L.blue} />
+        <Ionicons name="information-circle-outline" size={20} color={th.info} />
       </View>
       <View style={s.segRow}>
         {options.map((opt, i) => {
@@ -106,11 +94,13 @@ function IconToggleRow({
   icon: string; label: string; sub: string;
   value: boolean; onChange: (v: boolean) => void; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.toggleRow}>
         <View style={s.iconCircle}>
-          <Ionicons name={icon as never} size={18} color={L.gold} />
+          <Ionicons name={icon as never} size={18} color={th.accent} />
         </View>
         <View style={s.toggleText}>
           <Text style={s.toggleLabel}>{label}</Text>
@@ -119,7 +109,7 @@ function IconToggleRow({
         <Switch
           value={value}
           onValueChange={onChange}
-          trackColor={{ false: '#D1D1D6', true: L.green }}
+          trackColor={{ false: '#D1D1D6', true: th.success }}
           thumbColor="#FFFFFF"
           ios_backgroundColor="#D1D1D6"
         />
@@ -136,6 +126,8 @@ function ToggleRow({
 }: {
   label: string; sub: string; value: boolean; onChange: (v: boolean) => void; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.toggleRow}>
@@ -146,7 +138,7 @@ function ToggleRow({
         <Switch
           value={value}
           onValueChange={onChange}
-          trackColor={{ false: '#D1D1D6', true: L.green }}
+          trackColor={{ false: '#D1D1D6', true: th.success }}
           thumbColor="#FFFFFF"
           ios_backgroundColor="#D1D1D6"
         />
@@ -172,6 +164,8 @@ function relativeTime(date: Date | null): string {
 }
 
 export default function LocationSettingsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
 
   // ── Live device location ──
@@ -304,12 +298,12 @@ export default function LocationSettingsScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.blue} />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={s.headerTitle}>Location</Text>
@@ -326,7 +320,7 @@ export default function LocationSettingsScreen() {
           <View style={s.locationCard}>
             {/* Pin icon */}
             <View style={s.pinCircle}>
-              <Ionicons name="location" size={22} color={L.gold} />
+              <Ionicons name="location" size={22} color={th.accent} />
             </View>
 
             {/* City + timestamp */}
@@ -340,9 +334,9 @@ export default function LocationSettingsScreen() {
                 disabled={location.loading}
               >
                 {location.loading ? (
-                  <ActivityIndicator size="small" color={L.blue} />
+                  <ActivityIndicator size="small" color={th.info} />
                 ) : (
-                  <Ionicons name="refresh" size={14} color={L.blue} />
+                  <Ionicons name="refresh" size={14} color={th.info} />
                 )}
                 <Text style={s.refreshText}>
                   {location.loading ? 'Refreshing…' : 'Refresh Location'}
@@ -353,12 +347,12 @@ export default function LocationSettingsScreen() {
             {/* Source badge — GPS when a real fix is available, else approximate */}
             {location.isFallback ? (
               <View style={[s.gpsBadge, s.approxBadge]}>
-                <Ionicons name="help-circle" size={13} color={L.textMuted} />
-                <Text style={[s.gpsBadgeText, { color: L.textMuted }]}>APPROX</Text>
+                <Ionicons name="help-circle" size={13} color={th.textSecondary} />
+                <Text style={[s.gpsBadgeText, { color: th.textSecondary }]}>APPROX</Text>
               </View>
             ) : (
               <View style={s.gpsBadge}>
-                <Ionicons name="checkmark-circle" size={13} color={L.green} />
+                <Ionicons name="checkmark-circle" size={13} color={th.success} />
                 <Text style={s.gpsBadgeText}>GPS</Text>
               </View>
             )}
@@ -371,7 +365,7 @@ export default function LocationSettingsScreen() {
           <View style={s.areaCard}>
             <View style={s.areaTop}>
               <View style={s.pinCircle}>
-                <Ionicons name="map" size={20} color={L.gold} />
+                <Ionicons name="map" size={20} color={th.accent} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.areaLabel}>
@@ -395,10 +389,10 @@ export default function LocationSettingsScreen() {
                 activeOpacity={0.85}
               >
                 {savingArea ? (
-                  <ActivityIndicator size="small" color={L.navy} />
+                  <ActivityIndicator size="small" color={th.textPrimary} />
                 ) : (
                   <>
-                    <Ionicons name="navigate" size={15} color={L.navy} />
+                    <Ionicons name="navigate" size={15} color={th.textPrimary} />
                     <Text style={s.areaBtnPrimaryText}>Use current location</Text>
                   </>
                 )}
@@ -410,7 +404,7 @@ export default function LocationSettingsScreen() {
                 disabled={savingArea}
                 activeOpacity={0.85}
               >
-                <Ionicons name="search" size={15} color={L.textSub} />
+                <Ionicons name="search" size={15} color={th.textSecondary} />
                 <Text style={s.areaBtnText}>Search</Text>
               </TouchableOpacity>
             </View>
@@ -422,7 +416,7 @@ export default function LocationSettingsScreen() {
                 <TextInput
                   style={s.areaSearchInput}
                   placeholder="City, State"
-                  placeholderTextColor={L.textMuted}
+                  placeholderTextColor={th.textSecondary}
                   value={searchTerm}
                   onChangeText={setSearchTerm}
                   autoCapitalize="words"
@@ -438,8 +432,8 @@ export default function LocationSettingsScreen() {
                   activeOpacity={0.85}
                 >
                   {searching
-                    ? <ActivityIndicator size="small" color={L.white} />
-                    : <Ionicons name="arrow-forward" size={16} color={L.white} />}
+                    ? <ActivityIndicator size="small" color={th.onPrimary} />
+                    : <Ionicons name="arrow-forward" size={16} color={th.onPrimary} />}
                 </TouchableOpacity>
               </View>
             )}
@@ -553,7 +547,7 @@ export default function LocationSettingsScreen() {
 
         {/* ── Footer ── */}
         <View style={s.footer}>
-          <Ionicons name="lock-closed-outline" size={13} color={L.textMuted} />
+          <Ionicons name="lock-closed-outline" size={13} color={th.textSecondary} />
           <Text style={s.footerText}>Changes are saved automatically</Text>
         </View>
       </ScrollView>
@@ -563,61 +557,61 @@ export default function LocationSettingsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
     paddingHorizontal: 8, paddingVertical: 12,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minWidth: 80 },
-  backText: { color: L.blue, fontSize: 17, fontWeight: '400' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  backText: { color: th.info, fontSize: 17, fontWeight: '400' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { padding: 20 },
 
   // Section header
   sectionHeader: {
-    color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase',
     marginBottom: 8, marginTop: 24, paddingHorizontal: 4,
   },
 
   // Group
   group: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border, overflow: 'hidden',
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden',
   },
 
   // Divider
-  div: { height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 16 },
+  div: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 16 },
 
   // Current location card
   // ── Your Area ──
   areaCard: { paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
   areaTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  areaLabel: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  areaSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2, lineHeight: 17 },
+  areaLabel: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  areaSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2, lineHeight: 17 },
   areaActions: { flexDirection: 'row', gap: 8 },
   areaBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     height: 40, paddingHorizontal: 14, borderRadius: shape.cta,
-    borderWidth: 1.5, borderColor: L.border, backgroundColor: L.page,
+    borderWidth: 1.5, borderColor: th.border, backgroundColor: th.background,
   },
-  areaBtnPrimary: { flex: 1, borderColor: L.goldBorder, backgroundColor: L.goldBg },
-  areaBtnPrimaryText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
-  areaBtnText: { color: L.textSub, fontSize: text.action.size, fontWeight: '700' },
+  areaBtnPrimary: { flex: 1, borderColor: th.accentBorder, backgroundColor: th.accentBg },
+  areaBtnPrimaryText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
+  areaBtnText: { color: th.textSecondary, fontSize: text.action.size, fontWeight: '700' },
   areaSearchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   areaSearchInput: {
     flex: 1, height: 40, borderRadius: shape.cta, paddingHorizontal: 12,
-    borderWidth: 1, borderColor: L.border, backgroundColor: L.page,
-    color: L.text, fontSize: text.body.size, fontWeight: '500',
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.background,
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '500',
   },
   areaSearchGo: {
     width: 40, height: 40, borderRadius: shape.cta,
-    backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center',
   },
 
   locationCard: {
@@ -626,44 +620,44 @@ const s = StyleSheet.create({
   },
   pinCircle: {
     width: 46, height: 46, borderRadius: 23,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   locationInfo: { flex: 1, gap: 3 },
-  locationCity: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  locationTime: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  locationCity: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  locationTime: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   refreshRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
-  refreshText: { color: L.blue, fontSize: text.caption.size, fontWeight: '500' },
+  refreshText: { color: th.info, fontSize: text.caption.size, fontWeight: '500' },
   gpsBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.greenBg, borderRadius: shape.pill,
+    backgroundColor: th.successBg, borderRadius: shape.pill,
     paddingHorizontal: 10, paddingVertical: 5,
     borderWidth: 1, borderColor: 'rgba(52,199,89,0.25)',
     flexShrink: 0,
   },
-  gpsBadgeText: { color: L.green, fontSize: text.chipValue.size, fontWeight: '800' },
-  approxBadge: { backgroundColor: L.page, borderColor: L.border },
+  gpsBadgeText: { color: th.success, fontSize: text.chipValue.size, fontWeight: '800' },
+  approxBadge: { backgroundColor: th.background, borderColor: th.border },
 
   // Radius control
   radiusWrap: { paddingHorizontal: 16, paddingVertical: 14 },
   radiusHeader: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 },
-  radiusLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
-  radiusSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  radiusLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
+  radiusSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // Segmented row
   segRow: {
     flexDirection: 'row',
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta, overflow: 'hidden',
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta, overflow: 'hidden',
   },
   segBtn: {
     flex: 1, paddingVertical: 9, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: L.bg, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: L.border,
+    backgroundColor: th.surface, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: th.border,
   },
   segFirst: {},
   segLast: { borderRightWidth: 0 },
-  segActive: { backgroundColor: L.gold },
-  segText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  segTextActive: { color: '#FFFFFF', fontWeight: '700' },
+  segActive: { backgroundColor: th.accent },
+  segText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  segTextActive: { color: th.onGold, fontWeight: '700' },
 
   // Toggle rows
   toggleRow: {
@@ -672,17 +666,17 @@ const s = StyleSheet.create({
   },
   iconCircle: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   toggleText: { flex: 1 },
-  toggleLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
-  toggleSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  toggleLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
+  toggleSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // Footer
   footer: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, marginTop: 28,
   },
-  footerText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  footerText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useFocusEffect } from 'expo-router';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -27,14 +27,10 @@ import { fetchCoachEarnings, formatCents, type CoachEarnings } from '@/lib/coach
 // Role-generic: one Express account per person, whichever hat they wear. A
 // director who is also a coach onboards once.
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
-  border: colors.border, bg: colors.bg, page: colors.page, goldBg: colors.goldBg,
-  success: colors.success, successBg: colors.successBg,
-  danger: colors.danger, dangerBg: colors.dangerBg, white: '#FFFFFF',
-};
 
 export default function PayoutSettingsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { profile, loading } = useProfile();
   const [starting, setStarting] = useState(false);
@@ -99,10 +95,10 @@ export default function PayoutSettingsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity style={s.back} onPress={() => goBack('/account-settings')} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Payouts</Text>
         <View style={{ width: 40 }} />
@@ -110,10 +106,10 @@ export default function PayoutSettingsScreen() {
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32, gap: 14 }}>
         {loading ? (
-          <ActivityIndicator size="large" color={L.gold} style={{ marginTop: 40 }} />
+          <ActivityIndicator size="large" color={th.accent} style={{ marginTop: 40 }} />
         ) : !isCoach && !isDirector ? (
           <View style={s.card}>
-            <Ionicons name="information-circle-outline" size={22} color={L.textSub} />
+            <Ionicons name="information-circle-outline" size={22} color={th.textSecondary} />
             <Text style={s.cardText}>
               Payouts are for coaches and tournament directors. Turn on Coach Mode, or apply to be a
               director, to set up payments.
@@ -163,7 +159,7 @@ export default function PayoutSettingsScreen() {
               <Ionicons
                 name={onboarded ? 'checkmark-circle' : restricted ? 'alert-circle' : 'time-outline'}
                 size={22}
-                color={onboarded ? L.success : restricted ? L.danger : L.gold}
+                color={onboarded ? th.success : restricted ? th.danger : th.accent}
               />
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={s.statusTitle}>
@@ -186,10 +182,10 @@ export default function PayoutSettingsScreen() {
               onPress={handleConnect}
             >
               {starting
-                ? <ActivityIndicator size="small" color={L.white} />
+                ? <ActivityIndicator size="small" color={th.onPrimary} />
                 : (
                   <>
-                    <Ionicons name="link-outline" size={18} color={L.white} />
+                    <Ionicons name="link-outline" size={18} color={th.onPrimary} />
                     <Text style={s.connectBtnText}>
                       {onboarded ? 'Manage Payout Account' : restricted ? 'Reconnect Stripe' : 'Connect Stripe'}
                     </Text>
@@ -204,7 +200,7 @@ export default function PayoutSettingsScreen() {
 
             {!onboarded && (
               <View style={s.card}>
-                <Ionicons name="lock-closed-outline" size={20} color={L.textSub} />
+                <Ionicons name="lock-closed-outline" size={20} color={th.textSecondary} />
                 <Text style={s.cardText}>
                   {isDirector && isCoach
                     ? 'Until this is set up you cannot charge a tournament entry fee or be paid for lessons.'
@@ -221,61 +217,61 @@ export default function PayoutSettingsScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingBottom: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingBottom: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   earningsCard: {
     alignItems: 'center', gap: 2, padding: 20,
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
   },
-  earningsLabel: { color: L.textSub, fontSize: text.fieldLabel.size, fontWeight: '800' },
-  earningsAmount: { color: L.navy, fontSize: 38, fontWeight: '900', letterSpacing: -0.5 },
-  earningsSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  earningsLabel: { color: th.textSecondary, fontSize: text.fieldLabel.size, fontWeight: '800' },
+  earningsAmount: { color: th.textPrimary, fontSize: 38, fontWeight: '900', letterSpacing: -0.5 },
+  earningsSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   breakdown: {
     alignSelf: 'stretch', marginTop: 16, gap: 8,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border, paddingTop: 14,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border, paddingTop: 14,
   },
   breakdownRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  breakdownLabel: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  breakdownValue: { color: L.text, fontSize: text.fieldLabel.size, fontWeight: '800' },
+  breakdownLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  breakdownValue: { color: th.textPrimary, fontSize: text.fieldLabel.size, fontWeight: '800' },
   breakdownTotal: {
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
     paddingTop: 8, marginTop: 2,
   },
-  breakdownTotalLabel: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  breakdownTotalValue: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
-  earningsNote: { color: L.textSub, fontSize: 11, lineHeight: 17, textAlign: 'center', marginTop: 14 },
+  breakdownTotalLabel: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  breakdownTotalValue: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  earningsNote: { color: th.textSecondary, fontSize: 11, lineHeight: 17, textAlign: 'center', marginTop: 14 },
 
   statusCard: {
     flexDirection: 'row', gap: 12, padding: 16,
     borderRadius: shape.card, borderWidth: 1,
   },
-  statusOk: { backgroundColor: L.successBg, borderColor: 'rgba(34,197,94,0.30)' },
-  statusPending: { backgroundColor: L.goldBg,    borderColor: 'rgba(201,168,76,0.35)' },
-  statusBad: { backgroundColor: L.dangerBg,  borderColor: 'rgba(239,68,68,0.30)' },
-  statusTitle: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
-  statusBody: { color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
+  statusOk: { backgroundColor: th.successBg, borderColor: 'rgba(34,197,94,0.30)' },
+  statusPending: { backgroundColor: th.accentBg,    borderColor: th.accentBorder },
+  statusBad: { backgroundColor: th.dangerBg,  borderColor: 'rgba(239,68,68,0.30)' },
+  statusTitle: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  statusBody: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
 
   connectBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 15, minHeight: 52,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 15, minHeight: 52,
   },
   connectBtnDisabled: { opacity: 0.5 },
-  connectBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  connectBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
-  note: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, textAlign: 'center', paddingHorizontal: 8 },
+  note: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, textAlign: 'center', paddingHorizontal: 8 },
 
   card: {
     flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 14,
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
   },
-  cardText: { flex: 1, color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
+  cardText: { flex: 1, color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
 });

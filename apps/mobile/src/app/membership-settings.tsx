@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { goBack } from '@/lib/navigation';
 import { StatusBar } from 'expo-status-bar';
 
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { useMembership } from '@/hooks/useMembership';
 import { useSession } from '@/hooks/useSession';
 import { fetchMembership, isMembershipActive } from '@/lib/supabase/membership';
@@ -22,38 +22,21 @@ import { radius as shape, text } from '@shared/tokens';
 
 // Theme-backed alias — brand values resolve from @/theme.
 // purple/teal are plan-tier accent colors (no brand equivalent) — documented exception.
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  blue:       '#007AFF',
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-  div:        colors.border,
-  purple:     '#6C3FC5',
-  purpleBg:   'rgba(108,63,197,0.10)',
-  purpleBorder:'rgba(108,63,197,0.25)',
-  teal:       '#0B9E8A',
-  tealBg:     'rgba(11,158,138,0.10)',
-  tealBorder: 'rgba(11,158,138,0.25)',
-};
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 
 function SectionHeader({ label }: { label: string }) {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.sectionHeader}>{label}</Text>;
 }
 
 function Group({ children }: { children: React.ReactNode }) {
+  const s = useThemedStyles(sStyles);
   return <View style={s.group}>{children}</View>;
 }
 
 function Div() {
+  const s = useThemedStyles(sStyles);
   return <View style={s.div} />;
 }
 
@@ -64,11 +47,13 @@ function BenefitRow({
 }: {
   icon: string; label: string; sub: string; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.benefitRow}>
         <View style={s.benefitIcon}>
-          <Ionicons name={icon as never} size={20} color={L.gold} />
+          <Ionicons name={icon as never} size={20} color={th.accent} />
         </View>
         <View style={s.benefitText}>
           <Text style={s.benefitLabel}>{label}</Text>
@@ -87,17 +72,19 @@ function BillingRow({
 }: {
   icon: string; label: string; sub: string; last?: boolean; onPress: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <TouchableOpacity style={s.billingRow} activeOpacity={0.7} onPress={onPress}>
         <View style={s.billingIcon}>
-          <Ionicons name={icon as never} size={18} color={L.gold} />
+          <Ionicons name={icon as never} size={18} color={th.accent} />
         </View>
         <View style={s.billingText}>
           <Text style={s.billingLabel}>{label}</Text>
           <Text style={s.billingSub}>{sub}</Text>
         </View>
-        <Ionicons name="chevron-forward" size={16} color={L.textMuted} />
+        <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
       </TouchableOpacity>
       {!last && <Div />}
     </>
@@ -127,6 +114,8 @@ const ACTIVATION_ATTEMPTS = 8;
 type Phase = 'idle' | 'buying' | 'restoring' | 'activating';
 
 export default function MembershipSettingsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { membership, isMember, reload } = useMembership();
   const { session } = useSession();
@@ -210,12 +199,12 @@ export default function MembershipSettingsScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.blue} />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={s.headerTitle}>Membership</Text>
@@ -234,7 +223,7 @@ export default function MembershipSettingsScreen() {
           <View style={s.currentCard}>
             <View style={s.currentIconWrap}>
               <View style={s.currentIconCircle}>
-                <Ionicons name="shield-checkmark-outline" size={28} color={L.gold} />
+                <Ionicons name="shield-checkmark-outline" size={28} color={th.accent} />
               </View>
             </View>
             <View style={s.currentInfo}>
@@ -274,10 +263,10 @@ export default function MembershipSettingsScreen() {
                     activeOpacity={0.85}
                   >
                     {phase === 'buying' || phase === 'activating' ? (
-                      <ActivityIndicator color={L.navy} />
+                      <ActivityIndicator color={th.onAccent} />
                     ) : (
                       <>
-                        <Ionicons name="sparkles" size={18} color={L.navy} />
+                        <Ionicons name="sparkles" size={18} color={th.onAccent} />
                         {/* The store's own localized string, never a number we
                             format. The storefront decides currency, symbol
                             placement and decimals. */}
@@ -313,7 +302,7 @@ export default function MembershipSettingsScreen() {
                 // No offering reachable -- no SDK key, nothing configured in the
                 // store, or web. Says nothing about a price it cannot quote.
                 <View style={s.upgradeRow}>
-                  <Ionicons name="sparkles-outline" size={20} color={L.gold} />
+                  <Ionicons name="sparkles-outline" size={20} color={th.accent} />
                   <View style={s.upgradeText}>
                     <Text style={s.upgradeLabel}>Plus is coming soon</Text>
                     <Text style={s.upgradeSub}>Here is what it includes.</Text>
@@ -384,7 +373,7 @@ export default function MembershipSettingsScreen() {
 
         {/* ── Footer ── */}
         <View style={s.footer}>
-          <Ionicons name="lock-closed-outline" size={14} color={L.textMuted} />
+          <Ionicons name="lock-closed-outline" size={14} color={th.textSecondary} />
           <View>
             <Text style={s.footerLine}>Your membership is secure and private.</Text>
             <Text style={s.footerLine}>Cancel anytime. Changes take effect at the end of your billing period.</Text>
@@ -397,37 +386,37 @@ export default function MembershipSettingsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
     paddingHorizontal: 8, paddingVertical: 12,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minWidth: 80 },
-  backText: { color: L.blue, fontSize: 17, fontWeight: '400' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  backText: { color: th.info, fontSize: 17, fontWeight: '400' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { padding: 20 },
 
   intro: {
-    color: L.textMuted, fontSize: text.body.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 20, marginBottom: 4,
   },
 
   sectionHeader: {
-    color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase',
     marginBottom: 8, marginTop: 24, paddingHorizontal: 4,
   },
 
   group: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border, overflow: 'hidden',
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden',
   },
 
-  div: { height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 68 },
+  div: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 68 },
 
   // ── Current membership card ──
   currentCard: {
@@ -437,51 +426,51 @@ const s = StyleSheet.create({
   currentIconWrap: { flexShrink: 0 },
   currentIconCircle: {
     width: 56, height: 56, borderRadius: 28,
-    backgroundColor: L.goldBg, borderWidth: 1.5, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1.5, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center',
   },
   currentInfo: { flex: 1 },
-  currentLabel: { color: L.textMuted, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 4 },
-  currentName: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 4 },
-  currentDesc: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
+  currentLabel: { color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 4 },
+  currentName: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 4 },
+  currentDesc: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
   freeBadge: {
-    backgroundColor: L.goldBg, borderRadius: shape.pill, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderRadius: shape.pill, borderWidth: 1, borderColor: th.accentBorder,
     paddingHorizontal: 12, paddingVertical: 5, flexShrink: 0, alignSelf: 'flex-start',
   },
-  freeBadgeText: { color: L.gold, fontSize: text.chipValue.size, fontWeight: '800', letterSpacing: 0.5 },
+  freeBadgeText: { color: th.accent, fontSize: text.chipValue.size, fontWeight: '800', letterSpacing: 0.5 },
 
-  upgradeDivider: { height: StyleSheet.hairlineWidth, backgroundColor: L.div },
+  upgradeDivider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
   upgradeRow: {
     flexDirection: 'row', alignItems: 'center',
     padding: 16, gap: 12,
   },
   upgradeText: { flex: 1 },
-  upgradeLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
-  upgradeSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  upgradeLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
+  upgradeSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // ── Purchase ──
   buyWrap: { padding: 16, gap: 10 },
   buyBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.gold, borderRadius: shape.cta,
+    backgroundColor: th.accent, borderRadius: shape.cta,
     // 52 clears the 44pt minimum touch target with room for the label.
     minHeight: 52, paddingHorizontal: 16,
   },
   buyBtnBusy: { opacity: 0.6 },
-  buyBtnText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  buyBtnText: { color: th.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
   activating: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '600', textAlign: 'center',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '600', textAlign: 'center',
   },
   disclosure: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17,
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17,
   },
   legalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   legalLink: {
-    color: L.blue, fontSize: text.caption.size, fontWeight: '600',
+    color: th.info, fontSize: text.caption.size, fontWeight: '600',
     // Keeps the tap area at the 44pt minimum without moving the text.
     paddingVertical: 12,
   },
-  legalDot: { color: L.textMuted, fontSize: text.caption.size },
+  legalDot: { color: th.textSecondary, fontSize: text.caption.size },
 
   // ── Why Upgrade ──
   benefitRow: {
@@ -490,26 +479,26 @@ const s = StyleSheet.create({
   },
   benefitIcon: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   benefitText: { flex: 1 },
-  benefitLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 3 },
-  benefitSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
+  benefitLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 3 },
+  benefitSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
 
   // ── Plan cards ──
   plansContainer: {
-    borderRadius: shape.panel, borderWidth: 1, borderColor: L.border,
-    backgroundColor: L.bg, overflow: 'hidden',
+    borderRadius: shape.panel, borderWidth: 1, borderColor: th.border,
+    backgroundColor: th.surface, overflow: 'hidden',
   },
-  planDivider: { height: StyleSheet.hairlineWidth, backgroundColor: L.div },
+  planDivider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
   planCard: {
     flexDirection: 'row', alignItems: 'center',
-    padding: 16, gap: 12, backgroundColor: L.bg,
+    padding: 16, gap: 12, backgroundColor: th.surface,
   },
   planCardSelected: {
     backgroundColor: 'rgba(201,168,76,0.04)',
-    borderWidth: 1.5, borderColor: L.gold,
+    borderWidth: 1.5, borderColor: th.accent,
     margin: -1,
   },
   planIconWrap: { flexShrink: 0 },
@@ -518,19 +507,19 @@ const s = StyleSheet.create({
     borderWidth: 1, alignItems: 'center', justifyContent: 'center',
   },
   planInfo: { flex: 1 },
-  planName: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 3 },
-  planDesc: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
+  planName: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 3 },
+  planDesc: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
   planRight: { alignItems: 'flex-end', gap: 6 },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 1 },
   priceAmount: { fontSize: text.titleSm.size, fontWeight: '800' },
   pricePer: { fontSize: text.caption.size, fontWeight: '500' },
   popularBadge: { borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 4 },
-  popularText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
+  popularText: { color: fixedColors.onStatus, fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
   currentPlanBadge: {
-    backgroundColor: L.goldBg, borderRadius: shape.pill, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderRadius: shape.pill, borderWidth: 1, borderColor: th.accentBorder,
     paddingHorizontal: 10, paddingVertical: 5,
   },
-  currentPlanText: { color: L.gold, fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
+  currentPlanText: { color: th.accent, fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
 
   // ── Billing ──
   billingRow: {
@@ -539,12 +528,12 @@ const s = StyleSheet.create({
   },
   billingIcon: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   billingText: { flex: 1 },
-  billingLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
-  billingSub: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  billingLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
+  billingSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // ── Footer ──
   footer: {
@@ -552,7 +541,7 @@ const s = StyleSheet.create({
     gap: 8, marginTop: 28, paddingHorizontal: 8,
   },
   footerLine: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 20,
   },
 });

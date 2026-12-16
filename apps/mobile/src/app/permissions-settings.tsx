@@ -8,44 +8,36 @@ import { router } from 'expo-router';
 import { goBack } from '@/lib/navigation';
 import { StatusBar } from 'expo-status-bar';
 
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
 // Theme-backed alias — brand values resolve from @/theme.
 // blue accent is the device-permissions visual language (intentional, documented).
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  blue:       '#007AFF',
-  blueBg:     'rgba(0,122,255,0.09)',
-  blueBorder: 'rgba(0,122,255,0.18)',
-  text:       colors.text,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-  div:        colors.border,
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function SectionHeader({ label }: { label: string }) {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.sectionHeader}>{label}</Text>;
 }
 
 function Group({ children }: { children: React.ReactNode }) {
+  const s = useThemedStyles(sStyles);
   return <View style={s.group}>{children}</View>;
 }
 
 function Div() {
+  const s = useThemedStyles(sStyles);
   return <View style={s.div} />;
 }
 
 function BlueCircle({ name }: { name: string }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.blueCircle}>
-      <Ionicons name={name as never} size={20} color={L.blue} />
+      <Ionicons name={name as never} size={20} color={th.info} />
     </View>
   );
 }
@@ -60,8 +52,10 @@ function PermRow({
   icon: string; label: string; sub: string;
   status: StatusType; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const statusColor =
-    status === 'Not Connected' ? L.textMuted : L.blue;
+    status === 'Not Connected' ? th.textSecondary : th.info;
 
   return (
     <>
@@ -76,7 +70,7 @@ function PermRow({
           <Text style={s.rowSub}>{sub}</Text>
         </View>
         <Text style={[s.statusText, { color: statusColor }]}>{status}</Text>
-        <Ionicons name="chevron-forward" size={16} color={L.textMuted} style={{ marginLeft: 4 }} />
+        <Ionicons name="chevron-forward" size={16} color={th.textSecondary} style={{ marginLeft: 4 }} />
       </TouchableOpacity>
       {!last && <Div />}
     </>
@@ -86,16 +80,18 @@ function PermRow({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function PermissionsSettingsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.blue} />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={s.headerTitle}>Permissions</Text>
@@ -146,7 +142,7 @@ export default function PermissionsSettingsScreen() {
 
         {/* ── Info note ── */}
         <View style={s.infoRow}>
-          <Ionicons name="lock-closed-outline" size={14} color={L.textMuted} style={{ marginTop: 2 }} />
+          <Ionicons name="lock-closed-outline" size={14} color={th.textSecondary} style={{ marginTop: 2 }} />
           <Text style={s.infoText}>
             Permissions help Pickleball App provide the best experience. You can change these anytime.
           </Text>
@@ -161,10 +157,10 @@ export default function PermissionsSettingsScreen() {
           >
             <BlueCircle name="settings-outline" />
             <View style={s.rowCenter}>
-              <Text style={[s.rowLabel, { color: L.blue }]}>Open Device Settings</Text>
+              <Text style={[s.rowLabel, { color: th.info }]}>Open Device Settings</Text>
               <Text style={s.rowSub}>Manage all permissions in iOS Settings.</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={L.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
           </TouchableOpacity>
         </Group>
       </ScrollView>
@@ -174,49 +170,49 @@ export default function PermissionsSettingsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
     paddingHorizontal: 8, paddingVertical: 12,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minWidth: 80 },
-  backText: { color: L.blue, fontSize: 17, fontWeight: '400' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  backText: { color: th.info, fontSize: 17, fontWeight: '400' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { padding: 20 },
 
   intro: {
-    color: L.textMuted, fontSize: text.body.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 20, marginBottom: 4,
   },
 
   sectionHeader: {
-    color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase',
     marginBottom: 8, marginTop: 24, paddingHorizontal: 4,
   },
 
   group: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border, overflow: 'hidden',
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden',
   },
 
-  div: { height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 68 },
+  div: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 68 },
 
   row: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 14, gap: 14,
   },
   rowCenter: { flex: 1 },
-  rowLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 3 },
-  rowSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
+  rowLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 3 },
+  rowSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
 
   blueCircle: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.blueBg, borderWidth: 1, borderColor: L.blueBorder,
+    backgroundColor: th.infoBg, borderWidth: 1, borderColor: th.infoBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
 
@@ -227,7 +223,7 @@ const s = StyleSheet.create({
     gap: 8, marginVertical: 20, paddingHorizontal: 4,
   },
   infoText: {
-    flex: 1, color: L.textMuted, fontSize: text.caption.size,
+    flex: 1, color: th.textSecondary, fontSize: text.caption.size,
     fontWeight: '500', lineHeight: 19,
   },
 });

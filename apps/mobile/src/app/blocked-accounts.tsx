@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Alert } fr
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -26,6 +26,8 @@ import { listBlockedUsers, unblockUser, type BlockedAccount } from '@/lib/servic
  * a blocked person's profile: that surface is what the block exists to remove.
  */
 export default function BlockedAccountsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
 
@@ -83,13 +85,13 @@ export default function BlockedAccountsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.back} onPress={() => goBack()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={26} color={colors.navy} />
+          <Ionicons name="chevron-back" size={26} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Blocked Accounts</Text>
         <View style={s.back} />
@@ -117,7 +119,7 @@ export default function BlockedAccountsScreen() {
                 <Image source={{ uri: account.avatarUrl }} style={s.avatar} />
               ) : (
                 <View style={[s.avatar, s.avatarFallback]}>
-                  <Ionicons name="person" size={18} color={colors.textMuted} />
+                  <Ionicons name="person" size={18} color={th.textSecondary} />
                 </View>
               )}
               <View style={s.rowText}>
@@ -145,36 +147,36 @@ export default function BlockedAccountsScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: th.surface,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
+    borderBottomColor: th.border,
   },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: colors.navy },
+  headerTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary },
   body: { padding: 16, gap: 10 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: th.surface,
     borderRadius: shape.panel,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderColor: th.border,
     padding: 12,
   },
   avatar: { width: 40, height: 40, borderRadius: 20 },
-  avatarFallback: { backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
+  avatarFallback: { backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1 },
-  name: { fontSize: text.body.size, fontWeight: '500', color: colors.navy },
-  sub: { fontSize: text.caption.size, fontWeight: '500', color: colors.textMuted, marginTop: 2 },
-  unblock: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: shape.cta, backgroundColor: colors.page },
-  unblockText: { fontSize: text.link.size, fontWeight: '700', color: colors.navy },
+  name: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  sub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
+  unblock: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: shape.cta, backgroundColor: th.background },
+  unblockText: { fontSize: text.link.size, fontWeight: '700', color: th.textPrimary },
 });
