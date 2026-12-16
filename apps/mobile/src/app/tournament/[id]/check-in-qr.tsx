@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import QRCode from 'react-native-qrcode-svg';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -13,18 +13,6 @@ import { buildScanTokenUrl } from '@/lib/qrPayload';
 import { fetchRegistrationById } from '@/lib/supabase/registrations';
 import type { TournamentRegistration } from '@/lib/registrationStore';
 
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldLight: colors.goldLight,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  border:    colors.border,
-  success:   colors.success,
-  successBg: colors.successBg,
-};
 
 // The QR displays only the registration's own already-opaque, non-sequential
 // id (see check_in_registration() migration's header comment for why no
@@ -38,6 +26,8 @@ const L = {
 // implemented here.
 
 export default function CheckInQrScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { registrationId } = useLocalSearchParams<{ id: string; registrationId: string }>();
 
@@ -57,13 +47,13 @@ export default function CheckInQrScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Check-In QR</Text>
         <View style={{ width: 40 }} />
@@ -71,11 +61,11 @@ export default function CheckInQrScreen() {
 
       {loading ? (
         <View style={s.centered}>
-          <ActivityIndicator size="large" color={L.gold} />
+          <ActivityIndicator size="large" color={th.accent} />
         </View>
       ) : !reg ? (
         <View style={s.centered}>
-          <Ionicons name="alert-circle-outline" size={36} color={L.textSub} />
+          <Ionicons name="alert-circle-outline" size={36} color={th.textSecondary} />
           <Text style={s.emptyText}>This registration isn&apos;t available.</Text>
         </View>
       ) : (
@@ -86,13 +76,13 @@ export default function CheckInQrScreen() {
 
             {reg.status === 'checked_in' && (
               <View style={s.checkedInPill}>
-                <Ionicons name="checkmark-circle" size={14} color={L.success} />
+                <Ionicons name="checkmark-circle" size={14} color={th.success} />
                 <Text style={s.checkedInText}>Already Checked In</Text>
               </View>
             )}
 
             <View style={s.qrFrame}>
-              <QRCode value={buildScanTokenUrl(reg.id)} size={220} color={L.navy} backgroundColor="#FFFFFF" />
+              <QRCode value={buildScanTokenUrl(reg.id)} size={220} color={th.textPrimary} backgroundColor={th.surface} />
             </View>
 
             <Text style={s.playerName}>{reg.playerName}</Text>
@@ -104,43 +94,43 @@ export default function CheckInQrScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 32 },
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
 
   content: { flex: 1, padding: 20, justifyContent: 'center' },
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     paddingVertical: 28, paddingHorizontal: 24,
     alignItems: 'center', gap: 6,
   },
-  tournamentName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
-  divisionLine: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 8 },
+  tournamentName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
+  divisionLine: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 8 },
 
   checkedInPill: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: L.successBg, borderRadius: shape.pill,
+    backgroundColor: th.successBg, borderRadius: shape.pill,
     paddingHorizontal: 10, paddingVertical: 5, marginBottom: 8,
   },
-  checkedInText: { color: L.success, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  checkedInText: { color: th.success, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 
   qrFrame: {
-    padding: 16, backgroundColor: '#FFFFFF',
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.card,
+    padding: 16, backgroundColor: th.surface,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
     marginVertical: 12,
   },
 
-  playerName: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', marginTop: 4 },
-  instruction: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 6, lineHeight: 19 },
+  playerName: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', marginTop: 4 },
+  instruction: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 6, lineHeight: 19 },
 });

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { StatusChip } from '@/components';
@@ -31,21 +31,6 @@ import { useTournamentLive } from '@/hooks/useTournamentLive';
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  border:     colors.border,
-  success:    colors.success,
-  successBg:  colors.successBg,
-  danger:     colors.danger,
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -96,9 +81,11 @@ function ParticipantRow({
   seed?: number;
   score?: number;
 }) {
+  const pr = useThemedStyles(prStyles);
+  const { roles: th } = useTheme();
   const isEmpty   = participant === null && !isBye;
   const isMe      = isCurrentPlayer(participant?.name);
-  const nameColor = isLoser ? L.textSub : isWinner ? L.success : isEmpty ? L.textSub : L.navy;
+  const nameColor = isLoser ? th.textSecondary : isWinner ? th.success : isEmpty ? th.textSecondary : th.textPrimary;
 
   return (
     <View style={[
@@ -132,48 +119,50 @@ function ParticipantRow({
       </View>
       {score !== undefined && (
         <Text style={[pr.score, {
-          color: isWinner ? L.success : isLoser ? L.textSub : L.navy,
+          color: isWinner ? th.success : isLoser ? th.textSecondary : th.textPrimary,
         }]}>
           {score}
         </Text>
       )}
-      {isWinner && <Ionicons name="trophy" size={12} color={L.success} />}
+      {isWinner && <Ionicons name="trophy" size={12} color={th.success} />}
     </View>
   );
 }
 
-const pr = StyleSheet.create({
+const prStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     paddingHorizontal: 10, paddingVertical: 8,
   },
   rowWinner: {
-    backgroundColor: L.successBg,
+    backgroundColor: th.successBg,
     borderColor: 'rgba(34,197,94,0.25)', borderWidth: 1, borderRadius: shape.badge,
   },
   rowMe: {
-    borderColor: L.goldBorder, borderWidth: 1.5, borderRadius: shape.badge,
-    backgroundColor: L.goldBg,
+    borderColor: th.accentBorder, borderWidth: 1.5, borderRadius: shape.badge,
+    backgroundColor: th.accentBg,
   },
   seed: {
     width: 18, height: 18, borderRadius: 9,
-    backgroundColor: L.page, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    backgroundColor: th.background, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  seedText: { color: L.textSub, fontSize: text.microLabel.size, fontWeight: '700' },
+  seedText: { color: th.textSecondary, fontSize: text.microLabel.size, fontWeight: '700' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'nowrap' },
-  name: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', flexShrink: 1 },
-  partner: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  name: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', flexShrink: 1 },
+  partner: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
   youBadge: {
-    backgroundColor: L.gold, borderRadius: shape.badge,
+    backgroundColor: th.accent, borderRadius: shape.badge,
     paddingHorizontal: 5, paddingVertical: 1, flexShrink: 0,
   },
-  youText: { color: L.bg, fontSize: 9, fontWeight: '900', letterSpacing: 0.4 },
+  youText: { color: th.onGold, fontSize: 9, fontWeight: '900', letterSpacing: 0.4 },
   score: { fontSize: text.modalTitle.size, fontWeight: '900', minWidth: 24, textAlign: 'right' },
 });
 
 // ─── Match card (read-only) ───────────────────────────────────────────────────
 
 function MatchCard({ match }: { match: DirectorBracketMatch }) {
+  const mc = useThemedStyles(mcStyles);
+  const { roles: th } = useTheme();
   const isCompleted  = match.status === 'completed';
   const p1 = match.participant1;
   const p2 = match.participant2;
@@ -207,12 +196,12 @@ function MatchCard({ match }: { match: DirectorBracketMatch }) {
                 Alert.alert('Score edited', `The director corrected this score on ${when}.${was}`);
               }}
             >
-              <Ionicons name="information-circle" size={16} color={L.gold} />
+              <Ionicons name="information-circle" size={16} color={th.accent} />
             </Pressable>
           )}
           {match.court !== undefined && (
             <View style={mc.courtBadge}>
-              <Ionicons name="location-outline" size={10} color={L.gold} />
+              <Ionicons name="location-outline" size={10} color={th.accent} />
               <Text style={mc.courtText}>{courtLabel(match.court)}</Text>
             </View>
           )}
@@ -246,7 +235,7 @@ function MatchCard({ match }: { match: DirectorBracketMatch }) {
 
       {isAwaiting && (
         <View style={mc.awaiting}>
-          <Ionicons name="time-outline" size={11} color={L.textSub} />
+          <Ionicons name="time-outline" size={11} color={th.textSecondary} />
           <Text style={mc.awaitingText}>Awaiting Previous Round</Text>
         </View>
       )}
@@ -260,43 +249,43 @@ function MatchCard({ match }: { match: DirectorBracketMatch }) {
   );
 }
 
-const mc = StyleSheet.create({
+const mcStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    width: 220, backgroundColor: L.bg,
-    borderWidth: 1, borderColor: L.border,
+    width: 220, backgroundColor: th.surface,
+    borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, overflow: 'hidden', marginBottom: 10,
   },
   cardMe: {
-    borderColor: L.gold, borderWidth: 1.5,
-    shadowColor: L.gold, shadowOpacity: 0.25,
+    borderColor: th.accent, borderWidth: 1.5,
+    shadowColor: th.accent, shadowOpacity: 0.25,
     shadowRadius: 8, shadowOffset: { width: 0, height: 0 }, elevation: 4,
   },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 10, paddingTop: 10, paddingBottom: 6,
   },
-  matchNum: { color: L.textSub, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  matchNum: { color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   courtBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
-    backgroundColor: L.goldBg, borderRadius: shape.badge,
+    backgroundColor: th.accentBg, borderRadius: shape.badge,
     paddingHorizontal: 6, paddingVertical: 2,
-    borderWidth: StyleSheet.hairlineWidth, borderColor: L.goldBorder,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: th.accentBorder,
   },
-  courtText: { color: L.gold, fontSize: text.microLabel.size, fontWeight: '700' },
-  participants: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: L.border },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: L.border, marginHorizontal: 10 },
+  courtText: { color: th.accent, fontSize: text.microLabel.size, fontWeight: '700' },
+  participants: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: th.border },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginHorizontal: 10 },
   awaiting: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingHorizontal: 10, paddingVertical: 8,
-    borderTopWidth: StyleSheet.hairlineWidth, borderColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderColor: th.border,
   },
-  awaitingText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', fontStyle: 'italic' },
+  awaitingText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', fontStyle: 'italic' },
   scoreFooter: {
     alignItems: 'center', paddingVertical: 7,
-    borderTopWidth: StyleSheet.hairlineWidth, borderColor: L.border,
-    backgroundColor: L.page,
+    borderTopWidth: StyleSheet.hairlineWidth, borderColor: th.border,
+    backgroundColor: th.background,
   },
-  scoreFooterText: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800', letterSpacing: 0.5 },
+  scoreFooterText: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800', letterSpacing: 0.5 },
 });
 
 // ─── Division selector chip ───────────────────────────────────────────────────
@@ -304,6 +293,7 @@ const mc = StyleSheet.create({
 function DivChip({
   label, active, onPress,
 }: { label: string; active: boolean; onPress: () => void }) {
+  const dc = useThemedStyles(dcStyles);
   return (
     <TouchableOpacity
       style={[dc.chip, active && dc.chipActive]}
@@ -315,36 +305,38 @@ function DivChip({
   );
 }
 
-const dc = StyleSheet.create({
+const dcStyles = (th: ThemeRoles) => StyleSheet.create({
   chip: {
     paddingHorizontal: 14, paddingVertical: 7,
-    borderRadius: shape.pill, borderWidth: 1, borderColor: L.border,
-    backgroundColor: L.bg, flexShrink: 0,
+    borderRadius: shape.pill, borderWidth: 1, borderColor: th.border,
+    backgroundColor: th.surface, flexShrink: 0,
   },
-  chipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  label: { color: L.text, fontSize: text.controlLabel.size, fontWeight: '700' },
-  labelActive: { color: L.bg },
+  chipActive: { backgroundColor: th.primary, borderColor: th.primary },
+  label: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  labelActive: { color: th.onPrimary },
 });
 
 // ─── Progress strip ───────────────────────────────────────────────────────────
 
 function ProgressStrip({ counts }: { counts: { total: number; completed: number; remaining: number; completionPct: number } }) {
+  const ps = useThemedStyles(psStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={ps.strip}>
       <View style={ps.item}>
-        <Text style={[ps.num, { color: L.success }]}>{counts.completed}</Text>
+        <Text style={[ps.num, { color: th.success }]}>{counts.completed}</Text>
         <Text style={ps.label}>PLAYED</Text>
       </View>
       <View style={ps.div} />
       <View style={ps.item}>
-        <Text style={[ps.num, { color: counts.remaining > 0 ? L.gold : L.success }]}>
+        <Text style={[ps.num, { color: counts.remaining > 0 ? th.accent : th.success }]}>
           {counts.remaining}
         </Text>
         <Text style={ps.label}>REMAINING</Text>
       </View>
       <View style={ps.div} />
       <View style={ps.item}>
-        <Text style={[ps.num, { color: counts.completionPct === 100 ? L.success : L.navy }]}>
+        <Text style={[ps.num, { color: counts.completionPct === 100 ? th.success : th.textPrimary }]}>
           {counts.completionPct}%
         </Text>
         <Text style={ps.label}>COMPLETE</Text>
@@ -358,23 +350,25 @@ function ProgressStrip({ counts }: { counts: { total: number; completed: number;
   );
 }
 
-const ps = StyleSheet.create({
+const psStyles = (th: ThemeRoles) => StyleSheet.create({
   strip: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
     gap: 10,
   },
   item: { flex: 1, alignItems: 'center', gap: 3 },
-  div: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: L.border },
-  num: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
-  label: { color: L.textSub, fontSize: 9, fontWeight: '700', letterSpacing: 0.4 },
+  div: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: th.border },
+  num: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  label: { color: th.textSecondary, fontSize: 9, fontWeight: '700', letterSpacing: 0.4 },
 });
 
 // ─── Champion banner ──────────────────────────────────────────────────────────
 
 function ChampionBanner({ bracket }: { bracket: DirectorBracket }) {
+  const cb = useThemedStyles(cbStyles);
+  const { roles: th } = useTheme();
   if (bracket.status !== 'completed' || !bracket.championName) return null;
   const iAmChamp    = isCurrentPlayer(bracket.championName) || isCurrentPlayer(bracket.championPartnerName);
   const iAmRunnerUp = isCurrentPlayer(bracket.runnerUpName ?? '') || isCurrentPlayer(bracket.runnerUpPartnerName);
@@ -382,7 +376,7 @@ function ChampionBanner({ bracket }: { bracket: DirectorBracket }) {
   return (
     <View style={cb.banner}>
       <View style={cb.row}>
-        <Ionicons name="trophy" size={18} color={L.gold} />
+        <Ionicons name="trophy" size={18} color={th.accent} />
         <View style={{ flex: 1 }}>
           <Text style={cb.title}>Champion</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -393,7 +387,7 @@ function ChampionBanner({ bracket }: { bracket: DirectorBracket }) {
       </View>
       {bracket.runnerUpName && (
         <View style={cb.runnerRow}>
-          <Ionicons name="medal-outline" size={16} color={L.textSub} />
+          <Ionicons name="medal-outline" size={16} color={th.textSecondary} />
           <Text style={cb.runnerLabel}>Runner-Up  </Text>
           <Text style={cb.runnerName}>{teamLabel(bracket.runnerUpName, bracket.runnerUpPartnerName)}</Text>
           {iAmRunnerUp && <View style={cb.youBadge}><Text style={cb.youText}>YOU</Text></View>}
@@ -403,24 +397,26 @@ function ChampionBanner({ bracket }: { bracket: DirectorBracket }) {
   );
 }
 
-const cb = StyleSheet.create({
+const cbStyles = (th: ThemeRoles) => StyleSheet.create({
   banner: {
-    backgroundColor: L.goldBg, borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: L.goldBorder, paddingHorizontal: 16, paddingVertical: 12, gap: 8,
+    backgroundColor: th.accentBg, borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: th.accentBorder, paddingHorizontal: 16, paddingVertical: 12, gap: 8,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  title: { color: L.gold, fontSize: text.microLabel.size, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
-  name: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  title: { color: th.accent, fontSize: text.microLabel.size, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
+  name: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   runnerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 2 },
-  runnerLabel: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  runnerName: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  youBadge: { backgroundColor: L.gold, borderRadius: shape.badge, paddingHorizontal: 5, paddingVertical: 1 },
-  youText: { color: L.bg, fontSize: 9, fontWeight: '900', letterSpacing: 0.4 },
+  runnerLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  runnerName: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  youBadge: { backgroundColor: th.accent, borderRadius: shape.badge, paddingHorizontal: 5, paddingVertical: 1 },
+  youText: { color: th.onGold, fontSize: 9, fontWeight: '900', letterSpacing: 0.4 },
 });
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function PlayerBracketsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useSession();
@@ -468,8 +464,8 @@ export default function PlayerBracketsScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page }}>
-        <ActivityIndicator color={colors.gold} size="large" />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: th.background }}>
+        <ActivityIndicator color={th.accent} size="large" />
       </View>
     );
   }
@@ -501,12 +497,12 @@ export default function PlayerBracketsScreen() {
   if (brackets.length === 0) {
     return (
       <View style={s.root}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
           <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-            <Ionicons name="chevron-back" size={24} color={L.navy} />
+            <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={s.title}>Brackets</Text>
@@ -516,7 +512,7 @@ export default function PlayerBracketsScreen() {
         </View>
         <View style={s.emptyRoot}>
           <View style={s.emptyIconWrap}>
-            <Ionicons name="git-branch-outline" size={52} color={L.textSub} />
+            <Ionicons name="git-branch-outline" size={52} color={th.textSecondary} />
           </View>
           <Text style={s.emptyTitle}>No brackets yet</Text>
           <Text style={s.emptySub}>
@@ -528,7 +524,7 @@ export default function PlayerBracketsScreen() {
             activeOpacity={0.8}
             onPress={() => router.back()}
           >
-            <Ionicons name="arrow-back" size={16} color={L.bg} />
+            <Ionicons name="arrow-back" size={16} color={th.onPrimary} />
             <Text style={s.emptyBtnText}>Back to Tournament</Text>
           </TouchableOpacity>
         </View>
@@ -540,14 +536,14 @@ export default function PlayerBracketsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.title}>Brackets</Text>
@@ -638,18 +634,18 @@ export default function PlayerBracketsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  sub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
 
   // Same bug as division-bracket.tsx's round pills, same fix, in both rows
   // on this screen: a fixed maxHeight clips the label once system text scale
@@ -658,29 +654,29 @@ const s = StyleSheet.create({
   // plus alignItems: 'center' on the row stop it going the OTHER way and
   // stretching into tall capsules once the cap is gone — both are needed
   // together, not just the height removal alone.
-  chipScroll: { flexGrow: 0, flexShrink: 0, backgroundColor: L.bg },
+  chipScroll: { flexGrow: 0, flexShrink: 0, backgroundColor: th.surface },
   chipRow: {
     flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, gap: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
 
-  tabScroll: { flexGrow: 0, flexShrink: 0, backgroundColor: L.bg },
+  tabScroll: { flexGrow: 0, flexShrink: 0, backgroundColor: th.surface },
   tabRow: {
     paddingHorizontal: 16, paddingVertical: 8, gap: 8, flexDirection: 'row',
     alignItems: 'center',
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
-  tab: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: shape.pill, borderWidth: 1, borderColor: L.border, backgroundColor: L.bg, flexShrink: 0 },
-  tabActive: { backgroundColor: L.navy, borderColor: L.navy },
-  // L.textSub (#8A9DC0) on white is 2.84:1 — under WCAG's 4.5:1 floor.
-  // L.text (#0A1228, ~19:1) is what reads cleanly; see division-bracket.tsx.
-  tabLabel: { color: L.text, fontSize: text.controlLabel.size, fontWeight: '700' },
-  tabLabelActive: { color: L.bg },
+  tab: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: shape.pill, borderWidth: 1, borderColor: th.border, backgroundColor: th.surface, flexShrink: 0 },
+  tabActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  // th.textSecondary (#8A9DC0) on white is 2.84:1 — under WCAG's 4.5:1 floor.
+  // th.textPrimary (#0A1228, ~19:1) is what reads cleanly; see division-bracket.tsx.
+  tabLabel: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  tabLabelActive: { color: th.onPrimary },
 
   bracketCanvas: { paddingHorizontal: 16, paddingTop: 16, flexDirection: 'row', gap: 16 },
   roundCol: { gap: 0 },
   roundHeader: {
-    color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
+    color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
     textTransform: 'uppercase', marginBottom: 10, paddingHorizontal: 2,
   },
 
@@ -690,15 +686,15 @@ const s = StyleSheet.create({
   },
   emptyIconWrap: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center', marginBottom: 4,
   },
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
-  emptySub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
+  emptySub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 },
   emptyBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingHorizontal: 22, paddingVertical: 13, marginTop: 8,
   },
-  emptyBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  emptyBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });

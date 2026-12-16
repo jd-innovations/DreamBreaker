@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { goBack } from '@/lib/navigation';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { StatusChip, PressableCTA } from '@/components';
@@ -34,21 +34,6 @@ import {
 import { useTournamentEntryPayment } from '@/lib/payments/useTournamentEntryPayment';
 import { balanceDueCents } from '@/lib/tournamentFees';
 
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldBg:    colors.goldBg,
-  goldLight: colors.goldLight,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  border:    colors.border,
-  success:   colors.success,
-  successBg: colors.successBg,
-  danger:    colors.danger,
-  dangerBg:  colors.dangerBg,
-};
 
 function fmt(cents: number) { return `$${Math.round(cents / 100)}`; }
 // fmt() rounds to whole dollars, which is fine for advertising a fee but not
@@ -76,6 +61,8 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
   userId: string;
   onCancel: () => void;
 }) {
+  const c = useThemedStyles(cStyles);
+  const { roles: th } = useTheme();
   function handleCancel() {
     Alert.alert(
       'Cancel Registration',
@@ -92,7 +79,7 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
       {/* ── Header ── */}
       <View style={c.cardHeader}>
         <View style={c.logoBox}>
-          <Ionicons name="trophy-outline" size={22} color={L.gold} />
+          <Ionicons name="trophy-outline" size={22} color={th.accent} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={c.tournamentName} numberOfLines={1}>{reg.tournamentName}</Text>
@@ -104,10 +91,10 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
               <Ionicons
                 name={team.status === 'confirmed' ? 'people' : 'hourglass-outline'}
                 size={11}
-                color={team.status === 'confirmed' ? L.success : L.gold}
+                color={team.status === 'confirmed' ? th.success : th.accent}
               />
               <Text
-                style={[c.partnerText, { color: team.status === 'confirmed' ? L.success : L.gold }]}
+                style={[c.partnerText, { color: team.status === 'confirmed' ? th.success : th.accent }]}
                 numberOfLines={2}
               >
                 {teamStatusLabel(team, userId)}
@@ -115,12 +102,12 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
             </View>
           ) : reg.partnerStatus === 'selected' && reg.partnerName ? (
             <View style={c.partnerRow}>
-              <Ionicons name="person-outline" size={11} color={L.textSub} />
+              <Ionicons name="person-outline" size={11} color={th.textSecondary} />
               <Text style={c.partnerText} numberOfLines={1}>w/ {reg.partnerName}</Text>
             </View>
           ) : reg.partnerStatus === 'choose_later' ? (
             <View style={c.partnerRow}>
-              <Ionicons name="time-outline" size={11} color={L.textSub} />
+              <Ionicons name="time-outline" size={11} color={th.textSecondary} />
               <Text style={c.partnerText}>Partner: Choose Later</Text>
             </View>
           ) : null}
@@ -141,9 +128,9 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
 
       {/* ── Meta ── */}
       <View style={c.metaRow}>
-        <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+        <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
         <Text style={c.metaText}>{reg.date}</Text>
-        <Ionicons name="location-outline" size={13} color={L.textSub} />
+        <Ionicons name="location-outline" size={13} color={th.textSecondary} />
         <Text style={c.metaText} numberOfLines={1}>{reg.city ? `${reg.venue}, ${reg.city}` : reg.venue}</Text>
       </View>
 
@@ -156,7 +143,7 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
         <View style={c.feeDivider} />
         <View style={c.feeCell}>
           <Text style={c.feeCellLabel}>Balance Due</Text>
-          <Text style={[c.feeCellValue, reg.balanceDue === 0 && { color: L.success }]}>
+          <Text style={[c.feeCellValue, reg.balanceDue === 0 && { color: th.success }]}>
             {reg.balanceDue > 0 ? fmt(reg.balanceDue) : 'Paid'}
           </Text>
         </View>
@@ -174,7 +161,7 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
           activeOpacity={0.75}
           onPress={() => router.push(`/tournament/${reg.tournamentId}` as never)}
         >
-          <Ionicons name="eye-outline" size={15} color={L.navy} />
+          <Ionicons name="eye-outline" size={15} color={th.textPrimary} />
           <Text style={c.viewBtnText}>View</Text>
         </TouchableOpacity>
 
@@ -187,7 +174,7 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
               params: { registrationId: reg.id },
             } as never)}
           >
-            <Ionicons name="qr-code-outline" size={15} color={L.bg} />
+            <Ionicons name="qr-code-outline" size={15} color={th.onPrimary} />
             <Text style={c.qrBtnText}>Check-In QR</Text>
           </TouchableOpacity>
         )}
@@ -197,7 +184,7 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
           activeOpacity={0.75}
           onPress={handleCancel}
         >
-          <Ionicons name="close-outline" size={16} color={L.danger} />
+          <Ionicons name="close-outline" size={16} color={th.danger} />
         </TouchableOpacity>
       </View>
     </View>
@@ -207,6 +194,8 @@ function RegistrationCard({ reg, team, userId, onCancel }: {
 // ─── Held Spot Card ───────────────────────────────────────────────────────────
 
 function HeldSpotCard({ spot, onRefresh }: { spot: HeldSpot; onRefresh: () => void }) {
+  const c = useThemedStyles(cStyles);
+  const { roles: th } = useTheme();
   const balance = balanceDueCents(spot.entryAmountCents, spot.holdAmountCents);
 
   function handleCancel() {
@@ -228,7 +217,7 @@ function HeldSpotCard({ spot, onRefresh }: { spot: HeldSpot; onRefresh: () => vo
       {/* ── Header ── */}
       <View style={c.cardHeader}>
         <View style={c.logoBox}>
-          <Ionicons name="trophy-outline" size={22} color={L.gold} />
+          <Ionicons name="trophy-outline" size={22} color={th.accent} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={c.tournamentName} numberOfLines={1}>{spot.tournamentName}</Text>
@@ -242,9 +231,9 @@ function HeldSpotCard({ spot, onRefresh }: { spot: HeldSpot; onRefresh: () => vo
 
       {/* ── Meta ── */}
       <View style={c.metaRow}>
-        <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+        <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
         <Text style={c.metaText}>{spot.date}</Text>
-        <Ionicons name="location-outline" size={13} color={L.textSub} />
+        <Ionicons name="location-outline" size={13} color={th.textSecondary} />
         <Text style={c.metaText} numberOfLines={1}>{spot.city ? `${spot.venue}, ${spot.city}` : spot.venue}</Text>
       </View>
 
@@ -257,7 +246,7 @@ function HeldSpotCard({ spot, onRefresh }: { spot: HeldSpot; onRefresh: () => vo
         <View style={c.feeDivider} />
         <View style={c.feeCell}>
           <Text style={c.feeCellLabel}>Balance Due</Text>
-          <Text style={[c.feeCellValue, { color: L.navy }]}>{fmt(balance)}</Text>
+          <Text style={[c.feeCellValue, { color: th.textPrimary }]}>{fmt(balance)}</Text>
         </View>
         <View style={c.feeDivider} />
         <View style={c.feeCell}>
@@ -273,7 +262,7 @@ function HeldSpotCard({ spot, onRefresh }: { spot: HeldSpot; onRefresh: () => vo
           activeOpacity={0.75}
           onPress={() => router.push(`/tournament/${spot.tournamentId}` as never)}
         >
-          <Ionicons name="eye-outline" size={15} color={L.navy} />
+          <Ionicons name="eye-outline" size={15} color={th.textPrimary} />
           <Text style={c.viewBtnText}>View</Text>
         </TouchableOpacity>
 
@@ -297,11 +286,11 @@ function HeldSpotCard({ spot, onRefresh }: { spot: HeldSpot; onRefresh: () => vo
           } as never)}
         >
           <Text style={c.registerBtnText}>Complete Registration</Text>
-          <Ionicons name="arrow-forward" size={14} color={L.bg} />
+          <Ionicons name="arrow-forward" size={14} color={th.onPrimary} />
         </TouchableOpacity>
 
         <TouchableOpacity style={c.cancelBtn} activeOpacity={0.75} onPress={handleCancel}>
-          <Ionicons name="close-outline" size={16} color={L.danger} />
+          <Ionicons name="close-outline" size={16} color={th.danger} />
         </TouchableOpacity>
       </View>
     </View>
@@ -318,6 +307,8 @@ function TeamObligationCard({ group, userId, onRefresh }: {
   userId: string;
   onRefresh: () => void;
 }) {
+  const c = useThemedStyles(cStyles);
+  const { roles: th } = useTheme();
   const { payTournamentTeamShare } = useTournamentEntryPayment();
   const [busy, setBusy] = useState(false);
 
@@ -378,13 +369,13 @@ function TeamObligationCard({ group, userId, onRefresh }: {
     <View style={c.card}>
       <View style={c.cardHeader}>
         <View style={c.logoBox}>
-          <Ionicons name="people-outline" size={20} color={L.gold} />
+          <Ionicons name="people-outline" size={20} color={th.accent} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={c.tournamentName} numberOfLines={1}>{group.tournamentName}</Text>
           <Text style={c.divisionLine}>{group.divisionName}  •  {group.divisionLevel}</Text>
           <View style={c.partnerRow}>
-            <Ionicons name="person-outline" size={11} color={L.textSub} />
+            <Ionicons name="person-outline" size={11} color={th.textSecondary} />
             <Text style={c.partnerText} numberOfLines={1}>
               {invitedBy?.name ? `${invitedBy.name} added you as their partner` : 'You were added as a partner'}
             </Text>
@@ -394,7 +385,7 @@ function TeamObligationCard({ group, userId, onRefresh }: {
       </View>
 
       <View style={c.metaRow}>
-        <Ionicons name="location-outline" size={13} color={L.textSub} />
+        <Ionicons name="location-outline" size={13} color={th.textSecondary} />
         <Text style={c.metaText} numberOfLines={1}>
           {group.city ? `${group.venue}, ${group.city}` : group.venue}
         </Text>
@@ -408,7 +399,7 @@ function TeamObligationCard({ group, userId, onRefresh }: {
         <View style={c.feeDivider} />
         <View style={c.feeCell}>
           <Text style={c.feeCellLabel}>Partner</Text>
-          <Text style={[c.feeCellValue, { color: invitedBy?.paymentState === 'paid' ? L.success : L.navy }]}>
+          <Text style={[c.feeCellValue, { color: invitedBy?.paymentState === 'paid' ? th.success : th.textPrimary }]}>
             {invitedBy?.paymentState === 'paid' ? 'Paid' : 'Unpaid'}
           </Text>
         </View>
@@ -420,17 +411,17 @@ function TeamObligationCard({ group, userId, onRefresh }: {
           activeOpacity={0.75}
           onPress={() => router.push(`/tournament/${group.tournamentId}` as never)}
         >
-          <Ionicons name="eye-outline" size={15} color={L.navy} />
+          <Ionicons name="eye-outline" size={15} color={th.textPrimary} />
           <Text style={c.viewBtnText}>View</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={c.registerBtn} activeOpacity={0.85} disabled={busy} onPress={handlePay}>
           <Text style={c.registerBtnText}>{busy ? 'Processing…' : `Pay ${fmt(amountCents)} Entry Fee`}</Text>
-          {!busy && <Ionicons name="arrow-forward" size={14} color={L.bg} />}
+          {!busy && <Ionicons name="arrow-forward" size={14} color={th.onPrimary} />}
         </TouchableOpacity>
 
         <TouchableOpacity style={c.cancelBtn} activeOpacity={0.75} onPress={handleDecline}>
-          <Ionicons name="close-outline" size={16} color={L.danger} />
+          <Ionicons name="close-outline" size={16} color={th.danger} />
         </TouchableOpacity>
       </View>
     </View>
@@ -440,12 +431,14 @@ function TeamObligationCard({ group, userId, onRefresh }: {
 // ─── Saved Tournament Card ────────────────────────────────────────────────────
 
 function SavedTournamentCard({ tournament, onUnsave }: { tournament: BookmarkedTournament; onUnsave: () => void }) {
+  const c = useThemedStyles(cStyles);
+  const { roles: th } = useTheme();
   const location = [tournament.venue_name, tournament.city].filter(Boolean).join(', ');
   return (
     <View style={c.card}>
       <View style={c.cardHeader}>
         <View style={c.logoBox}>
-          <Ionicons name="bookmark" size={20} color={L.gold} />
+          <Ionicons name="bookmark" size={20} color={th.accent} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={c.tournamentName} numberOfLines={1}>{tournament.name}</Text>
@@ -456,7 +449,7 @@ function SavedTournamentCard({ tournament, onUnsave }: { tournament: BookmarkedT
       <View style={c.metaRow}>
         {!!tournament.event_date && (
           <>
-            <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+            <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
             <Text style={c.metaText}>{tournament.event_date}</Text>
           </>
         )}
@@ -468,7 +461,7 @@ function SavedTournamentCard({ tournament, onUnsave }: { tournament: BookmarkedT
           activeOpacity={0.75}
           onPress={() => router.push(`/tournament/${tournament.id}` as never)}
         >
-          <Ionicons name="eye-outline" size={15} color={L.navy} />
+          <Ionicons name="eye-outline" size={15} color={th.textPrimary} />
           <Text style={c.viewBtnText}>View</Text>
         </TouchableOpacity>
 
@@ -480,7 +473,7 @@ function SavedTournamentCard({ tournament, onUnsave }: { tournament: BookmarkedT
           pulseOn={false}
           accessibilityLabel="Remove from saved"
         >
-          <Ionicons name="bookmark-outline" size={16} color={L.danger} />
+          <Ionicons name="bookmark-outline" size={16} color={th.danger} />
         </PressableCTA>
       </View>
     </View>
@@ -489,10 +482,10 @@ function SavedTournamentCard({ tournament, onUnsave }: { tournament: BookmarkedT
 
 // ─── Shared card styles ───────────────────────────────────────────────────────
 
-const c = StyleSheet.create({
+const cStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     marginBottom: 12, overflow: 'hidden',
   },
   cardHeader: {
@@ -501,69 +494,69 @@ const c = StyleSheet.create({
   },
   logoBox: {
     width: 48, height: 48, borderRadius: shape.panel,
-    backgroundColor: L.goldBg, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.accentBg, alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
-  tournamentName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 2 },
-  divisionLine: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  tournamentName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 2 },
+  divisionLine: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   partnerRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
-  partnerText: { color: L.textSub, fontSize: 11 },
+  partnerText: { color: th.textSecondary, fontSize: 11 },
 
   heldBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.successBg, borderRadius: shape.pill,
+    backgroundColor: th.successBg, borderRadius: shape.pill,
     paddingHorizontal: 8, paddingVertical: 4,
   },
-  heldBadgeText: { color: L.success, fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
+  heldBadgeText: { color: th.success, fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
 
   registeredBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.successBg, borderRadius: shape.pill,
+    backgroundColor: th.successBg, borderRadius: shape.pill,
     paddingHorizontal: 8, paddingVertical: 4,
   },
-  registeredBadgeText: { color: L.success, fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
+  registeredBadgeText: { color: th.success, fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
 
   metaRow: {
     flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap',
     paddingHorizontal: 14, paddingBottom: 12,
   },
-  metaText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  metaText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   feesRow: {
     flexDirection: 'row',
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
-    backgroundColor: L.page,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
+    backgroundColor: th.background,
   },
   feeCell: { flex: 1, alignItems: 'center', paddingVertical: 12, gap: 3 },
-  feeDivider: { width: StyleSheet.hairlineWidth, backgroundColor: L.border },
-  feeCellLabel: { color: L.textSub, fontSize: 10, fontWeight: '600' },
-  feeCellValue: { color: L.navy,    fontSize: text.rowValue.size, fontWeight: '800' },
+  feeDivider: { width: StyleSheet.hairlineWidth, backgroundColor: th.border },
+  feeCellLabel: { color: th.textSecondary, fontSize: 10, fontWeight: '600' },
+  feeCellValue: { color: th.textPrimary,    fontSize: text.rowValue.size, fontWeight: '800' },
 
   actions: { flexDirection: 'row', gap: 8, padding: 12, alignItems: 'center' },
 
   viewBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
     paddingVertical: 9, paddingHorizontal: 14,
   },
-  viewBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  viewBtnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   qrBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 9, paddingHorizontal: 12,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 9, paddingHorizontal: 12,
   },
-  qrBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  qrBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   registerBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 10,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 10,
   },
-  registerBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  registerBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   cancelBtn: {
     width: 38, height: 38, borderRadius: shape.cta,
-    borderWidth: 1.5, borderColor: L.dangerBg,
+    borderWidth: 1.5, borderColor: th.dangerBg,
     alignItems: 'center', justifyContent: 'center',
   },
 });
@@ -571,6 +564,8 @@ const c = StyleSheet.create({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function MyTournamentsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user, loading: authLoading } = useSession();
   const [held, setHeld]             = useState<HeldSpot[]>([]);
@@ -638,8 +633,8 @@ export default function MyTournamentsScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={colors.gold} />
+      <View style={{ flex: 1, backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
@@ -666,7 +661,7 @@ export default function MyTournamentsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
@@ -675,7 +670,7 @@ export default function MyTournamentsScreen() {
           floating below it. Pattern and rationale from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>My Tournaments</Text>
         <View style={{ width: 40 }} />
@@ -683,7 +678,7 @@ export default function MyTournamentsScreen() {
 
       {isEmpty ? (
         <View style={s.empty}>
-          <Ionicons name="trophy-outline" size={52} color={L.textSub} />
+          <Ionicons name="trophy-outline" size={52} color={th.textSecondary} />
           <Text style={s.emptyTitle}>No tournaments yet</Text>
           <Text style={s.emptySub}>
             Browse tournaments and tap "Hold My Spot" to secure your place.
@@ -694,7 +689,7 @@ export default function MyTournamentsScreen() {
             onPress={() => router.push('/(tabs)/tournaments' as never)}
           >
             <Text style={s.browseBtnText}>Browse Tournaments</Text>
-            <Ionicons name="arrow-forward" size={16} color={L.bg} />
+            <Ionicons name="arrow-forward" size={16} color={th.onPrimary} />
           </TouchableOpacity>
         </View>
       ) : (
@@ -759,30 +754,30 @@ export default function MyTournamentsScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   list: { paddingHorizontal: 16, paddingTop: 16 },
-  sectionLabel: { color: L.textSub, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 12 },
+  sectionLabel: { color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 12 },
 
   empty: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: 40, gap: 12,
   },
-  emptyTitle: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
-  emptySub: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 },
+  emptyTitle: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
+  emptySub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 22 },
   browseBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 14, paddingHorizontal: 24, marginTop: 8,
   },
-  browseBtnText: { color: L.bg, fontSize: text.actionLarge.size, fontWeight: '800' },
+  browseBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

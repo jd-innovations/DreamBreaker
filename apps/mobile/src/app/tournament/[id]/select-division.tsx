@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -20,22 +20,6 @@ import type { DivisionData } from '@/data/divisions';
 
 type Intent = 'hold' | 'register';
 
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  border:     colors.border,
-  success:    colors.success,
-  successBg:  colors.successBg,
-  danger:     colors.danger,
-  dangerBg:   colors.dangerBg,
-};
 
 function fmt(cents: number) { return `$${Math.round(cents / 100)}`; }
 
@@ -57,21 +41,23 @@ function DivisionOption({
   status: DivStatus; selected: boolean;
   onPress: () => void;
 }) {
+  const dv = useThemedStyles(dvStyles);
+  const { roles: th } = useTheme();
   const spotsLeft  = capacity - registered;
   const pct        = Math.min(100, Math.round((registered / capacity) * 100));
   const isDisabled = status === 'registered' || status === 'waitlist' || status === 'locked';
 
   const borderColor = selected
-    ? L.gold
-    : status === 'held'       ? L.gold
-    : status === 'registered' ? L.success
-    : L.border;
+    ? th.accent
+    : status === 'held'       ? th.accent
+    : status === 'registered' ? th.success
+    : th.border;
 
   const bg = selected
-    ? L.goldBg
-    : status === 'held'       ? L.goldBg
-    : status === 'registered' ? L.successBg
-    : L.bg;
+    ? th.accentBg
+    : status === 'held'       ? th.accentBg
+    : status === 'registered' ? th.successBg
+    : th.surface;
 
   const badgeText =
     status === 'registered' ? 'Registered ✓' :
@@ -81,18 +67,18 @@ function DivisionOption({
     selected                ? 'Selected'      : 'Available';
 
   const badgeColor =
-    status === 'registered' ? L.success :
-    status === 'held'       ? L.gold    :
-    status === 'waitlist'   ? L.danger  :
-    status === 'locked'     ? L.textSub :
-    selected                ? L.gold    : L.success;
+    status === 'registered' ? th.success :
+    status === 'held'       ? th.accent    :
+    status === 'waitlist'   ? th.danger  :
+    status === 'locked'     ? th.textSecondary :
+    selected                ? th.accent    : th.success;
 
   const badgeBg =
-    status === 'registered' ? L.successBg :
-    status === 'held'       ? L.goldBg    :
-    status === 'waitlist'   ? L.dangerBg  :
-    status === 'locked'     ? L.page      :
-    selected                ? L.goldBg    : L.successBg;
+    status === 'registered' ? th.successBg :
+    status === 'held'       ? th.accentBg    :
+    status === 'waitlist'   ? th.dangerBg  :
+    status === 'locked'     ? th.background      :
+    selected                ? th.accentBg    : th.successBg;
 
   return (
     <TouchableOpacity
@@ -115,7 +101,7 @@ function DivisionOption({
         </View>
 
         <View style={dv.metaRow}>
-          <View style={[dv.levelChip, { borderColor: L.navy }]}>
+          <View style={[dv.levelChip, { borderColor: th.textPrimary }]}>
             <Text style={dv.levelChipText}>{level}</Text>
           </View>
           <Text style={dv.eventType}>{eventType}</Text>
@@ -126,7 +112,7 @@ function DivisionOption({
           <View style={dv.fillTrack}>
             <View style={[dv.fillBar, {
               width: `${pct}%` as `${number}%`,
-              backgroundColor: pct >= 90 ? L.danger : pct >= 70 ? L.gold : L.success,
+              backgroundColor: pct >= 90 ? th.danger : pct >= 70 ? th.accent : th.success,
             }]} />
           </View>
           <Text style={dv.fillLabel}>
@@ -140,48 +126,50 @@ function DivisionOption({
       {/* ── Right ── */}
       {!isDisabled && (
         <View style={[dv.selectCircle, selected && dv.selectCircleActive]}>
-          {selected && <Ionicons name="checkmark" size={16} color={L.bg} />}
+          {selected && <Ionicons name="checkmark" size={16} color={th.onGold} />}
         </View>
       )}
     </TouchableOpacity>
   );
 }
 
-const dv = StyleSheet.create({
+const dvStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
     borderWidth: 1.5, borderRadius: shape.card,
     padding: 14, marginBottom: 10, flexDirection: 'row',
     alignItems: 'center', gap: 12,
   },
   cardSelected: {
-    shadowColor: L.gold, shadowOpacity: 0.20,
+    shadowColor: th.accent, shadowOpacity: 0.20,
     shadowRadius: 8, shadowOffset: { width: 0, height: 0 }, elevation: 3,
   },
   cardDisabled: { opacity: 0.65 },
   nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 },
-  divName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', flex: 1 },
+  divName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', flex: 1 },
   badge: { borderRadius: shape.cta, paddingHorizontal: 8, paddingVertical: 3, flexShrink: 0 },
   badgeText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   levelChip: { borderWidth: 1, borderRadius: shape.badge, paddingHorizontal: 6, paddingVertical: 2 },
-  levelChipText: { color: L.navy, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
-  eventType: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  levelChipText: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  eventType: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   fillRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
-  fillTrack: { flex: 1, height: 4, backgroundColor: L.page, borderRadius: 2, overflow: 'hidden' },
+  fillTrack: { flex: 1, height: 4, backgroundColor: th.background, borderRadius: 2, overflow: 'hidden' },
   fillBar: { height: '100%', borderRadius: 2 },
-  fillLabel: { color: L.textSub, fontSize: text.microLabel.size, fontWeight: '700', width: 38, textAlign: 'right' },
-  regCount: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  fillLabel: { color: th.textSecondary, fontSize: text.microLabel.size, fontWeight: '700', width: 38, textAlign: 'right' },
+  regCount: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   selectCircle: {
     width: 26, height: 26, borderRadius: 13, flexShrink: 0,
-    borderWidth: 2, borderColor: L.border,
+    borderWidth: 2, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  selectCircleActive: { backgroundColor: L.gold, borderColor: L.gold },
+  selectCircleActive: { backgroundColor: th.accent, borderColor: th.accent },
 });
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function SelectDivisionScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { id, intent: intentParam } = useLocalSearchParams<{ id: string; intent: string }>();
@@ -329,28 +317,28 @@ export default function SelectDivisionScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={colors.gold} />
+      <View style={{ flex: 1, backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.headerTitle}>{intentLabel}</Text>
           <Text style={s.headerSub} numberOfLines={1}>{tournament?.name ?? '...'}</Text>
         </View>
-        <Ionicons name={intentIcon as never} size={22} color={L.gold} />
+        <Ionicons name={intentIcon as never} size={22} color={th.accent} />
       </View>
 
       <ScrollView
@@ -366,7 +354,7 @@ export default function SelectDivisionScreen() {
               <Ionicons
                 name={ra.reason === 'not_open_yet' ? 'time-outline' : 'lock-closed-outline'}
                 size={18}
-                color={L.navy}
+                color={th.textPrimary}
               />
               <Text style={s.regGateBannerText}>{ra.label}</Text>
             </View>
@@ -376,7 +364,7 @@ export default function SelectDivisionScreen() {
         {/* Info banner */}
         {infoBanner && (
           <View style={s.infoBanner}>
-            <Ionicons name="information-circle-outline" size={18} color={L.gold} />
+            <Ionicons name="information-circle-outline" size={18} color={th.accent} />
             <Text style={s.infoBannerText}>{infoBanner}</Text>
           </View>
         )}
@@ -389,7 +377,7 @@ export default function SelectDivisionScreen() {
 
         {divisions.length === 0 ? (
           <View style={s.emptyCard}>
-            <Ionicons name="trophy-outline" size={36} color={L.textSub} />
+            <Ionicons name="trophy-outline" size={36} color={th.textSecondary} />
             <Text style={s.emptyText}>No divisions available for this tournament</Text>
           </View>
         ) : (
@@ -421,7 +409,7 @@ export default function SelectDivisionScreen() {
                 <Text style={s.selectedName} numberOfLines={1}>{div.name} · {div.level}</Text>
               </View>
               <TouchableOpacity onPress={() => setSelectedId(null)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Ionicons name="close-circle" size={22} color={L.textSub} />
+                <Ionicons name="close-circle" size={22} color={th.textSecondary} />
               </TouchableOpacity>
             </View>
           );
@@ -434,73 +422,73 @@ export default function SelectDivisionScreen() {
           <Text style={[s.continueBtnText, !canContinue && s.continueBtnTextDisabled]}>
             {canContinue ? continueLabel : 'Select a Division'}
           </Text>
-          {canContinue && <Ionicons name="arrow-forward" size={18} color={L.bg} />}
+          {canContinue && <Ionicons name="arrow-forward" size={18} color={th.onPrimary} />}
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   scroll: { paddingHorizontal: 16, paddingTop: 16 },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  headerSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
 
   regGateBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.panel, padding: 14, marginBottom: 12,
   },
-  regGateBannerText: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', flex: 1 },
+  regGateBannerText: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', flex: 1 },
 
   infoBanner: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 10,
-    backgroundColor: L.goldLight, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentSurface, borderWidth: 1, borderColor: th.accentBorder,
     borderRadius: shape.panel, padding: 14, marginBottom: 16,
   },
-  infoBannerText: { color: L.navy, fontSize: text.caption.size, lineHeight: 19, flex: 1, fontWeight: '500' },
+  infoBannerText: { color: th.textPrimary, fontSize: text.caption.size, lineHeight: 19, flex: 1, fontWeight: '500' },
 
   sectionHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12,
   },
-  sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
-  sectionSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
+  sectionSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   emptyCard: {
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, padding: 32, alignItems: 'center', gap: 12,
   },
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: L.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    backgroundColor: th.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
     paddingHorizontal: 16, paddingTop: 14,
-    shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: -2 },
+    shadowColor: th.shadow, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: -2 },
     elevation: 6,
   },
   selectedSummary: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: L.goldBg, borderRadius: shape.cta, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderRadius: shape.cta, borderWidth: 1, borderColor: th.accentBorder,
     paddingHorizontal: 12, paddingVertical: 8, marginBottom: 10,
   },
-  selectedLabel: { color: L.textSub, fontSize: text.microLabel.size, fontWeight: '700', letterSpacing: 0.4 },
-  selectedName: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
+  selectedLabel: { color: th.textSecondary, fontSize: text.microLabel.size, fontWeight: '700', letterSpacing: 0.4 },
+  selectedName: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
 
   continueBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 16,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 16,
   },
-  continueBtnDisabled: { backgroundColor: L.border },
-  continueBtnText: { color: L.bg, fontSize: text.actionLarge.size, fontWeight: '800' },
-  continueBtnTextDisabled: { color: L.textSub },
+  continueBtnDisabled: { backgroundColor: th.border },
+  continueBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  continueBtnTextDisabled: { color: th.textSecondary },
 });

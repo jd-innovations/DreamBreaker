@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { StatusChip } from '@/components';
@@ -21,22 +21,6 @@ import { useTournamentLive } from '@/hooks/useTournamentLive';
 
 // ─── Theme alias ──────────────────────────────────────────────────────────────
 
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldBg:    colors.goldBg,
-  goldLight: colors.goldLight,
-  goldBorder:colors.goldBorder,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  border:    colors.border,
-  success:   colors.success,
-  successBg: colors.successBg,
-  danger:    colors.danger,
-  dangerBg:  colors.dangerBg,
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -45,9 +29,11 @@ function fmt(cents: number) { return `$${(cents / 100).toLocaleString('en-US', {
 // ─── Metric card ──────────────────────────────────────────────────────────────
 
 function MetricCard({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
-  const bgColor = warn ? L.dangerBg : L.bg;
-  const bdColor = warn ? 'rgba(239,68,68,0.30)' : L.border;
-  const valColor = warn ? L.danger : L.navy;
+  const mc = useThemedStyles(mcStyles);
+  const { roles: th } = useTheme();
+  const bgColor = warn ? th.dangerBg : th.surface;
+  const bdColor = warn ? th.dangerBorder : th.border;
+  const valColor = warn ? th.danger : th.textPrimary;
   return (
     <View style={[mc.card, { backgroundColor: bgColor, borderColor: bdColor }]}>
       <Text style={[mc.value, { color: valColor }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
@@ -56,35 +42,39 @@ function MetricCard({ label, value, warn }: { label: string; value: string; warn
   );
 }
 
-const mc = StyleSheet.create({
+const mcStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderRadius: shape.card,
     paddingVertical: 12, paddingHorizontal: 4, gap: 3, minHeight: 70,
   },
   value: { fontSize: text.statValueSm.size, fontWeight: '900' },
-  label: { color: L.textSub, fontSize: 9, fontWeight: '700', letterSpacing: 0.5, textAlign: 'center' },
+  label: { color: th.textSecondary, fontSize: 9, fontWeight: '700', letterSpacing: 0.5, textAlign: 'center' },
 });
 
 // ─── Section header ───────────────────────────────────────────────────────────
 
 function SectionHeader({ title, icon }: { title: string; icon: keyof typeof Ionicons.glyphMap }) {
+  const sh = useThemedStyles(shStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={sh.row}>
-      <Ionicons name={icon} size={14} color={L.gold} />
+      <Ionicons name={icon} size={14} color={th.accent} />
       <Text style={sh.text}>{title}</Text>
     </View>
   );
 }
 
-const sh = StyleSheet.create({
+const shStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
-  text: { color: L.navy, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, textTransform: 'uppercase' },
+  text: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, textTransform: 'uppercase' },
 });
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 function TournamentReportScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -120,8 +110,8 @@ function TournamentReportScreen() {
 
   if (loading || !report) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={colors.gold} />
+      <View style={{ flex: 1, backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
@@ -130,14 +120,14 @@ function TournamentReportScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.headerTitle} numberOfLines={1}>{tournament.name}</Text>
@@ -150,8 +140,8 @@ function TournamentReportScreen() {
           disabled={exporting}
         >
           {exporting
-            ? <ActivityIndicator size="small" color={L.bg} />
-            : <Ionicons name="share-outline" size={16} color={L.bg} />}
+            ? <ActivityIndicator size="small" color={th.onPrimary} />
+            : <Ionicons name="share-outline" size={16} color={th.onPrimary} />}
           <Text style={s.exportBtnText}>Export</Text>
         </TouchableOpacity>
       </View>
@@ -224,50 +214,50 @@ function TournamentReportScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  headerSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   exportBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingHorizontal: 14, paddingVertical: 9,
   },
-  exportBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  exportBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   scroll: { paddingHorizontal: 16, paddingTop: 16 },
   section: { marginBottom: 20 },
 
   metricRow: { flexDirection: 'row', gap: 8 },
-  disclaimer: { color: L.textSub, fontSize: 10, lineHeight: 14, marginTop: 8 },
+  disclaimer: { color: th.textSecondary, fontSize: 10, lineHeight: 14, marginTop: 8 },
 
   divRow: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8,
   },
-  divName: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  divSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  divCount: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  divLabel: { color: L.textSub, fontSize: 10, marginLeft: 3, marginRight: 2 },
+  divName: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  divSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  divCount: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  divLabel: { color: th.textSecondary, fontSize: 10, marginLeft: 3, marginRight: 2 },
 
   rosterRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8,
   },
-  rosterName: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  rosterSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  rosterAmount: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
+  rosterName: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  rosterSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  rosterAmount: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
 
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingVertical: 20 },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingVertical: 20 },
 });
 
 // Director-only route. The screen body above is mounted only after

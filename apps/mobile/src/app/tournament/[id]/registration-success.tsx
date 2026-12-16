@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { PrimaryButton, SecondaryButton, AddToCalendarButton } from '@/components';
@@ -20,29 +20,18 @@ import {
 } from '@/lib/supabase/registrationGroups';
 import { reportSilentFailure } from '@/lib/observability/reportError';
 
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldBg:    colors.goldBg,
-  goldLight: colors.goldLight,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  border:    colors.border,
-  success:   colors.success,
-  successBg: colors.successBg,
-};
 
 function fmt(cents: number) { return `$${Math.round(cents / 100)}`; }
 
 function Row({ icon, label, value, last }: {
   icon: string; label: string; value: string; last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.row}>
-        <Ionicons name={icon as never} size={16} color={L.textSub} style={{ marginTop: 1 }} />
+        <Ionicons name={icon as never} size={16} color={th.textSecondary} style={{ marginTop: 1 }} />
         <View style={{ flex: 1 }}>
           <Text style={s.rowLabel}>{label}</Text>
           <Text style={s.rowValue}>{value}</Text>
@@ -54,6 +43,8 @@ function Row({ icon, label, value, last }: {
 }
 
 export default function RegistrationSuccessScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const p = useLocalSearchParams<{
     id: string;
@@ -134,7 +125,7 @@ export default function RegistrationSuccessScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -143,7 +134,7 @@ export default function RegistrationSuccessScreen() {
         {/* ── Hero ── */}
         <View style={s.hero}>
           <View style={s.iconCircle}>
-            <Ionicons name="checkmark" size={48} color={L.gold} />
+            <Ionicons name="checkmark" size={48} color={th.accent} />
           </View>
           <Text style={s.title}>
             {teamGroupId && !teamConfirmed ? 'Your Payment\nConfirmed' : 'Registration\nComplete!'}
@@ -154,7 +145,7 @@ export default function RegistrationSuccessScreen() {
           </Text>
 
           <View style={s.statusPill}>
-            <Ionicons name="shield-checkmark" size={14} color={L.success} />
+            <Ionicons name="shield-checkmark" size={14} color={th.success} />
             <Text style={s.statusText}>
               {teamGroupId && !teamConfirmed ? 'You’re Paid' : 'Registered'}
             </Text>
@@ -166,7 +157,7 @@ export default function RegistrationSuccessScreen() {
             this never claims the team is set while a partner still owes. */}
         {!!teamGroupId && unpaidTeammates.length > 0 && (
           <View style={s.reminder}>
-            <Ionicons name="hourglass-outline" size={16} color={L.gold} style={{ flexShrink: 0, marginTop: 1 }} />
+            <Ionicons name="hourglass-outline" size={16} color={th.accent} style={{ flexShrink: 0, marginTop: 1 }} />
             <Text style={s.reminderText}>
               {`${unpaidTeammates.map(m => m.name || 'Your partner').join(' and ')} still ${
                 unpaidTeammates.length > 1 ? 'owe' : 'owes'
@@ -176,7 +167,7 @@ export default function RegistrationSuccessScreen() {
         )}
         {!!teamGroupId && teamConfirmed && (
           <View style={s.reminder}>
-            <Ionicons name="people-outline" size={16} color={L.success} style={{ flexShrink: 0, marginTop: 1 }} />
+            <Ionicons name="people-outline" size={16} color={th.success} style={{ flexShrink: 0, marginTop: 1 }} />
             <Text style={s.reminderText}>Both players have paid — your team is confirmed.</Text>
           </View>
         )}
@@ -216,7 +207,7 @@ export default function RegistrationSuccessScreen() {
         {/* ── Balance reminder ── */}
         {balanceCents > 0 && (
           <View style={s.reminder}>
-            <Ionicons name="time-outline" size={16} color={L.gold} style={{ flexShrink: 0, marginTop: 1 }} />
+            <Ionicons name="time-outline" size={16} color={th.accent} style={{ flexShrink: 0, marginTop: 1 }} />
             <Text style={s.reminderText}>
               Your {fmt(balanceCents)} balance is due before the registration deadline. We'll send a reminder.
             </Text>
@@ -246,50 +237,50 @@ export default function RegistrationSuccessScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   scroll: { paddingHorizontal: 24, paddingTop: 40, alignItems: 'stretch' },
 
   hero: { alignItems: 'center', marginBottom: 32 },
   iconCircle: {
     width: 100, height: 100, borderRadius: 50,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 20,
-    shadowColor: L.gold, shadowOffset: { width: 0, height: 6 },
+    shadowColor: th.accent, shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.22, shadowRadius: 16, elevation: 8,
   },
   title: {
-    color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', letterSpacing: 0.2,
+    color: th.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', letterSpacing: 0.2,
     marginBottom: 10, textAlign: 'center', lineHeight: 36,
   },
-  subtitle: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 24, marginBottom: 14 },
-  subtitleBold: { color: L.navy, fontWeight: '800' },
+  subtitle: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 24, marginBottom: 14 },
+  subtitleBold: { color: th.textPrimary, fontWeight: '800' },
   statusPill: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: L.successBg, borderRadius: shape.pill,
+    backgroundColor: th.successBg, borderRadius: shape.pill,
     paddingHorizontal: 14, paddingVertical: 6,
   },
-  statusText: { color: L.success, fontSize: text.chipValue.size, fontWeight: '800' },
+  statusText: { color: th.success, fontSize: text.chipValue.size, fontWeight: '800' },
 
   card: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.card,
-    backgroundColor: L.bg, marginBottom: 16, overflow: 'hidden',
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
+    backgroundColor: th.surface, marginBottom: 16, overflow: 'hidden',
   },
   cardTitle: {
-    color: L.navy, fontSize: text.titleSm.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800',
     paddingHorizontal: 16, paddingVertical: 14,
   },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: L.border },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
 
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 16, paddingVertical: 13 },
-  rowLabel: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 2 },
-  rowValue: { color: L.navy,    fontSize: text.rowValue.size, fontWeight: '800' },
+  rowLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 2 },
+  rowValue: { color: th.textPrimary,    fontSize: text.rowValue.size, fontWeight: '800' },
 
   reminder: {
     flexDirection: 'row', gap: 10, alignItems: 'flex-start',
-    backgroundColor: L.goldLight, borderWidth: 1, borderColor: '#E8C97A',
+    backgroundColor: th.accentSurface, borderWidth: 1, borderColor: th.accentBorder,
     borderRadius: shape.card, padding: 14, marginBottom: 28,
   },
-  reminderText: { color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19, flex: 1 },
+  reminderText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19, flex: 1 },
 });

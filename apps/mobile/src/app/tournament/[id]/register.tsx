@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { PrimaryButton, SecondaryButton } from '@/components';
@@ -27,20 +27,6 @@ import { balanceDueCents, effectiveEntryFeeCents } from '@/lib/tournamentFees';
 import type { Tournament } from '@/lib/tournamentTypes';
 import { reportSilentFailure } from '@/lib/observability/reportError';
 
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldBg:    colors.goldBg,
-  goldLight: colors.goldLight,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  border:    colors.border,
-  success:   colors.success,
-  successBg: colors.successBg,
-  danger:    colors.danger,
-};
 
 function fmt(cents: number) { return `$${Math.round(cents / 100)}`; }
 
@@ -117,6 +103,7 @@ function ConnectionRow({
   selected: boolean;
   onPress: () => void;
 }) {
+  const cr = useThemedStyles(crStyles);
   return (
     <TouchableOpacity
       style={[cr.row, selected && cr.rowSelected]}
@@ -141,27 +128,27 @@ function ConnectionRow({
   );
 }
 
-const cr = StyleSheet.create({
+const crStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingHorizontal: 14, paddingVertical: 12,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
-  rowSelected: { backgroundColor: L.goldLight },
+  rowSelected: { backgroundColor: th.accentSurface },
   avatar: { width: 40, height: 40, borderRadius: 20 },
   avatarFallback: {
-    backgroundColor: L.goldBg, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.accentBg, alignItems: 'center', justifyContent: 'center',
   },
-  avatarText: { color: L.navy, fontSize: 16, fontWeight: '800' },
-  name: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
-  sub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  avatarText: { color: th.textPrimary, fontSize: 16, fontWeight: '800' },
+  name: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   radio: {
     width: 20, height: 20, borderRadius: 10, flexShrink: 0,
-    borderWidth: 2, borderColor: L.border,
+    borderWidth: 2, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  radioSelected: { borderColor: L.navy },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: L.navy },
+  radioSelected: { borderColor: th.textPrimary },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: th.primary },
 });
 
 // ─── Option Card ─────────────────────────────────────────────────────────────
@@ -181,6 +168,8 @@ function OptionCard({
   onPress: () => void;
   children?: React.ReactNode;
 }) {
+  const oc = useThemedStyles(ocStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={[oc.card, selected && oc.cardSelected]}>
       <TouchableOpacity
@@ -189,7 +178,7 @@ function OptionCard({
         onPress={onPress}
       >
         <View style={[oc.iconCircle, selected && oc.iconCircleSelected]}>
-          <Ionicons name={icon as never} size={18} color={selected ? L.navy : L.textSub} />
+          <Ionicons name={icon as never} size={18} color={selected ? th.textPrimary : th.textSecondary} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[oc.label, selected && oc.labelSelected]}>{label}</Text>
@@ -204,36 +193,38 @@ function OptionCard({
   );
 }
 
-const oc = StyleSheet.create({
+const ocStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, marginBottom: 10, overflow: 'hidden',
   },
-  cardSelected: { borderColor: L.navy },
+  cardSelected: { borderColor: th.textPrimary },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingHorizontal: 14, paddingVertical: 14,
   },
   iconCircle: {
     width: 36, height: 36, borderRadius: 18, flexShrink: 0,
-    backgroundColor: L.page, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.background, alignItems: 'center', justifyContent: 'center',
   },
-  iconCircleSelected: { backgroundColor: L.goldBg },
-  label: { color: L.textSub, fontSize: text.rowTitle.size, fontWeight: '700' },
-  labelSelected: { color: L.navy },
-  sublabel: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
+  iconCircleSelected: { backgroundColor: th.accentBg },
+  label: { color: th.textSecondary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  labelSelected: { color: th.textPrimary },
+  sublabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 1 },
   radio: {
     width: 20, height: 20, borderRadius: 10, flexShrink: 0,
-    borderWidth: 2, borderColor: L.border,
+    borderWidth: 2, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  radioSelected: { borderColor: L.navy },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: L.navy },
+  radioSelected: { borderColor: th.textPrimary },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: th.primary },
 });
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export default function TournamentRegisterScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { payTournamentEntry, payTournamentBalance, payTournamentTeamEntry } = useTournamentEntryPayment();
@@ -542,14 +533,14 @@ export default function TournamentRegisterScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Complete Registration</Text>
         <View style={{ width: 40 }} />
@@ -564,16 +555,16 @@ export default function TournamentRegisterScreen() {
         <View style={s.summaryCard}>
           <View style={s.summaryLogoCol}>
             <View style={s.summaryLogo}>
-              <Ionicons name="trophy-outline" size={22} color={L.gold} />
+              <Ionicons name="trophy-outline" size={22} color={th.accent} />
             </View>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.summaryName}>{tournamentName}</Text>
             <Text style={s.summaryDiv}>{divisionName}  •  {divisionLevel}</Text>
             <View style={s.summaryMeta}>
-              <Ionicons name="calendar-outline" size={12} color={L.textSub} />
+              <Ionicons name="calendar-outline" size={12} color={th.textSecondary} />
               <Text style={s.summaryMetaText}>{date}</Text>
-              <Ionicons name="location-outline" size={12} color={L.textSub} />
+              <Ionicons name="location-outline" size={12} color={th.textSecondary} />
               <Text style={s.summaryMetaText} numberOfLines={1}>{location}</Text>
             </View>
           </View>
@@ -590,7 +581,7 @@ export default function TournamentRegisterScreen() {
             {holdCents > 0 && (
               <View style={[s.feeRow, s.feeRowBorder]}>
                 <Text style={s.feeLabel}>Deposit Applied</Text>
-                <Text style={[s.feeValue, { color: L.success }]}>−{fmt(holdCents)}</Text>
+                <Text style={[s.feeValue, { color: th.success }]}>−{fmt(holdCents)}</Text>
               </View>
             )}
             <View style={[s.feeRow, s.balanceRow]}>
@@ -646,7 +637,7 @@ export default function TournamentRegisterScreen() {
                   ))
                 ) : (
                   <View style={s.emptyConnections}>
-                    <Ionicons name="person-add-outline" size={24} color={L.textSub} />
+                    <Ionicons name="person-add-outline" size={24} color={th.textSecondary} />
                     <Text style={s.emptyConnectionsText}>No accepted connections yet</Text>
                     <SecondaryButton
                       label="Find Partner"
@@ -677,7 +668,7 @@ export default function TournamentRegisterScreen() {
             onPress={() => setAgreed(v => !v)}
           >
             <View style={[s.checkbox, agreed && s.checkboxChecked]}>
-              {agreed && <Ionicons name="checkmark" size={14} color={L.bg} />}
+              {agreed && <Ionicons name="checkmark" size={14} color={th.onPrimary} />}
             </View>
             <Text style={s.agreeText}>
               I understand and agree to the tournament policies, including the non-refundable deposit policy and registration deadline.
@@ -695,73 +686,73 @@ export default function TournamentRegisterScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { paddingHorizontal: 16, paddingTop: 20 },
 
   summaryCard: {
     flexDirection: 'row', gap: 12, alignItems: 'flex-start',
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, padding: 14, marginBottom: 20,
   },
   summaryLogoCol: { flexShrink: 0 },
   summaryLogo: {
     width: 48, height: 48, borderRadius: shape.panel,
-    backgroundColor: L.goldBg, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.accentBg, alignItems: 'center', justifyContent: 'center',
   },
-  summaryName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 2 },
-  summaryDiv: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 6 },
+  summaryName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 2 },
+  summaryDiv: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 6 },
   summaryMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-  summaryMetaText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  summaryMetaText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   section: { marginBottom: 20 },
-  sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10 },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10 },
 
   feesCard: {
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, overflow: 'hidden',
   },
   feeRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 14,
   },
-  feeRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border },
+  feeRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border },
   balanceRow: {
-    borderTopWidth: 1, borderTopColor: L.border,
-    backgroundColor: L.goldLight, paddingHorizontal: 16, paddingVertical: 14,
+    borderTopWidth: 1, borderTopColor: th.border,
+    backgroundColor: th.accentSurface, paddingHorizontal: 16, paddingVertical: 14,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  feeLabel: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  feeValue: { color: L.navy,    fontSize: text.rowValue.size, fontWeight: '800' },
-  balanceLabel: { color: L.navy,    fontSize: text.rowTitle.size, fontWeight: '700' },
-  balanceValue: { color: L.navy,    fontSize: text.titleSm.size, fontWeight: '800' },
-  feeNote: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginTop: 8 },
+  feeLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  feeValue: { color: th.textPrimary,    fontSize: text.rowValue.size, fontWeight: '800' },
+  balanceLabel: { color: th.textPrimary,    fontSize: text.rowTitle.size, fontWeight: '700' },
+  balanceValue: { color: th.textPrimary,    fontSize: text.titleSm.size, fontWeight: '800' },
+  feeNote: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginTop: 8 },
 
   emptyConnections: {
     alignItems: 'center', paddingVertical: 20, paddingHorizontal: 16,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
-  emptyConnectionsText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 8, marginBottom: 4 },
+  emptyConnectionsText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 8, marginBottom: 4 },
 
   agreeRow: {
     flexDirection: 'row', gap: 12, alignItems: 'flex-start',
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, padding: 16,
   },
   checkbox: {
     width: 22, height: 22, borderRadius: shape.badge, flexShrink: 0,
-    borderWidth: 2, borderColor: L.border,
+    borderWidth: 2, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  checkboxChecked: { backgroundColor: L.navy, borderColor: L.navy },
-  agreeText: { color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 20, flex: 1 },
+  checkboxChecked: { backgroundColor: th.primary, borderColor: th.primary },
+  agreeText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 20, flex: 1 },
 });

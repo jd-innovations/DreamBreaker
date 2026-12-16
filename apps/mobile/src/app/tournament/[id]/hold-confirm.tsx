@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { PrimaryButton, SecondaryButton } from '@/components';
@@ -21,25 +21,15 @@ import { balanceDueCents, effectiveEntryFeeCents } from '@/lib/tournamentFees';
 import type { Tournament } from '@/lib/tournamentTypes';
 import type { DivisionData } from '@/data/divisions';
 
-const L = {
-  bg:        colors.bg,
-  page:      colors.page,
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldBg:    colors.goldBg,
-  goldLight: colors.goldLight,
-  goldBorder:colors.goldBorder,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  border:    colors.border,
-};
 
 function fmt(cents: number) { return `$${Math.round(cents / 100)}`; }
 
 function InfoRow({ icon, label, value }: { icon: string; label: string; value: string }) {
+  const r = useThemedStyles(rStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={r.infoRow}>
-      <Ionicons name={icon as never} size={16} color={L.textSub} style={{ flexShrink: 0 }} />
+      <Ionicons name={icon as never} size={16} color={th.textSecondary} style={{ flexShrink: 0 }} />
       <View style={{ flex: 1 }}>
         <Text style={r.infoLabel}>{label}</Text>
         <Text style={r.infoValue} numberOfLines={2}>{value}</Text>
@@ -49,6 +39,8 @@ function InfoRow({ icon, label, value }: { icon: string; label: string; value: s
 }
 
 export default function HoldConfirmScreen() {
+  const r = useThemedStyles(rStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { id, divisionId } = useLocalSearchParams<{ id: string; divisionId: string }>();
@@ -153,20 +145,20 @@ export default function HoldConfirmScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={colors.gold} />
+      <View style={{ flex: 1, backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
 
   return (
     <View style={[r.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={r.header}>
         <TouchableOpacity style={r.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={r.headerTitle}>Hold My Spot</Text>
         <View style={{ width: 36 }} />
@@ -179,7 +171,7 @@ export default function HoldConfirmScreen() {
         {/* ── Hero ── */}
         <View style={r.hero}>
           <View style={r.iconCircle}>
-            <Ionicons name="shield-checkmark-outline" size={36} color={L.gold} />
+            <Ionicons name="shield-checkmark-outline" size={36} color={th.accent} />
           </View>
           <Text style={r.heroTitle}>Confirm Your Hold</Text>
           <Text style={r.heroSub}>
@@ -228,7 +220,7 @@ export default function HoldConfirmScreen() {
 
         {/* ── Non-refundable warning ── */}
         <View style={r.warningCard}>
-          <Ionicons name="information-circle-outline" size={18} color={L.gold} style={{ flexShrink: 0, marginTop: 1 }} />
+          <Ionicons name="information-circle-outline" size={18} color={th.accent} style={{ flexShrink: 0, marginTop: 1 }} />
           <Text style={r.warningText}>
             Deposits are non-refundable. Your spot is held until the registration deadline.
             Full registration is still required before the deadline.
@@ -249,62 +241,62 @@ export default function HoldConfirmScreen() {
   );
 }
 
-const r = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const rStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   scroll: { paddingHorizontal: 20, paddingTop: 24 },
 
   hero: { alignItems: 'center', marginBottom: 28 },
   iconCircle: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: L.goldBg, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.accentBg, alignItems: 'center', justifyContent: 'center',
     marginBottom: 16,
   },
-  heroTitle: { color: L.navy, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
-  heroSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 21, textAlign: 'center' },
+  heroTitle: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
+  heroSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 21, textAlign: 'center' },
 
   card: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.card,
-    backgroundColor: L.bg, marginBottom: 16, overflow: 'hidden',
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
+    backgroundColor: th.surface, marginBottom: 16, overflow: 'hidden',
   },
   cardTitle: {
-    color: L.navy, fontSize: text.titleSm.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800',
     paddingHorizontal: 16, paddingVertical: 14,
   },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: L.border },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
   infoRow: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 10,
     paddingHorizontal: 16, paddingVertical: 13,
   },
-  infoLabel: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 2 },
-  infoValue: { color: L.navy,    fontSize: text.rowValue.size, fontWeight: '800' },
+  infoLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 2 },
+  infoValue: { color: th.textPrimary,    fontSize: text.rowValue.size, fontWeight: '800' },
 
   feesCard: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.card,
-    backgroundColor: L.bg, marginBottom: 16, overflow: 'hidden', paddingVertical: 4,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
+    backgroundColor: th.surface, marginBottom: 16, overflow: 'hidden', paddingVertical: 4,
   },
   feeRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 13,
   },
   balanceRow: {
-    borderTopWidth: 1, borderTopColor: L.border, backgroundColor: L.goldLight,
+    borderTopWidth: 1, borderTopColor: th.border, backgroundColor: th.accentSurface,
   },
-  feeLabel: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  feeValue: { color: L.navy,    fontSize: text.rowValue.size, fontWeight: '800' },
-  balanceLabel: { color: L.navy,    fontSize: text.rowTitle.size, fontWeight: '700' },
-  balanceValue: { color: L.navy,    fontSize: text.titleSm.size, fontWeight: '800' },
+  feeLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  feeValue: { color: th.textPrimary,    fontSize: text.rowValue.size, fontWeight: '800' },
+  balanceLabel: { color: th.textPrimary,    fontSize: text.rowTitle.size, fontWeight: '700' },
+  balanceValue: { color: th.textPrimary,    fontSize: text.titleSm.size, fontWeight: '800' },
 
   warningCard: {
     flexDirection: 'row', gap: 10, alignItems: 'flex-start',
-    backgroundColor: L.goldLight, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentSurface, borderWidth: 1, borderColor: th.accentBorder,
     borderRadius: shape.card, padding: 14, marginBottom: 24,
   },
-  warningText: { color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19, flex: 1 },
+  warningText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19, flex: 1 },
 });
