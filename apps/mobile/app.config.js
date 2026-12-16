@@ -187,8 +187,19 @@ module.exports = {
         // cropped — seen on the first Android build, 2026-12-14. A 5.35:1
         // wordmark fits that circle at up to ~188dp wide; 180 leaves a margin.
         // Merged over the settings above by expo-splash-screen; iOS unchanged.
+        //
+        // Android follows the phone's light/dark setting (userInterfaceStyle
+        // 'automatic' on Android): navy wordmark on the light page colour,
+        // white wordmark on the warm charcoal dark background. The navy
+        // #07091A above is the old dark theme and now applies to iOS only.
         android: {
           imageWidth: 180,
+          backgroundColor: '#F3F6FC',
+          image: './assets/images/logo-header.png',
+          dark: {
+            backgroundColor: '#14120E',
+            image: './assets/images/pickleballapp-logo-light.png',
+          },
         },
       },
     ],
