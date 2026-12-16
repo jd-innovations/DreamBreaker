@@ -154,7 +154,7 @@ export default async function LandingPage() {
                   (ct=web_hero) so installs from this button are attributed. */}
               <a
                 href="/get-app?ct=web_hero"
-                className="flex-1 w-full rounded-full h-14 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-display tracking-[0.2em] flex items-center justify-between px-7 transition-colors"
+                className="sm:flex-1 shrink-0 w-full rounded-full h-14 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-display tracking-[0.2em] flex items-center justify-between px-7 transition-colors"
                 data-testid="hero-download-ios-btn"
               >
                 DOWNLOAD FOR iOS <AppleLogo size={20} weight="fill" />
