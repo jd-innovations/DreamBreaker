@@ -4,10 +4,10 @@ import { RouteError } from "@/components/shared/route-error";
 
 export default function AdminError({
   error,
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
-  return <RouteError error={error} onRetry={unstable_retry} title="Couldn't load the admin console" />;
+  return <RouteError error={error} onRetry={retry} title="Couldn't load the admin console" />;
 }
