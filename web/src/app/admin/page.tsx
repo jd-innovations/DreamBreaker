@@ -1110,7 +1110,7 @@ export default function AdminPage() {
                     <div key={p.id} className="rounded-2xl border border-amber-400/20 bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-4">
                         <div className="h-10 w-10 rounded-full bg-amber-400/10 flex items-center justify-center flex-shrink-0">
-                          <span className="font-display text-sm text-amber-400">{(p.full_name ?? "?")[0]}</span>
+                          <span className="font-display text-sm text-amber-400">{(p.full_name || "?")[0]}</span>
                         </div>
                         <div>
                           <div className="font-semibold">{p.full_name ?? "Unknown"}</div>
@@ -1147,7 +1147,7 @@ export default function AdminPage() {
                   <div key={p.id} className="rounded-2xl border border-border bg-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                       <div className="h-10 w-10 rounded-full bg-blue-400/10 flex items-center justify-center flex-shrink-0">
-                        <span className="font-display text-sm text-blue-400">{(p.full_name ?? "?")[0]}</span>
+                        <span className="font-display text-sm text-blue-400">{(p.full_name || "?")[0]}</span>
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -1212,12 +1212,12 @@ export default function AdminPage() {
                 {filteredProfiles.map((p) => (
                   <div key={p.id} className="flex flex-wrap items-center gap-3 sm:gap-4 p-4 sm:p-5 border-b border-border/50 last:border-0">
                     <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <span className="font-display text-sm text-primary">{(p.full_name ?? p.email ?? "?")[0].toUpperCase()}</span>
+                      <span className="font-display text-sm text-primary">{(p.full_name || p.email || "?")[0].toUpperCase()}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-medium text-sm">{p.full_name ?? "No name"}</span>
-                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${ROLE_COLOR[p.role] ?? "text-muted-foreground border-border"}`}>{p.role.toUpperCase()}</span>
+                        <span className="font-medium text-sm">{p.full_name || "No name"}</span>
+                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${ROLE_COLOR[p.role] ?? "text-muted-foreground border-border"}`}>{(p.role ?? "player").toUpperCase()}</span>
                       </div>
                       <div className="text-xs text-muted-foreground truncate">{p.email}</div>
                       <div className="text-xs text-muted-foreground">Joined {fmtDate(p.created_at)}{p.location_city ? ` · ${p.location_city}, ${p.location_state}` : ""}</div>
@@ -1460,7 +1460,7 @@ export default function AdminPage() {
                         className="w-full h-11 rounded-xl bg-secondary border border-border px-4 text-sm outline-none focus:ring-2 focus:ring-ring">
                         <option value="">— Select user —</option>
                         {profiles.map((p) => (
-                          <option key={p.id} value={p.id}>{p.full_name ?? "No name"} ({p.email}) · {p.role}</option>
+                          <option key={p.id} value={p.id}>{p.full_name || "No name"} ({p.email}) · {p.role}</option>
                         ))}
                       </select>
                     </div>
