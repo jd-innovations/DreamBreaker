@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { formatParChange } from '@/lib/supabase/par';
@@ -29,6 +29,8 @@ function parLine(item: EventHistoryItem): { label: string; rated: boolean } {
 }
 
 export function EventHistoryRow({ item }: { item: EventHistoryItem }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const par = parLine(item);
   const isQuick = item.kind === 'quick_game';
 
@@ -51,7 +53,7 @@ export function EventHistoryRow({ item }: { item: EventHistoryItem }) {
 
       {!!item.location && (
         <View style={s.location}>
-          <Ionicons name="location-outline" size={14} color={colors.textSub} />
+          <Ionicons name="location-outline" size={14} color={th.textSecondary} />
           <Text style={s.locationText} numberOfLines={1}>{item.location}</Text>
         </View>
       )}
@@ -68,7 +70,7 @@ export function EventHistoryRow({ item }: { item: EventHistoryItem }) {
         <Ionicons
           name={par.rated ? 'trending-up-outline' : 'time-outline'}
           size={14}
-          color={par.rated ? colors.gold : colors.textMuted}
+          color={par.rated ? th.accent : th.textSecondary}
         />
         <Text style={[s.parText, par.rated && s.parTextRated]} numberOfLines={2}>{par.label}</Text>
       </View>
@@ -76,26 +78,26 @@ export function EventHistoryRow({ item }: { item: EventHistoryItem }) {
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.card,
-    backgroundColor: colors.bg, padding: spacing.md, gap: 6,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
+    backgroundColor: th.surface, padding: spacing.md, gap: 6,
   },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  date: { color: colors.text, fontSize: text.rowTitle.size, fontWeight: '700' },
+  date: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
   chip: { borderRadius: shape.pill, paddingHorizontal: spacing.sm, paddingVertical: 3 },
-  chipQuick: { backgroundColor: colors.navy },
-  chipTournament: { backgroundColor: colors.goldBg },
+  chipQuick: { backgroundColor: th.primary },
+  chipTournament: { backgroundColor: th.accentBg },
   chipText: { fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, fontSize: text.cardLabel.size },
-  chipTextQuick: { color: colors.gold },
-  chipTextTournament: { color: colors.gold },
-  title: { color: colors.text, fontSize: text.body.size, fontWeight: '700' },
+  chipTextQuick: { color: th.accentOnPrimary },
+  chipTextTournament: { color: th.accent },
+  title: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '700' },
   location: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  locationText: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
+  locationText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meta: { color: colors.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: colors.textMuted },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: th.textSecondary },
   parLine: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 3 },
-  parText: { color: colors.textMuted, fontSize: text.caption.size, fontWeight: '500', flex: 1, lineHeight: 16 },
-  parTextRated: { color: colors.gold, fontWeight: '800' },
+  parText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', flex: 1, lineHeight: 16 },
+  parTextRated: { color: th.accent, fontWeight: '800' },
 });

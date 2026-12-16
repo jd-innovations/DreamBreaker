@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // The design standard, straight from the shared token source both platforms
 // read. See DESIGN_STANDARD.md — `shape.cta` (10) replaces the old
 // `radius.button` (14) here.
@@ -21,18 +21,6 @@ import {
 } from '@/lib/bookingStore';
 import { playersNeeded } from '@/lib/supabase/reservations';
 
-const L = {
-  bg:      colors.bg,
-  page:    colors.page,
-  navy:    colors.navy,
-  gold:    colors.gold,
-  goldBg:  colors.goldBg,
-  goldBorder: colors.goldBorder,
-  text:    colors.text,
-  textSub: colors.textSub,
-  border:  colors.border,
-  white:   colors.white,
-};
 
 const DOUBLES_CAPACITY = 4;
 const SINGLES_CAPACITY = 2;
@@ -50,6 +38,8 @@ function toIsoDate(d: Date): string {
 }
 
 export default function BookingSearchScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const initial = getBookingSearch();
 
@@ -100,11 +90,11 @@ export default function BookingSearchScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={s.header}>
         <TouchableOpacity style={s.iconBtn} onPress={() => goBack()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>Book a Court</Text>
         <View style={{ width: 36 }} />
@@ -120,7 +110,7 @@ export default function BookingSearchScreen() {
             activeOpacity={0.85}
             onPress={() => setAssetType('court')}
           >
-            <AppIcon name="pickleball" size={16} color={isCourt ? L.gold : L.textSub} />
+            <AppIcon name="pickleball" size={16} color={isCourt ? th.accent : th.textSecondary} />
             <Text style={[s.segmentText, isCourt && s.segmentTextActive]}>Court</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -128,7 +118,7 @@ export default function BookingSearchScreen() {
             activeOpacity={0.85}
             onPress={() => setAssetType('ball_machine')}
           >
-            <Ionicons name="disc-outline" size={16} color={!isCourt ? L.gold : L.textSub} />
+            <Ionicons name="disc-outline" size={16} color={!isCourt ? th.accent : th.textSecondary} />
             <Text style={[s.segmentText, !isCourt && s.segmentTextActive]}>Ball Machine</Text>
           </TouchableOpacity>
         </View>
@@ -136,11 +126,11 @@ export default function BookingSearchScreen() {
         {/* Where */}
         <Text style={s.label}>Where?</Text>
         <View style={s.searchBar}>
-          <Ionicons name="search-outline" size={18} color={L.textSub} />
+          <Ionicons name="search-outline" size={18} color={th.textSecondary} />
           <TextInput
             style={s.searchInput}
             placeholder="City, state, or facility name"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             value={locationQuery}
             onChangeText={handleLocationTextChange}
             autoCapitalize="words"
@@ -151,9 +141,9 @@ export default function BookingSearchScreen() {
           <Ionicons
             name={useMyLocation ? 'checkmark-circle' : 'locate-outline'}
             size={15}
-            color={useMyLocation ? colors.success : L.textSub}
+            color={useMyLocation ? th.success : th.textSecondary}
           />
-          <Text style={[s.locationChipText, useMyLocation && { color: colors.success }]}>
+          <Text style={[s.locationChipText, useMyLocation && { color: th.success }]}>
             {useMyLocation ? 'Using your current location' : 'Use my current location'}
           </Text>
         </TouchableOpacity>
@@ -162,7 +152,7 @@ export default function BookingSearchScreen() {
         <Text style={s.label}>Date</Text>
         <TouchableOpacity style={s.dateRow} activeOpacity={0.8} onPress={() => setShowDatePicker(v => !v)}>
           <Text style={s.dateText}>{formatDate(date)}</Text>
-          <Ionicons name="calendar-outline" size={18} color={L.gold} />
+          <Ionicons name="calendar-outline" size={18} color={th.accent} />
         </TouchableOpacity>
         {showDatePicker && (
           <DateTimePicker
@@ -170,7 +160,7 @@ export default function BookingSearchScreen() {
             mode="date"
             display="spinner"
             minimumDate={new Date()}
-            textColor={L.navy}
+            textColor={th.textPrimary}
             onChange={(_, d) => { if (d) setDate(d); }}
             style={{ marginTop: 4 }}
           />
@@ -233,80 +223,80 @@ export default function BookingSearchScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV,
   },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  title:   { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title:   { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 
   body: { paddingHorizontal: spacing.screenH, paddingBottom: 24 },
 
   label: {
-    color: L.navy, fontSize: text.fieldLabel.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.fieldLabel.size, fontWeight: '800',
     marginTop: spacing.xl, marginBottom: spacing.sm,
   },
 
   segmentRow: { flexDirection: 'row', gap: spacing.sm },
   segment: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
     paddingVertical: 12,
   },
-  segmentActive:    { borderColor: L.gold, backgroundColor: L.goldBg },
+  segmentActive:    { borderColor: th.accent, backgroundColor: th.accentBg },
   // controlLabel, matching the identical Courts/Ball Machines toggle on Choose
   // Time and facility detail. This screen was migrated before controlLabel
   // existed and took `body` as the nearest value up, which left the same
   // control rendering three points and two weights apart within one flow.
-  segmentText:      { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
+  segmentText:      { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
   // State variant (decision 9): the base weight is now 700, so the selected
   // one moves to 800 to stay distinguishable.
-  segmentTextActive:{ color: L.navy, fontWeight: '800' },
+  segmentTextActive:{ color: th.textPrimary, fontWeight: '800' },
 
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: 14, paddingVertical: 12, backgroundColor: L.page,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 14, paddingVertical: 12, backgroundColor: th.background,
   },
-  searchInput: { flex: 1, color: L.text, fontSize: text.body.size },
+  searchInput: { flex: 1, color: th.textPrimary, fontSize: text.body.size },
 
   locationChip: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.sm, paddingVertical: 4 },
-  locationChipText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  locationChipText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   dateRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: 14, paddingVertical: 14, backgroundColor: L.page,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 14, paddingVertical: 14, backgroundColor: th.background,
   },
-  dateText: { color: L.text, fontSize: text.body.size, fontWeight: '500' },
+  dateText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
 
   // Was 11/500. Decision 2026-09-03: the 11/400-500 tier folds into `caption`.
   captionCenter: {
-    color: L.textSub, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', marginTop: spacing.sm,
   },
 
   playersRow: { flexDirection: 'row', gap: spacing.sm },
   playerPill: {
-    width: 52, height: 52, borderRadius: shape.cta, borderWidth: 1.5, borderColor: L.border,
+    width: 52, height: 52, borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  playerPillActive:    { borderColor: L.navy, backgroundColor: L.navy },
-  playerPillText:      { color: L.text, fontSize: text.actionLarge.size, fontWeight: '800' },
-  playerPillTextActive:{ color: L.white },
+  playerPillActive:    { borderColor: th.textPrimary, backgroundColor: th.primary },
+  playerPillText:      { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  playerPillTextActive:{ color: th.onPrimary },
 
   helperBanner: {
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     borderRadius: shape.card, padding: spacing.md, marginTop: spacing.lg,
   },
-  helperText: { color: L.navy, fontSize: text.action.size, fontWeight: '800', lineHeight: 18 },
+  helperText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800', lineHeight: 18 },
 
   primaryBtn: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 16, alignItems: 'center', marginTop: spacing.xxl,
   },
-  primaryBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

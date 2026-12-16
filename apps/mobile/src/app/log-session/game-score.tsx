@@ -8,7 +8,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { SecondaryButton } from '@/components/SecondaryButton';
 import { useSession } from '@/hooks/useSession';
 import { buildTeamLabels, saveCurrentLogSessionGame } from '@/lib/logSessionPersistence';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 
@@ -19,6 +19,8 @@ function firstName(fullName: string | null | undefined, email: string | null | u
 }
 
 export default function GameScoreScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const params = useLocalSearchParams<{ gameNumber?: string; myTeamLabel?: string; opponentsLabel?: string }>();
@@ -78,15 +80,15 @@ export default function GameScoreScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>Game {gameNumber} Score</Text>
         <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="information-circle-outline" size={22} color={colors.navy} />
+          <Ionicons name="information-circle-outline" size={22} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -123,7 +125,7 @@ export default function GameScoreScreen() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
         {saving ? (
-          <ActivityIndicator color={colors.gold} />
+          <ActivityIndicator color={th.accent} />
         ) : (
           <PrimaryButton
             label={`Save Game ${gameNumber}`}
@@ -138,7 +140,7 @@ export default function GameScoreScreen() {
           </Text>
         ) : (
           <View style={styles.noteRow}>
-            <Ionicons name="checkmark-circle-outline" size={14} color={colors.textSub} />
+            <Ionicons name="checkmark-circle-outline" size={14} color={th.textSecondary} />
             <Text style={styles.noteText}>Winner is automatic.</Text>
           </View>
         )}
@@ -160,6 +162,8 @@ function ScoreColumn({
   onIncrement: () => void;
   onDecrement: () => void;
 }) {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th } = useTheme();
   const displayNames = names.split(' & ').join('\n');
 
   return (
@@ -169,18 +173,18 @@ function ScoreColumn({
       <Text style={styles.scoreValue}>{score}</Text>
       <View style={styles.stepperRow}>
         <TouchableOpacity style={styles.stepperBtn} onPress={onDecrement} activeOpacity={0.8}>
-          <Ionicons name="remove" size={18} color={colors.navy} />
+          <Ionicons name="remove" size={18} color={th.textPrimary} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.stepperBtn} onPress={onIncrement} activeOpacity={0.8}>
-          <Ionicons name="add" size={18} color={colors.navy} />
+          <Ionicons name="add" size={18} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -189,10 +193,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1, paddingHorizontal: spacing.screenH, paddingTop: spacing.md },
   subtitle: { fontSize: text.caption.size,
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '500',
     textAlign: 'center',
     marginBottom: spacing.lg,
@@ -210,13 +214,13 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   scoreColumnLabel: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '800',
     letterSpacing: text.cardLabel.letterSpacing,
     fontSize: text.cardLabel.size,
   },
   scoreColumnNames: {
-    color: colors.gold,
+    color: th.accent,
     width: '100%',
     minHeight: 42,
     fontSize: text.caption.size, fontWeight: '500',
@@ -224,13 +228,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   scoreValue: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: 56,
     fontWeight: '900',
     marginVertical: spacing.sm,
   },
   dash: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: 32,
     fontWeight: '700',
     marginTop: 82,
@@ -246,8 +250,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.page,
+    borderColor: th.border,
+    backgroundColor: th.background,
   },
   swapButton: {
     marginTop: spacing.xl,
@@ -256,14 +260,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenH,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
     gap: spacing.sm,
   },
   saveButton: {
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   saveButtonText: {
-    color: colors.navy,
+    color: th.onAccent,
   },
   noteRow: {
     flexDirection: 'row',
@@ -272,16 +276,16 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   noteText: { fontSize: text.caption.size, fontWeight: '500',
-    color: colors.textSub,
+    color: th.textSecondary,
   },
   resultText: {
     fontSize: text.rowTitle.size, fontWeight: '700',
     textAlign: 'center',
   },
   resultWon: {
-    color: colors.success,
+    color: th.success,
   },
   resultLost: {
-    color: colors.danger,
+    color: th.danger,
   },
 });

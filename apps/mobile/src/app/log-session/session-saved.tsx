@@ -17,7 +17,7 @@ import { markPersonalGuestShareInitiated } from '@/lib/supabase/personalSessions
 import { createPersonalMatchClaimLink } from '@/lib/supabase/personalMatchClaims';
 import { buildClaimInviteMessage } from '@/lib/personalMatchShare';
 import { ClaimInviteSheet } from '@/components';
-import { colors, spacing } from '@/theme';
+import { fixedColors, spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -33,6 +33,8 @@ function userDisplayName(user: ReturnType<typeof useSession>['user']) {
 }
 
 export default function SessionSavedScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const [deliveries, setDeliveries] = useState(getParticipantDeliveries());
@@ -52,11 +54,11 @@ export default function SessionSavedScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>Match Complete</Text>
         <View style={{ width: 36 }} />
@@ -68,7 +70,7 @@ export default function SessionSavedScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.successBadge}>
-          <Ionicons name="checkmark" size={38} color={colors.white} />
+          <Ionicons name="checkmark" size={38} color={fixedColors.onStatus} />
         </View>
 
         <Text style={styles.headline}>Match complete</Text>
@@ -116,6 +118,8 @@ function DeliveryStatusRow({
   recorderName: string;
   onShareInitiated: () => void;
 }) {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th } = useTheme();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [claimUrl, setClaimUrl] = useState<string | null>(null);
   const [claimToken, setClaimToken] = useState<string | null>(null);
@@ -203,7 +207,7 @@ function DeliveryStatusRow({
           </Text>
         ) : (
           <View style={styles.inlineStatus}>
-            <Ionicons name="checkmark-circle" size={15} color={colors.success} />
+            <Ionicons name="checkmark-circle" size={15} color={th.success} />
             <Text style={styles.statusShared}>{delivery.deliveryStatus === 'recorded_by_you' ? 'Recorded by you' : 'In-app shared'}</Text>
           </View>
         )}
@@ -217,7 +221,7 @@ function DeliveryStatusRow({
           disabled={sharing}
           onPress={openInvite}
         >
-          <Ionicons name="qr-code-outline" size={14} color={colors.navy} />
+          <Ionicons name="qr-code-outline" size={14} color={th.textPrimary} />
           <Text style={styles.smsButtonText}>{sharing ? 'Opening' : 'Invite'}</Text>
         </TouchableOpacity>
       ) : null}
@@ -235,8 +239,8 @@ function DeliveryStatusRow({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -245,7 +249,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1 },
   bodyContent: { paddingHorizontal: spacing.screenH, paddingTop: spacing.lg, alignItems: 'center' },
   successBadge: {
@@ -254,16 +258,16 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.success,
+    backgroundColor: th.success,
     marginBottom: spacing.lg,
   },
   headline: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.modalTitle.size, fontWeight: '900',
     textAlign: 'center',
   },
   subtitle: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center',
     lineHeight: 19,
@@ -273,20 +277,20 @@ const styles = StyleSheet.create({
   playersCard: {
     width: '100%',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     padding: spacing.md,
     marginTop: spacing.xl,
     gap: spacing.md,
   },
   playersLabel: { fontSize: text.sectionLabel.size,
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing,
     textTransform: 'uppercase',
   },
   emptyText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
   },
   playerRow: {
@@ -300,10 +304,10 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
   },
   avatarInitials: {
-    color: colors.gold,
+    color: th.accent,
     fontWeight: '800',
     fontSize: 11,
   },
@@ -313,7 +317,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   playerName: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.rowTitle.size, fontWeight: '700',
     lineHeight: 19,
   },
@@ -327,26 +331,26 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   statusShared: {
-    color: colors.success,
+    color: th.success,
     fontWeight: '700',
     fontSize: 11,
   },
   statusPending: {
-    color: colors.textSub,
+    color: th.textSecondary,
   },
   smsButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     borderWidth: 1,
-    borderColor: colors.goldBorder,
-    backgroundColor: colors.goldBg,
+    borderColor: th.accentBorder,
+    backgroundColor: th.accentBg,
     borderRadius: shape.pill,
     paddingHorizontal: spacing.sm,
     paddingVertical: 7,
   },
   smsButtonText: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontWeight: '700',
     fontSize: 11,
   },
@@ -354,12 +358,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenH,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
   statsButton: {
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   statsButtonText: {
-    color: colors.navy,
+    color: th.onAccent,
   },
 });

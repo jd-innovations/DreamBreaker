@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -30,11 +30,6 @@ import {
   setBookingReservationId,
 } from '@/lib/bookingStore';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  goldBg: colors.goldBg, goldBorder: colors.goldBorder, text: colors.text,
-  textSub: colors.textSub, border: colors.border, white: colors.white,
-};
 
 type AssetKind = 'court' | 'ball_machine';
 
@@ -240,6 +235,8 @@ function computeRowState(
 }
 
 export default function ChooseTimeScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const search = getBookingSearch();
   const facility = getBookingFacility();
@@ -472,8 +469,8 @@ export default function ChooseTimeScreen() {
   if (loading) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.navy} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.textPrimary} />
       </View>
     );
   }
@@ -481,8 +478,8 @@ export default function ChooseTimeScreen() {
   if (error) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <Ionicons name="alert-circle-outline" size={36} color={L.border} />
+        <StatusBar style={statusBarStyle} />
+        <Ionicons name="alert-circle-outline" size={36} color={th.border} />
         <Text style={s.errorText}>{error}</Text>
         <TouchableOpacity onPress={() => goBack()} style={s.errorBackBtn}>
           <Text style={s.errorBackText}>Go Back</Text>
@@ -493,13 +490,13 @@ export default function ChooseTimeScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.screenV }]}>
         <TouchableOpacity style={s.iconBtn} onPress={() => goBack()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>Choose Time</Text>
         <View style={{ width: 36 }} />
@@ -519,7 +516,7 @@ export default function ChooseTimeScreen() {
       {success ? (
         <ScrollView contentContainerStyle={{ padding: spacing.screenH, paddingBottom: insets.bottom + 32 }}>
           <View style={s.successCard}>
-            <Ionicons name="checkmark-circle" size={28} color={colors.success} />
+            <Ionicons name="checkmark-circle" size={28} color={th.success} />
             <Text style={s.successTitle}>{success.action === 'created' ? 'Reservation Held' : "You're In!"}</Text>
             <Text style={s.successBody}>
               {success.assetName}  ·  {formatHourLabel(new Date(success.startsAt).getHours())} – {formatHourLabel(new Date(success.endsAt).getHours())}
@@ -663,7 +660,7 @@ export default function ChooseTimeScreen() {
                         ) : (
                           <Text style={s.priceUnavailable}>Pricing unavailable</Text>
                         )}
-                        {busy && <ActivityIndicator size="small" color={L.gold} />}
+                        {busy && <ActivityIndicator size="small" color={th.accent} />}
                       </View>
                     </TouchableOpacity>
                   );
@@ -710,86 +707,86 @@ export default function ChooseTimeScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: L.bg, paddingHorizontal: 32 },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: th.surface, paddingHorizontal: 32 },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: L.bg,
+    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: th.surface,
   },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  title:   { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title:   { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 
-  contextBar: { paddingHorizontal: spacing.screenH, paddingBottom: spacing.sm, backgroundColor: L.bg },
-  contextText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  contextBar: { paddingHorizontal: spacing.screenH, paddingBottom: spacing.sm, backgroundColor: th.surface },
+  contextText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // flexGrow/flexShrink 0: a horizontal ScrollView between flex siblings gets
   // squeezed vertically, which clips the chips rather than scrolling them.
   hourRow: {
     flexGrow: 0, flexShrink: 0,
-    paddingVertical: spacing.sm, backgroundColor: L.bg,
-    borderBottomWidth: 1, borderBottomColor: L.border,
+    paddingVertical: spacing.sm, backgroundColor: th.surface,
+    borderBottomWidth: 1, borderBottomColor: th.border,
   },
   hourChip: {
-    flexShrink: 0, borderWidth: 1.5, borderColor: L.border, borderRadius: shape.pill,
+    flexShrink: 0, borderWidth: 1.5, borderColor: th.border, borderRadius: shape.pill,
     paddingHorizontal: 14, paddingVertical: 8, minWidth: 64, alignItems: 'center',
   },
-  hourChipActive: { borderColor: L.gold, backgroundColor: L.goldBg },
-  hourChipText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
+  hourChipActive: { borderColor: th.accent, backgroundColor: th.accentBg },
+  hourChipText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
   durationRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
     paddingHorizontal: spacing.screenH, paddingVertical: spacing.sm,
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
   },
-  durationLabel: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700', marginRight: spacing.xs },
+  durationLabel: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700', marginRight: spacing.xs },
   durationChip: {
     flexShrink: 0, minWidth: 48, alignItems: 'center',
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.pill,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.pill,
     paddingHorizontal: 12, paddingVertical: 6,
   },
-  durationChipActive: { borderColor: L.gold, backgroundColor: L.goldBg },
+  durationChipActive: { borderColor: th.accent, backgroundColor: th.accentBg },
   durationChipDisabled: { opacity: 0.35 },
-  durationChipText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  durationChipTextActive: { color: L.navy },
-  hourChipTextActive: { color: L.navy },
-  closedText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', paddingVertical: 8 },
+  durationChipText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  durationChipTextActive: { color: th.textPrimary },
+  hourChipTextActive: { color: th.textPrimary },
+  closedText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', paddingVertical: 8 },
 
-  tabRow: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.screenH, paddingVertical: spacing.sm, backgroundColor: L.bg },
-  tab: { flex: 1, alignItems: 'center', borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingVertical: 10 },
-  tabActive: { borderColor: L.gold, backgroundColor: L.goldBg },
-  tabText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  tabTextActive: { color: L.navy },
+  tabRow: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.screenH, paddingVertical: spacing.sm, backgroundColor: th.surface },
+  tab: { flex: 1, alignItems: 'center', borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingVertical: 10 },
+  tabActive: { borderColor: th.accent, backgroundColor: th.accentBg },
+  tabText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  tabTextActive: { color: th.textPrimary },
 
-  sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginTop: spacing.xl, marginBottom: spacing.sm },
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingVertical: 24 },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginTop: spacing.xl, marginBottom: spacing.sm },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingVertical: 24 },
 
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: spacing.md, marginTop: spacing.sm,
   },
   rowMuted: { opacity: 0.92 },
-  rowName: { color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
-  rowSubtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  occupancyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  rowName: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  rowSubtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  occupancyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
-  price: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  priceStrike: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textDecorationLine: 'line-through' },
-  priceUnavailable: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  price: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  priceStrike: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textDecorationLine: 'line-through' },
+  priceUnavailable: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   successCard: {
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: spacing.xl, alignItems: 'center', gap: 8,
   },
-  successTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', marginTop: 4 },
-  successBody: { color: L.text, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
-  successHold: { color: colors.danger, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  successTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginTop: 4 },
+  successBody: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
+  successHold: { color: th.danger, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
 
-  primaryBtn: { backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 16, paddingHorizontal: 32, alignItems: 'center', marginTop: spacing.lg, alignSelf: 'stretch' },
-  primaryBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtn: { backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 16, paddingHorizontal: 32, alignItems: 'center', marginTop: spacing.lg, alignSelf: 'stretch' },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
-  errorText: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
-  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: L.navy },
-  errorBackText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  errorText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
+  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: th.primary },
+  errorBackText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });

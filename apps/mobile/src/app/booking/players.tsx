@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -26,11 +26,6 @@ import {
 } from '@/lib/supabase/reservations';
 import { getBookingFacility, getBookingSelection, getBookingReservationId } from '@/lib/bookingStore';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  goldBg: colors.goldBg, text: colors.text, textSub: colors.textSub, border: colors.border,
-  success: colors.success, successBg: colors.successBg, white: colors.white,
-};
 
 type Tab = 'nearby' | 'friends' | 'search';
 
@@ -51,6 +46,8 @@ function fromCandidate(c: { id: string; name: string; photos: string[]; dupr: nu
 }
 
 function PlayerRow({ row, invited, onInvite }: { row: InviteRow; invited: boolean; onInvite: () => void }) {
+  const r = useThemedStyles(rStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={r.row}>
       {row.avatarUrl ? (
@@ -63,31 +60,34 @@ function PlayerRow({ row, invited, onInvite }: { row: InviteRow; invited: boolea
         <Text style={r.subtitle} numberOfLines={1}>{row.subtitle}</Text>
       </View>
       <TouchableOpacity style={[r.inviteBtn, invited && r.invitedBtn]} activeOpacity={0.8} disabled={invited} onPress={onInvite}>
-        {invited && <Ionicons name="checkmark" size={13} color={L.success} />}
+        {invited && <Ionicons name="checkmark" size={13} color={th.success} />}
         <Text style={[r.inviteBtnText, invited && r.invitedBtnText]}>{invited ? 'Invited' : 'Invite'}</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
-const r = StyleSheet.create({
+const rStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: 12, marginBottom: 8,
   },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center' },
   avatarImg: { width: 40, height: 40, borderRadius: 20 },
-  avatarText: { color: L.white, fontSize: 13, fontWeight: '800' },
-  name: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  subtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  inviteBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: L.navy },
-  invitedBtn: { backgroundColor: L.successBg },
-  inviteBtnText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
-  invitedBtnText: { color: L.success },
+  avatarText: { color: th.onPrimary, fontSize: 13, fontWeight: '800' },
+  name: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  inviteBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: th.primary },
+  invitedBtn: { backgroundColor: th.successBg },
+  inviteBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
+  invitedBtnText: { color: th.success },
 });
 
 export default function FindPlayersScreen() {
+  const r = useThemedStyles(rStyles);
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const facility = getBookingFacility();
@@ -169,8 +169,8 @@ export default function FindPlayersScreen() {
   if (loading) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.navy} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.textPrimary} />
       </View>
     );
   }
@@ -178,8 +178,8 @@ export default function FindPlayersScreen() {
   if (error || !reservation) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <Ionicons name="alert-circle-outline" size={36} color={L.border} />
+        <StatusBar style={statusBarStyle} />
+        <Ionicons name="alert-circle-outline" size={36} color={th.border} />
         <Text style={s.errorText}>{error ?? 'Something went wrong.'}</Text>
         <TouchableOpacity onPress={() => goBack()} style={s.errorBackBtn}>
           <Text style={s.errorBackText}>Go Back</Text>
@@ -205,13 +205,13 @@ export default function FindPlayersScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.screenV }]}>
         <TouchableOpacity style={s.iconBtn} onPress={() => goBack()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>{isBallMachine ? 'Confirm Booking' : 'Find Players'}</Text>
         <View style={{ width: 36 }} />
@@ -219,7 +219,7 @@ export default function FindPlayersScreen() {
 
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: spacing.screenH, paddingBottom: insets.bottom + 32 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={L.gold} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={th.accent} />}
       >
         <View style={s.summaryCard}>
           <Text style={s.summaryAsset}>{selection.assetName ?? 'Your Reservation'}</Text>
@@ -269,11 +269,11 @@ export default function FindPlayersScreen() {
 
             {tab === 'search' && (
               <View style={s.searchBar}>
-                <Ionicons name="search-outline" size={16} color={L.textSub} />
+                <Ionicons name="search-outline" size={16} color={th.textSecondary} />
                 <TextInput
                   style={s.searchInput}
                   placeholder="Search players by name"
-                  placeholderTextColor={L.textSub}
+                  placeholderTextColor={th.textSecondary}
                   value={query}
                   onChangeText={setQuery}
                   autoCapitalize="none"
@@ -282,7 +282,7 @@ export default function FindPlayersScreen() {
             )}
 
             {listLoading ? (
-              <ActivityIndicator size="small" color={L.gold} style={{ marginTop: 16 }} />
+              <ActivityIndicator size="small" color={th.accent} style={{ marginTop: 16 }} />
             ) : list.length === 0 ? (
               <Text style={s.emptyText}>
                 {tab === 'nearby'
@@ -309,48 +309,48 @@ export default function FindPlayersScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: L.bg, paddingHorizontal: 32 },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: th.surface, paddingHorizontal: 32 },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: L.bg,
+    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: th.surface,
   },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  title:   { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title:   { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 
   summaryCard: {
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: spacing.lg, marginTop: spacing.sm,
   },
-  summaryAsset: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  summarySub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  occupancyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  summaryAsset: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  summarySub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  occupancyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
-  sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginTop: spacing.xl, marginBottom: spacing.sm },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginTop: spacing.xl, marginBottom: spacing.sm },
   rosterRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  rosterName: { flex: 1, color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
-  hintText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 12, textAlign: 'center' },
+  rosterName: { flex: 1, color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  hintText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 12, textAlign: 'center' },
 
   tabRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xl, marginBottom: spacing.sm },
-  tab: { flex: 1, alignItems: 'center', borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingVertical: 10 },
-  tabActive: { borderColor: L.gold, backgroundColor: L.goldBg },
-  tabText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  tabTextActive: { color: L.navy },
+  tab: { flex: 1, alignItems: 'center', borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingVertical: 10 },
+  tabActive: { borderColor: th.accent, backgroundColor: th.accentBg },
+  tabText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  tabTextActive: { color: th.textPrimary },
 
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: spacing.sm,
   },
-  searchInput: { flex: 1, color: L.text, fontSize: text.body.size },
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 24, lineHeight: 20 },
+  searchInput: { flex: 1, color: th.textPrimary, fontSize: text.body.size },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 24, lineHeight: 20 },
 
-  primaryBtn: { backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center', marginTop: spacing.xxl },
-  primaryBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtn: { backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center', marginTop: spacing.xxl },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
-  errorText: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
-  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: L.navy },
-  errorBackText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  errorText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
+  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: th.primary },
+  errorBackText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });

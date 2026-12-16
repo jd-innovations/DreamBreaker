@@ -6,11 +6,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { getSavedGames } from '@/lib/logSessionStore';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
 export default function SessionSummaryScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     facilityName?: string;
@@ -29,11 +31,11 @@ export default function SessionSummaryScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>Session Summary</Text>
         <View style={{ width: 36 }} />
@@ -52,11 +54,11 @@ export default function SessionSummaryScreen() {
 
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <Ionicons name="calendar-outline" size={15} color={colors.textSub} />
+            <Ionicons name="calendar-outline" size={15} color={th.textSecondary} />
             <Text style={styles.metaText}>{dateLabel}</Text>
           </View>
           <View style={styles.metaItem}>
-            <Ionicons name="time-outline" size={15} color={colors.textSub} />
+            <Ionicons name="time-outline" size={15} color={th.textSecondary} />
             <Text style={styles.metaText}>Saved just now</Text>
           </View>
         </View>
@@ -87,6 +89,7 @@ export default function SessionSummaryScreen() {
 }
 
 function LocationBadge({ name, location }: { name: string; location: string }) {
+  const styles = useThemedStyles(stylesStyles);
   return (
     <View style={styles.locationBadge}>
       <Ionicons name="location" size={16} color={colors.white} />
@@ -99,6 +102,7 @@ function LocationBadge({ name, location }: { name: string; location: string }) {
 }
 
 function StatCard({ value, label }: { value: string; label: string }) {
+  const styles = useThemedStyles(stylesStyles);
   return (
     <View style={styles.statCard}>
       <Text style={styles.statValue}>{value}</Text>
@@ -107,8 +111,8 @@ function StatCard({ value, label }: { value: string; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -117,7 +121,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1, paddingHorizontal: spacing.screenH, paddingTop: spacing.sm },
   hero: {
     height: 140,
@@ -129,7 +133,7 @@ const styles = StyleSheet.create({
     borderRadius: shape.card,
   },
   heroFallback: {
-    backgroundColor: colors.page,
+    backgroundColor: th.background,
   },
   locationBadge: {
     flexDirection: 'row',
@@ -162,11 +166,11 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   metaText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
   },
   sectionLabel: { fontSize: text.sectionLabel.size,
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing,
     marginTop: spacing.lg,
@@ -181,48 +185,48 @@ const styles = StyleSheet.create({
     flexBasis: '47%',
     flexGrow: 1,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     paddingVertical: spacing.md,
     alignItems: 'center',
   },
   statValue: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.cardTitle.size,
     fontWeight: '800',
   },
   statLabel: { fontSize: text.caption.size, fontWeight: '500',
-    color: colors.textSub,
+    color: th.textSecondary,
     marginTop: 2,
   },
   winPctCard: {
     borderWidth: 1,
-    borderColor: colors.goldBorder,
-    backgroundColor: colors.goldLight,
+    borderColor: th.accentBorder,
+    backgroundColor: th.accentSurface,
     borderRadius: shape.card,
     paddingVertical: spacing.md,
     alignItems: 'center',
     marginTop: spacing.sm,
   },
   winPctValue: {
-    color: colors.gold,
+    color: th.accent,
     fontSize: text.cardTitle.size,
     fontWeight: '800',
   },
   winPctLabel: { fontSize: text.caption.size, fontWeight: '500',
-    color: colors.textSub,
+    color: th.textSecondary,
     marginTop: 2,
   },
   footer: {
     paddingHorizontal: spacing.screenH,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
   detailsButton: {
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   detailsButtonText: {
-    color: colors.navy,
+    color: th.onAccent,
   },
 });

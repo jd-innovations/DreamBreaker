@@ -7,21 +7,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { SecondaryButton } from '@/components/SecondaryButton';
 import { getSavedGames } from '@/lib/logSessionStore';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
 export default function SessionGamesScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const games = getSavedGames();
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>Session Games</Text>
         <View style={{ width: 36 }} />
@@ -81,8 +83,8 @@ export default function SessionGamesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -91,24 +93,24 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1, paddingHorizontal: spacing.screenH, paddingTop: spacing.md, gap: spacing.md },
   emptyCard: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     padding: spacing.lg,
     alignItems: 'center',
   },
-  emptyTitle: { color: colors.textSub, fontSize: text.rowTitle.size, fontWeight: '700' },
+  emptyTitle: { color: th.textSecondary, fontSize: text.rowTitle.size, fontWeight: '700' },
   card: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     padding: spacing.md,
   },
   gameLabel: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.rowTitle.size, fontWeight: '700',
     marginBottom: spacing.sm,
   },
@@ -119,18 +121,18 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   teamSideLabel: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: 10,
     fontWeight: '800',
     textTransform: 'uppercase',
   },
   teamName: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     lineHeight: 18,
   },
   vsText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: 11,
     fontWeight: '800',
     textAlign: 'center',
@@ -143,14 +145,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   scoreValue: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: 30,
     fontWeight: '900',
     minWidth: 52,
     textAlign: 'center',
   },
   scoreDash: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: 18,
     fontWeight: '800',
   },
@@ -160,23 +162,23 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   resultWon: {
-    color: colors.success,
+    color: th.success,
   },
   resultLost: {
-    color: colors.danger,
+    color: th.danger,
   },
   footer: {
     paddingHorizontal: spacing.screenH,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
     gap: spacing.sm,
   },
   editButton: {},
   continueButton: {
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   continueButtonText: {
-    color: colors.navy,
+    color: th.onAccent,
   },
 });

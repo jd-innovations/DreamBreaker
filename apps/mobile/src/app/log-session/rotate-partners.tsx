@@ -8,7 +8,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { getRoster, setRosterSlot, type RosterPlayer } from '@/lib/logSessionStore';
 import { buildTeamLabels } from '@/lib/logSessionPersistence';
 import { useSession } from '@/hooks/useSession';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -23,6 +23,7 @@ function firstName(fullName: string | null | undefined, email: string | null | u
 }
 
 function PlayerPill({ player }: { player: RosterPlayer | null }) {
+  const styles = useThemedStyles(stylesStyles);
   if (!player) return null;
   return (
     <View style={styles.playerPill}>
@@ -39,6 +40,8 @@ function PlayerPill({ player }: { player: RosterPlayer | null }) {
 }
 
 export default function RotatePartnersScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ gameNumber?: string }>();
   const gameNumber = Number(params.gameNumber ?? 2);
@@ -64,11 +67,11 @@ export default function RotatePartnersScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>Rotate Partners</Text>
         <View style={{ width: 36 }} />
@@ -105,8 +108,8 @@ export default function RotatePartnersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -115,19 +118,19 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1, paddingHorizontal: spacing.screenH, paddingTop: spacing.md, gap: spacing.md },
-  prompt: { color: colors.textSub, fontSize: text.body.size, fontWeight: '500' },
+  prompt: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500' },
   card: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     padding: spacing.md,
     gap: spacing.sm,
   },
-  sectionLabel: { fontSize: text.sectionLabel.size, color: colors.textSub, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
+  sectionLabel: { fontSize: text.sectionLabel.size, color: th.textSecondary, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
   teamRow: { gap: spacing.sm },
-  selfName: { color: colors.navy, fontSize: text.body.size, fontWeight: '500' },
+  selfName: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
   playerPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   avatar: { width: 32, height: 32, borderRadius: 16 },
   avatarFallback: {
@@ -136,16 +139,16 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
   },
-  avatarInitials: { color: colors.gold, fontWeight: '800', fontSize: 11 },
-  playerName: { color: colors.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
+  avatarInitials: { color: th.accent, fontWeight: '800', fontSize: 11 },
+  playerName: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
   footer: {
     paddingHorizontal: spacing.screenH,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
-  continueButton: { backgroundColor: colors.gold },
-  continueButtonText: { color: colors.navy },
+  continueButton: { backgroundColor: th.accent },
+  continueButtonText: { color: th.onAccent },
 });

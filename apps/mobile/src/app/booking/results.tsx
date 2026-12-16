@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { formatCents } from '@shared/money';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -22,18 +22,6 @@ import { isFeatureEnabled } from '@/lib/featureFlags';
 
 const bookingFiltersEnabled = isFeatureEnabled('bookingFilters');
 
-const L = {
-  bg:      colors.bg,
-  page:    colors.page,
-  navy:    colors.navy,
-  gold:    colors.gold,
-  goldBg:  colors.goldBg,
-  goldBorder: colors.goldBorder,
-  text:    colors.text,
-  textSub: colors.textSub,
-  border:  colors.border,
-  white:   colors.white,
-};
 
 const SEARCH_RADIUS_MILES = 25;
 const RESULTS_LIMIT = 20;
@@ -61,11 +49,13 @@ function formatDate(iso: string | null): string {
 // ─── Result card ────────────────────────────────────────────────────────────
 
 function ResultCard({ facility, onPress }: { facility: ResultFacility; onPress: () => void }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity style={s.card} activeOpacity={0.88} onPress={onPress}>
       {facility.hasFlashDeal && (
         <View style={s.dealBar}>
-          <Ionicons name="flash" size={13} color={L.gold} />
+          <Ionicons name="flash" size={13} color={th.accent} />
           <Text style={s.dealBarText}>FLASH DEAL</Text>
         </View>
       )}
@@ -74,7 +64,7 @@ function ResultCard({ facility, onPress }: { facility: ResultFacility; onPress: 
         <Image source={{ uri: facility.primaryPhotoUrl }} style={s.cardPhoto} resizeMode="cover" />
       ) : (
         <View style={[s.cardPhoto, s.cardPhotoFallback]}>
-          <PickleballIcon size={32} color={L.gold} />
+          <PickleballIcon size={32} color={th.accent} />
         </View>
       )}
 
@@ -84,7 +74,7 @@ function ResultCard({ facility, onPress }: { facility: ResultFacility; onPress: 
         <View style={s.cardMetaRow}>
           {facility.google_rating != null && (
             <>
-              <Ionicons name="star" size={12} color={L.gold} />
+              <Ionicons name="star" size={12} color={th.accent} />
               <Text style={s.cardMetaText}>
                 {facility.google_rating.toFixed(1)}
                 {facility.google_rating_count ? ` (${facility.google_rating_count})` : ''}
@@ -115,6 +105,8 @@ function ResultCard({ facility, onPress }: { facility: ResultFacility; onPress: 
 // ─── Screen ─────────────────────────────────────────────────────────────────
 
 export default function BookingResultsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const search = getBookingSearch();
 
@@ -189,13 +181,13 @@ export default function BookingResultsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.screenV }]}>
         <TouchableOpacity style={s.iconBtn} onPress={() => goBack()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>Results</Text>
         <View style={{ width: 36 }} />
@@ -211,11 +203,11 @@ export default function BookingResultsScreen() {
       {bookingFiltersEnabled && (
         <View style={s.actionRow}>
           <TouchableOpacity style={s.actionBtn} activeOpacity={0.85}>
-            <Ionicons name="options-outline" size={16} color={L.navy} />
+            <Ionicons name="options-outline" size={16} color={th.textPrimary} />
             <Text style={s.actionBtnText}>Filters</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.actionBtn} activeOpacity={0.85}>
-            <Ionicons name="swap-vertical-outline" size={16} color={L.navy} />
+            <Ionicons name="swap-vertical-outline" size={16} color={th.textPrimary} />
             <Text style={s.actionBtnText}>Sort</Text>
           </TouchableOpacity>
         </View>
@@ -223,16 +215,16 @@ export default function BookingResultsScreen() {
 
       {loading ? (
         <View style={s.center}>
-          <ActivityIndicator size="large" color={L.navy} />
+          <ActivityIndicator size="large" color={th.textPrimary} />
         </View>
       ) : error ? (
         <View style={s.center}>
-          <Ionicons name="alert-circle-outline" size={36} color={L.border} />
+          <Ionicons name="alert-circle-outline" size={36} color={th.border} />
           <Text style={s.emptyText}>{error}</Text>
         </View>
       ) : results.length === 0 ? (
         <View style={s.center}>
-          <Ionicons name="search-outline" size={36} color={L.border} />
+          <Ionicons name="search-outline" size={36} color={th.border} />
           <Text style={s.emptyText}>No facilities found for this search.</Text>
         </View>
       ) : (
@@ -246,58 +238,58 @@ export default function BookingResultsScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: L.bg,
+    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: th.surface,
   },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  title:   { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title:   { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 
-  contextBar: { paddingHorizontal: spacing.screenH, paddingBottom: spacing.sm, backgroundColor: L.bg },
-  contextText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  contextBar: { paddingHorizontal: spacing.screenH, paddingBottom: spacing.sm, backgroundColor: th.surface },
+  contextText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   actionRow: {
     flexDirection: 'row', gap: spacing.sm,
-    paddingHorizontal: spacing.screenH, paddingVertical: spacing.sm, backgroundColor: L.bg,
-    borderBottomWidth: 1, borderBottomColor: L.border,
+    paddingHorizontal: spacing.screenH, paddingVertical: spacing.sm, backgroundColor: th.surface,
+    borderBottomWidth: 1, borderBottomColor: th.border,
   },
   actionBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.pill,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.pill,
     paddingHorizontal: 14, paddingVertical: 8,
   },
-  actionBtnText: { color: L.navy, fontSize: text.controlLabel.size, fontWeight: '700' },
+  actionBtnText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
 
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 32 },
   // caption, matching the empty state on Choose Time, Players, My Bookings and
   // facility detail. This was 14/500 and took body as the nearest value up.
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
 
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card, overflow: 'hidden',
+    backgroundColor: th.surface, borderRadius: shape.card, overflow: 'hidden',
     marginHorizontal: spacing.screenH, marginTop: spacing.lg,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
   },
   dealBar: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: L.goldBg, borderBottomWidth: 1, borderBottomColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderBottomWidth: 1, borderBottomColor: th.accentBorder,
     paddingHorizontal: spacing.md, paddingVertical: 6,
   },
-  dealBarText: { color: L.navy, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: 0.5 },
+  dealBarText: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: 0.5 },
 
   cardPhoto:         { width: '100%', height: 140 },
-  cardPhotoFallback: { backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center' },
+  cardPhotoFallback: { backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center' },
 
   cardBody: { padding: spacing.lg, gap: 4 },
-  cardName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  cardName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   cardMetaRow:  { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-  cardMetaText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  cardDot:      { color: L.border, fontSize: text.caption.size },
+  cardMetaText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  cardDot:      { color: th.border, fontSize: text.caption.size },
 
-  cardInventory: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  cardPrice:     { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800', marginTop: 4 },
+  cardInventory: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  cardPrice:     { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800', marginTop: 4 },
 });

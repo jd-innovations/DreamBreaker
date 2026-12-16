@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { formatCents } from '@shared/money';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -32,11 +32,6 @@ const PAYMENT_STATUS_VARIANT: Record<string, StatusVariant> = {
   failed: 'red', canceled: 'gray', refunded: 'gray', partially_refunded: 'gray',
 };
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  goldBg: colors.goldBg, text: colors.text, textSub: colors.textSub, border: colors.border,
-  white: colors.white, danger: colors.danger,
-};
 
 const STATUS_VARIANT: Record<ReservationStatus, StatusVariant> = {
   held: 'gold', confirmed: 'green', cancelled: 'red', expired: 'gray',
@@ -56,6 +51,8 @@ function formatDateTime(startsAt: string, endsAt: string): { date: string; time:
 }
 
 export default function GameStatusScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const reservationId = getBookingReservationId();
@@ -232,8 +229,8 @@ export default function GameStatusScreen() {
   if (loading) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.navy} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.textPrimary} />
       </View>
     );
   }
@@ -241,8 +238,8 @@ export default function GameStatusScreen() {
   if (error || !reservation || !reservationId) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <Ionicons name="alert-circle-outline" size={36} color={L.border} />
+        <StatusBar style={statusBarStyle} />
+        <Ionicons name="alert-circle-outline" size={36} color={th.border} />
         <Text style={s.errorText}>{error ?? 'No reservation selected. Go back to My Bookings.'}</Text>
         <TouchableOpacity onPress={() => goBack()} style={s.errorBackBtn}>
           <Text style={s.errorBackText}>Go Back</Text>
@@ -269,13 +266,13 @@ export default function GameStatusScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.screenV }]}>
         <TouchableOpacity style={s.iconBtn} onPress={() => goBack()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>Game Status</Text>
         <View style={{ width: 36 }} />
@@ -290,7 +287,7 @@ export default function GameStatusScreen() {
           <Text style={s.facilityName}>{facility?.name ?? '—'}</Text>
           {assetSubtitle ? <Text style={s.subtitle}>{assetSubtitle}</Text> : null}
           <View style={s.metaRow}>
-            <Ionicons name="calendar-outline" size={14} color={L.gold} />
+            <Ionicons name="calendar-outline" size={14} color={th.accent} />
             <Text style={s.metaText}>{date} · {time}</Text>
           </View>
         </View>
@@ -299,8 +296,8 @@ export default function GameStatusScreen() {
           <View style={s.card}>
             <Text style={s.sectionTitle}>Check in at the desk</Text>
             <View style={{ alignItems: 'center', gap: 12, paddingVertical: 8 }}>
-              <View style={{ backgroundColor: '#FFFFFF', padding: 12, borderRadius: 12 }}>
-                <QRCode value={checkInQrValue(checkInCode)} size={150} backgroundColor="#FFFFFF" />
+              <View style={{ backgroundColor: th.surface, padding: 12, borderRadius: 12 }}>
+                <QRCode value={checkInQrValue(checkInCode)} size={150} backgroundColor={th.surface} />
               </View>
               <Text style={s.checkInCode}>{checkInCode}</Text>
               <Text style={s.checkInHint}>
@@ -376,23 +373,23 @@ export default function GameStatusScreen() {
 
         {showFindPlayers && (
           <TouchableOpacity style={s.primaryBtn} activeOpacity={0.88} onPress={handleFindPlayers}>
-            <Ionicons name="people-outline" size={18} color={L.white} />
+            <Ionicons name="people-outline" size={18} color={th.onPrimary} />
             <Text style={s.primaryBtnText}>Find / Invite Players</Text>
           </TouchableOpacity>
         )}
 
         {facility && (
           <TouchableOpacity style={s.secondaryBtn} activeOpacity={0.85} onPress={handleDirections}>
-            <Ionicons name="navigate-outline" size={18} color={L.navy} />
+            <Ionicons name="navigate-outline" size={18} color={th.textPrimary} />
             <Text style={s.secondaryBtnText}>Directions</Text>
           </TouchableOpacity>
         )}
 
         {canLeave && (
           <TouchableOpacity style={s.dangerBtn} activeOpacity={0.85} onPress={handleCancel} disabled={cancelling}>
-            {cancelling ? <ActivityIndicator size="small" color={L.danger} /> : (
+            {cancelling ? <ActivityIndicator size="small" color={th.danger} /> : (
               <>
-                <Ionicons name="exit-outline" size={18} color={L.danger} />
+                <Ionicons name="exit-outline" size={18} color={th.danger} />
                 <Text style={s.dangerBtnText}>Leave &amp; Free My Slots</Text>
               </>
             )}
@@ -403,65 +400,65 @@ export default function GameStatusScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: L.bg, paddingHorizontal: 32 },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: th.surface, paddingHorizontal: 32 },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: L.bg,
+    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: th.surface,
   },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  title:   { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title:   { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: spacing.lg, marginTop: spacing.md,
   },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   // titleSm, matching my-bookings. This took sectionTitle because it was 17/900
   // and titleSm was 16/800 at the time; both are 17 now, so the divergence was
   // in the source rather than on screen.
-  assetName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  facilityName: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 4 },
-  subtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  assetName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  facilityName: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 4 },
+  subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  metaText: { color: L.text, fontSize: text.caption.size, fontWeight: '500' },
+  metaText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500' },
 
-  sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginBottom: spacing.sm },
-  checkInCode: { color: colors.navy, fontSize: text.statNumber.size, fontWeight: '900', letterSpacing: 6 },
-  checkInHint: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
-  occupancyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginBottom: spacing.sm },
+  checkInCode: { color: th.textPrimary, fontSize: text.statNumber.size, fontWeight: '900', letterSpacing: 6 },
+  checkInHint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  occupancyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   rosterRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center' },
   avatarImg: { width: 36, height: 36, borderRadius: 18 },
-  avatarText: { color: L.white, fontSize: 12, fontWeight: '800' },
-  rosterName: { flex: 1, color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
+  avatarText: { color: th.onPrimary, fontSize: 12, fontWeight: '800' },
+  rosterName: { flex: 1, color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
 
-  priceLabel: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  priceValue: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  priceLabel: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  priceValue: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   primaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 15, marginTop: spacing.xl,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 15, marginTop: spacing.xl,
   },
-  primaryBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   secondaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.bg, borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
+    backgroundColor: th.surface, borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
     paddingVertical: 14, marginTop: spacing.sm,
   },
-  secondaryBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  secondaryBtnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   dangerBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: colors.dangerBg, borderRadius: shape.cta, paddingVertical: 14, marginTop: spacing.sm,
+    backgroundColor: th.dangerBg, borderRadius: shape.cta, paddingVertical: 14, marginTop: spacing.sm,
   },
-  dangerBtnText: { color: L.danger, fontSize: text.action.size, fontWeight: '800' },
+  dangerBtnText: { color: th.danger, fontSize: text.action.size, fontWeight: '800' },
 
-  errorText: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
-  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: L.navy },
-  errorBackText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  errorText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
+  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: th.primary },
+  errorBackText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });

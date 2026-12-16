@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -14,6 +14,8 @@ import { useSession } from '@/hooks/useSession';
 type OptionKey = 'keep' | 'rotate' | 'change';
 
 export default function NextGameOptionsScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ gameNumber?: string }>();
   const gameNumber = Number(params.gameNumber ?? 2);
@@ -43,11 +45,11 @@ export default function NextGameOptionsScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>Add Game {gameNumber}</Text>
         <View style={{ width: 36 }} />
@@ -63,7 +65,7 @@ export default function NextGameOptionsScreen() {
         >
           <View style={styles.optionRow}>
             <View style={[styles.optionIcon, selected === 'keep' && styles.optionIconActive]}>
-              <Ionicons name="people" size={20} color={selected === 'keep' ? colors.gold : colors.textSub} />
+              <Ionicons name="people" size={20} color={selected === 'keep' ? th.accent : th.textSecondary} />
             </View>
             <View style={styles.optionText}>
               <Text style={styles.optionLabel}>Keep same teams</Text>
@@ -73,7 +75,7 @@ export default function NextGameOptionsScreen() {
             </View>
             {selected === 'keep' ? (
               <View style={styles.checkCircle}>
-                <Ionicons name="checkmark" size={14} color={colors.white} />
+                <Ionicons name="checkmark" size={14} color={th.onGold} />
               </View>
             ) : null}
           </View>
@@ -86,7 +88,7 @@ export default function NextGameOptionsScreen() {
         >
           <View style={styles.optionRow}>
             <View style={[styles.optionIcon, selected === 'rotate' && styles.optionIconActive]}>
-              <Ionicons name="swap-vertical" size={20} color={selected === 'rotate' ? colors.gold : colors.textSub} />
+              <Ionicons name="swap-vertical" size={20} color={selected === 'rotate' ? th.accent : th.textSecondary} />
             </View>
             <View style={styles.optionText}>
               <Text style={styles.optionLabel}>Rotate partners</Text>
@@ -94,7 +96,7 @@ export default function NextGameOptionsScreen() {
             </View>
             {selected === 'rotate' ? (
               <View style={styles.checkCircle}>
-                <Ionicons name="checkmark" size={14} color={colors.white} />
+                <Ionicons name="checkmark" size={14} color={th.onGold} />
               </View>
             ) : null}
           </View>
@@ -107,7 +109,7 @@ export default function NextGameOptionsScreen() {
         >
           <View style={styles.optionRow}>
             <View style={[styles.optionIcon, selected === 'change' && styles.optionIconActive]}>
-              <Ionicons name="people" size={20} color={selected === 'change' ? colors.gold : colors.textSub} />
+              <Ionicons name="people" size={20} color={selected === 'change' ? th.accent : th.textSecondary} />
             </View>
             <View style={styles.optionText}>
               <Text style={styles.optionLabel}>Change players</Text>
@@ -115,7 +117,7 @@ export default function NextGameOptionsScreen() {
             </View>
             {selected === 'change' ? (
               <View style={styles.checkCircle}>
-                <Ionicons name="checkmark" size={14} color={colors.white} />
+                <Ionicons name="checkmark" size={14} color={th.onGold} />
               </View>
             ) : null}
           </View>
@@ -131,8 +133,8 @@ export default function NextGameOptionsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -141,22 +143,22 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1, paddingHorizontal: spacing.screenH, paddingTop: spacing.md, gap: spacing.md },
   prompt: { fontSize: text.caption.size,
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '500',
     marginBottom: spacing.xs,
   },
   option: {
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     padding: spacing.md,
   },
   optionActive: {
-    borderColor: colors.gold,
-    backgroundColor: colors.goldLight,
+    borderColor: th.accent,
+    backgroundColor: th.accentSurface,
   },
   optionRow: {
     flexDirection: 'row',
@@ -169,26 +171,26 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.page,
+    backgroundColor: th.background,
   },
   optionIconActive: {
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
   },
   optionText: { flex: 1 },
   optionLabel: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.body.size, fontWeight: '500',
   },
   optionSub: { fontSize: text.caption.size, fontWeight: '500',
-    color: colors.textSub,
+    color: th.textSecondary,
     marginTop: 2,
   },
   optionTeams: { fontSize: text.caption.size, fontWeight: '500',
-    color: colors.textSub,
+    color: th.textSecondary,
     marginTop: 2,
   },
   optionVs: {
-    fontWeight: '400', color: colors.textSub,
+    fontWeight: '400', color: th.textSecondary,
     fontSize: 10,
     marginTop: 1,
   },
@@ -198,23 +200,23 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   footer: {
     paddingHorizontal: spacing.screenH,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
   cancelButton: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.cta,
     paddingVertical: 15,
     alignItems: 'center',
   },
   cancelButtonText: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.actionLarge.size, fontWeight: '800',
   },
 });

@@ -25,13 +25,14 @@ import { onProfileUpdated } from '@/lib/profileEvents';
 import { appLinks, APP_LINK_ORIGIN } from '@/lib/appLinks';
 import { buildClaimInviteMessage, type ClaimInviteGame } from '@/lib/personalMatchShare';
 import { createPersonalMatchClaimLink } from '@/lib/supabase/personalMatchClaims';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
 type TabKey = 'stats' | 'matches';
 
 export default function StatsScreen() {
+  const styles = useThemedStyles(stylesStyles);
   const insets = useSafeAreaInsets();
   const { user, loading: sessionLoading } = useSession();
   const [activeTab, setActiveTab] = useState<TabKey>('stats');
@@ -111,6 +112,7 @@ export default function StatsScreen() {
 }
 
 function TabSwitcher({ activeTab, onChange }: { activeTab: TabKey; onChange: (tab: TabKey) => void }) {
+  const styles = useThemedStyles(stylesStyles);
   return (
     <View style={styles.tabs}>
       <TouchableOpacity
@@ -142,10 +144,13 @@ function MyStatsContent({
   loading: boolean;
   onRetry: () => void;
 }) {
+  const styles = useThemedStyles(stylesStyles);
+  const states = useThemedStyles(statesStyles);
+  const { roles: th } = useTheme();
   if (loading) {
     return (
       <View style={states.card}>
-        <ActivityIndicator color={colors.gold} />
+        <ActivityIndicator color={th.accent} />
         <Text style={states.title}>Loading your player card</Text>
         <Text style={states.sub}>We are pulling your profile and completed game history.</Text>
       </View>
@@ -156,7 +161,7 @@ function MyStatsContent({
     return (
       <View style={states.card}>
         <View style={states.iconCircle}>
-          <Ionicons name="alert-circle-outline" size={28} color={colors.gold} />
+          <Ionicons name="alert-circle-outline" size={28} color={th.accent} />
         </View>
         <Text style={states.title}>Player card unavailable</Text>
         <Text style={states.sub}>{error}</Text>
@@ -256,6 +261,8 @@ type HistoryEntry =
   | { kind: 'event'; key: string; sortKey: string; item: EventHistoryItem };
 
 function MyMatchesContent({ userId }: { userId: string | null }) {
+  const mm = useThemedStyles(mmStyles);
+  const { roles: th } = useTheme();
   const [items, setItems] = useState<PersonalMatchHistoryItem[]>([]);
   const [events, setEvents] = useState<EventHistoryItem[]>([]);
   const [eventsError, setEventsError] = useState(false);
@@ -320,7 +327,7 @@ function MyMatchesContent({ userId }: { userId: string | null }) {
   if (loading) {
     return (
       <View style={mm.wrap}>
-        <ActivityIndicator color={colors.gold} />
+        <ActivityIndicator color={th.accent} />
         <Text style={mm.sub}>Loading match history.</Text>
       </View>
     );
@@ -329,7 +336,7 @@ function MyMatchesContent({ userId }: { userId: string | null }) {
   if (error) {
     return (
       <View style={mm.wrap}>
-        <Ionicons name="alert-circle-outline" size={48} color={colors.gold} />
+        <Ionicons name="alert-circle-outline" size={48} color={th.accent} />
         <Text style={mm.title}>Match history unavailable</Text>
         <Text style={mm.sub}>{error}</Text>
       </View>
@@ -339,7 +346,7 @@ function MyMatchesContent({ userId }: { userId: string | null }) {
   if (items.length === 0 && events.length === 0) {
     return (
       <View style={mm.wrap}>
-        <Ionicons name="grid-outline" size={48} color={colors.textMuted} />
+        <Ionicons name="grid-outline" size={48} color={th.textSecondary} />
         <Text style={mm.title}>No Matches Yet</Text>
         <Text style={mm.sub}>
           {eventsError
@@ -368,7 +375,7 @@ function MyMatchesContent({ userId }: { userId: string | null }) {
 
       {entries.length === 0 ? (
         <View style={mm.wrap}>
-          <Ionicons name="filter-outline" size={40} color={colors.textMuted} />
+          <Ionicons name="filter-outline" size={40} color={th.textSecondary} />
           <Text style={mm.title}>No matches for these filters</Text>
           <Text style={mm.sub}>Try a different filter.</Text>
         </View>
@@ -399,6 +406,7 @@ function FilterRow<T extends string>({
   value: T;
   onChange: (key: T) => void;
 }) {
+  const mm = useThemedStyles(mmStyles);
   return (
     <View style={mm.filterRow}>
       {options.map((opt) => {
@@ -450,6 +458,8 @@ function buildMatchShareMessage(item: PersonalMatchHistoryItem): string {
 }
 
 function MatchHistoryRow({ item, onPress }: { item: PersonalMatchHistoryItem; onPress: () => void }) {
+  const mm = useThemedStyles(mmStyles);
+  const { roles: th } = useTheme();
   const { session, facilityName, gameCount, record } = item;
 
   function handleShare() {
@@ -467,13 +477,13 @@ function MatchHistoryRow({ item, onPress }: { item: PersonalMatchHistoryItem; on
             </Text>
           </View>
           <TouchableOpacity onPress={handleShare} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} activeOpacity={0.7}>
-            <Ionicons name="share-outline" size={18} color={colors.textSub} />
+            <Ionicons name="share-outline" size={18} color={th.textSecondary} />
           </TouchableOpacity>
         </View>
       </View>
 
       <View style={mm.rowLocation}>
-        <Ionicons name="location-outline" size={14} color={colors.textSub} />
+        <Ionicons name="location-outline" size={14} color={th.textSecondary} />
         <Text style={mm.rowLocationText} numberOfLines={1}>{facilityName ?? 'No facility recorded'}</Text>
       </View>
 
@@ -495,6 +505,8 @@ function MatchHistoryRow({ item, onPress }: { item: PersonalMatchHistoryItem; on
 }
 
 function ParImpactLine({ item, impactOverride }: { item: PersonalMatchHistoryItem; impactOverride?: MatchParImpact | null }) {
+  const mm = useThemedStyles(mmStyles);
+  const { roles: th } = useTheme();
   const impact = impactOverride ?? item.parImpact;
   const change = formatParChange(impact?.totalChange);
   const processed = impact?.status === 'processed' && change;
@@ -519,7 +531,7 @@ function ParImpactLine({ item, impactOverride }: { item: PersonalMatchHistoryIte
       <Ionicons
         name={processed ? 'trending-up-outline' : ratedWithoutMe ? 'checkmark-circle-outline' : 'time-outline'}
         size={14}
-        color={processed ? colors.gold : colors.textMuted}
+        color={processed ? th.accent : th.textSecondary}
       />
       <Text style={[mm.parText, processed && mm.parTextProcessed]} numberOfLines={2}>
         {prefix}
@@ -544,6 +556,7 @@ function ClaimBadge({
   onInvite?: (state: PersonalGuestClaimState) => void;
   busy?: boolean;
 }) {
+  const dm = useThemedStyles(dmStyles);
   if (!state) return null;
 
   let label: string;
@@ -610,6 +623,7 @@ function GameParLine({
   event?: ParRatingEvent;
   format: PersonalMatchHistoryItem['session']['format'];
 }) {
+  const dm = useThemedStyles(dmStyles);
   if (!event) return null;
   const change = formatParChange(event.par_change);
   if (!change) return null;
@@ -625,6 +639,8 @@ function GameParLine({
 }
 
 function MatchDetailModal({ item, onClose }: { item: PersonalMatchHistoryItem | null; onClose: () => void }) {
+  const dm = useThemedStyles(dmStyles);
+  const { roles: th } = useTheme();
   const [detail, setDetail] = useState<PersonalSessionDetails | null>(null);
   const [loading, setLoading] = useState(false);
   // Kept in its own state + effect rather than folded into the detail fetch:
@@ -804,10 +820,10 @@ function MatchDetailModal({ item, onClose }: { item: PersonalMatchHistoryItem | 
           <Text style={dm.headerTitle}>Match Details</Text>
           <View style={dm.headerActions}>
             <TouchableOpacity onPress={handleShare} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={dm.headerActionBtn}>
-              <Ionicons name="share-outline" size={22} color={colors.navy} />
+              <Ionicons name="share-outline" size={22} color={th.textPrimary} />
             </TouchableOpacity>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel="Close">
-              <Ionicons name="close" size={24} color={colors.navy} />
+              <Ionicons name="close" size={24} color={th.textPrimary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -832,18 +848,18 @@ function MatchDetailModal({ item, onClose }: { item: PersonalMatchHistoryItem | 
                   router.push(`/facility/${facilityId}` as never);
                 }}
               >
-                <Ionicons name="location-outline" size={15} color={colors.gold} />
+                <Ionicons name="location-outline" size={15} color={th.accent} />
                 <Text style={[dm.metaText, dm.metaLink]}>{item.facilityName}</Text>
-                <Ionicons name="chevron-forward" size={14} color={colors.gold} />
+                <Ionicons name="chevron-forward" size={14} color={th.accent} />
               </TouchableOpacity>
             ) : (
               <View style={dm.metaRow}>
-                <Ionicons name="location-outline" size={15} color={colors.textSub} />
+                <Ionicons name="location-outline" size={15} color={th.textSecondary} />
                 <Text style={dm.metaText}>{item.facilityName ?? 'No facility recorded'}</Text>
               </View>
             )}
             <View style={dm.metaRow}>
-              <Ionicons name={STATUS_ICON[item.session.status]} size={15} color={colors.textSub} />
+              <Ionicons name={STATUS_ICON[item.session.status]} size={15} color={th.textSecondary} />
               <Text style={dm.metaText}>{STATUS_LABEL[item.session.status]}</Text>
             </View>
 
@@ -852,7 +868,7 @@ function MatchDetailModal({ item, onClose }: { item: PersonalMatchHistoryItem | 
             </View>
 
             {loading ? (
-              <ActivityIndicator color={colors.gold} style={{ marginTop: 24 }} />
+              <ActivityIndicator color={th.accent} style={{ marginTop: 24 }} />
             ) : (
               <>
                 <Text style={dm.sectionLabel}>PLAYERS</Text>
@@ -947,16 +963,16 @@ function MatchDetailModal({ item, onClose }: { item: PersonalMatchHistoryItem | 
   );
 }
 
-const styles = StyleSheet.create({
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
   root: { flex: 1 },
   statsRoot: { backgroundColor: colors.playerDarkBg },
-  matchesRoot: { backgroundColor: colors.page },
+  matchesRoot: { backgroundColor: th.background },
   tabs: {
     flexDirection: 'row',
-    backgroundColor: colors.white,
+    backgroundColor: th.surface,
     borderRadius: 18,
     padding: 4,
-    shadowColor: '#000000',
+    shadowColor: th.shadow,
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 8 },
     shadowRadius: 16,
@@ -969,26 +985,26 @@ const styles = StyleSheet.create({
     borderRadius: shape.cta,
     paddingVertical: 10,
   },
-  tabActive: { backgroundColor: colors.navy },
+  tabActive: { backgroundColor: th.primary },
   tabText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.controlLabel.size, fontWeight: '700',
   },
-  tabTextActive: { color: colors.white },
+  tabTextActive: { color: th.onPrimary },
   topTabsWrap: {
     paddingTop: spacing.sm,
     paddingBottom: spacing.md,
   },
   logSessionButton: {
     marginTop: spacing.md,
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   logSessionButtonText: {
-    color: colors.navy,
+    color: th.onAccent,
   },
 });
 
-const states = StyleSheet.create({
+const statesStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -1006,7 +1022,7 @@ const states = StyleSheet.create({
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(201,168,76,0.12)',
+    backgroundColor: th.accentBg,
   },
   title: { fontSize: text.cardTitle.size, fontWeight: '800',
     color: colors.playerText,
@@ -1019,33 +1035,33 @@ const states = StyleSheet.create({
   },
   retryButton: {
     borderRadius: shape.cta,
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     marginTop: spacing.sm,
   },
   retryText: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.action.size, fontWeight: '800',
   },
 });
 
-const mm = StyleSheet.create({
+const mmStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: {
     marginTop: 40,
     alignItems: 'center',
     gap: 12,
     padding: 24,
   },
-  title: { fontSize: text.cardTitle.size, fontWeight: '800', color: colors.text },
-  sub: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, textAlign: 'center', lineHeight: 20 },
+  title: { fontSize: text.cardTitle.size, fontWeight: '800', color: th.textPrimary },
+  sub: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center', lineHeight: 20 },
   filters: {
     marginTop: spacing.lg,
     gap: spacing.sm,
   },
   inlineNote: {
     marginTop: spacing.md,
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size,
     fontWeight: '500',
   },
@@ -1057,22 +1073,22 @@ const mm = StyleSheet.create({
   filterChip: {
     borderRadius: shape.pill,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
+    borderColor: th.border,
+    backgroundColor: th.surface,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
   },
   filterChipActive: {
-    backgroundColor: colors.navy,
-    borderColor: colors.navy,
+    backgroundColor: th.primary,
+    borderColor: th.textPrimary,
   },
   filterChipText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '700',
     fontSize: text.controlLabel.size,
   },
   filterChipTextActive: {
-    color: colors.white,
+    color: th.onPrimary,
   },
   list: {
     marginTop: spacing.lg,
@@ -1080,9 +1096,9 @@ const mm = StyleSheet.create({
   },
   row: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     padding: spacing.md,
     gap: 6,
   },
@@ -1097,25 +1113,25 @@ const mm = StyleSheet.create({
     gap: 10,
   },
   rowDate: {
-    color: colors.text,
+    color: th.textPrimary,
     fontSize: text.rowTitle.size, fontWeight: '700',
   },
   statusChip: {
     borderRadius: shape.pill,
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
-    backgroundColor: colors.page,
+    backgroundColor: th.background,
   },
   statusChipCompleted: {
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
   },
   statusChipText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing,
     fontSize: text.cardLabel.size,
   },
   statusChipTextCompleted: {
-    color: colors.gold,
+    color: th.accent,
   },
   rowLocation: {
     flexDirection: 'row',
@@ -1123,7 +1139,7 @@ const mm = StyleSheet.create({
     gap: 5,
   },
   rowLocationText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     flex: 1,
   },
@@ -1133,14 +1149,14 @@ const mm = StyleSheet.create({
     gap: 6,
   },
   rowMeta: {
-    color: colors.textMuted,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
   },
   rowMetaDot: {
     width: 3,
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: colors.textMuted,
+    backgroundColor: th.textSecondary,
   },
   parLine: {
     flexDirection: 'row',
@@ -1149,19 +1165,19 @@ const mm = StyleSheet.create({
     marginTop: 3,
   },
   parText: {
-    color: colors.textMuted,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     flex: 1,
     lineHeight: 16,
   },
   parTextProcessed: {
-    color: colors.gold,
+    color: th.accent,
     fontWeight: '800',
   },
 });
 
-const dm = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const dmStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1169,10 +1185,10 @@ const dm = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
+    borderBottomColor: th.border,
   },
   headerTitle: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.sectionTitle.size, fontWeight: '900',
   },
   headerActions: {
@@ -1191,11 +1207,11 @@ const dm = StyleSheet.create({
     paddingBottom: spacing.xxxl,
   },
   title: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.modalTitle.size, fontWeight: '900',
   },
   subtitle: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     marginTop: 2,
     marginBottom: spacing.md,
@@ -1207,7 +1223,7 @@ const dm = StyleSheet.create({
     marginBottom: 6,
   },
   metaText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     // The facility name can be long ("Esplanade Golf and Country Club at
     // Lakewood Ranch (Members Only)"), so it wraps rather than being clipped;
@@ -1215,7 +1231,7 @@ const dm = StyleSheet.create({
     flexShrink: 1,
   },
   metaLink: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontWeight: '700',
   },
   parWrap: {
@@ -1223,7 +1239,7 @@ const dm = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   sectionLabel: { fontSize: text.sectionLabel.size,
-    color: colors.textMuted,
+    color: th.textSecondary,
     fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing,
     marginTop: spacing.md,
@@ -1239,38 +1255,38 @@ const dm = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.pill,
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
-    backgroundColor: colors.page,
+    backgroundColor: th.background,
   },
   participantText: {
-    color: colors.text,
+    color: th.textPrimary,
     fontSize: text.controlLabel.size, fontWeight: '700',
   },
   participantSkill: {
-    color: colors.textMuted,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
   },
   // Sits inside the participant chip, after the name and estimated skill.
   claimBadge: {
-    color: colors.textMuted,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '700',
   },
-  claimBadgeDone: { color: colors.success },
+  claimBadgeDone: { color: th.success },
   // Not an error -- an invitation still worth sending. Gold reads as "your
   // move" here, where danger red would read as "something broke".
-  claimBadgeTodo: { color: colors.gold },
+  claimBadgeTodo: { color: th.accent },
   // Tappable, so it reads as an action rather than a status.
-  claimBadgeAction: { color: colors.navy, textDecorationLine: 'underline' },
+  claimBadgeAction: { color: th.textPrimary, textDecorationLine: 'underline' },
   emptyGamesText: {
-    color: colors.textMuted,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
   },
   gameCard: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     padding: spacing.md,
     marginBottom: spacing.sm,
@@ -1282,15 +1298,15 @@ const dm = StyleSheet.create({
     justifyContent: 'space-between',
   },
   gameNumber: {
-    color: colors.text,
+    color: th.textPrimary,
     fontSize: text.rowTitle.size, fontWeight: '700',
   },
   gameScore: {
-    color: colors.gold,
+    color: th.accent,
     fontSize: text.rowValue.size, fontWeight: '800',
   },
   gamePending: {
-    color: colors.textMuted,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
   },
   gameTeamsCol: {
@@ -1299,25 +1315,25 @@ const dm = StyleSheet.create({
   gameParRow: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     marginTop: spacing.sm, paddingTop: spacing.sm,
-    borderTopWidth: 1, borderTopColor: colors.border,
+    borderTopWidth: 1, borderTopColor: th.border,
   },
   gameParChange: { fontSize: text.caption.size, fontWeight: '800' },
-  gameParUp: { color: colors.success },
-  gameParDown: { color: colors.danger },
+  gameParUp: { color: th.success },
+  gameParDown: { color: th.danger },
   gameParReason: {
-    color: colors.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     flexShrink: 1,
   },
   gameTeamText: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
   },
   gameTeamWinner: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontWeight: '800',
   },
   gameVs: {
-    color: colors.textMuted,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
   },
 });

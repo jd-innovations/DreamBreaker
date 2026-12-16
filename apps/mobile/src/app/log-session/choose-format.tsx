@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/AppIcon';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { clearLogSession, setSessionFormat, type SessionFormat } from '@/lib/logSessionStore';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -19,16 +19,18 @@ const FORMATS: { key: Format; icon: 'people'; label: string; sub: string }[] = [
 ];
 
 export default function ChooseFormatScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const [format, setFormat] = useState<Format>('doubles');
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>Choose Format</Text>
         <View style={{ width: 36 }} />
@@ -48,7 +50,7 @@ export default function ChooseFormatScreen() {
                 activeOpacity={0.85}
               >
                 <View style={[styles.optionIcon, active && styles.optionIconActive]}>
-                  <AppIcon name={option.icon} size={22} color={active ? colors.gold : colors.textSub} />
+                  <AppIcon name={option.icon} size={22} color={active ? th.accent : th.textSecondary} />
                 </View>
                 <View style={styles.optionText}>
                   <Text style={styles.optionLabel}>{option.label}</Text>
@@ -56,7 +58,7 @@ export default function ChooseFormatScreen() {
                 </View>
                 {active ? (
                   <View style={styles.checkCircle}>
-                    <Ionicons name="checkmark" size={14} color={colors.white} />
+                    <Ionicons name="checkmark" size={14} color={th.onGold} />
                   </View>
                 ) : null}
               </TouchableOpacity>
@@ -65,7 +67,7 @@ export default function ChooseFormatScreen() {
         </View>
 
         <View style={styles.noteRow}>
-          <Ionicons name="information-circle-outline" size={16} color={colors.textSub} />
+          <Ionicons name="information-circle-outline" size={16} color={th.textSecondary} />
           <Text style={styles.noteText}>You can change this later if needed.</Text>
         </View>
       </View>
@@ -86,8 +88,8 @@ export default function ChooseFormatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -96,10 +98,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1, paddingHorizontal: spacing.screenH, paddingTop: spacing.md },
   question: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.body.size, fontWeight: '500',
     marginBottom: spacing.lg,
   },
@@ -109,14 +111,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     padding: spacing.md,
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
   },
   optionActive: {
-    borderColor: colors.gold,
-    backgroundColor: colors.goldLight,
+    borderColor: th.accent,
+    backgroundColor: th.accentSurface,
   },
   optionIcon: {
     width: 44,
@@ -124,18 +126,18 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.page,
+    backgroundColor: th.background,
   },
   optionIconActive: {
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
   },
   optionText: { flex: 1 },
   optionLabel: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.actionLarge.size, fontWeight: '800',
   },
   optionSub: { fontSize: text.caption.size, fontWeight: '500',
-    color: colors.textSub,
+    color: th.textSecondary,
     marginTop: 2,
   },
   checkCircle: {
@@ -144,7 +146,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   noteRow: {
     flexDirection: 'row',
@@ -153,18 +155,18 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
   },
   noteText: { fontSize: text.caption.size, fontWeight: '500',
-    color: colors.textSub,
+    color: th.textSecondary,
   },
   footer: {
     paddingHorizontal: spacing.screenH,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
   nextButton: {
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   nextButtonText: {
-    color: colors.navy,
+    color: th.onAccent,
   },
 });

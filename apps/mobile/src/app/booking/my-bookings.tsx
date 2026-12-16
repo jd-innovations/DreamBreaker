@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { formatCents } from '@shared/money';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -21,11 +21,6 @@ import {
 } from '@/lib/payments/reservationPaymentIntent';
 import { setBookingFacility, setBookingSelection, setBookingReservationId } from '@/lib/bookingStore';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  goldBg: colors.goldBg, text: colors.text, textSub: colors.textSub, border: colors.border,
-  white: colors.white,
-};
 
 type Tab = 'upcoming' | 'past' | 'cancelled';
 
@@ -96,6 +91,8 @@ async function enrich(reservations: Reservation[]): Promise<EnrichedReservation[
 }
 
 function BookingCard({ res, onPress }: { res: EnrichedReservation; onPress: () => void }) {
+  const c = useThemedStyles(cStyles);
+  const { roles: th } = useTheme();
   const isBallMachine = res.asset_type === 'ball_machine';
   const needed = playersNeeded(res.currentPlayers, res.max_players);
 
@@ -110,7 +107,7 @@ function BookingCard({ res, onPress }: { res: EnrichedReservation; onPress: () =
       </View>
 
       <View style={c.metaRow}>
-        <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+        <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
         <Text style={c.metaText}>{formatDateTime(res.startsAt, res.endsAt)}</Text>
       </View>
 
@@ -131,23 +128,25 @@ function BookingCard({ res, onPress }: { res: EnrichedReservation; onPress: () =
   );
 }
 
-const c = StyleSheet.create({
+const cStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: spacing.lg, marginTop: spacing.sm,
   },
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  assetName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  facilityName: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  assetName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  facilityName: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  metaText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  metaText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-  playersText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  amount: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  paymentStatusText: { color: L.textSub, fontSize: 10, fontWeight: '600', marginTop: 2 },
+  playersText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  amount: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  paymentStatusText: { color: th.textSecondary, fontSize: 10, fontWeight: '600', marginTop: 2 },
 });
 
 export default function MyBookingsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
 
@@ -198,13 +197,13 @@ export default function MyBookingsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.screenV }]}>
         <TouchableOpacity style={s.iconBtn} onPress={() => goBack()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>My Bookings</Text>
         <View style={{ width: 36 }} />
@@ -220,7 +219,7 @@ export default function MyBookingsScreen() {
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.screenH, paddingBottom: insets.bottom + 32 }}>
         {loading ? (
-          <ActivityIndicator size="large" color={L.navy} style={{ marginTop: 40 }} />
+          <ActivityIndicator size="large" color={th.textPrimary} style={{ marginTop: 40 }} />
         ) : error ? (
           <Text style={s.emptyText}>{error}</Text>
         ) : list.length === 0 ? (
@@ -237,21 +236,21 @@ export default function MyBookingsScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: L.bg,
+    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: th.surface,
   },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  title:   { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title:   { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 
-  tabRow: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.screenH, paddingVertical: spacing.sm, backgroundColor: L.bg },
-  tab: { flex: 1, alignItems: 'center', borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta, paddingVertical: 10 },
-  tabActive: { borderColor: L.gold, backgroundColor: L.goldBg },
-  tabText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  tabTextActive: { color: L.navy },
+  tabRow: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.screenH, paddingVertical: spacing.sm, backgroundColor: th.surface },
+  tab: { flex: 1, alignItems: 'center', borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta, paddingVertical: 10 },
+  tabActive: { borderColor: th.accent, backgroundColor: th.accentBg },
+  tabText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  tabTextActive: { color: th.textPrimary },
 
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 40, lineHeight: 20 },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 40, lineHeight: 20 },
 });

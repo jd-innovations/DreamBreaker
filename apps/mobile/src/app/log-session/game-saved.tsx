@@ -5,11 +5,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
 export default function GameSavedScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ gameNumber?: string; myScore?: string; opponentScore?: string }>();
 
@@ -20,12 +22,12 @@ export default function GameSavedScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.center}>
         <View style={styles.card}>
           <View style={styles.successBadge}>
-            <Ionicons name="checkmark" size={34} color={colors.navy} />
+            <Ionicons name="checkmark" size={34} color={th.onAccent} />
           </View>
           <Text style={styles.title}>Game {gameNumber} Saved</Text>
           <Text style={styles.result}>
@@ -62,8 +64,8 @@ export default function GameSavedScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.page },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   center: {
     flex: 1,
     alignItems: 'center',
@@ -73,10 +75,10 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     alignItems: 'center',
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     padding: spacing.xl,
   },
   successBadge: {
@@ -85,20 +87,20 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
     marginBottom: spacing.md,
   },
   title: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.sectionTitle.size, fontWeight: '900',
   },
   result: {
-    color: colors.gold,
+    color: th.accent,
     fontSize: text.modalTitle.size, fontWeight: '900',
     marginTop: spacing.sm,
   },
   body: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center',
     lineHeight: 19,
@@ -106,21 +108,21 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: colors.border,
+    backgroundColor: th.border,
     width: '100%',
     marginVertical: spacing.lg,
   },
   prompt: { fontSize: text.caption.size,
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '500',
     marginBottom: spacing.md,
   },
   addButton: {
     width: '100%',
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   addButtonText: {
-    color: colors.navy,
+    color: th.onAccent,
   },
   finishButton: {
     marginTop: spacing.sm,
@@ -129,7 +131,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   finishButtonText: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.actionLarge.size, fontWeight: '800',
   },
 });

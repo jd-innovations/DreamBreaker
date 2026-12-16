@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { completeCurrentLogSession } from '@/lib/logSessionPersistence';
 import { setSessionNotes } from '@/lib/logSessionStore';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -29,6 +29,8 @@ const COMPETITIVENESS: { key: Competitiveness; icon: React.ComponentProps<typeof
 ];
 
 export default function HowDidYouFeelScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const [feeling, setFeeling] = useState<Feeling>('good');
   const [competitiveness, setCompetitiveness] = useState<Competitiveness>('casual');
@@ -57,11 +59,11 @@ export default function HowDidYouFeelScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>How Did You Feel?</Text>
         <View style={{ width: 36 }} />
@@ -97,7 +99,7 @@ export default function HowDidYouFeelScreen() {
                 activeOpacity={0.85}
                 onPress={() => setCompetitiveness(option.key)}
               >
-                <MaterialCommunityIcons name={option.icon} size={22} color={active ? colors.gold : colors.textSub} />
+                <MaterialCommunityIcons name={option.icon} size={22} color={active ? th.accent : th.textSecondary} />
                 <Text style={styles.competitivenessLabel} numberOfLines={1}>{option.label}</Text>
               </TouchableOpacity>
             );
@@ -111,7 +113,7 @@ export default function HowDidYouFeelScreen() {
             value={note}
             onChangeText={setNote}
             placeholder="Add a note..."
-            placeholderTextColor={colors.textSub}
+            placeholderTextColor={th.textSecondary}
             multiline
           />
         </View>
@@ -119,7 +121,7 @@ export default function HowDidYouFeelScreen() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
         {saving ? (
-          <ActivityIndicator color={colors.gold} />
+          <ActivityIndicator color={th.accent} />
         ) : (
           <PrimaryButton
             label="Save Session"
@@ -133,8 +135,8 @@ export default function HowDidYouFeelScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -143,10 +145,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1, paddingHorizontal: spacing.screenH, paddingTop: spacing.md },
   fieldLabel: { fontSize: text.fieldLabel.size,
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '800',
     marginBottom: spacing.sm,
   },
@@ -159,13 +161,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.panel,
     paddingVertical: spacing.sm,
   },
-  feelingEmoji: { fontSize: 12, fontWeight: '800', color: colors.navy },
+  feelingEmoji: { fontSize: 12, fontWeight: '800', color: th.textPrimary },
   feelingLabel: {
-    fontWeight: '400', color: colors.navy,
+    fontWeight: '400', color: th.textPrimary,
     fontSize: 11,
   },
   competitivenessGrid: {
@@ -179,41 +181,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.panel,
     paddingVertical: spacing.md,
   },
   competitivenessLabel: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.caption.size,
     fontWeight: '500',
   },
   optionActive: {
-    borderColor: colors.gold,
-    backgroundColor: colors.goldLight,
+    borderColor: th.accent,
+    backgroundColor: th.accentSurface,
   },
   noteWrap: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.panel,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     minHeight: 44,
   },
   noteInput: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.body.size, fontWeight: '500',
   },
   footer: {
     paddingHorizontal: spacing.screenH,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
   saveButton: {
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   saveButtonText: {
-    color: colors.navy,
+    color: th.onAccent,
   },
 });

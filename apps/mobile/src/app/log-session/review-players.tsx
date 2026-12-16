@@ -9,7 +9,7 @@ import { SecondaryButton } from '@/components/SecondaryButton';
 import { useSession } from '@/hooks/useSession';
 import { fetchMyStatsPlayerCard, type MyStatsPlayerCard } from '@/lib/stats/myStats';
 import { getRoster, type RosterPlayer } from '@/lib/logSessionStore';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -32,6 +32,8 @@ function comparisonLabel(player: RosterPlayer) {
 }
 
 export default function ReviewPlayersScreen() {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const [card, setCard] = useState<MyStatsPlayerCard | null>(null);
@@ -60,11 +62,11 @@ export default function ReviewPlayersScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>Review Players</Text>
         <View style={{ width: 36 }} />
@@ -104,7 +106,7 @@ export default function ReviewPlayersScreen() {
                   <Text style={styles.playerComparison}>{comparisonLabel(roster.partner)}</Text>
                 ) : null}
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textSub} />
+              <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -130,7 +132,7 @@ export default function ReviewPlayersScreen() {
                   <Text style={styles.playerComparison}>{comparisonLabel(player)}</Text>
                 ) : null}
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textSub} />
+              <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
             </TouchableOpacity>
           ))}
         </View>
@@ -154,8 +156,8 @@ export default function ReviewPlayersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -164,10 +166,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
   body: { flex: 1, paddingHorizontal: spacing.screenH, paddingTop: spacing.md },
   sectionLabel: { fontSize: text.sectionLabel.size,
-    color: colors.textSub,
+    color: th.textSecondary,
     fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing,
     marginBottom: spacing.sm,
@@ -175,7 +177,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.card,
     overflow: 'hidden',
   },
@@ -191,7 +193,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
   playerRowFirst: {
     borderTopWidth: 0,
@@ -203,24 +205,24 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
   },
   avatarInitials: {
-    fontWeight: '700', color: colors.gold,
+    fontWeight: '700', color: th.accent,
     fontSize: 15,
   },
   playerInfo: { flex: 1 },
   playerName: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.body.size, fontWeight: '500',
   },
   playerPar: { fontSize: text.chipValue.size,
-    color: colors.gold,
+    color: th.accent,
     fontWeight: '800',
     marginTop: 2,
   },
   playerComparison: { fontSize: text.caption.size, fontWeight: '500',
-    color: colors.textSub,
+    color: th.textSecondary,
     marginTop: 2,
   },
   editButton: {
@@ -230,12 +232,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenH,
     paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
   continueButton: {
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
   },
   continueButtonText: {
-    color: colors.navy,
+    color: th.onAccent,
   },
 });

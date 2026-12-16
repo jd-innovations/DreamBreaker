@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -26,11 +26,6 @@ import { getBookingFacility, getBookingSelection, getBookingReservationId } from
 import { isFeatureEnabled } from '@/lib/featureFlags';
 import { formatCents } from '@shared/money';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  goldBg: colors.goldBg, text: colors.text, textSub: colors.textSub, border: colors.border,
-  white: colors.white, success: colors.success,
-};
 
 const CONFIRM_ERROR_MESSAGES: Record<string, string> = {
   not_authenticated: 'Please sign in to confirm this reservation.',
@@ -57,6 +52,8 @@ function formatCountdown(msRemaining: number): string {
 }
 
 export default function ReviewScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   // Snapshot once at mount: these getters return a new object each call, so
   // depending on them directly would re-run load() on every render.
@@ -288,8 +285,8 @@ export default function ReviewScreen() {
   if (loading) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.navy} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.textPrimary} />
       </View>
     );
   }
@@ -297,8 +294,8 @@ export default function ReviewScreen() {
   if (error || !reservation) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <Ionicons name="alert-circle-outline" size={36} color={L.border} />
+        <StatusBar style={statusBarStyle} />
+        <Ionicons name="alert-circle-outline" size={36} color={th.border} />
         <Text style={s.errorText}>{error ?? 'Something went wrong.'}</Text>
         <TouchableOpacity onPress={() => goBack()} style={s.errorBackBtn}>
           <Text style={s.errorBackText}>Go Back</Text>
@@ -339,13 +336,13 @@ export default function ReviewScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.screenV }]}>
         <TouchableOpacity style={s.iconBtn} onPress={() => goBack()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Go back">
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>Review & Pay</Text>
         <View style={{ width: 36 }} />
@@ -405,7 +402,7 @@ export default function ReviewScreen() {
           {hasDeal && (
             <View style={s.priceRow}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Ionicons name="flash" size={14} color={L.gold} />
+                <Ionicons name="flash" size={14} color={th.accent} />
                 <Text style={s.priceLabel}>Flash Deal ({reservation.flash_deal_discount_percent}% off)</Text>
               </View>
               <Text style={s.priceDiscount}>
@@ -445,7 +442,7 @@ export default function ReviewScreen() {
 
         {holdMsLeft != null && !holdExpired && (
           <View style={s.holdBanner}>
-            <Ionicons name="time-outline" size={15} color={L.gold} />
+            <Ionicons name="time-outline" size={15} color={th.accent} />
             <Text style={s.holdBannerText}>
               Your hold on this slot expires in {formatCountdown(holdMsLeft)}.
             </Text>
@@ -458,7 +455,7 @@ export default function ReviewScreen() {
           // Pay here would only produce an error alert. Say so up front.
           <>
             <View style={s.paymentErrorCard}>
-              <Ionicons name="alert-circle-outline" size={16} color={colors.danger} />
+              <Ionicons name="alert-circle-outline" size={16} color={th.danger} />
               <Text style={s.paymentErrorText}>
                 Your hold expired, so this slot is no longer reserved for you. You have not been
                 charged. Choose a new time to book it.
@@ -470,7 +467,7 @@ export default function ReviewScreen() {
           </>
         ) : alreadyConfirmed ? (
           <TouchableOpacity style={s.primaryBtn} activeOpacity={0.88} onPress={handleConfirmWithoutPayment} disabled={confirming}>
-            {confirming ? <ActivityIndicator size="small" color={L.white} /> : (
+            {confirming ? <ActivityIndicator size="small" color={th.onPrimary} /> : (
               <Text style={s.primaryBtnText}>Continue to Confirmation</Text>
             )}
           </TouchableOpacity>
@@ -481,7 +478,7 @@ export default function ReviewScreen() {
             onPress={handleConfirmWithoutPayment}
             disabled={confirming || !seatLoaded}
           >
-            {confirming || !seatLoaded ? <ActivityIndicator size="small" color={L.white} /> : (
+            {confirming || !seatLoaded ? <ActivityIndicator size="small" color={th.onPrimary} /> : (
               <Text style={s.primaryBtnText}>Confirm Booking</Text>
             )}
           </TouchableOpacity>
@@ -492,7 +489,7 @@ export default function ReviewScreen() {
           // watched go through. Flip FEATURE_VISIBILITY.paidBooking to
           // 'included' (and BETA_SCOPE.md with it) once it has.
           <View style={s.paymentNotice}>
-            <Ionicons name="lock-closed-outline" size={16} color={L.textSub} />
+            <Ionicons name="lock-closed-outline" size={16} color={th.textSecondary} />
             <Text style={s.paymentNoticeText}>
               Paid court bookings aren&apos;t available in this release yet. This court charges{' '}
               {formatCents(seat?.totalCents ?? 0)} — your hold will expire on its own, and you have not
@@ -503,12 +500,12 @@ export default function ReviewScreen() {
           <>
             {paymentError && (
               <View style={s.paymentErrorCard}>
-                <Ionicons name="alert-circle-outline" size={16} color={colors.danger} />
+                <Ionicons name="alert-circle-outline" size={16} color={th.danger} />
                 <Text style={s.paymentErrorText}>{paymentError}</Text>
               </View>
             )}
             <TouchableOpacity style={s.primaryBtn} activeOpacity={0.88} onPress={handlePay} disabled={paying || payingJoin}>
-              {paying ? <ActivityIndicator size="small" color={L.white} /> : (
+              {paying ? <ActivityIndicator size="small" color={th.onPrimary} /> : (
                 <Text style={s.primaryBtnText}>
                   {paymentError ? 'Try Again' : `Pay ${formatCents(seat?.totalCents ?? 0)}`}
                 </Text>
@@ -529,72 +526,74 @@ export default function ReviewScreen() {
 // Typing icon as AppIconName also means a bad name is a type error at the call
 // site instead of needing an `as never` cast to compile.
 function Row({ icon, label, value }: { icon: AppIconName; label: string; value: string }) {
+  const rw = useThemedStyles(rwStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={rw.row}>
-      <AppIcon name={icon} size={16} color={L.gold} />
+      <AppIcon name={icon} size={16} color={th.accent} />
       <Text style={rw.label}>{label}</Text>
       <Text style={rw.value} numberOfLines={1}>{value}</Text>
     </View>
   );
 }
-const rw = StyleSheet.create({
+const rwStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
-  label: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', width: 100 },
-  value: { flex: 1, color: L.text, fontSize: text.rowValue.size, fontWeight: '800', textAlign: 'right' },
+  label: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', width: 100 },
+  value: { flex: 1, color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800', textAlign: 'right' },
 });
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: L.bg, paddingHorizontal: 32 },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: th.surface, paddingHorizontal: 32 },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: L.bg,
+    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: th.surface,
   },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  title:   { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title:   { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: spacing.lg, marginTop: spacing.md,
   },
-  sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginBottom: spacing.sm },
-  playersText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginBottom: spacing.sm },
+  playersText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6 },
-  priceRowFinal: { borderTopWidth: 1, borderTopColor: L.border, marginTop: 4, paddingTop: 10 },
-  priceLabel: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  priceValue: { color: L.text, fontSize: text.rowValue.size, fontWeight: '800' },
-  priceStrike: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textDecorationLine: 'line-through' },
-  priceDiscount: { color: colors.success, fontSize: text.rowValue.size, fontWeight: '800' },
-  priceFinalLabel: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  priceFinalValue: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  priceNote: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
+  priceRowFinal: { borderTopWidth: 1, borderTopColor: th.border, marginTop: 4, paddingTop: 10 },
+  priceLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  priceValue: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  priceStrike: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textDecorationLine: 'line-through' },
+  priceDiscount: { color: th.success, fontSize: text.rowValue.size, fontWeight: '800' },
+  priceFinalLabel: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  priceFinalValue: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  priceNote: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
 
   paymentNotice: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-    backgroundColor: L.page, borderRadius: shape.card, padding: spacing.md, marginTop: spacing.md,
+    backgroundColor: th.background, borderRadius: shape.card, padding: spacing.md, marginTop: spacing.md,
   },
-  paymentNoticeText: { flex: 1, color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
+  paymentNoticeText: { flex: 1, color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
 
   holdBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.goldBg, borderRadius: shape.card,
+    backgroundColor: th.accentBg, borderRadius: shape.card,
     paddingHorizontal: spacing.md, paddingVertical: 10, marginTop: spacing.md,
   },
-  holdBannerText: { flex: 1, color: L.text, fontSize: text.caption.size, fontWeight: '500' },
+  holdBannerText: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500' },
 
   paymentErrorCard: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-    backgroundColor: colors.dangerBg, borderRadius: shape.card, padding: spacing.md, marginTop: spacing.md,
+    backgroundColor: th.dangerBg, borderRadius: shape.card, padding: spacing.md, marginTop: spacing.md,
   },
-  paymentErrorText: { flex: 1, color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
-  paymentFootnote: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.md },
+  paymentErrorText: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
+  paymentFootnote: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: spacing.md },
 
-  primaryBtn: { backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center', marginTop: spacing.xl },
-  primaryBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtn: { backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center', marginTop: spacing.xl },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
-  errorText: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
-  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: L.navy },
-  errorBackText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  errorText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
+  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: th.primary },
+  errorBackText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });

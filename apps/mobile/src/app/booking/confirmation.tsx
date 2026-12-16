@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -29,11 +29,6 @@ const PAYMENT_STATUS_VARIANT: Record<string, StatusVariant> = {
   failed: 'red', canceled: 'gray', refunded: 'gray', partially_refunded: 'gray',
 };
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  goldBg: colors.goldBg, text: colors.text, textSub: colors.textSub, border: colors.border,
-  white: colors.white, success: colors.success,
-};
 
 function formatDateTimeRange(startsAt: string, endsAt: string): { date: string; time: string } {
   const start = new Date(startsAt);
@@ -45,6 +40,8 @@ function formatDateTimeRange(startsAt: string, endsAt: string): { date: string; 
 
 
 export default function ConfirmationScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const facilityCtx = getBookingFacility();
@@ -107,8 +104,8 @@ export default function ConfirmationScreen() {
   if (loading) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.navy} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.textPrimary} />
       </View>
     );
   }
@@ -116,8 +113,8 @@ export default function ConfirmationScreen() {
   if (error || !reservation) {
     return (
       <View style={[s.center, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
-        <Ionicons name="alert-circle-outline" size={36} color={L.border} />
+        <StatusBar style={statusBarStyle} />
+        <Ionicons name="alert-circle-outline" size={36} color={th.border} />
         <Text style={s.errorText}>{error ?? 'Something went wrong.'}</Text>
         <TouchableOpacity onPress={() => goBack()} style={s.errorBackBtn}>
           <Text style={s.errorBackText}>Go Back</Text>
@@ -176,13 +173,13 @@ export default function ConfirmationScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.screenV }]}>
         <TouchableOpacity style={s.iconBtn} onPress={() => router.replace('/(tabs)' as never)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Close">
-          <Ionicons name="close" size={20} color={L.navy} />
+          <Ionicons name="close" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>Confirmation</Text>
         <View style={{ width: 36 }} />
@@ -190,7 +187,7 @@ export default function ConfirmationScreen() {
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.screenH, paddingBottom: insets.bottom + 32 }}>
         <View style={s.successBanner}>
-          <Ionicons name="checkmark-circle" size={40} color={L.success} />
+          <Ionicons name="checkmark-circle" size={40} color={th.success} />
           <Text style={s.successTitle}>Booking Confirmed</Text>
         </View>
 
@@ -222,20 +219,20 @@ export default function ConfirmationScreen() {
           </View>
           {hasDeal && (
             <Text style={s.dealSavedText}>
-              <Ionicons name="flash" size={12} color={L.gold} /> You saved {formatCents(reservation.base_price_cents - reservation.final_price_cents)} ({reservation.flash_deal_discount_percent}% off with Flash Deal)
+              <Ionicons name="flash" size={12} color={th.accent} /> You saved {formatCents(reservation.base_price_cents - reservation.final_price_cents)} ({reservation.flash_deal_discount_percent}% off with Flash Deal)
             </Text>
           )}
         </View>
 
         {showFindPlayers && (
           <TouchableOpacity style={s.primaryBtn} activeOpacity={0.88} onPress={() => router.push('/booking/players' as never)}>
-            <Ionicons name="people-outline" size={18} color={L.white} />
+            <Ionicons name="people-outline" size={18} color={th.onPrimary} />
             <Text style={s.primaryBtnText}>Find / Invite Players</Text>
           </TouchableOpacity>
         )}
 
         <TouchableOpacity style={s.secondaryBtn} activeOpacity={0.85} onPress={handleViewGameStatus}>
-          <Ionicons name="stats-chart-outline" size={18} color={L.navy} />
+          <Ionicons name="stats-chart-outline" size={18} color={th.textPrimary} />
           <Text style={s.secondaryBtnText}>View Game Status</Text>
         </TouchableOpacity>
 
@@ -245,7 +242,7 @@ export default function ConfirmationScreen() {
 
         {facility && (
           <TouchableOpacity style={s.secondaryBtn} activeOpacity={0.85} onPress={handleDirections}>
-            <Ionicons name="navigate-outline" size={18} color={L.navy} />
+            <Ionicons name="navigate-outline" size={18} color={th.textPrimary} />
             <Text style={s.secondaryBtnText}>Directions</Text>
           </TouchableOpacity>
         )}
@@ -259,58 +256,60 @@ export default function ConfirmationScreen() {
 // Typing icon as AppIconName also means a bad name is a type error at the call
 // site instead of needing an `as never` cast to compile.
 function Row({ icon, label, value }: { icon: AppIconName; label: string; value: string }) {
+  const rw = useThemedStyles(rwStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={rw.row}>
-      <AppIcon name={icon} size={16} color={L.gold} />
+      <AppIcon name={icon} size={16} color={th.accent} />
       <Text style={rw.label}>{label}</Text>
       <Text style={rw.value} numberOfLines={1}>{value}</Text>
     </View>
   );
 }
-const rw = StyleSheet.create({
+const rwStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
-  label: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', width: 100 },
-  value: { flex: 1, color: L.text, fontSize: text.rowValue.size, fontWeight: '800', textAlign: 'right' },
+  label: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', width: 100 },
+  value: { flex: 1, color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800', textAlign: 'right' },
 });
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: L.bg, paddingHorizontal: 32 },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: th.surface, paddingHorizontal: 32 },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: L.bg,
+    paddingHorizontal: spacing.screenH, paddingVertical: spacing.screenV, backgroundColor: th.surface,
   },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  title:   { color: L.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  title:   { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 
   successBanner: { alignItems: 'center', gap: 8, paddingVertical: spacing.xl },
-  successTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  successTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: spacing.lg, marginTop: spacing.md,
   },
 
   priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  priceLabel: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  priceValue: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  dealSavedText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
+  priceLabel: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  priceValue: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  dealSavedText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
 
   primaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 15, marginTop: spacing.xl,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 15, marginTop: spacing.xl,
   },
-  primaryBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   secondaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.bg, borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
+    backgroundColor: th.surface, borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
     paddingVertical: 14, marginTop: spacing.sm,
   },
-  secondaryBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  secondaryBtnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 
-  errorText: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
-  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: L.navy },
-  errorBackText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  errorText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center' },
+  errorBackBtn: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: shape.cta, backgroundColor: th.primary },
+  errorBackText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 });
