@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LoadingState, ErrorState } from '@/components';
 import { router, useFocusEffect } from 'expo-router';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -18,21 +18,17 @@ import { coachOfferErrorMessage } from '@/lib/coach/offerErrors';
 import { useProfile } from '@/hooks/useProfile';
 import { shareEntity } from '@/lib/share';
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
-  border: colors.border, bg: colors.bg, page: colors.page,
-  success: colors.success, successBg: colors.successBg, danger: colors.danger,
-};
 
 const STATUS_LABEL: Record<CoachOfferWithImages['status'], string> = {
   draft: 'Draft', active: 'Active', paused: 'Paused', archived: 'Archived',
 };
 
-const STATUS_COLOR: Record<CoachOfferWithImages['status'], string> = {
-  draft: L.textSub, active: L.success, paused: L.gold, archived: L.textSub,
-};
-
 export default function CoachOffersScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
+  const STATUS_COLOR: Record<CoachOfferWithImages['status'], string> = {
+    draft: th.textSecondary, active: th.success, paused: th.accent, archived: th.textSecondary,
+  };
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { profile } = useProfile();
@@ -105,11 +101,11 @@ export default function CoachOffersScreen() {
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>My Offers</Text>
         <TouchableOpacity style={s.addBtn} onPress={() => router.push('/coach/offers/create' as never)}>
-          <Ionicons name="add" size={24} color={L.navy} />
+          <Ionicons name="add" size={24} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -119,7 +115,7 @@ export default function CoachOffersScreen() {
         <ErrorState message="We couldn't load your offers." onRetry={load} />
       ) : offers.length === 0 ? (
         <View style={s.center}>
-          <Ionicons name="pricetag-outline" size={40} color={L.textSub} />
+          <Ionicons name="pricetag-outline" size={40} color={th.textSecondary} />
           <Text style={s.emptyTitle}>No offers yet</Text>
           <TouchableOpacity style={s.createBtn} onPress={() => router.push('/coach/offers/create' as never)}>
             <Text style={s.createBtnText}>Create Your First Offer</Text>
@@ -141,7 +137,7 @@ export default function CoachOffersScreen() {
                   <Image source={{ uri: item.images[0].url }} style={s.thumb} />
                 ) : (
                   <View style={[s.thumb, s.thumbPlaceholder]}>
-                    <Ionicons name="image-outline" size={20} color={L.textSub} />
+                    <Ionicons name="image-outline" size={20} color={th.textSecondary} />
                   </View>
                 )}
                 <View style={{ flex: 1 }}>
@@ -159,7 +155,7 @@ export default function CoachOffersScreen() {
               </View>
 
               {busyId === item.id ? (
-                <ActivityIndicator size="small" color={L.gold} style={{ marginTop: 10 }} />
+                <ActivityIndicator size="small" color={th.accent} style={{ marginTop: 10 }} />
               ) : (
                 <View style={s.actionsRow}>
                   {(item.status === 'active' || item.status === 'paused') && (
@@ -187,37 +183,37 @@ export default function CoachOffersScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   addBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 32 },
-  emptyTitle: { color: L.textSub, fontSize: text.titleSm.size, fontWeight: '800' },
-  createBtn: { backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 12, paddingHorizontal: 20, marginTop: 8 },
-  createBtnText: { color: L.bg, fontSize: text.action.size, fontWeight: '800' },
+  emptyTitle: { color: th.textSecondary, fontSize: text.titleSm.size, fontWeight: '800' },
+  createBtn: { backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 12, paddingHorizontal: 20, marginTop: 8 },
+  createBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 
-  card: { backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border, padding: 12 },
+  card: { backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border, padding: 12 },
   cardRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   thumb: { width: 56, height: 56, borderRadius: shape.cta },
-  thumbPlaceholder: { backgroundColor: L.page, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  cardSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  thumbPlaceholder: { backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  cardSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  priceStrike: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textDecorationLine: 'line-through' },
-  priceNow: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  pctOff: { color: colors.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  priceStrike: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textDecorationLine: 'line-through' },
+  priceNow: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  pctOff: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 
   statusPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: shape.pill, borderWidth: 1 },
   statusText: { fontSize: 10, fontWeight: '800' },
 
-  actionsRow: { flexDirection: 'row', gap: 8, marginTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border, paddingTop: 10 },
-  actionBtn: { flex: 1, paddingVertical: 8, borderRadius: shape.cta, borderWidth: 1, borderColor: L.border, alignItems: 'center' },
-  actionText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  actionsRow: { flexDirection: 'row', gap: 8, marginTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border, paddingTop: 10 },
+  actionBtn: { flex: 1, paddingVertical: 8, borderRadius: shape.cta, borderWidth: 1, borderColor: th.border, alignItems: 'center' },
+  actionText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 });

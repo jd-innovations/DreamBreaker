@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -25,12 +25,10 @@ import { coachOfferErrorMessage } from '@/lib/coach/offerErrors';
 // single scroll form keeps this "extremely simple" (spec §5) without extra
 // router/back-button plumbing.
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
-  border: colors.border, bg: colors.bg, page: colors.page, danger: colors.danger,
-};
 
 export default function CreateCoachOfferScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
 
@@ -145,7 +143,7 @@ export default function CreateCoachOfferScreen() {
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>New Offer</Text>
         <View style={{ width: 40 }} />
@@ -171,56 +169,56 @@ export default function CreateCoachOfferScreen() {
             <View key={url} style={s.photoWrap}>
               <Image source={{ uri: url }} style={s.photo} />
               <TouchableOpacity style={s.photoRemove} onPress={() => removePhoto(url)}>
-                <Ionicons name="close" size={14} color={L.bg} />
+                <Ionicons name="close" size={14} color={fixedColors.onMedia} />
               </TouchableOpacity>
             </View>
           ))}
           {photoUrls.length < MAX_OFFER_PHOTOS && (
             <TouchableOpacity style={s.photoAdd} onPress={pickPhotos} disabled={uploading}>
-              {uploading ? <ActivityIndicator size="small" color={L.gold} /> : <Ionicons name="add" size={24} color={L.gold} />}
+              {uploading ? <ActivityIndicator size="small" color={th.accent} /> : <Ionicons name="add" size={24} color={th.accent} />}
             </TouchableOpacity>
           )}
         </View>
 
         <Text style={s.sectionLabel}>Title</Text>
-        <TextInput style={s.input} value={title} onChangeText={setTitle} placeholder="Third Shot Drop Clinic" placeholderTextColor={L.textSub} />
+        <TextInput style={s.input} value={title} onChangeText={setTitle} placeholder="Third Shot Drop Clinic" placeholderTextColor={th.textSecondary} />
 
         <Text style={s.sectionLabel}>Description</Text>
         <TextInput
           style={[s.input, s.textArea]} value={description} onChangeText={setDescription}
-          placeholder="What players will learn and who it's for" placeholderTextColor={L.textSub}
+          placeholder="What players will learn and who it's for" placeholderTextColor={th.textSecondary}
           multiline
         />
 
         <Text style={s.sectionLabel}>Skill Level</Text>
-        <TextInput style={s.input} value={skillLevel} onChangeText={setSkillLevel} placeholder="3.0-3.5" placeholderTextColor={L.textSub} />
+        <TextInput style={s.input} value={skillLevel} onChangeText={setSkillLevel} placeholder="3.0-3.5" placeholderTextColor={th.textSecondary} />
 
         <View style={s.row2}>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Duration (min)</Text>
-            <TextInput style={s.input} value={duration} onChangeText={setDuration} keyboardType="number-pad" placeholder="90" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={duration} onChangeText={setDuration} keyboardType="number-pad" placeholder="90" placeholderTextColor={th.textSecondary} />
           </View>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Max Participants</Text>
-            <TextInput style={s.input} value={maxParticipants} onChangeText={setMaxParticipants} keyboardType="number-pad" placeholder="6" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={maxParticipants} onChangeText={setMaxParticipants} keyboardType="number-pad" placeholder="6" placeholderTextColor={th.textSecondary} />
           </View>
         </View>
 
         {isPackage && (
           <>
             <Text style={s.sectionLabel}>Lessons Included</Text>
-            <TextInput style={s.input} value={lessonsIncluded} onChangeText={setLessonsIncluded} keyboardType="number-pad" placeholder="5" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={lessonsIncluded} onChangeText={setLessonsIncluded} keyboardType="number-pad" placeholder="5" placeholderTextColor={th.textSecondary} />
           </>
         )}
 
         <View style={s.row2}>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Regular Price ($)</Text>
-            <TextInput style={s.input} value={regularPrice} onChangeText={setRegularPrice} keyboardType="decimal-pad" placeholder="80" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={regularPrice} onChangeText={setRegularPrice} keyboardType="decimal-pad" placeholder="80" placeholderTextColor={th.textSecondary} />
           </View>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Sell For ($)</Text>
-            <TextInput style={s.input} value={discountedPrice} onChangeText={setDiscountedPrice} keyboardType="decimal-pad" placeholder="52" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={discountedPrice} onChangeText={setDiscountedPrice} keyboardType="decimal-pad" placeholder="52" placeholderTextColor={th.textSecondary} />
           </View>
         </View>
         {regularCents > 0 && discountedCents > 0 && (
@@ -232,11 +230,11 @@ export default function CreateCoachOfferScreen() {
         <View style={s.row2}>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Quantity Available</Text>
-            <TextInput style={s.input} value={quantityAvailable} onChangeText={setQuantityAvailable} keyboardType="number-pad" placeholder="Unlimited" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={quantityAvailable} onChangeText={setQuantityAvailable} keyboardType="number-pad" placeholder="Unlimited" placeholderTextColor={th.textSecondary} />
           </View>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Limit Per Customer</Text>
-            <TextInput style={s.input} value={purchaseLimit} onChangeText={setPurchaseLimit} keyboardType="number-pad" placeholder="No limit" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={purchaseLimit} onChangeText={setPurchaseLimit} keyboardType="number-pad" placeholder="No limit" placeholderTextColor={th.textSecondary} />
           </View>
         </View>
 
@@ -252,7 +250,7 @@ export default function CreateCoachOfferScreen() {
         <Text style={s.sectionLabel}>Terms</Text>
         <TextInput
           style={[s.input, s.textArea]} value={terms} onChangeText={setTerms}
-          placeholder="Cancellation policy, what to bring, etc." placeholderTextColor={L.textSub}
+          placeholder="Cancellation policy, what to bring, etc." placeholderTextColor={th.textSecondary}
           multiline
         />
 
@@ -261,46 +259,46 @@ export default function CreateCoachOfferScreen() {
             <Text style={s.sectionLabel}>Premium-Only Offer</Text>
             <Text style={s.hint}>Only Pickleball App Premium members can purchase.</Text>
           </View>
-          <Switch value={premiumOnly} onValueChange={setPremiumOnly} trackColor={{ true: L.gold }} />
+          <Switch value={premiumOnly} onValueChange={setPremiumOnly} trackColor={{ true: th.accent }} />
         </View>
         {premiumOnly && (
           <>
             <Text style={s.sectionLabel}>Premium Price ($, optional)</Text>
-            <TextInput style={s.input} value={premiumPrice} onChangeText={setPremiumPrice} keyboardType="decimal-pad" placeholder="39" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={premiumPrice} onChangeText={setPremiumPrice} keyboardType="decimal-pad" placeholder="39" placeholderTextColor={th.textSecondary} />
           </>
         )}
       </ScrollView>
 
       <View style={[s.footer, { paddingBottom: insets.bottom + 12 }]}>
         <TouchableOpacity style={[s.draftBtn, (!canSave || saving) && s.btnDisabled]} disabled={!canSave || saving} onPress={() => handleSave(false)}>
-          {saving ? <ActivityIndicator size="small" color={L.navy} /> : <Text style={s.draftBtnText}>Save Draft</Text>}
+          {saving ? <ActivityIndicator size="small" color={th.textPrimary} /> : <Text style={s.draftBtnText}>Save Draft</Text>}
         </TouchableOpacity>
         <TouchableOpacity style={[s.publishBtn, (!canSave || !hasLessonLocation(location) || saving) && s.btnDisabled]} disabled={!canSave || !hasLessonLocation(location) || saving} onPress={() => handleSave(true)}>
-          {saving ? <ActivityIndicator size="small" color={L.bg} /> : <Text style={s.publishBtnText}>Publish</Text>}
+          {saving ? <ActivityIndicator size="small" color={th.onPrimary} /> : <Text style={s.publishBtnText}>Publish</Text>}
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { paddingHorizontal: 20, paddingTop: 16 },
-  sectionLabel: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginTop: 16, marginBottom: 6 },
-  hint: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 4, lineHeight: 16 },
-  discountHint: { color: colors.gold, fontSize: text.caption.size, fontWeight: '500', marginTop: 6 },
+  sectionLabel: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginTop: 16, marginBottom: 6 },
+  hint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 4, lineHeight: 16 },
+  discountHint: { color: th.accent, fontSize: text.caption.size, fontWeight: '500', marginTop: 6 },
 
   input: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: 14, paddingVertical: 12, fontSize: text.body.size, fontWeight: '500', color: L.text, backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 14, paddingVertical: 12, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, backgroundColor: th.surface,
   },
   textArea: { minHeight: 80, textAlignVertical: 'top' },
 
@@ -310,11 +308,11 @@ const s = StyleSheet.create({
   typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   typeChip: {
     paddingHorizontal: 14, paddingVertical: 9, borderRadius: shape.pill,
-    borderWidth: 1, borderColor: L.border, backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
   },
-  typeChipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  typeChipText: { color: L.text, fontSize: text.controlLabel.size, fontWeight: '700' },
-  typeChipTextActive: { color: L.bg },
+  typeChipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  typeChipText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  typeChipTextActive: { color: th.onPrimary },
 
   photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   photoWrap: { width: 84, height: 84, borderRadius: shape.card, overflow: 'hidden' },
@@ -325,24 +323,24 @@ const s = StyleSheet.create({
   },
   photoAdd: {
     width: 84, height: 84, borderRadius: shape.card, borderWidth: 1, borderStyle: 'dashed',
-    borderColor: L.gold, alignItems: 'center', justifyContent: 'center',
+    borderColor: th.accent, alignItems: 'center', justifyContent: 'center',
   },
 
   premiumRow: { flexDirection: 'row', alignItems: 'center', marginTop: 20, gap: 12 },
 
   footer: {
     flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12,
-    backgroundColor: L.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    backgroundColor: th.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
   draftBtn: {
-    flex: 1, borderRadius: shape.cta, borderWidth: 1, borderColor: L.navy,
+    flex: 1, borderRadius: shape.cta, borderWidth: 1, borderColor: th.textPrimary,
     paddingVertical: 14, alignItems: 'center', justifyContent: 'center',
   },
-  draftBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  draftBtnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
   publishBtn: {
-    flex: 1, borderRadius: shape.cta, backgroundColor: L.navy,
+    flex: 1, borderRadius: shape.cta, backgroundColor: th.primary,
     paddingVertical: 14, alignItems: 'center', justifyContent: 'center',
   },
-  publishBtnText: { color: L.bg, fontSize: text.actionLarge.size, fontWeight: '800' },
+  publishBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   btnDisabled: { opacity: 0.5 },
 });

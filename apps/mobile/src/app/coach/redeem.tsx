@@ -5,7 +5,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -30,15 +30,12 @@ import {
 // remaining balance and the row lock. A client that decided any of those would
 // be a client that could be lied to.
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
-  border: colors.border, bg: colors.bg, page: colors.page,
-  success: colors.success, successBg: colors.successBg, white: '#FFFFFF',
-};
 
 type Mode = 'scan' | 'manual';
 
 export default function CoachRedeemScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<Mode>('scan');
   const [code, setCode] = useState('');
@@ -93,10 +90,10 @@ export default function CoachRedeemScreen() {
   if (success) {
     return (
       <View style={[s.root, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <View style={s.successWrap}>
           <View style={s.successIcon}>
-            <Ionicons name="checkmark" size={44} color={L.white} />
+            <Ionicons name="checkmark" size={44} color={fixedColors.onStatus} />
           </View>
           <Text style={s.successTitle}>Redeemed</Text>
           <Text style={s.successOffer}>{success.offerTitle}</Text>
@@ -142,7 +139,7 @@ export default function CoachRedeemScreen() {
           activeOpacity={0.85}
           onPress={() => setMode('manual')}
         >
-          <Ionicons name="keypad-outline" size={16} color={L.navy} />
+          <Ionicons name="keypad-outline" size={16} color={th.textPrimary} />
           <Text style={s.switchBtnText}>Enter code instead</Text>
         </TouchableOpacity>
       </View>
@@ -152,10 +149,10 @@ export default function CoachRedeemScreen() {
   // ── Manual ────────────────────────────────────────────────────────────────
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity style={s.back} onPress={() => setMode('scan')} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Enter Code</Text>
         <View style={{ width: 40 }} />
@@ -174,7 +171,7 @@ export default function CoachRedeemScreen() {
           // display nicety, not the guard.
           onChangeText={t => setCode(t.toUpperCase().replace(/\s/g, ''))}
           placeholder="ABCD2345"
-          placeholderTextColor={L.border}
+          placeholderTextColor={th.border}
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={8}
@@ -190,12 +187,12 @@ export default function CoachRedeemScreen() {
           onPress={() => submit(code, 'manual')}
         >
           {busy
-            ? <ActivityIndicator size="small" color={L.white} />
+            ? <ActivityIndicator size="small" color={th.onPrimary} />
             : <Text style={s.redeemBtnText}>Redeem</Text>}
         </TouchableOpacity>
 
         <TouchableOpacity style={s.linkBtn} onPress={() => setMode('scan')} activeOpacity={0.75}>
-          <Ionicons name="qr-code-outline" size={16} color={L.gold} />
+          <Ionicons name="qr-code-outline" size={16} color={th.accent} />
           <Text style={s.linkBtnText}>Scan a QR code instead</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -203,54 +200,54 @@ export default function CoachRedeemScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingBottom: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingBottom: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   switchBtn: {
     position: 'absolute', alignSelf: 'center',
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.white, borderRadius: shape.cta,
+    backgroundColor: th.surface, borderRadius: shape.cta,
     paddingHorizontal: 20, paddingVertical: 12,
   },
-  switchBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  switchBtnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 
-  manualHint: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19, textAlign: 'center' },
+  manualHint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19, textAlign: 'center' },
   codeInput: {
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
-    paddingVertical: 18, textAlign: 'center', backgroundColor: L.bg,
-    color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', letterSpacing: 6,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
+    paddingVertical: 18, textAlign: 'center', backgroundColor: th.surface,
+    color: th.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', letterSpacing: 6,
   },
   redeemBtn: {
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 15,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 15,
     alignItems: 'center', justifyContent: 'center', minHeight: 52,
   },
   redeemBtnDisabled: { opacity: 0.4 },
-  redeemBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  redeemBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   linkBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 },
-  linkBtnText: { color: L.gold, fontSize: text.action.size, fontWeight: '800' },
+  linkBtnText: { color: th.accent, fontSize: text.action.size, fontWeight: '800' },
 
   successWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 32 },
   successIcon: {
-    width: 84, height: 84, borderRadius: 42, backgroundColor: L.success,
+    width: 84, height: 84, borderRadius: 42, backgroundColor: th.success,
     alignItems: 'center', justifyContent: 'center', marginBottom: 8,
   },
-  successTitle: { color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900' },
-  successOffer: { color: L.text, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
-  successBuyer: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  successRemaining: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800', marginTop: 6 },
-  successNote: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  successTitle: { color: th.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900' },
+  successOffer: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
+  successBuyer: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  successRemaining: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800', marginTop: 6 },
+  successNote: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   againBtn: {
-    marginTop: 26, backgroundColor: L.navy, borderRadius: shape.cta,
+    marginTop: 26, backgroundColor: th.primary, borderRadius: shape.cta,
     paddingHorizontal: 30, paddingVertical: 14,
   },
-  againBtnText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  againBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   doneBtn: { paddingVertical: 12 },
-  doneBtnText: { color: L.textSub, fontSize: text.action.size, fontWeight: '800' },
+  doneBtnText: { color: th.textSecondary, fontSize: text.action.size, fontWeight: '800' },
 });

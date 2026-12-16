@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { fixedColors, spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import { OFFER_TYPE_OPTIONS, formatPriceCents, discountPercent, effectiveOfferPrice } from '@/lib/coach/constants';
 import { travelAreaLabel, type BrowseLesson } from '@/lib/coach/offers';
@@ -23,6 +23,8 @@ function initials(name: string | null | undefined): string {
 }
 
 export function LessonCard({ item, isMember, onPress }: { item: BrowseLesson; isMember: boolean; onPress: () => void }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const typeLabel = OFFER_TYPE_OPTIONS.find((o) => o.value === item.offer_type)?.label ?? item.offer_type;
   const tint = lessonTint(item.offer_type);
   const price = effectiveOfferPrice(item, isMember);
@@ -61,13 +63,13 @@ export function LessonCard({ item, isMember, onPress }: { item: BrowseLesson; is
 
         {!!place && (
           <View style={s.metaRow}>
-            <Ionicons name="location-outline" size={15} color={colors.textSub} />
+            <Ionicons name="location-outline" size={15} color={th.textSecondary} />
             <Text style={s.meta} numberOfLines={1}>{place}</Text>
           </View>
         )}
         {!!travel && (
           <View style={s.metaRow}>
-            <Ionicons name="car-outline" size={15} color={colors.navy} />
+            <Ionicons name="car-outline" size={15} color={th.textPrimary} />
             <Text style={[s.meta, s.travel]} numberOfLines={1}>{miles && !place ? `${miles} · ` : ''}{travel}</Text>
           </View>
         )}
@@ -79,18 +81,18 @@ export function LessonCard({ item, isMember, onPress }: { item: BrowseLesson; is
           <Text style={s.price}>{formatPriceCents(price.cents)}</Text>
           {off > 0 && <View style={s.offPill}><Text style={s.offText}>{off}% OFF</Text></View>}
           <View style={{ flex: 1 }} />
-          <Ionicons name="chevron-forward" size={20} color={colors.textSub} />
+          <Ionicons name="chevron-forward" size={20} color={th.textSecondary} />
         </View>
 
         {!price.isMemberPrice && item.premium_price_cents != null && (
           <View style={s.memberRow}>
-            <Ionicons name="star" size={14} color={colors.goldDeep} />
+            <Ionicons name="star" size={14} color={th.accentDeep} />
             <Text style={s.memberText}>Members pay {formatPriceCents(item.premium_price_cents)}</Text>
           </View>
         )}
         {price.isMemberPrice && (
           <View style={s.memberRow}>
-            <Ionicons name="star" size={14} color={colors.goldDeep} />
+            <Ionicons name="star" size={14} color={th.accentDeep} />
             <Text style={s.memberText}>Your member price</Text>
           </View>
         )}
@@ -99,43 +101,43 @@ export function LessonCard({ item, isMember, onPress }: { item: BrowseLesson; is
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: colors.bg, borderRadius: shape.card, overflow: 'hidden',
-    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border,
-    shadowColor: colors.navy, shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2,
+    backgroundColor: th.surface, borderRadius: shape.card, overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth, borderColor: th.border,
+    shadowColor: th.textPrimary, shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2,
   },
-  header: { height: HEADER_H, backgroundColor: colors.navy },
+  header: { height: HEADER_H, backgroundColor: th.heroBg },
   badge: {
     position: 'absolute', top: 14, left: 14,
     backgroundColor: 'rgba(10,18,40,0.85)', borderRadius: shape.badge, paddingHorizontal: 10, paddingVertical: 5,
   },
   badgeText: {
-    color: colors.white, fontSize: text.cardLabel.size, fontWeight: '800',
+    color: fixedColors.onMedia, fontSize: text.cardLabel.size, fontWeight: '800',
     letterSpacing: text.cardLabel.letterSpacing, textTransform: 'uppercase',
   },
   premium: {
     position: 'absolute', top: 14, right: 14,
-    backgroundColor: colors.gold, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 5,
+    backgroundColor: th.accent, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 5,
   },
-  premiumText: { color: colors.navy, fontSize: text.microLabel.size, fontWeight: '800' },
+  premiumText: { color: th.onAccent, fontSize: text.microLabel.size, fontWeight: '800' },
 
   body: { padding: spacing.md, gap: 8 },
-  title: { color: colors.navy, fontSize: text.cardTitle.size, lineHeight: text.cardTitle.lineHeight, fontWeight: '800' },
+  title: { color: th.textPrimary, fontSize: text.cardTitle.size, lineHeight: text.cardTitle.lineHeight, fontWeight: '800' },
   coachRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 30, height: 30, borderRadius: 15 },
-  avatarInitials: { backgroundColor: colors.goldLight, alignItems: 'center', justifyContent: 'center' },
-  initials: { color: colors.navy, fontSize: text.microLabel.size, fontWeight: '800' },
-  coach: { flex: 1, color: colors.textSub, fontSize: text.body.size, fontWeight: '600' },
+  avatarInitials: { backgroundColor: th.accentSurface, alignItems: 'center', justifyContent: 'center' },
+  initials: { color: th.textPrimary, fontSize: text.microLabel.size, fontWeight: '800' },
+  coach: { flex: 1, color: th.textSecondary, fontSize: text.body.size, fontWeight: '600' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meta: { flex: 1, color: colors.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  travel: { color: colors.navy, fontWeight: '600' },
+  meta: { flex: 1, color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  travel: { color: th.textPrimary, fontWeight: '600' },
 
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
-  was: { color: colors.textSub, fontSize: text.body.size, fontWeight: '500', textDecorationLine: 'line-through' },
-  price: { color: colors.navy, fontSize: text.statNumber.size, fontWeight: '900', letterSpacing: -0.5 },
-  offPill: { backgroundColor: colors.goldLight, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 4 },
-  offText: { color: colors.goldDeep, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  was: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textDecorationLine: 'line-through' },
+  price: { color: th.textPrimary, fontSize: text.statNumber.size, fontWeight: '900', letterSpacing: -0.5 },
+  offPill: { backgroundColor: th.accentSurface, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 4 },
+  offText: { color: th.accentDeep, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   memberRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  memberText: { color: colors.goldDeep, fontSize: text.caption.size, fontWeight: '700' },
+  memberText: { color: th.accentDeep, fontSize: text.caption.size, fontWeight: '700' },
 });

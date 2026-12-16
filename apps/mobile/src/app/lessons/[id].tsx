@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { fixedColors, spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { fetchCoachOfferBrowseDetail, travelAreaLabel, type CoachOfferBrowseCard } from '@/lib/coach/offers';
@@ -31,14 +31,12 @@ import { shareEntity } from '@/lib/share';
 // chip, price card with the member band, DETAILS and TERMS, and a gold Book
 // bar. Booking, fees and the can-book rules are unchanged.
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
-  border: colors.border, bg: colors.bg, page: colors.page,
-};
 
 const HERO_H = 220;
 
 export default function LessonOfferDetailScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const { isMember } = useMembership();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -104,7 +102,7 @@ export default function LessonOfferDetailScreen() {
   if (loading || !offer) {
     return (
       <View style={[s.root, { alignItems: 'center', justifyContent: 'center' }]}>
-        <ActivityIndicator size="large" color={L.gold} />
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
@@ -167,7 +165,7 @@ export default function LessonOfferDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <Ionicons name="chevron-back" size={22} color={colors.white} />
+            <Ionicons name="chevron-back" size={22} color={fixedColors.onMedia} />
           </TouchableOpacity>
           {/* Only a live offer: a draft or paused one is hidden from everyone
               but its coach, so its link would open "not found". */}
@@ -179,7 +177,7 @@ export default function LessonOfferDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel="Share this lesson"
             >
-              <Ionicons name="share-outline" size={20} color={colors.white} />
+              <Ionicons name="share-outline" size={20} color={fixedColors.onMedia} />
             </TouchableOpacity>
           )}
           <View style={[s.typeBadge, { top: insets.top + 14 }]}>
@@ -213,7 +211,7 @@ export default function LessonOfferDetailScreen() {
                 </View>
               )}
               <Text style={s.coachName} numberOfLines={1}>{offer.coach.full_name}</Text>
-              <Ionicons name="chevron-forward" size={16} color={L.textSub} />
+              <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
             </TouchableOpacity>
           )}
 
@@ -231,7 +229,7 @@ export default function LessonOfferDetailScreen() {
                 cost them — the only upsell in this flow, and it costs nothing. */}
             {(price.isMemberPrice || offer.premium_price_cents != null) && (
               <View style={s.memberBand}>
-                <Ionicons name="star" size={14} color={colors.goldDeep} />
+                <Ionicons name="star" size={14} color={th.accentDeep} />
                 <Text style={s.memberBandText}>
                   {price.isMemberPrice
                     ? 'Member price applied'
@@ -279,7 +277,7 @@ export default function LessonOfferDetailScreen() {
                 disabled={quantity <= 1 || processing}
                 onPress={() => setQuantity(q => Math.max(1, q - 1))}
               >
-                <Ionicons name="remove" size={18} color={quantity <= 1 ? L.textSub : L.navy} />
+                <Ionicons name="remove" size={18} color={quantity <= 1 ? th.textSecondary : th.textPrimary} />
               </TouchableOpacity>
               <Text style={s.qtyValue}>{quantity}</Text>
               <TouchableOpacity
@@ -287,7 +285,7 @@ export default function LessonOfferDetailScreen() {
                 disabled={quantity >= maxParticipants || processing}
                 onPress={() => setQuantity(q => Math.min(maxParticipants, q + 1))}
               >
-                <Ionicons name="add" size={18} color={quantity >= maxParticipants ? L.textSub : L.navy} />
+                <Ionicons name="add" size={18} color={quantity >= maxParticipants ? th.textSecondary : th.textPrimary} />
               </TouchableOpacity>
             </View>
           </View>
@@ -300,7 +298,7 @@ export default function LessonOfferDetailScreen() {
           onPress={handleBook}
         >
           {processing ? (
-            <ActivityIndicator size="small" color={L.navy} />
+            <ActivityIndicator size="small" color={th.onAccent} />
           ) : (
             <>
               <Text style={s.bookBtnText}>
@@ -335,6 +333,7 @@ export default function LessonOfferDetailScreen() {
 }
 
 function DetailRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
+  const dr = useThemedStyles(drStyles);
   return (
     <View style={[dr.row, last && dr.rowLast]}>
       <Text style={dr.label}>{label}</Text>
@@ -343,21 +342,21 @@ function DetailRow({ label, value, last }: { label: string; value: string; last?
   );
 }
 
-const dr = StyleSheet.create({
+const drStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'flex-start',
     paddingHorizontal: 16, paddingVertical: 13,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   rowLast: { borderBottomWidth: 0 },
-  label: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', width: 130, paddingTop: 1 },
-  value: { color: colors.navy, fontSize: text.caption.size, fontWeight: '700', flex: 1 },
+  label: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', width: 130, paddingTop: 1 },
+  value: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700', flex: 1 },
 });
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
-  hero: { backgroundColor: colors.navy, overflow: 'hidden' },
+  hero: { backgroundColor: th.primary, overflow: 'hidden' },
   backBtn: {
     position: 'absolute', left: 16, width: 40, height: 40, borderRadius: 20,
     backgroundColor: 'rgba(10,18,40,0.55)', alignItems: 'center', justifyContent: 'center',
@@ -368,82 +367,82 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(10,18,40,0.85)', borderRadius: shape.pill, paddingHorizontal: 12, paddingVertical: 6,
   },
   typeBadgeText: {
-    color: colors.white, fontSize: text.cardLabel.size, fontWeight: '800',
+    color: fixedColors.onMedia, fontSize: text.cardLabel.size, fontWeight: '800',
     letterSpacing: text.cardLabel.letterSpacing, textTransform: 'uppercase',
   },
 
   sheet: {
-    marginTop: -24, backgroundColor: L.page,
+    marginTop: -24, backgroundColor: th.background,
     borderTopLeftRadius: shape.card + 8, borderTopRightRadius: shape.card + 8,
     paddingHorizontal: 20, paddingTop: spacing.lg, gap: spacing.md,
   },
   premiumBadge: {
-    alignSelf: 'flex-start', backgroundColor: colors.gold, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 4,
+    alignSelf: 'flex-start', backgroundColor: th.accent, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 4,
   },
-  premiumBadgeText: { color: L.navy, fontSize: text.microLabel.size, fontWeight: '800' },
+  premiumBadgeText: { color: th.onAccent, fontSize: text.microLabel.size, fontWeight: '800' },
 
   title: {
-    color: L.navy, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: text.pageTitle.size + 4,
+    color: th.textPrimary, fontSize: text.pageTitle.size, fontWeight: '900', lineHeight: text.pageTitle.size + 4,
     textTransform: 'uppercase', letterSpacing: 0.3,
   },
 
   coachChip: {
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: '100%',
-    backgroundColor: L.bg, borderRadius: shape.pill, paddingLeft: 6, paddingRight: 12, paddingVertical: 6,
-    borderWidth: StyleSheet.hairlineWidth, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.pill, paddingLeft: 6, paddingRight: 12, paddingVertical: 6,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: th.border,
   },
   coachAvatar: { width: 30, height: 30, borderRadius: 15 },
-  coachInitials: { backgroundColor: colors.goldLight, alignItems: 'center', justifyContent: 'center' },
-  coachInitialsText: { color: L.navy, fontSize: text.microLabel.size, fontWeight: '800' },
-  coachName: { color: L.navy, fontSize: text.body.size, fontWeight: '700', flexShrink: 1 },
+  coachInitials: { backgroundColor: th.accentSurface, alignItems: 'center', justifyContent: 'center' },
+  coachInitialsText: { color: th.textPrimary, fontSize: text.microLabel.size, fontWeight: '800' },
+  coachName: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '700', flexShrink: 1 },
 
   priceCard: {
-    backgroundColor: L.bg, borderRadius: shape.card, padding: spacing.md, gap: spacing.sm,
-    borderWidth: StyleSheet.hairlineWidth, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, padding: spacing.md, gap: spacing.sm,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: th.border,
   },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  priceStrike: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textDecorationLine: 'line-through' },
-  priceNow: { color: L.navy, fontSize: text.statNumber.size, fontWeight: '900', letterSpacing: -0.5 },
-  offPill: { backgroundColor: colors.goldLight, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 4 },
-  offText: { color: colors.goldDeep, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  priceStrike: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textDecorationLine: 'line-through' },
+  priceNow: { color: th.textPrimary, fontSize: text.statNumber.size, fontWeight: '900', letterSpacing: -0.5 },
+  offPill: { backgroundColor: th.accentSurface, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 4 },
+  offText: { color: th.accentDeep, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
   memberBand: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: colors.goldLight, borderRadius: shape.panel, paddingHorizontal: 12, paddingVertical: 10,
+    backgroundColor: th.accentSurface, borderRadius: shape.panel, paddingHorizontal: 12, paddingVertical: 10,
   },
-  memberBandText: { color: colors.goldDeep, fontSize: text.caption.size, fontWeight: '700' },
+  memberBandText: { color: th.accentDeep, fontSize: text.caption.size, fontWeight: '700' },
 
-  description: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 22 },
+  description: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 22 },
 
   sectionLabel: {
-    color: L.textSub, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing,
+    color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing,
     marginTop: 4, marginBottom: -6,
   },
   detailsCard: {
-    backgroundColor: L.bg, borderRadius: shape.card, overflow: 'hidden',
-    borderWidth: StyleSheet.hairlineWidth, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth, borderColor: th.border,
   },
-  terms: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
+  terms: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
 
   checkoutBar: {
-    backgroundColor: L.bg, paddingHorizontal: 16, paddingTop: 12, gap: 10,
+    backgroundColor: th.surface, paddingHorizontal: 16, paddingTop: 12, gap: 10,
     borderTopLeftRadius: shape.card + 8, borderTopRightRadius: shape.card + 8,
-    shadowColor: L.navy, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8,
+    shadowColor: th.textPrimary, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8,
   },
   qtyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  qtyLabel: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
+  qtyLabel: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   stepBtn: {
-    width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: L.border,
+    width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
   stepBtnDisabled: { opacity: 0.4 },
-  qtyValue: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', minWidth: 20, textAlign: 'center' },
+  qtyValue: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', minWidth: 20, textAlign: 'center' },
   bookBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.gold, borderRadius: shape.cta, paddingVertical: 15, paddingHorizontal: 20, minHeight: 56,
+    backgroundColor: th.accent, borderRadius: shape.cta, paddingVertical: 15, paddingHorizontal: 20, minHeight: 56,
   },
   bookBtnDisabled: { opacity: 0.45 },
-  bookBtnText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
-  bookBtnPrice: { color: L.navy, fontSize: text.statValueSm.size, fontWeight: '900' },
-  feeNote: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  bookBtnText: { color: th.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
+  bookBtnPrice: { color: th.textPrimary, fontSize: text.statValueSm.size, fontWeight: '900' },
+  feeNote: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
 });

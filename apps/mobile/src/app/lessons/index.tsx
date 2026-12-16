@@ -6,7 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import {
@@ -37,10 +37,6 @@ import { LessonCard } from '@/components/coach/LessonCard';
 // colour; count bubbles were rejected on the paddle map for drifting off their
 // marker); travel lessons have no fixed spot, so a banner leads to them.
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
-  border: colors.border, bg: colors.bg, page: colors.page,
-};
 
 const RADII: { miles: number | null; label: string }[] = [
   { miles: 10, label: 'Within 10 mi' },
@@ -62,6 +58,7 @@ const DEFAULTS: Filters = { radius: 25, offerType: null, sort: 'nearest' };
 const typeLabel = (t: string) => OFFER_TYPE_OPTIONS.find((o) => o.value === t)?.label ?? t;
 
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  const s = useThemedStyles(sStyles);
   return (
     <TouchableOpacity
       style={[s.chip, on && s.chipOn]}
@@ -84,6 +81,7 @@ function FilterSheet({
   onApply: (f: Filters) => void;
   onClose: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<Filters>(applied);
   // Re-seed from what is applied every time it opens; closing without Apply
@@ -151,6 +149,8 @@ function regionFor(center: { lat: number; lng: number }, radiusMiles: number | n
 }
 
 export default function LessonMarketplaceScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const { isMember } = useMembership();
   const { profile } = useProfile();
@@ -248,7 +248,7 @@ export default function LessonMarketplaceScreen() {
   }, [view, mapCenter, near, radius, filters.offerType]);
 
   const mapPins: MapPinLike[] = pins.map((p) => ({
-    id: p.facility_id, category: 'court', latitude: p.latitude, longitude: p.longitude, color: L.gold,
+    id: p.facility_id, category: 'court', latitude: p.latitude, longitude: p.longitude, color: th.accent,
   }));
   const selected = pins.find((p) => p.facility_id === selectedPin) ?? null;
 
@@ -270,7 +270,7 @@ export default function LessonMarketplaceScreen() {
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Lessons</Text>
         <View style={{ width: 40 }} />
@@ -279,20 +279,20 @@ export default function LessonMarketplaceScreen() {
       <View style={s.toolbar}>
         <View style={s.toolbarRow}>
           <View style={s.searchBox}>
-            <Ionicons name="search" size={16} color={L.textSub} />
+            <Ionicons name="search" size={16} color={th.textSecondary} />
             <TextInput
               style={s.searchInput}
               value={query}
               onChangeText={setQuery}
               placeholder="Search coach, facility or lesson"
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               returnKeyType="search"
               autoCorrect={false}
               accessibilityLabel="Search lessons"
             />
             {!!query && (
               <TouchableOpacity onPress={() => setQuery('')} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Clear search">
-                <Ionicons name="close-circle" size={16} color={L.textSub} />
+                <Ionicons name="close-circle" size={16} color={th.textSecondary} />
               </TouchableOpacity>
             )}
           </View>
@@ -302,7 +302,7 @@ export default function LessonMarketplaceScreen() {
             accessibilityRole="button"
             accessibilityLabel={view === 'list' ? 'Show map' : 'Show list'}
           >
-            <Ionicons name={view === 'list' ? 'map-outline' : 'list-outline'} size={20} color={L.navy} />
+            <Ionicons name={view === 'list' ? 'map-outline' : 'list-outline'} size={20} color={th.textPrimary} />
           </TouchableOpacity>
           <TouchableOpacity
             style={s.iconBtn}
@@ -310,7 +310,7 @@ export default function LessonMarketplaceScreen() {
             accessibilityRole="button"
             accessibilityLabel={changedCount > 0 ? `Filters, ${changedCount} changed` : 'Filters'}
           >
-            <Ionicons name="options-outline" size={20} color={L.navy} />
+            <Ionicons name="options-outline" size={20} color={th.textPrimary} />
             {changedCount > 0 && (
               <View style={s.badge}><Text style={s.badgeText}>{changedCount}</Text></View>
             )}
@@ -328,7 +328,7 @@ export default function LessonMarketplaceScreen() {
               <Text style={s.activeChipText} numberOfLines={1}>
                 {atFacility ? `At ${atFacility.name}` : 'Coaches who travel to you'}
               </Text>
-              <Ionicons name="close" size={14} color={L.bg} />
+              <Ionicons name="close" size={14} color={th.onPrimary} />
             </TouchableOpacity>
           </View>
         )}
@@ -343,7 +343,7 @@ export default function LessonMarketplaceScreen() {
             message="Turn on location or set your city in your profile."
           />
         ) : !region ? (
-          <View style={s.centerFill}><ActivityIndicator color={L.gold} /></View>
+          <View style={s.centerFill}><ActivityIndicator color={th.accent} /></View>
         ) : (
           <View style={{ flex: 1 }}>
             <ExploreMap
@@ -374,11 +374,11 @@ export default function LessonMarketplaceScreen() {
                       activeOpacity={0.85}
                       accessibilityRole="button"
                     >
-                      <Ionicons name="car-outline" size={16} color={L.navy} />
+                      <Ionicons name="car-outline" size={16} color={th.textPrimary} />
                       <Text style={s.travelBannerText}>
                         {travelCount} {travelCount === 1 ? 'coach travels' : 'coaches travel'} to you
                       </Text>
-                      <Ionicons name="chevron-forward" size={14} color={L.navy} />
+                      <Ionicons name="chevron-forward" size={14} color={th.textPrimary} />
                     </TouchableOpacity>
                   )}
 
@@ -388,7 +388,7 @@ export default function LessonMarketplaceScreen() {
                       onPress={() => { haptics.light(); setMapCenter(pannedCenter); setPannedCenter(null); }}
                       activeOpacity={0.85}
                     >
-                      <Ionicons name="search" size={14} color={L.bg} />
+                      <Ionicons name="search" size={14} color={th.onPrimary} />
                       <Text style={s.searchAreaText}>Search this area</Text>
                     </TouchableOpacity>
                   )}
@@ -462,90 +462,90 @@ export default function LessonMarketplaceScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   centerFill: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 
   toolbar: {
-    backgroundColor: L.bg, paddingHorizontal: 16, paddingTop: spacing.sm, paddingBottom: spacing.sm, gap: 6,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.surface, paddingHorizontal: 16, paddingTop: spacing.sm, paddingBottom: spacing.sm, gap: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   toolbarRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchBox: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingHorizontal: 12, paddingVertical: 10, borderRadius: shape.panel, backgroundColor: L.page,
+    paddingHorizontal: 12, paddingVertical: 10, borderRadius: shape.panel, backgroundColor: th.background,
   },
-  searchInput: { flex: 1, color: L.text, fontSize: text.body.size, padding: 0 },
+  searchInput: { flex: 1, color: th.textPrimary, fontSize: text.body.size, padding: 0 },
   iconBtn: {
     width: 42, height: 42, borderRadius: shape.panel, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: L.border, backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
   },
   badge: {
     position: 'absolute', top: -5, right: -5, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4,
-    backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center',
   },
-  badgeText: { color: L.bg, fontSize: 10, fontWeight: '800' },
-  summary: { color: L.textSub, fontSize: text.caption.size, fontWeight: '600' },
+  badgeText: { color: th.onPrimary, fontSize: 10, fontWeight: '800' },
+  summary: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '600' },
   activeRow: { flexDirection: 'row' },
   activeChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%',
-    paddingHorizontal: 12, paddingVertical: 6, borderRadius: shape.pill, backgroundColor: L.navy,
+    paddingHorizontal: 12, paddingVertical: 6, borderRadius: shape.pill, backgroundColor: th.primary,
   },
-  activeChipText: { color: L.bg, fontSize: text.caption.size, fontWeight: '700', flexShrink: 1 },
-  locationNote: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  activeChipText: { color: th.onPrimary, fontSize: text.caption.size, fontWeight: '700', flexShrink: 1 },
+  locationNote: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // Filter sheet
   scrim: { flex: 1, backgroundColor: 'rgba(10,18,40,0.35)' },
   sheet: {
-    backgroundColor: L.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    backgroundColor: th.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: 20, maxHeight: '80%',
   },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: L.border, marginTop: 12, marginBottom: 8 },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: th.border, marginTop: 12, marginBottom: 8 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 4 },
-  sheetTitle: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
-  resetText: { color: L.navy, fontSize: text.body.size, fontWeight: '700' },
+  sheetTitle: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
+  resetText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '700' },
   sectionLabel: {
-    color: L.textSub, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing,
+    color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing,
     marginTop: 18, marginBottom: 10,
   },
-  sheetNote: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 8 },
+  sheetNote: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 8 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: shape.pill,
-    borderWidth: 1, borderColor: L.border, backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
   },
-  chipOn: { backgroundColor: L.navy, borderColor: L.navy },
-  chipText: { color: L.navy, fontSize: text.caption.size, fontWeight: '700' },
-  chipTextOn: { color: L.bg },
-  applyBtn: { marginTop: 8, backgroundColor: L.gold, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center' },
-  applyText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  chipOn: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  chipText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
+  chipTextOn: { color: th.onPrimary },
+  applyBtn: { marginTop: 8, backgroundColor: th.accent, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center' },
+  applyText: { color: th.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   // Map overlays
   travelBanner: {
     position: 'absolute', top: 12, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingHorizontal: 14, paddingVertical: 9, borderRadius: shape.pill, backgroundColor: L.bg,
-    shadowColor: L.navy, shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4,
+    paddingHorizontal: 14, paddingVertical: 9, borderRadius: shape.pill, backgroundColor: th.surface,
+    shadowColor: th.textPrimary, shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4,
   },
-  travelBannerText: { color: L.navy, fontSize: text.caption.size, fontWeight: '800' },
+  travelBannerText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '800' },
   searchAreaBtn: {
     position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 14, paddingVertical: 9, borderRadius: shape.pill, backgroundColor: L.navy,
+    paddingHorizontal: 14, paddingVertical: 9, borderRadius: shape.pill, backgroundColor: th.primary,
   },
-  searchAreaText: { color: L.bg, fontSize: text.caption.size, fontWeight: '800' },
+  searchAreaText: { color: th.onPrimary, fontSize: text.caption.size, fontWeight: '800' },
   pinCard: {
-    position: 'absolute', left: 16, right: 16, backgroundColor: L.bg, borderRadius: shape.card, padding: 16, gap: 4,
-    shadowColor: L.navy, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6,
+    position: 'absolute', left: 16, right: 16, backgroundColor: th.surface, borderRadius: shape.card, padding: 16, gap: 4,
+    shadowColor: th.textPrimary, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6,
   },
-  pinTitle: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '800' },
-  pinSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '600' },
-  pinBtn: { marginTop: 8, backgroundColor: L.gold, borderRadius: shape.cta, paddingVertical: 12, alignItems: 'center' },
-  pinBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  pinTitle: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '800' },
+  pinSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '600' },
+  pinBtn: { marginTop: 8, backgroundColor: th.accent, borderRadius: shape.cta, paddingVertical: 12, alignItems: 'center' },
+  pinBtnText: { color: th.onAccent, fontSize: text.action.size, fontWeight: '800' },
 
 });

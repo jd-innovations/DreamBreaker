@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, Switch, StyleSheet } from 'react-native';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import { FacilityPicker, type FacilityPickerValue } from '@/components/FacilityPicker';
 import { haptics } from '@/lib/haptics';
@@ -46,6 +46,8 @@ export function LessonLocationFields({
   defaultCity?: string;
   defaultState?: string;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const travelling = value.travel !== null;
   const setTravel = (patch: Partial<LessonTravel>) =>
     onChange({ ...value, travel: { ...(value.travel ?? { city: defaultCity, state: defaultState, radiusMiles: 10 }), ...patch } });
@@ -66,7 +68,7 @@ export function LessonLocationFields({
             haptics.selection();
             onChange({ ...value, travel: on ? { city: defaultCity, state: defaultState, radiusMiles: 10 } : null });
           }}
-          trackColor={{ true: colors.gold, false: colors.border }}
+          trackColor={{ true: th.accent, false: th.border }}
           accessibilityLabel="I travel to students"
         />
       </View>
@@ -79,7 +81,7 @@ export function LessonLocationFields({
               value={value.travel?.city ?? ''}
               onChangeText={(city) => setTravel({ city })}
               placeholder="Home base city"
-              placeholderTextColor={colors.textSub}
+              placeholderTextColor={th.textSecondary}
               autoCapitalize="words"
               accessibilityLabel="Home base city"
             />
@@ -88,7 +90,7 @@ export function LessonLocationFields({
               value={value.travel?.state ?? ''}
               onChangeText={(state) => setTravel({ state: state.slice(0, 2) })}
               placeholder="ST"
-              placeholderTextColor={colors.textSub}
+              placeholderTextColor={th.textSecondary}
               autoCapitalize="characters"
               maxLength={2}
               accessibilityLabel="State"
@@ -121,26 +123,26 @@ export function LessonLocationFields({
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { gap: spacing.sm },
-  label: { color: colors.text, fontSize: text.caption.size, fontWeight: '700' },
-  hint: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  label: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
+  hint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   travelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm },
   travelBox: { gap: spacing.sm },
   cityRow: { flexDirection: 'row', gap: spacing.sm },
   input: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
     paddingHorizontal: spacing.md, paddingVertical: 12,
-    color: colors.text, fontSize: text.body.size, backgroundColor: colors.bg,
+    color: th.textPrimary, fontSize: text.body.size, backgroundColor: th.surface,
   },
   stateInput: { width: 64, textAlign: 'center' },
   radiusRow: { flexDirection: 'row', gap: 8 },
   chip: {
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: shape.pill,
-    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
   },
-  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  chipText: { color: colors.navy, fontSize: text.caption.size, fontWeight: '700' },
-  chipTextOn: { color: colors.bg },
-  required: { color: colors.danger, fontSize: text.caption.size, fontWeight: '600' },
+  chipOn: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  chipText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '700' },
+  chipTextOn: { color: th.onPrimary },
+  required: { color: th.danger, fontSize: text.caption.size, fontWeight: '600' },
 });

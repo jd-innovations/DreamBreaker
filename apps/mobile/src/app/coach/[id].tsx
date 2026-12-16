@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, ActivityIn
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -25,16 +25,13 @@ import { OFFER_TYPE_OPTIONS, formatPriceCents } from '@/lib/coach/constants';
 // tournament screen's invented director stats were deleted for that reason and
 // this would have been the same mistake with a new coat of paint.
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
-  border: colors.border, bg: colors.bg, page: colors.page, goldBg: colors.goldBg,
-  white: '#FFFFFF',
-};
 
 const COVER_H = 170;
 const AVATAR = 104;
 
 export default function CoachProfileScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [coach, setCoach] = useState<CoachProfile | null>(null);
@@ -63,7 +60,7 @@ export default function CoachProfileScreen() {
   if (loading) {
     return (
       <View style={[s.root, s.centered]}>
-        <ActivityIndicator size="large" color={L.gold} />
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
@@ -71,7 +68,7 @@ export default function CoachProfileScreen() {
   if (!coach) {
     return (
       <View style={[s.root, s.centered, { paddingHorizontal: 32 }]}>
-        <Ionicons name="person-outline" size={44} color={L.textSub} />
+        <Ionicons name="person-outline" size={44} color={th.textSecondary} />
         <Text style={s.emptyTitle}>Coach not found</Text>
         <Text style={s.emptyBody}>This coach profile is not available.</Text>
         <TouchableOpacity style={s.emptyBtn} onPress={() => goBack('/lessons')}>
@@ -105,10 +102,10 @@ export default function CoachProfileScreen() {
 
           <View style={[s.coverControls, { marginTop: insets.top + 8 }]}>
             <TouchableOpacity style={s.circleBtn} onPress={() => goBack('/lessons')} activeOpacity={0.85}>
-              <Ionicons name="chevron-back" size={20} color={L.white} />
+              <Ionicons name="chevron-back" size={20} color={fixedColors.onMedia} />
             </TouchableOpacity>
             <TouchableOpacity style={s.circleBtn} onPress={handleShare} activeOpacity={0.85}>
-              <Ionicons name="share-outline" size={20} color={L.white} />
+              <Ionicons name="share-outline" size={20} color={fixedColors.onMedia} />
             </TouchableOpacity>
           </View>
         </View>
@@ -120,7 +117,7 @@ export default function CoachProfileScreen() {
               ? <Image source={{ uri: coach.avatarUrl }} style={s.avatar} />
               : (
                 <View style={[s.avatar, s.avatarFallback]}>
-                  <Ionicons name="person" size={44} color={L.textSub} />
+                  <Ionicons name="person" size={44} color={th.textSecondary} />
                 </View>
               )}
           </View>
@@ -144,12 +141,12 @@ export default function CoachProfileScreen() {
             <Ionicons
               name={coach.identityVerified ? 'shield-checkmark' : 'shield-outline'}
               size={13}
-              color={coach.identityVerified ? '#2563EB' : L.textSub}
+              color={coach.identityVerified ? th.info : th.textSecondary}
             />
             <Text style={[s.badgeText, coach.identityVerified ? s.badgeTextOn : s.badgeTextOff]}>
               {coach.identityVerified ? 'Identity Verified' : 'Not yet verified'}
             </Text>
-            <Ionicons name="information-circle-outline" size={13} color={coach.identityVerified ? '#2563EB' : L.textSub} />
+            <Ionicons name="information-circle-outline" size={13} color={coach.identityVerified ? th.info : th.textSecondary} />
           </TouchableOpacity>
 
           {coach.socialLinks.length > 0 && (
@@ -167,7 +164,7 @@ export default function CoachProfileScreen() {
                   // third-party app the user may have deliberately not got.
                   onPress={() => Linking.openURL(link.url).catch(() => {})}
                 >
-                  <Ionicons name={link.icon} size={18} color={L.navy} />
+                  <Ionicons name={link.icon} size={18} color={th.textPrimary} />
                 </TouchableOpacity>
               ))}
             </View>
@@ -175,7 +172,7 @@ export default function CoachProfileScreen() {
 
           {!!location && (
             <View style={s.locationRow}>
-              <Ionicons name="location-outline" size={14} color={L.textSub} />
+              <Ionicons name="location-outline" size={14} color={th.textSecondary} />
               <Text style={s.locationText}>{location}</Text>
             </View>
           )}
@@ -187,7 +184,7 @@ export default function CoachProfileScreen() {
 
           {offers.length === 0 ? (
             <View style={s.emptyCard}>
-              <Ionicons name="calendar-outline" size={26} color={L.textSub} />
+              <Ionicons name="calendar-outline" size={26} color={th.textSecondary} />
               <Text style={s.emptyCardText}>No lessons available right now.</Text>
             </View>
           ) : (
@@ -217,7 +214,7 @@ export default function CoachProfileScreen() {
                       )}
                     </View>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={L.textSub} />
+                  <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
                 </TouchableOpacity>
               );
             })
@@ -255,13 +252,13 @@ export default function CoachProfileScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   centered: { alignItems: 'center', justifyContent: 'center', gap: 10 },
 
   cover: { height: COVER_H, width: '100%', position: 'relative', overflow: 'hidden' },
   coverImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: COVER_H },
-  coverFallback: { backgroundColor: L.navy },
+  coverFallback: { backgroundColor: th.primary },
   coverControls: {
     position: 'absolute', top: 0, left: 16, right: 16,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -272,15 +269,15 @@ const s = StyleSheet.create({
   },
 
   identity: { alignItems: 'center', marginTop: -(AVATAR / 2), paddingHorizontal: 20, gap: 8 },
-  avatarWrap: { borderRadius: AVATAR / 2, borderWidth: 4, borderColor: L.page, backgroundColor: L.page },
+  avatarWrap: { borderRadius: AVATAR / 2, borderWidth: 4, borderColor: th.background, backgroundColor: th.background },
   avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2 },
-  avatarFallback: { backgroundColor: L.bg, alignItems: 'center', justifyContent: 'center' },
-  name: { color: L.navy, fontSize: text.cardTitle.size, fontWeight: '800', textAlign: 'center' },
-  certification: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  avatarFallback: { backgroundColor: th.surface, alignItems: 'center', justifyContent: 'center' },
+  name: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', textAlign: 'center' },
+  certification: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
   socialRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 4 },
   socialBtn: {
     width: 40, height: 40, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border, backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, backgroundColor: th.surface,
     alignItems: 'center', justifyContent: 'center',
   },
 
@@ -288,42 +285,42 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 5,
     borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1,
   },
-  badgeOn: { backgroundColor: '#DBEAFE', borderColor: '#BFDBFE' },
-  badgeOff: { backgroundColor: L.bg, borderColor: L.border },
+  badgeOn: { backgroundColor: th.infoBg, borderColor: th.infoBorder },
+  badgeOff: { backgroundColor: th.surface, borderColor: th.border },
   badgeText: { fontSize: text.chipValue.size, fontWeight: '800' },
-  badgeTextOn: { color: '#2563EB' },
-  badgeTextOff: { color: L.textSub },
+  badgeTextOn: { color: th.info },
+  badgeTextOff: { color: th.textSecondary },
 
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  locationText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  locationText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   section: { paddingHorizontal: 16, marginTop: 22, gap: 10 },
-  sectionTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
+  sectionTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
 
   offerCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, padding: 10,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, padding: 10,
   },
   offerImage: { width: 76, height: 60, borderRadius: shape.cta },
   offerBody: { flex: 1, gap: 2 },
-  offerType: { color: L.gold, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
-  offerTitle: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
+  offerType: { color: th.accent, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
+  offerTitle: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
   offerFooter: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
-  offerPrice: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  offerSpots: { color: L.textSub, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  offerPrice: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  offerSpots: { color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 
-  bio: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
-  readMore: { color: L.gold, fontSize: text.link.size, fontWeight: '700' },
+  bio: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
+  readMore: { color: th.accent, fontSize: text.link.size, fontWeight: '700' },
 
   emptyCard: {
     alignItems: 'center', gap: 8, paddingVertical: 26,
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
   },
-  emptyCardText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  emptyCardText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  emptyBody: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
-  emptyBtn: { marginTop: 6, borderRadius: shape.cta, borderWidth: 1.5, borderColor: L.gold, paddingHorizontal: 20, paddingVertical: 10 },
-  emptyBtnText: { color: L.gold, fontSize: text.action.size, fontWeight: '800' },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  emptyBody: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  emptyBtn: { marginTop: 6, borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.accent, paddingHorizontal: 20, paddingVertical: 10 },
+  emptyBtnText: { color: th.accent, fontSize: text.action.size, fontWeight: '800' },
 });

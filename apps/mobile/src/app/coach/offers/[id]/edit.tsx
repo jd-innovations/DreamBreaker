@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Image,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import {
@@ -31,12 +31,10 @@ import { useProfile } from '@/hooks/useProfile';
 // like every other field; leaving without saving deletes the unused upload.
 // Adding, removing or reordering the other photos is still create-time only.
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
-  border: colors.border, bg: colors.bg, page: colors.page, success: colors.success, danger: colors.danger,
-};
 
 export default function EditCoachOfferScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -198,7 +196,7 @@ export default function EditCoachOfferScreen() {
   if (loading || !offer) {
     return (
       <View style={[s.root, { alignItems: 'center', justifyContent: 'center' }]}>
-        <ActivityIndicator size="large" color={L.gold} />
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
@@ -212,7 +210,7 @@ export default function EditCoachOfferScreen() {
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Edit Offer</Text>
         <View style={{ width: 40 }} />
@@ -234,13 +232,13 @@ export default function EditCoachOfferScreen() {
             ? <Image source={{ uri: coverUrl }} style={s.hero} />
             : (
               <View style={[s.hero, s.coverEmpty]}>
-                <Ionicons name="image-outline" size={28} color={L.textSub} />
+                <Ionicons name="image-outline" size={28} color={th.textSecondary} />
               </View>
             )}
           <View style={s.coverChip}>
             {uploadingCover
-              ? <ActivityIndicator size="small" color={L.bg} />
-              : <Ionicons name="camera-outline" size={14} color={L.bg} />}
+              ? <ActivityIndicator size="small" color={fixedColors.onMedia} />
+              : <Ionicons name="camera-outline" size={14} color={fixedColors.onMedia} />}
             <Text style={s.coverChipText}>{coverUrl ? 'Change cover' : 'Add cover'}</Text>
           </View>
         </TouchableOpacity>
@@ -249,19 +247,19 @@ export default function EditCoachOfferScreen() {
         )}
 
         <Text style={s.sectionLabel}>Title</Text>
-        <TextInput style={s.input} value={title} onChangeText={setTitle} placeholderTextColor={L.textSub} />
+        <TextInput style={s.input} value={title} onChangeText={setTitle} placeholderTextColor={th.textSecondary} />
 
         <Text style={s.sectionLabel}>Description</Text>
-        <TextInput style={[s.input, s.textArea]} value={description} onChangeText={setDescription} multiline placeholderTextColor={L.textSub} />
+        <TextInput style={[s.input, s.textArea]} value={description} onChangeText={setDescription} multiline placeholderTextColor={th.textSecondary} />
 
         <View style={s.row2}>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Regular Price ($)</Text>
-            <TextInput style={s.input} value={regularPrice} onChangeText={setRegularPrice} keyboardType="decimal-pad" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={regularPrice} onChangeText={setRegularPrice} keyboardType="decimal-pad" placeholderTextColor={th.textSecondary} />
           </View>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Sell For ($)</Text>
-            <TextInput style={s.input} value={discountedPrice} onChangeText={setDiscountedPrice} keyboardType="decimal-pad" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={discountedPrice} onChangeText={setDiscountedPrice} keyboardType="decimal-pad" placeholderTextColor={th.textSecondary} />
           </View>
         </View>
         <Text style={s.discountHint}>
@@ -271,16 +269,16 @@ export default function EditCoachOfferScreen() {
         <View style={s.row2}>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Quantity Available</Text>
-            <TextInput style={s.input} value={quantityAvailable} onChangeText={setQuantityAvailable} keyboardType="number-pad" placeholder="Unlimited" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={quantityAvailable} onChangeText={setQuantityAvailable} keyboardType="number-pad" placeholder="Unlimited" placeholderTextColor={th.textSecondary} />
           </View>
           <View style={s.col}>
             <Text style={s.sectionLabel}>Limit Per Customer</Text>
-            <TextInput style={s.input} value={purchaseLimit} onChangeText={setPurchaseLimit} keyboardType="number-pad" placeholder="No limit" placeholderTextColor={L.textSub} />
+            <TextInput style={s.input} value={purchaseLimit} onChangeText={setPurchaseLimit} keyboardType="number-pad" placeholder="No limit" placeholderTextColor={th.textSecondary} />
           </View>
         </View>
 
         <Text style={s.sectionLabel}>Terms</Text>
-        <TextInput style={[s.input, s.textArea]} value={terms} onChangeText={setTerms} multiline placeholderTextColor={L.textSub} />
+        <TextInput style={[s.input, s.textArea]} value={terms} onChangeText={setTerms} multiline placeholderTextColor={th.textSecondary} />
 
         <Text style={s.sectionLabel}>Location</Text>
         <LessonLocationFields
@@ -302,7 +300,7 @@ export default function EditCoachOfferScreen() {
             </TouchableOpacity>
           ) : offer.status !== 'archived' ? (
             <TouchableOpacity style={[s.primaryBtn, (!canSave || !hasLessonLocation(location) || saving) && s.btnDisabled]} disabled={!canSave || !hasLessonLocation(location) || saving} onPress={handlePublishOrResume}>
-              {saving ? <ActivityIndicator size="small" color={L.bg} /> : <Text style={s.primaryBtnText}>{offer.status === 'paused' ? 'Resume' : 'Publish'}</Text>}
+              {saving ? <ActivityIndicator size="small" color={th.onPrimary} /> : <Text style={s.primaryBtnText}>{offer.status === 'paused' ? 'Resume' : 'Publish'}</Text>}
             </TouchableOpacity>
           ) : null}
         </View>
@@ -316,54 +314,54 @@ export default function EditCoachOfferScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { paddingHorizontal: 20, paddingTop: 16 },
-  typeLabel: { color: L.textSub, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 12 },
+  typeLabel: { color: th.textSecondary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 12 },
   coverWrap: { marginBottom: 4 },
   hero: { width: '100%', height: 140, borderRadius: shape.card },
-  coverEmpty: { backgroundColor: L.bg, borderWidth: 1, borderColor: L.border, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  coverEmpty: { backgroundColor: th.surface, borderWidth: 1, borderColor: th.border, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   coverChip: {
     position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: 'rgba(10,18,40,0.75)', borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 6,
   },
-  coverChipText: { color: L.bg, fontSize: text.caption.size, fontWeight: '800' },
-  coverHint: { color: colors.gold, fontSize: text.caption.size, fontWeight: '500', marginTop: 6 },
-  sectionLabel: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginTop: 14, marginBottom: 6 },
-  discountHint: { color: colors.gold, fontSize: text.caption.size, fontWeight: '500', marginTop: 6, lineHeight: 17 },
+  coverChipText: { color: fixedColors.onMedia, fontSize: text.caption.size, fontWeight: '800' },
+  coverHint: { color: th.accent, fontSize: text.caption.size, fontWeight: '500', marginTop: 6 },
+  sectionLabel: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginTop: 14, marginBottom: 6 },
+  discountHint: { color: th.accent, fontSize: text.caption.size, fontWeight: '500', marginTop: 6, lineHeight: 17 },
 
   input: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: 14, paddingVertical: 12, fontSize: text.body.size, fontWeight: '500', color: L.text, backgroundColor: L.bg,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 14, paddingVertical: 12, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, backgroundColor: th.surface,
   },
   textArea: { minHeight: 70, textAlignVertical: 'top' },
   row2: { flexDirection: 'row', gap: 12 },
   col: { flex: 1 },
 
   footer: {
-    paddingHorizontal: 20, paddingTop: 12, backgroundColor: L.bg,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border, gap: 8,
+    paddingHorizontal: 20, paddingTop: 12, backgroundColor: th.surface,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border, gap: 8,
   },
   footerRow: { flexDirection: 'row', gap: 10 },
   secondaryBtn: {
-    flex: 1, borderRadius: shape.cta, borderWidth: 1, borderColor: L.navy,
+    flex: 1, borderRadius: shape.cta, borderWidth: 1, borderColor: th.textPrimary,
     paddingVertical: 14, alignItems: 'center', justifyContent: 'center',
   },
-  secondaryBtnText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  secondaryBtnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
   primaryBtn: {
-    flex: 1, borderRadius: shape.cta, backgroundColor: L.navy,
+    flex: 1, borderRadius: shape.cta, backgroundColor: th.primary,
     paddingVertical: 14, alignItems: 'center', justifyContent: 'center',
   },
-  primaryBtnText: { color: L.bg, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   archiveBtn: { alignItems: 'center', paddingVertical: 8 },
-  archiveBtnText: { color: L.danger, fontSize: text.action.size, fontWeight: '800' },
+  archiveBtnText: { color: th.danger, fontSize: text.action.size, fontWeight: '800' },
   btnDisabled: { opacity: 0.5 },
 });
