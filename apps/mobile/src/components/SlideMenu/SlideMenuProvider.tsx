@@ -14,7 +14,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { colors, spacing, quickActionTints, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
+import { fixedColors, spacing, quickActionTints, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { NAV } from '@shared/navLabels';
@@ -25,7 +25,8 @@ import { isFeatureEnabled, type FeatureKey } from '@/lib/featureFlags';
 import { AppIcon } from '@/components/AppIcon';
 import { haptics } from '@/lib/haptics';
 
-const LOGO = require('../../../assets/images/pba-logo-cropped.png');
+const LOGO_ON_DARK = require('../../../assets/images/pba-logo-cropped.png');
+const LOGO_ON_LIGHT = require('../../../assets/images/logo-header.png');
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const PANEL_WIDTH = Math.min(400, SCREEN_W * 0.94);
@@ -172,7 +173,7 @@ function CountBadge({ count }: { count: number }) {
 
 export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
   const styles = useThemedStyles(stylesStyles);
-  const { roles: th } = useTheme();
+  const { roles: th, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { unreadNotifications } = useUnreadCounts();
@@ -271,11 +272,9 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
           )}
 
           <Animated.View style={[styles.panel, { width: PANEL_WIDTH }, panelStyle]}>
-            {/* tint="dark", not "light". This blurs the app screen behind the
-                panel, and that screen is on colors.bg (#FFFFFF) -- a light tint
-                pushed an already-white surface whiter, under content coloured
-                for a dark one. See panelTint below for the numbers. */}
-            <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill} />
+            {/* This blurs the app screen behind the
+                panel; the tint follows the theme. See panelTint below. */}
+            <BlurView intensity={50} tint={scheme === 'dark' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
             <View style={[StyleSheet.absoluteFill, styles.panelTint]} />
             <ScrollView
               showsVerticalScrollIndicator={false}
@@ -286,13 +285,13 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
             >
               {/* Header: logo + notifications */}
               <View style={styles.profileRow}>
-                <Image source={LOGO} style={styles.logo} resizeMode="contain" />
+                <Image source={scheme === 'dark' ? LOGO_ON_DARK : LOGO_ON_LIGHT} style={styles.logo} resizeMode="contain" />
                 <Pressable
                   hitSlop={8}
                   style={styles.iconBtn}
                   onPress={() => navigate('/invites')}
                 >
-                  <Ionicons name="notifications-outline" size={34} color={colors.white} />
+                  <Ionicons name="notifications-outline" size={34} color={th.textPrimary} />
                   <CountBadge count={unreadNotifications} />
                 </Pressable>
               </View>
@@ -311,8 +310,8 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
                     onPress={() => item.route && navigate(item.route)}
                     style={({ pressed }) => [styles.shortcutTile, pressed && { opacity: 0.7 }]}
                   >
-                    {/* Identity hue, at full strength: this drawer is dark
-                        navy, where Home's 32%-alpha border would vanish. The
+                    {/* Identity hue, at full strength, so the ring reads on
+                        the drawer in both themes. The
                         flat circle is deliberate — Home's glass tile carries a
                         BlurView each, and F2 of PERFORMANCE_REGRESSION_AUDIT.md
                         already counts thirteen of those mounted at once. */}
@@ -336,7 +335,7 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
                     onPress={() => navigate(item.href)}
                     style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
                   >
-                    <Ionicons name={item.icon} size={24} color={th.accent} style={styles.rowIcon} />
+                    <Ionicons name={item.icon} size={24} color={th.accentDeep} style={styles.rowIcon} />
                     <Text style={styles.rowLabel}>{item.label}</Text>
                   </Pressable>
                 ))}
@@ -348,7 +347,7 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
                       onPress={() => navigate(item.href)}
                       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
                     >
-                      <Ionicons name={item.icon} size={24} color={th.accent} style={styles.rowIcon} />
+                      <Ionicons name={item.icon} size={24} color={th.accentDeep} style={styles.rowIcon} />
                       <Text style={styles.rowLabel}>{item.label}</Text>
                     </Pressable>
                   ))}
@@ -403,12 +402,12 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
                         onPress={() => toggleSection(section.id)}
                         style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
                       >
-                        <Ionicons name={section.icon} size={24} color={th.accent} style={styles.rowIcon} />
+                        <Ionicons name={section.icon} size={24} color={th.accentDeep} style={styles.rowIcon} />
                         <Text style={[styles.rowLabel, { flex: 1 }]}>{section.label}</Text>
                         <Ionicons
                           name={expanded ? 'chevron-up' : 'chevron-down'}
                           size={18}
-                          color={colors.playerTextSub}
+                          color={th.textSecondary}
                         />
                       </Pressable>
                       {expanded &&
@@ -431,6 +430,12 @@ export function SlideMenuProvider({ children }: { children: React.ReactNode }) {
       </GestureDetector>
     </SlideMenuContext.Provider>
   );
+}
+
+/** '#RRGGBB' -> rgba() at the given alpha. */
+function withAlpha(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 
 const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
@@ -463,19 +468,9 @@ const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
     overflow: 'hidden',
   },
   panelTint: {
-    // Opacity carries this surface, not the blur.
-    //
-    // The panel's content is built for a DARK navy surface -- white labels,
-    // gold icons -- but what sits behind the panel is the app on colors.bg,
-    // which is pure #FFFFFF. At the previous 0.45 (with the BlurView also set
-    // to tint="light") the stack composited to #91949E, a mid grey, and the
-    // menu was barely readable: white labels 3.03:1, gold icons 1.33:1, and
-    // the section headers 1.11:1 -- indistinguishable from their background.
-    //
-    // 0.88 over white gives #272E42: white 13.50:1, gold 5.91:1,
-    // playerTextSub 7.69:1. The frosted edge survives; the legibility does
-    // not depend on whatever screen happens to be behind it.
-    backgroundColor: 'rgba(10,18,40,0.88)',
+    // Opacity carries this surface, not the blur: the panel reads the same
+    // whatever screen sits behind it. Theme background at 0.92.
+    backgroundColor: withAlpha(th.background, 0.92),
   },
   profileRow: {
     flexDirection: 'row',
@@ -500,7 +495,7 @@ const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   sectionHeader: {
-    color: colors.playerTextSub,
+    color: th.textSecondary,
     fontSize: text.sectionLabel.size,
     fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing,
@@ -521,14 +516,14 @@ const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
     height: 60,
     borderRadius: 30,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.25)',
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderColor: th.border,
+    backgroundColor: th.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,
   },
   shortcutLabel: {
-    color: colors.white,
+    color: th.textPrimary,
     textAlign: 'center',
     fontSize: text.caption.size, fontWeight: '500',
     lineHeight: 17,
@@ -541,23 +536,23 @@ const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   rowPressed: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: th.surfaceElevated,
   },
   rowIcon: {
     marginRight: spacing.lg,
   },
   rowLabel: {
-    color: colors.white,
+    color: th.textPrimary,
     fontSize: text.body.size,
     fontWeight: '500',
   },
   rowSubtitle: {
-    color: colors.playerTextSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     marginTop: 3,
   },
   emptyText: {
-    color: colors.playerTextSub,
+    color: th.textSecondary,
     fontSize: text.caption.size, fontWeight: '500',
     paddingHorizontal: spacing.sm,
   },
@@ -565,14 +560,14 @@ const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: th.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.lg,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: th.border,
     marginHorizontal: spacing.lg,
     marginBottom: spacing.lg,
   },
@@ -583,7 +578,7 @@ const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
     borderRadius: shape.cta,
   },
   subRowLabel: {
-    color: colors.playerTextSub,
+    color: th.textSecondary,
     fontSize: text.body.size, fontWeight: '500',
   },
   badge: {
@@ -598,10 +593,10 @@ const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: th.textPrimary,
+    borderColor: th.surface,
   },
   badgeText: {
-    color: '#FFFFFF',
+    color: fixedColors.onStatus,
     fontSize: 9,
     fontWeight: '800',
   },
