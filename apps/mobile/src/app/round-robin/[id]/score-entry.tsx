@@ -7,7 +7,7 @@ import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -25,23 +25,6 @@ import {
 
 // ─── Theme ───────────────────────────────────────────────────────────────────
 
-const L = {
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  bg:         colors.bg,
-  page:       colors.page,
-  border:     colors.border,
-  white:      colors.white,
-  success:    colors.success,
-  successBg:  colors.successBg,
-  danger:     colors.danger,
-  dangerBg:   colors.dangerBg,
-};
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -67,6 +50,8 @@ function ScoreStepper({
   onChange: (v: string) => void;
   isWinner: boolean;
 }) {
+  const sp = useThemedStyles(spStyles);
+  const { roles: th } = useTheme();
   const numVal = parseInt(value, 10);
   const safeVal = isNaN(numVal) ? 0 : numVal;
 
@@ -85,7 +70,7 @@ function ScoreStepper({
         </Text>
         {isWinner && (
           <View style={sp.winnerPill}>
-            <Ionicons name="trophy-outline" size={11} color={L.gold} />
+            <Ionicons name="trophy-outline" size={11} color={th.accent} />
             <Text style={sp.winnerPillText}>Winning</Text>
           </View>
         )}
@@ -99,7 +84,7 @@ function ScoreStepper({
           activeOpacity={0.75}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="remove" size={22} color={safeVal <= 0 ? L.border : L.navy} />
+          <Ionicons name="remove" size={22} color={safeVal <= 0 ? th.border : th.textPrimary} />
         </TouchableOpacity>
 
         <TextInput
@@ -119,59 +104,59 @@ function ScoreStepper({
           activeOpacity={0.75}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="add" size={22} color={L.navy} />
+          <Ionicons name="add" size={22} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const sp = StyleSheet.create({
+const spStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: {
     flex: 1, alignItems: 'center',
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.panel,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     padding: spacing.md,
     gap: 12,
   },
   wrapWinner: {
-    borderColor: L.goldBorder,
-    backgroundColor: L.goldLight,
+    borderColor: th.accentBorder,
+    backgroundColor: th.accentSurface,
   },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'center' },
   label: {
-    fontSize: text.rowValue.size, fontWeight: '800', color: L.navy,
+    fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary,
     textAlign: 'center',
   },
-  labelWinner: { color: L.navy },
+  labelWinner: { color: th.textPrimary },
   winnerPill: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     borderRadius: shape.pill,
     paddingHorizontal: 7, paddingVertical: 2,
-    borderWidth: 1, borderColor: L.goldBorder,
+    borderWidth: 1, borderColor: th.accentBorder,
   },
-  winnerPillText: { fontSize: text.microLabel.size, fontWeight: '700', color: L.gold },
+  winnerPillText: { fontSize: text.microLabel.size, fontWeight: '700', color: th.accent },
 
   controls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   btn: {
     width: 44, height: 44, borderRadius: 22,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
   btnDisabled: { opacity: 0.3 },
   scoreInput: {
     width: 64, height: 64, borderRadius: shape.panel,
-    borderWidth: 2, borderColor: L.border,
-    fontSize: 36, fontWeight: '900', color: L.navy,
+    borderWidth: 2, borderColor: th.border,
+    fontSize: 36, fontWeight: '900', color: th.textPrimary,
     textAlign: 'center',
-    backgroundColor: L.page,
+    backgroundColor: th.background,
   },
   scoreInputWinner: {
-    borderColor: L.gold,
-    color: L.navy,
+    borderColor: th.accent,
+    color: th.textPrimary,
   },
 });
 
@@ -182,6 +167,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function RRScoreEntryScreen() {
+  const st = useThemedStyles(stStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id, matchId } = useLocalSearchParams<{ id: string; matchId: string }>();
   const tournamentId = id ?? '';
@@ -305,9 +292,9 @@ export default function RRScoreEntryScreen() {
   if (loadingMatch) {
     return (
       <View style={[st.root, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <View style={st.errorState}>
-          <ActivityIndicator size="large" color={colors.gold} />
+          <ActivityIndicator size="large" color={th.accent} />
           <Text style={st.errorText}>Loading match…</Text>
         </View>
       </View>
@@ -317,7 +304,7 @@ export default function RRScoreEntryScreen() {
   if (loadFailed) {
     return (
       <View style={[st.root, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <ErrorState
           title="Couldn't load this match"
           message="Check your connection and try again. No score has been changed."
@@ -330,9 +317,9 @@ export default function RRScoreEntryScreen() {
   if (!match) {
     return (
       <View style={[st.root, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <View style={st.errorState}>
-          <Ionicons name="alert-circle-outline" size={40} color={L.textSub} />
+          <Ionicons name="alert-circle-outline" size={40} color={th.textSecondary} />
           <Text style={st.errorText}>Match not found.</Text>
           <TouchableOpacity onPress={() => router.back()} style={st.errorBtn}>
             <Text style={st.errorBtnText}>Go Back</Text>
@@ -347,10 +334,10 @@ export default function RRScoreEntryScreen() {
     const winnerName = p1Winning ? p1?.name : p2?.name;
     return (
       <View style={[st.root, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <View style={st.successState}>
           <View style={st.successIcon}>
-            <Ionicons name="checkmark" size={32} color={L.gold} />
+            <Ionicons name="checkmark" size={32} color={th.accent} />
           </View>
           <Text style={st.successTitle}>Result Saved</Text>
           <Text style={st.successSub}>
@@ -378,12 +365,12 @@ export default function RRScoreEntryScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={[st.root, { paddingTop: insets.top }]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
 
         {/* ── HEADER ── */}
         <View style={st.header}>
           <TouchableOpacity style={st.backBtn} onPress={() => router.back()} activeOpacity={0.6}>
-            <Ionicons name="chevron-back" size={20} color="#007AFF" />
+            <Ionicons name="chevron-back" size={20} color={th.info} />
             <Text style={st.backText}>Back</Text>
           </TouchableOpacity>
           <View style={st.headerCenter}>
@@ -403,18 +390,18 @@ export default function RRScoreEntryScreen() {
           <View style={st.summaryCard}>
             <View style={st.summaryMeta}>
               <View style={st.metaChip}>
-                <PickleballIcon size={11} color={L.gold} />
+                <PickleballIcon size={11} color={th.accent} />
                 <Text style={st.metaChipText}>Court {match.courtNumber}</Text>
               </View>
               {match.scheduledTime && (
                 <View style={st.metaChip}>
-                  <Ionicons name="time-outline" size={11} color={L.textSub} />
-                  <Text style={[st.metaChipText, { color: L.textSub }]}>{match.scheduledTime}</Text>
+                  <Ionicons name="time-outline" size={11} color={th.textSecondary} />
+                  <Text style={[st.metaChipText, { color: th.textSecondary }]}>{match.scheduledTime}</Text>
                 </View>
               )}
               <View style={st.metaChip}>
-                <Ionicons name="layers-outline" size={11} color={L.textSub} />
-                <Text style={[st.metaChipText, { color: L.textSub }]}>Round {match.roundNumber}</Text>
+                <Ionicons name="layers-outline" size={11} color={th.textSecondary} />
+                <Text style={[st.metaChipText, { color: th.textSecondary }]}>Round {match.roundNumber}</Text>
               </View>
             </View>
 
@@ -445,7 +432,7 @@ export default function RRScoreEntryScreen() {
           {/* ── MATCH FORMAT CARD ── */}
           <View style={st.formatCard}>
             <View style={st.formatRow}>
-              <Ionicons name="trophy-outline" size={15} color={L.gold} />
+              <Ionicons name="trophy-outline" size={15} color={th.accent} />
               <Text style={st.formatLabel}>Match Format</Text>
             </View>
             <Text style={st.formatValue}>{matchFormat}</Text>
@@ -472,7 +459,7 @@ export default function RRScoreEntryScreen() {
             {/* Live winner preview */}
             {bothValid && !isTie && (
               <View style={st.winnerPreview}>
-                <Ionicons name="trophy" size={15} color={L.gold} />
+                <Ionicons name="trophy" size={15} color={th.accent} />
                 <Text style={st.winnerPreviewLabel}>Winner</Text>
                 <Text style={st.winnerPreviewName}>
                   {p1Winning ? p1?.name : p2?.name}
@@ -483,7 +470,7 @@ export default function RRScoreEntryScreen() {
             {/* Tie warning */}
             {isTie && (
               <View style={st.tieWarning}>
-                <Ionicons name="alert-circle-outline" size={15} color={L.danger} />
+                <Ionicons name="alert-circle-outline" size={15} color={th.danger} />
                 <Text style={st.tieWarningText}>Scores are tied — a winner is required.</Text>
               </View>
             )}
@@ -492,14 +479,14 @@ export default function RRScoreEntryScreen() {
           {/* ── VALIDATION ERROR ── */}
           {error !== '' && (
             <View style={st.errorBanner}>
-              <Ionicons name="alert-circle-outline" size={15} color={L.danger} />
+              <Ionicons name="alert-circle-outline" size={15} color={th.danger} />
               <Text style={st.errorBannerText}>{error}</Text>
             </View>
           )}
 
           {/* ── SAVE BUTTON ── */}
           {saving
-            ? <ActivityIndicator size="large" color={colors.gold} style={{ marginVertical: 8 }} />
+            ? <ActivityIndicator size="large" color={th.accent} style={{ marginVertical: 8 }} />
             : <PrimaryButton
                 label="Save Result"
                 icon="checkmark-circle-outline"
@@ -515,115 +502,115 @@ export default function RRScoreEntryScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const st = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.screenH,
     paddingBottom: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
-    backgroundColor: L.page,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
+    backgroundColor: th.background,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 60 },
-  backText: { fontSize: text.link.size, color: '#007AFF', fontWeight: '700' },
+  backText: { fontSize: text.link.size, color: th.info, fontWeight: '700' },
   headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: L.navy },
-  headerSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  headerTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary },
+  headerSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
 
   // Scroll
   scroll: { paddingHorizontal: spacing.screenH, paddingTop: spacing.md, gap: 14 },
 
   // Summary card
   summaryCard: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.md,
     gap: 14,
   },
   summaryMeta: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   metaChip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.goldBg, borderRadius: shape.pill,
+    backgroundColor: th.accentBg, borderRadius: shape.pill,
     paddingHorizontal: 8, paddingVertical: 3,
-    borderWidth: 1, borderColor: L.goldBorder,
+    borderWidth: 1, borderColor: th.accentBorder,
   },
-  metaChipText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: L.navy },
+  metaChipText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: th.textPrimary },
 
   vsRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   vsPlayer: { flex: 1, alignItems: 'center', gap: 6 },
   vsAvatar: {
     width: 52, height: 52, borderRadius: 26,
-    backgroundColor: L.goldBg, borderWidth: 2, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 2, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  vsAvatarText: { fontSize: 14, fontWeight: '900', color: L.navy },
-  vsName: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy, textAlign: 'center' },
-  vsDupr: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
+  vsAvatarText: { fontSize: 14, fontWeight: '900', color: th.textPrimary },
+  vsName: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary, textAlign: 'center' },
+  vsDupr: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
   vsBadge: { alignItems: 'center', paddingHorizontal: 4 },
-  vsLabel: { fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, color: L.textSub },
+  vsLabel: { fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, color: th.textSecondary },
 
   // Match format card
   formatCard: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.md,
     gap: 6,
   },
   formatRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  formatLabel: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, letterSpacing: 0.3 },
-  formatValue: { fontSize: text.body.size, fontWeight: '500', color: L.navy },
+  formatLabel: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, letterSpacing: 0.3 },
+  formatValue: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
 
   // Score entry card
   scoreCard: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.md,
     gap: 16,
   },
-  scoreCardTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: L.navy },
+  scoreCardTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary },
   steppers: { flexDirection: 'row', gap: 12 },
 
   // Winner preview
   winnerPreview: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.goldLight,
+    backgroundColor: th.accentSurface,
     borderRadius: shape.cta,
-    borderWidth: 1, borderColor: L.goldBorder,
+    borderWidth: 1, borderColor: th.accentBorder,
     paddingHorizontal: 14, paddingVertical: 10,
   },
-  winnerPreviewLabel: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
-  winnerPreviewName: { fontSize: text.rowValue.size, fontWeight: '800', color: L.navy, flex: 1 },
+  winnerPreviewLabel: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
+  winnerPreviewName: { fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary, flex: 1 },
 
   // Tie warning
   tieWarning: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.dangerBg,
+    backgroundColor: th.dangerBg,
     borderRadius: shape.cta,
-    borderWidth: 1, borderColor: colors.danger,
+    borderWidth: 1, borderColor: th.danger,
     paddingHorizontal: 12, paddingVertical: 10,
   },
-  tieWarningText: { fontSize: text.caption.size, color: L.danger, fontWeight: '500', flex: 1 },
+  tieWarningText: { fontSize: text.caption.size, color: th.danger, fontWeight: '500', flex: 1 },
 
   // Validation error
   errorBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.dangerBg,
+    backgroundColor: th.dangerBg,
     borderRadius: shape.cta,
-    borderWidth: 1, borderColor: colors.danger,
+    borderWidth: 1, borderColor: th.danger,
     paddingHorizontal: 12, paddingVertical: 10,
   },
-  errorBannerText: { fontSize: text.caption.size, color: L.danger, fontWeight: '500', flex: 1 },
+  errorBannerText: { fontSize: text.caption.size, color: th.danger, fontWeight: '500', flex: 1 },
 
   // Not-found state
   errorState: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 32 },
-  errorText: { fontSize: text.titleSm.size, fontWeight: '800', color: L.textSub },
+  errorText: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textSecondary },
   errorBtn: { paddingHorizontal: 20, paddingVertical: 10 },
-  errorBtnText: { fontSize: text.actionLarge.size, color: '#007AFF', fontWeight: '800' },
+  errorBtnText: { fontSize: text.actionLarge.size, color: th.info, fontWeight: '800' },
 
   // Success state
   successState: {
@@ -632,14 +619,14 @@ const st = StyleSheet.create({
   },
   successIcon: {
     width: 72, height: 72, borderRadius: 36,
-    backgroundColor: L.goldBg, borderWidth: 2, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 2, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 8,
   },
-  successTitle: { fontSize: text.pageTitle.size, fontWeight: '900', color: L.navy },
-  successSub: { fontSize: text.body.size, fontWeight: '500', color: L.textSub, textAlign: 'center' },
+  successTitle: { fontSize: text.pageTitle.size, fontWeight: '900', color: th.textPrimary },
+  successSub: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center' },
   successScoreRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 4 },
-  successScore: { fontSize: 48, fontWeight: '900', color: L.navy },
-  successScoreDash: { fontSize: 32, fontWeight: '400', color: L.textSub },
+  successScore: { fontSize: 48, fontWeight: '900', color: th.textPrimary },
+  successScoreDash: { fontSize: 32, fontWeight: '400', color: th.textSecondary },
   successBtn: { width: '100%', marginTop: 12 },
 });

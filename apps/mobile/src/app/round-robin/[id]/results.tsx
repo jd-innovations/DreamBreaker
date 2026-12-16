@@ -8,7 +8,7 @@ import { IS_INTERNAL_BUILD } from '@/lib/featureFlags';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -24,28 +24,12 @@ import { reportSilentFailure } from '@/lib/observability/reportError';
 
 // ─── Theme ───────────────────────────────────────────────────────────────────
 
-const L = {
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  bg:         colors.bg,
-  page:       colors.page,
-  border:     colors.border,
-  white:      colors.white,
-  success:    colors.success,
-  successBg:  colors.successBg,
-  danger:     colors.danger,
-};
 
 const SILVER_TEXT  = '#64748B';
-const SILVER_BG    = '#F1F5F9';
+const SILVER_BG    = 'rgba(100,116,139,0.08)';
 const SILVER_BORDER= '#CBD5E1';
 const BRONZE_TEXT  = '#92713A';
-const BRONZE_BG    = '#FFF8EE';
+const BRONZE_BG    = 'rgba(201,140,40,0.08)';
 const BRONZE_BORDER= '#E2C97B';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -158,13 +142,15 @@ const STAT_COL   = 30;
 const DIFF_COL   = 40;
 
 function StandingRow({ s }: { s: RRStanding }) {
+  const tr = useThemedStyles(trStyles);
+  const { roles: th } = useTheme();
   const isGold   = s.rank === 1;
   const isSilver = s.rank === 2;
   const isBronze = s.rank === 3;
 
-  const bg     = isGold ? L.goldLight   : isSilver ? SILVER_BG   : isBronze ? BRONZE_BG   : L.bg;
-  const border = isGold ? L.goldBorder  : isSilver ? SILVER_BORDER: isBronze ? BRONZE_BORDER: 'transparent';
-  const numCol = isGold ? L.gold        : isSilver ? SILVER_TEXT  : isBronze ? BRONZE_TEXT  : L.textSub;
+  const bg     = isGold ? th.accentSurface   : isSilver ? SILVER_BG   : isBronze ? BRONZE_BG   : th.surface;
+  const border = isGold ? th.accentBorder  : isSilver ? SILVER_BORDER: isBronze ? BRONZE_BORDER: 'transparent';
+  const numCol = isGold ? th.accent        : isSilver ? SILVER_TEXT  : isBronze ? BRONZE_TEXT  : th.textSecondary;
 
   return (
     <View style={[tr.row, { backgroundColor: bg, borderColor: border }]}>
@@ -186,7 +172,7 @@ function StandingRow({ s }: { s: RRStanding }) {
   );
 }
 
-const tr = StyleSheet.create({
+const trStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center',
     paddingVertical: 9, paddingHorizontal: 10,
@@ -196,18 +182,18 @@ const tr = StyleSheet.create({
   playerCell: { width: PLAYER_COL, flexDirection: 'row', alignItems: 'center', gap: 7 },
   avatar: {
     width: 26, height: 26, borderRadius: 13,
-    backgroundColor: L.goldBg, borderWidth: 1.5, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1.5, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  avatarGold: { borderColor: L.gold },
+  avatarGold: { borderColor: th.accent },
   avatarSilver: { borderColor: SILVER_BORDER, backgroundColor: SILVER_BG },
   avatarBronze: { borderColor: BRONZE_BORDER, backgroundColor: BRONZE_BG },
-  avatarText: { fontSize: 8, fontWeight: '900', color: L.navy },
-  playerName: { flex: 1, fontSize: text.chipValue.size, fontWeight: '800', color: L.navy },
-  statCell: { width: STAT_COL, fontSize: text.chipValue.size, fontWeight: '800', color: L.navy, textAlign: 'center' },
+  avatarText: { fontSize: 8, fontWeight: '900', color: th.textPrimary },
+  playerName: { flex: 1, fontSize: text.chipValue.size, fontWeight: '800', color: th.textPrimary },
+  statCell: { width: STAT_COL, fontSize: text.chipValue.size, fontWeight: '800', color: th.textPrimary, textAlign: 'center' },
   diffCell: { width: DIFF_COL, fontSize: 11, fontWeight: '800', textAlign: 'right' },
-  diffPos: { color: L.success },
-  diffNeg: { color: L.danger },
+  diffPos: { color: th.success },
+  diffNeg: { color: th.danger },
 });
 
 // ─── Action Row ───────────────────────────────────────────────────────────────
@@ -221,6 +207,8 @@ function ActionRow({
   onPress: () => void;
   last?: boolean;
 }) {
+  const ar = useThemedStyles(arStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity
       style={[ar.row, !last && ar.border]}
@@ -228,28 +216,28 @@ function ActionRow({
       activeOpacity={0.75}
     >
       <View style={ar.iconWrap}>
-        <Ionicons name={icon} size={18} color={L.gold} />
+        <Ionicons name={icon} size={18} color={th.accent} />
       </View>
       <View style={ar.body}>
         <Text style={ar.label}>{label}</Text>
         {sub ? <Text style={ar.sub}>{sub}</Text> : null}
       </View>
-      <Ionicons name="chevron-forward" size={16} color={L.textSub} />
+      <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />
     </TouchableOpacity>
   );
 }
 
-const ar = StyleSheet.create({
+const arStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 16 },
-  border: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border },
+  border: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
   iconWrap: {
     width: 34, height: 34, borderRadius: 17,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   body: { flex: 1 },
-  label: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  sub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  label: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  sub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
 });
 
 // ─── Context menu ─────────────────────────────────────────────────────────────
@@ -279,6 +267,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function RRResultsScreen() {
+  const s = useThemedStyles(sStyles);
+  const mm = useThemedStyles(mmStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const tournamentId = id ?? '';
@@ -419,12 +410,12 @@ export default function RRResultsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── HEADER ── */}
       <View style={[s.header, { paddingTop: insets.top }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.6}>
-          <Ionicons name="chevron-back" size={20} color="#007AFF" />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
         <View style={s.headerCenter}>
@@ -433,10 +424,10 @@ export default function RRResultsScreen() {
         </View>
         <View style={s.headerActions}>
           <TouchableOpacity style={s.headerIconBtn} onPress={handleShare} activeOpacity={0.7}>
-            <Ionicons name="share-outline" size={20} color={L.navy} />
+            <Ionicons name="share-outline" size={20} color={th.textPrimary} />
           </TouchableOpacity>
           <TouchableOpacity style={s.headerIconBtn} onPress={openMenu} activeOpacity={0.7}>
-            <Ionicons name="ellipsis-horizontal" size={20} color={L.navy} />
+            <Ionicons name="ellipsis-horizontal" size={20} color={th.textPrimary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -451,7 +442,7 @@ export default function RRResultsScreen() {
           <View style={s.championCard}>
             <View style={s.championBadgeRow}>
               <View style={s.championBadge}>
-                <Ionicons name="trophy" size={14} color={L.gold} />
+                <Ionicons name="trophy" size={14} color={th.accent} />
                 <Text style={s.championBadgeText}>Champion</Text>
               </View>
             </View>
@@ -485,7 +476,7 @@ export default function RRResultsScreen() {
         {(runnerUp || thirdPlace) && (
           <View style={s.card}>
             <View style={s.sectionHeader}>
-              <Ionicons name="podium-outline" size={16} color={L.gold} />
+              <Ionicons name="podium-outline" size={16} color={th.accent} />
               <Text style={s.sectionTitle}>Final Podium</Text>
             </View>
 
@@ -540,7 +531,7 @@ export default function RRResultsScreen() {
         {/* ── SECTION 3: SUMMARY ── */}
         <View style={s.card}>
           <View style={s.sectionHeader}>
-            <Ionicons name="document-text-outline" size={16} color={L.gold} />
+            <Ionicons name="document-text-outline" size={16} color={th.accent} />
             <Text style={s.sectionTitle}>Event Summary</Text>
           </View>
           <View style={s.summaryGrid}>
@@ -563,7 +554,7 @@ export default function RRResultsScreen() {
         {/* ── SECTION 4: FINAL LEADERBOARD ── */}
         <View style={s.card}>
           <View style={s.sectionHeader}>
-            <Ionicons name="list-outline" size={16} color={L.gold} />
+            <Ionicons name="list-outline" size={16} color={th.accent} />
             <Text style={s.sectionTitle}>Final Leaderboard</Text>
           </View>
           {/* Column headers */}
@@ -587,14 +578,14 @@ export default function RRResultsScreen() {
         {(mostWins || bestDiff || mostPts) && (
           <View style={s.card}>
             <View style={s.sectionHeader}>
-              <Ionicons name="ribbon-outline" size={16} color={L.gold} />
+              <Ionicons name="ribbon-outline" size={16} color={th.accent} />
               <Text style={s.sectionTitle}>Performance Awards</Text>
             </View>
             <View style={s.awardsRow}>
               {mostWins && (
                 <View style={s.awardTile}>
                   <View style={s.awardIcon}>
-                    <Ionicons name="trophy-outline" size={16} color={L.gold} />
+                    <Ionicons name="trophy-outline" size={16} color={th.accent} />
                   </View>
                   <Text style={s.awardCategory}>MOST WINS</Text>
                   <Text style={s.awardName} numberOfLines={1}>{mostWins.playerName}</Text>
@@ -604,7 +595,7 @@ export default function RRResultsScreen() {
               {bestDiff && (
                 <View style={s.awardTile}>
                   <View style={s.awardIcon}>
-                    <Ionicons name="trending-up-outline" size={16} color={L.gold} />
+                    <Ionicons name="trending-up-outline" size={16} color={th.accent} />
                   </View>
                   <Text style={s.awardCategory}>BEST DIFF</Text>
                   <Text style={s.awardName} numberOfLines={1}>{bestDiff.playerName}</Text>
@@ -614,7 +605,7 @@ export default function RRResultsScreen() {
               {mostPts && (
                 <View style={s.awardTile}>
                   <View style={s.awardIcon}>
-                    <Ionicons name="flash-outline" size={16} color={L.gold} />
+                    <Ionicons name="flash-outline" size={16} color={th.accent} />
                   </View>
                   <Text style={s.awardCategory}>MOST POINTS</Text>
                   <Text style={s.awardName} numberOfLines={1}>{mostPts.playerName}</Text>
@@ -629,7 +620,7 @@ export default function RRResultsScreen() {
         {achievements.length > 0 && (
           <View style={s.card}>
             <View style={s.sectionHeader}>
-              <Ionicons name="star-outline" size={16} color={L.gold} />
+              <Ionicons name="star-outline" size={16} color={th.accent} />
               <Text style={s.sectionTitle}>Player Achievements</Text>
             </View>
             <View style={s.achieveList}>
@@ -639,7 +630,7 @@ export default function RRResultsScreen() {
                   style={[s.achieveRow, i < achievements.length - 1 && s.achieveRowBorder]}
                 >
                   <View style={s.achieveIconWrap}>
-                    <Ionicons name={a.icon} size={16} color={L.gold} />
+                    <Ionicons name={a.icon} size={16} color={th.accent} />
                   </View>
                   <View style={s.achieveBody}>
                     <Text style={s.achieveLabel}>{a.label}</Text>
@@ -658,7 +649,7 @@ export default function RRResultsScreen() {
         {completedList.length > 0 && (
           <View style={s.card}>
             <View style={s.sectionHeader}>
-              <Ionicons name="time-outline" size={16} color={L.gold} />
+              <Ionicons name="time-outline" size={16} color={th.accent} />
               <Text style={s.sectionTitle}>Match History</Text>
             </View>
             {rounds.filter(r => r.matches.some(m => m.status === 'completed')).map(round => (
@@ -696,7 +687,7 @@ export default function RRResultsScreen() {
         {/* ── SECTION 8: RESULTS SNAPSHOT ── */}
         <View style={s.snapshotCard}>
           <View style={s.sectionHeader}>
-            <Ionicons name="checkmark-circle-outline" size={16} color={L.gold} />
+            <Ionicons name="checkmark-circle-outline" size={16} color={th.accent} />
             <Text style={s.sectionTitle}>Results Snapshot</Text>
           </View>
           <View style={s.snapshotGrid}>
@@ -805,7 +796,7 @@ export default function RRResultsScreen() {
                 activeOpacity={0.7}
               >
                 <View style={mm.iconWrap}>
-                  <Ionicons name={item.icon as never} size={17} color={L.navy} />
+                  <Ionicons name={item.icon as never} size={17} color={th.textPrimary} />
                 </View>
                 <Text style={mm.rowLabel}>{item.label}</Text>
               </TouchableOpacity>
@@ -817,7 +808,7 @@ export default function RRResultsScreen() {
               activeOpacity={0.7}
             >
               <View style={mm.iconWrap}>
-                <Ionicons name={MENU_DANGER.icon as never} size={17} color={L.danger} />
+                <Ionicons name={MENU_DANGER.icon as never} size={17} color={th.danger} />
               </View>
               <Text style={[mm.rowLabel, mm.rowLabelDanger]}>{MENU_DANGER.label}</Text>
             </TouchableOpacity>
@@ -830,21 +821,21 @@ export default function RRResultsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.screenH, paddingBottom: 10,
-    backgroundColor: L.page,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.background,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 60 },
-  backText: { fontSize: 17, color: '#007AFF', fontWeight: '400' },
+  backText: { fontSize: 17, color: th.info, fontWeight: '400' },
   headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: { fontSize: text.body.size, fontWeight: '500', color: L.navy },
-  headerSub: { fontSize: 11, color: L.textSub, marginTop: 1 },
+  headerTitle: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  headerSub: { fontSize: 11, color: th.textSecondary, marginTop: 1 },
   headerActions: { flexDirection: 'row', gap: 4, minWidth: 60, justifyContent: 'flex-end' },
   headerIconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
 
@@ -852,47 +843,47 @@ const s = StyleSheet.create({
 
   // ── Champion hero ──
   championCard: {
-    backgroundColor: L.goldLight,
+    backgroundColor: th.accentSurface,
     borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: L.goldBorder,
+    borderWidth: 1.5, borderColor: th.accentBorder,
     padding: spacing.lg,
     alignItems: 'center', gap: 6,
   },
   championBadgeRow: { width: '100%', alignItems: 'center', marginBottom: 4 },
   championBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: L.navy, borderRadius: shape.pill,
+    backgroundColor: th.primary, borderRadius: shape.pill,
     paddingHorizontal: 14, paddingVertical: 5,
   },
-  championBadgeText: { fontSize: text.chipValue.size, fontWeight: '800', color: L.gold, letterSpacing: 0.5 },
+  championBadgeText: { fontSize: text.chipValue.size, fontWeight: '800', color: th.accent, letterSpacing: 0.5 },
   championAvatar: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: L.goldBg, borderWidth: 3, borderColor: L.gold,
+    backgroundColor: th.accentBg, borderWidth: 3, borderColor: th.accent,
     alignItems: 'center', justifyContent: 'center', marginBottom: 4,
   },
-  championAvatarText: { fontSize: 22, fontWeight: '900', color: L.navy },
-  championName: { fontSize: text.cardTitle.size, fontWeight: '800', color: L.navy },
-  championRecord: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginBottom: 4 },
+  championAvatarText: { fontSize: 22, fontWeight: '900', color: th.textPrimary },
+  championName: { fontSize: text.cardTitle.size, fontWeight: '800', color: th.textPrimary },
+  championRecord: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginBottom: 4 },
   championStats: {
     flexDirection: 'row', alignItems: 'center', gap: 0,
-    backgroundColor: L.bg, borderRadius: shape.cta, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.surface, borderRadius: shape.cta, borderWidth: 1, borderColor: th.accentBorder,
     paddingVertical: 10, width: '100%', marginTop: 6,
   },
   championStat: { flex: 1, alignItems: 'center' },
-  championStatDivider: { width: 1, height: 28, backgroundColor: L.goldBorder },
-  championStatValue: { fontSize: text.statValueSm.size, fontWeight: '900', color: L.navy },
-  championStatLabel: { fontSize: 10, color: L.textSub, marginTop: 2 },
-  posVal: { color: L.success },
-  negVal: { color: L.danger },
+  championStatDivider: { width: 1, height: 28, backgroundColor: th.accentBorder },
+  championStatValue: { fontSize: text.statValueSm.size, fontWeight: '900', color: th.textPrimary },
+  championStatLabel: { fontSize: 10, color: th.textSecondary, marginTop: 2 },
+  posVal: { color: th.success },
+  negVal: { color: th.danger },
 
   // ── Card ──
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, padding: spacing.md, gap: 12,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, padding: spacing.md, gap: 12,
     overflow: 'hidden',
   },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  sectionTitle: { fontSize: text.body.size, fontWeight: '500', color: L.navy },
+  sectionTitle: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
 
   // ── Podium ──
   podiumRow: {
@@ -903,7 +894,7 @@ const s = StyleSheet.create({
     borderRadius: shape.panel, borderWidth: 1,
     paddingVertical: 14, paddingHorizontal: 8,
   },
-  podiumGold: { backgroundColor: L.goldLight, borderColor: L.goldBorder },
+  podiumGold: { backgroundColor: th.accentSurface, borderColor: th.accentBorder },
   podiumSilver: { backgroundColor: SILVER_BG,   borderColor: SILVER_BORDER },
   podiumBronze: { backgroundColor: BRONZE_BG,   borderColor: BRONZE_BORDER },
   podiumCenter: { paddingVertical: 20 },
@@ -911,127 +902,127 @@ const s = StyleSheet.create({
   podiumMedal: { fontSize: 22 },
   podiumAvatar: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: L.goldBg, borderWidth: 1.5, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1.5, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  podiumAvatarGold: { borderColor: L.gold },
+  podiumAvatarGold: { borderColor: th.accent },
   podiumAvatarSilver: { borderColor: SILVER_BORDER, backgroundColor: SILVER_BG },
   podiumAvatarBronze: { borderColor: BRONZE_BORDER, backgroundColor: BRONZE_BG },
-  podiumAvatarText: { fontSize: 10, fontWeight: '900', color: L.navy },
+  podiumAvatarText: { fontSize: 10, fontWeight: '900', color: th.textPrimary },
   podiumAvatarTextGold: { fontSize: 12 },
 
-  podiumName: { fontSize: 11, fontWeight: '800', color: L.navy, textAlign: 'center' },
+  podiumName: { fontSize: 11, fontWeight: '800', color: th.textPrimary, textAlign: 'center' },
   podiumNameGold: { fontSize: text.caption.size, fontWeight: '500' },
-  podiumRecord: { fontSize: 11, color: L.textSub },
-  podiumRecordGold: { fontWeight: '700', color: L.navy },
-  podiumPlace: { fontSize: text.microLabel.size, color: L.textSub, fontWeight: '700' },
-  podiumPlaceGold: { color: L.gold },
+  podiumRecord: { fontSize: 11, color: th.textSecondary },
+  podiumRecordGold: { fontWeight: '700', color: th.textPrimary },
+  podiumPlace: { fontSize: text.microLabel.size, color: th.textSecondary, fontWeight: '700' },
+  podiumPlaceGold: { color: th.accent },
 
   // ── Summary ──
   summaryGrid: { gap: 0 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
-  summaryRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border },
-  summaryLabel: { flex: 1, fontSize: text.caption.size, color: L.textSub, fontWeight: '500' },
-  summaryValue: { flex: 2, fontSize: text.fieldLabel.size, color: L.navy, fontWeight: '800', textAlign: 'right' },
+  summaryRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
+  summaryLabel: { flex: 1, fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500' },
+  summaryValue: { flex: 2, fontSize: text.fieldLabel.size, color: th.textPrimary, fontWeight: '800', textAlign: 'right' },
 
   // ── Table ──
   tableHeader: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 10, paddingBottom: 8, marginBottom: 4,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
-  tableHeaderCell: { fontSize: 10, fontWeight: '800', color: L.textSub, letterSpacing: 0.5, textAlign: 'center' },
+  tableHeaderCell: { fontSize: 10, fontWeight: '800', color: th.textSecondary, letterSpacing: 0.5, textAlign: 'center' },
   emptyTable: { paddingVertical: 20, alignItems: 'center' },
-  emptyText: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
+  emptyText: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
 
   // ── Awards ──
   awardsRow: { flexDirection: 'row', gap: 8 },
   awardTile: {
     flex: 1, alignItems: 'center', gap: 4,
-    backgroundColor: L.page, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border,
     padding: 12,
   },
   awardIcon: {
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', marginBottom: 2,
   },
-  awardCategory: { fontSize: 9, fontWeight: '800', color: L.textSub, letterSpacing: 0.5, textAlign: 'center' },
-  awardName: { fontSize: text.chipValue.size, fontWeight: '800', color: L.navy, textAlign: 'center' },
-  awardValue: { fontSize: text.actionLarge.size, fontWeight: '800', color: L.gold },
+  awardCategory: { fontSize: 9, fontWeight: '800', color: th.textSecondary, letterSpacing: 0.5, textAlign: 'center' },
+  awardName: { fontSize: text.chipValue.size, fontWeight: '800', color: th.textPrimary, textAlign: 'center' },
+  awardValue: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.accent },
 
   // ── Achievements ──
   achieveList: { gap: 0 },
   achieveRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
-  achieveRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border },
+  achieveRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
   achieveIconWrap: {
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   achieveBody: { flex: 1 },
-  achieveLabel: { fontSize: text.fieldLabel.size, fontWeight: '800', color: L.navy },
-  achievePlayer: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
-  achieveDetail: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
+  achieveLabel: { fontSize: text.fieldLabel.size, fontWeight: '800', color: th.textPrimary },
+  achievePlayer: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
+  achieveDetail: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
 
   // ── Match History ──
   historyRound: { marginBottom: 12 },
   historyRoundLabel: {
-    fontSize: text.chipValue.size, fontWeight: '800', color: L.textSub,
+    fontSize: text.chipValue.size, fontWeight: '800', color: th.textSecondary,
     letterSpacing: 0.4, marginBottom: 6,
   },
   historyMatch: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: L.page, borderRadius: shape.cta,
+    backgroundColor: th.background, borderRadius: shape.cta,
     paddingHorizontal: 12, paddingVertical: 8,
     marginBottom: 4,
   },
   historyMatchLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  historyWinner: { fontSize: text.fieldLabel.size, fontWeight: '800', color: L.navy, flexShrink: 1 },
-  historyDef: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, fontStyle: 'italic' },
-  historyLoser: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, flexShrink: 1 },
-  historyScore: { fontSize: text.rowValue.size, fontWeight: '800', color: L.navy, marginLeft: 8 },
+  historyWinner: { fontSize: text.fieldLabel.size, fontWeight: '800', color: th.textPrimary, flexShrink: 1 },
+  historyDef: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, fontStyle: 'italic' },
+  historyLoser: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, flexShrink: 1 },
+  historyScore: { fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary, marginLeft: 8 },
 
   // ── Snapshot ──
   snapshotCard: {
-    backgroundColor: L.goldLight,
+    backgroundColor: th.accentSurface,
     borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: L.goldBorder,
+    borderWidth: 1.5, borderColor: th.accentBorder,
     padding: spacing.md, gap: 10,
   },
   snapshotGrid: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: L.bg, borderRadius: shape.cta,
-    borderWidth: 1, borderColor: L.goldBorder,
+    backgroundColor: th.surface, borderRadius: shape.cta,
+    borderWidth: 1, borderColor: th.accentBorder,
     paddingVertical: 12,
   },
   snapshotTile: { flex: 1, alignItems: 'center' },
-  snapshotDivider: { width: 1, height: 28, backgroundColor: L.goldBorder },
-  snapshotLabel: { fontSize: text.microLabel.size, fontWeight: '700', color: L.textSub, marginBottom: 3 },
-  snapshotValue: { fontSize: text.rowValue.size, fontWeight: '800', color: L.navy },
-  snapshotValueDone: { color: L.success },
+  snapshotDivider: { width: 1, height: 28, backgroundColor: th.accentBorder },
+  snapshotLabel: { fontSize: text.microLabel.size, fontWeight: '700', color: th.textSecondary, marginBottom: 3 },
+  snapshotValue: { fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary },
+  snapshotValueDone: { color: th.success },
   snapshotBar: {
-    height: 6, borderRadius: 3, backgroundColor: L.border, overflow: 'hidden',
+    height: 6, borderRadius: 3, backgroundColor: th.border, overflow: 'hidden',
   },
-  snapshotBarFill: { height: '100%', borderRadius: 3, backgroundColor: L.gold },
-  snapshotBarLabel: { fontSize: 11, color: L.textSub, textAlign: 'center' },
+  snapshotBarFill: { height: '100%', borderRadius: 3, backgroundColor: th.accent },
+  snapshotBarLabel: { fontSize: 11, color: th.textSecondary, textAlign: 'center' },
 });
 
 // ─── Context menu ─────────────────────────────────────────────────────────────
 
-const mm = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: '#0A1228', zIndex: 30 },
+const mmStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: th.primary, zIndex: 30 },
   popover: {
     position: 'absolute', width: 256,
-    backgroundColor: '#FFFFFF', borderRadius: 22, paddingVertical: 5, zIndex: 31,
-    shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 18, shadowOffset: { width: 0, height: 8 },
+    backgroundColor: th.surface, borderRadius: 22, paddingVertical: 5, zIndex: 31,
+    shadowColor: th.shadow, shadowOpacity: 0.13, shadowRadius: 18, shadowOffset: { width: 0, height: 8 },
     elevation: 16,
   },
   caret: {
     position: 'absolute', top: -7, right: 13, width: 0, height: 0,
     borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 8,
-    borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: '#FFFFFF',
+    borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: th.surface,
   },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -1039,12 +1030,12 @@ const mm = StyleSheet.create({
   },
   rowFirst: { marginTop: 4 },
   iconWrap: {
-    width: 32, height: 32, borderRadius: 9, backgroundColor: '#F3F6FC',
+    width: 32, height: 32, borderRadius: 9, backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  rowLabel: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  rowLabelDanger: { color: L.danger },
+  rowLabel: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  rowLabelDanger: { color: th.danger },
   divider: {
-    height: StyleSheet.hairlineWidth, backgroundColor: L.border, marginHorizontal: 10, marginVertical: 3,
+    height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginHorizontal: 10, marginVertical: 3,
   },
 });

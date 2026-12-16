@@ -10,7 +10,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing, iconCircle } from '@/theme';
+import { spacing, iconCircle, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { FieldLabel } from '@/components/FieldLabel';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -36,20 +36,6 @@ const PLAYERS_HARD_MAX = 32;
 
 // ─── Theme ──────────────────────────────────────────────────────────────────────
 
-const L = {
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  bg:         colors.bg,
-  page:       colors.page,
-  border:     colors.border,
-  white:      colors.white,
-  danger:     colors.danger,
-};
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -66,20 +52,23 @@ function clamp(v: number, lo: number, hi: number) {
 // ─── Shared sub-components ──────────────────────────────────────────────────────
 
 function CardHeader({ icon, label }: { icon: AppIconName; label: string }) {
+  const ch = useThemedStyles(chStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={ch.row}>
-      <AppIcon name={icon} size={17} color={L.gold} />
+      <AppIcon name={icon} size={17} color={th.accent} />
       <Text style={ch.label}>{label}</Text>
     </View>
   );
 }
-const ch = StyleSheet.create({
+const chStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  label: { fontSize: text.body.size, fontWeight: '500', color: L.navy, letterSpacing: 0.1 },
+  label: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, letterSpacing: 0.1 },
 });
 
 function Divider() {
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: L.border, marginVertical: 12 }} />;
+  const { roles: th } = useTheme();
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginVertical: 12 }} />;
 }
 
 
@@ -90,22 +79,24 @@ function DropdownBtn({
   value: string;
   onPress: () => void;
 }) {
+  const db = useThemedStyles(dbStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity style={db.btn} onPress={onPress} activeOpacity={0.8}>
-      <AppIcon name={icon} size={13} color={L.textSub} />
+      <AppIcon name={icon} size={13} color={th.textSecondary} />
       <Text style={db.text} numberOfLines={1}>{value}</Text>
-      <Ionicons name="chevron-down" size={13} color={L.textSub} />
+      <Ionicons name="chevron-down" size={13} color={th.textSecondary} />
     </TouchableOpacity>
   );
 }
-const db = StyleSheet.create({
+const dbStyles = (th: ThemeRoles) => StyleSheet.create({
   btn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 12, height: 46,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  text: { flex: 1, fontSize: text.controlLabel.size, color: L.navy, fontWeight: '700' },
+  text: { flex: 1, fontSize: text.controlLabel.size, color: th.textPrimary, fontWeight: '700' },
 });
 
 function Stepper({
@@ -117,6 +108,8 @@ function Stepper({
   min: number;
   max: number;
 }) {
+  const st = useThemedStyles(stStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={st.row}>
       <TouchableOpacity
@@ -125,7 +118,7 @@ function Stepper({
         disabled={value <= min}
         activeOpacity={0.8}
       >
-        <Ionicons name="remove" size={18} color={value <= min ? L.border : L.navy} />
+        <Ionicons name="remove" size={18} color={value <= min ? th.border : th.textPrimary} />
       </TouchableOpacity>
       <Text style={st.value}>{value}</Text>
       <TouchableOpacity
@@ -134,19 +127,20 @@ function Stepper({
         disabled={value >= max}
         activeOpacity={0.8}
       >
-        <Ionicons name="add" size={18} color={value >= max ? L.border : L.navy} />
+        <Ionicons name="add" size={18} color={value >= max ? th.border : th.textPrimary} />
       </TouchableOpacity>
     </View>
   );
 }
-const st = StyleSheet.create({
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 20 },
-  btn: { width: 40, height: 40, borderRadius: shape.cta, borderWidth: 1.5, borderColor: L.border, alignItems: 'center', justifyContent: 'center' },
+  btn: { width: 40, height: 40, borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.border, alignItems: 'center', justifyContent: 'center' },
   btnDisabled: { opacity: 0.35 },
-  value: { fontSize: 28, fontWeight: '900', color: L.navy, minWidth: 36, textAlign: 'center' },
+  value: { fontSize: 28, fontWeight: '900', color: th.textPrimary, minWidth: 36, textAlign: 'center' },
 });
 
 function StepDots({ current }: { current: 1 | 2 }) {
+  const sd = useThemedStyles(sdStyles);
   return (
     <View style={sd.row}>
       <View style={[sd.dot, current === 1 ? sd.active : sd.inactive]} />
@@ -154,16 +148,19 @@ function StepDots({ current }: { current: 1 | 2 }) {
     </View>
   );
 }
-const sd = StyleSheet.create({
+const sdStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 10 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  active: { backgroundColor: L.gold },
-  inactive: { backgroundColor: L.border },
+  active: { backgroundColor: th.accent },
+  inactive: { backgroundColor: th.border },
 });
 
 // ─── Screen ────────────────────────────────────────────────────────────────────
 
 export default function CreateRoundRobinScreen() {
+  const db = useThemedStyles(dbStyles);
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets    = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
   const { user }  = useSession();
@@ -343,11 +340,11 @@ export default function CreateRoundRobinScreen() {
             onPress={() => step === 1 ? router.back() : setStep(1)}
             activeOpacity={0.6}
           >
-            <Ionicons name="chevron-back" size={20} color="#007AFF" />
+            <Ionicons name="chevron-back" size={20} color={th.info} />
             <Text style={s.backText}>Back</Text>
           </TouchableOpacity>
           <View style={s.headerIcon}>
-            <PickleballIcon size={20} color={L.gold} />
+            <PickleballIcon size={20} color={th.accent} />
           </View>
         </View>
         <Text style={s.title}>Create Round Robin</Text>
@@ -365,7 +362,7 @@ export default function CreateRoundRobinScreen() {
   if (step === 1) {
     return (
       <View style={s.root}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <Header />
 
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -388,11 +385,11 @@ export default function CreateRoundRobinScreen() {
                 <View style={s.photoPreviewWrap}>
                   <Image source={displayPhoto} style={s.photoPreview} resizeMode="cover" />
                   <TouchableOpacity style={s.cameraBtn} onPress={handlePhotoPress} activeOpacity={0.85}>
-                    <Ionicons name="camera" size={15} color={L.navy} />
+                    <Ionicons name="camera" size={15} color={th.textPrimary} />
                   </TouchableOpacity>
                 </View>
                 <TouchableOpacity style={s.uploadTile} onPress={handlePhotoPress} activeOpacity={0.75}>
-                  <Ionicons name="cloud-upload-outline" size={26} color={L.gold} />
+                  <Ionicons name="cloud-upload-outline" size={26} color={th.accent} />
                   <Text style={s.uploadTitle}>Upload Photo</Text>
                   <Text style={s.uploadSub}>Tap to add from gallery{'\n'}or take a photo</Text>
                 </TouchableOpacity>
@@ -411,12 +408,12 @@ export default function CreateRoundRobinScreen() {
                   value={eventName}
                   onChangeText={setEventName}
                   placeholder="Name your event"
-                  placeholderTextColor={L.textSub}
+                  placeholderTextColor={th.textSecondary}
                   returnKeyType="done"
                 />
                 {eventName.length > 0 && (
                   <TouchableOpacity onPress={() => setEventName('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                    <Ionicons name="close-circle" size={18} color={L.textSub} />
+                    <Ionicons name="close-circle" size={18} color={th.textSecondary} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -432,9 +429,9 @@ export default function CreateRoundRobinScreen() {
                     onPress={() => setActivePicker(activePicker === 'date' ? null : 'date')}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+                    <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
                     <Text style={s.dtText} numberOfLines={1}>{fmtDate(date)}</Text>
-                    <Ionicons name="chevron-down" size={12} color={L.textSub} />
+                    <Ionicons name="chevron-down" size={12} color={th.textSecondary} />
                   </TouchableOpacity>
                 </View>
                 <View style={s.dtCell}>
@@ -444,23 +441,23 @@ export default function CreateRoundRobinScreen() {
                     onPress={() => setActivePicker(activePicker === 'time' ? null : 'time')}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="time-outline" size={13} color={L.textSub} />
+                    <Ionicons name="time-outline" size={13} color={th.textSecondary} />
                     <Text style={s.dtText} numberOfLines={1}>{fmtTime(startTime)}</Text>
-                    <Ionicons name="chevron-down" size={12} color={L.textSub} />
+                    <Ionicons name="chevron-down" size={12} color={th.textSecondary} />
                   </TouchableOpacity>
                 </View>
               </View>
 
               {activePicker === 'date' && (
                 <DateTimePicker
-                  value={date} mode="date" display="spinner" textColor={L.navy}
+                  value={date} mode="date" display="spinner" textColor={th.textPrimary}
                   onChange={(_, d) => { if (d) setDate(d); }}
                   style={{ marginTop: 4 }}
                 />
               )}
               {activePicker === 'time' && (
                 <DateTimePicker
-                  value={startTime} mode="time" display="spinner" textColor={L.navy}
+                  value={startTime} mode="time" display="spinner" textColor={th.textPrimary}
                   onChange={(_, t) => { if (t) setStartTime(t); }}
                   style={{ marginTop: 4 }}
                 />
@@ -482,8 +479,8 @@ export default function CreateRoundRobinScreen() {
                   <FieldLabel>Format</FieldLabel>
                   {/* Read-only — this flow is specifically for Round Robin */}
                   <View style={[db.btn, { opacity: 0.6 }]}>
-                    <Ionicons name="people-circle-outline" size={13} color={L.textSub} />
-                    <Text style={[db.text, { color: L.textSub }]} numberOfLines={1}>Round Robin</Text>
+                    <Ionicons name="people-circle-outline" size={13} color={th.textSecondary} />
+                    <Text style={[db.text, { color: th.textSecondary }]} numberOfLines={1}>Round Robin</Text>
                   </View>
                 </View>
               </View>
@@ -534,7 +531,7 @@ export default function CreateRoundRobinScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       <Header />
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -653,7 +650,7 @@ export default function CreateRoundRobinScreen() {
               value={notes}
               onChangeText={t => t.length <= 200 && setNotes(t)}
               placeholder="Add any details about your round robin..."
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
@@ -671,7 +668,7 @@ export default function CreateRoundRobinScreen() {
         <StepDots current={2} />
         {saving ? (
           <View style={s.savingRow}>
-            <ActivityIndicator color={colors.gold} />
+            <ActivityIndicator color={th.accent} />
             <Text style={s.savingText}>Creating Round Robin…</Text>
           </View>
         ) : (
@@ -684,12 +681,12 @@ export default function CreateRoundRobinScreen() {
 
 // ─── Styles ─────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   // Header
   header: {
-    backgroundColor: L.page,
+    backgroundColor: th.background,
     paddingHorizontal: spacing.screenH,
     paddingBottom: spacing.md,
   },
@@ -698,28 +695,28 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  backText: { fontSize: 17, color: '#007AFF', fontWeight: '400' },
+  backText: { fontSize: 17, color: th.info, fontWeight: '400' },
   headerIcon: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  title: { fontSize: text.heroTitle.size, fontWeight: '800', color: L.navy, lineHeight: 30, marginTop: 2 },
-  subtitle: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500', marginTop: 3 },
+  title: { fontSize: text.heroTitle.size, fontWeight: '800', color: th.textPrimary, lineHeight: 30, marginTop: 2 },
+  subtitle: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500', marginTop: 3 },
 
   // Scroll
   scroll: { paddingHorizontal: spacing.screenH, paddingTop: spacing.md, gap: 14 },
 
   // Card
   card: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.lg,
   },
-  cardSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginBottom: 14, marginTop: -8 },
-  optional: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500' },
+  cardSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginBottom: 14, marginTop: -8 },
+  optional: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500' },
 
   // Photo
   photoRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
@@ -728,53 +725,53 @@ const s = StyleSheet.create({
   cameraBtn: {
     position: 'absolute', bottom: 8, right: 8,
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: L.white, alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    backgroundColor: th.surface, alignItems: 'center', justifyContent: 'center',
+    shadowColor: th.shadow, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15, shadowRadius: 4, elevation: 3,
   },
   uploadTile: {
-    flex: 1, borderWidth: 1.5, borderColor: L.border, borderStyle: 'dashed',
+    flex: 1, borderWidth: 1.5, borderColor: th.border, borderStyle: 'dashed',
     borderRadius: shape.cta, alignItems: 'center', justifyContent: 'center',
     padding: 10, gap: 5,
   },
-  uploadTitle: { fontSize: text.fieldLabel.size, fontWeight: '800', color: L.navy },
-  uploadSub: { fontSize: 11, color: L.textSub, textAlign: 'center', lineHeight: 15 },
-  photoHelper: { fontSize: 11, color: L.textSub, textAlign: 'center', marginTop: 4 },
+  uploadTitle: { fontSize: text.fieldLabel.size, fontWeight: '800', color: th.textPrimary },
+  uploadSub: { fontSize: 11, color: th.textSecondary, textAlign: 'center', lineHeight: 15 },
+  photoHelper: { fontSize: 11, color: th.textSecondary, textAlign: 'center', marginTop: 4 },
 
   // Input
   inputWrap: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 12, height: 46,
   },
-  input: { flex: 1, fontSize: text.body.size, fontWeight: '500', color: L.text },
+  input: { flex: 1, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
 
   // Date / time row
   dtRow: { flexDirection: 'row', gap: 10 },
   dtCell: { flex: 1 },
   dtBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 9, height: 40,
   },
-  dtText: { flex: 1, fontSize: 11, fontWeight: '600', color: L.navy },
+  dtText: { flex: 1, fontSize: 11, fontWeight: '600', color: th.textPrimary },
 
   // Location
   locationBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
     height: 44, marginTop: 10,
   },
-  locationBtnText: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
+  locationBtnText: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
 
   // Skill pills
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 10 },
-  pill: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border, backgroundColor: L.bg },
-  pillActive: { backgroundColor: L.gold, borderColor: L.gold },
-  pillText: { fontSize: text.controlLabel.size, fontWeight: '700', color: L.navy },
-  pillTextActive: { color: L.white },
+  pill: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border, backgroundColor: th.surface },
+  pillActive: { backgroundColor: th.accent, borderColor: th.accent },
+  pillText: { fontSize: text.controlLabel.size, fontWeight: '700', color: th.textPrimary },
+  pillTextActive: { color: th.onGold },
 
-  helperText: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
+  helperText: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
 
   // Players grid (step 2)
   playersGrid: { flexDirection: 'row', gap: 24 },
@@ -783,35 +780,35 @@ const s = StyleSheet.create({
   // Radio (step 2)
   radioOption: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
-    padding: 14, backgroundColor: L.bg,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
+    padding: 14, backgroundColor: th.surface,
   },
-  radioOptionActive: { borderColor: L.gold, backgroundColor: L.goldLight },
+  radioOptionActive: { borderColor: th.accent, backgroundColor: th.accentSurface },
   radioCircle: {
     width: 22, height: 22, borderRadius: 11,
-    borderWidth: 2, borderColor: L.border,
+    borderWidth: 2, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  radioCircleActive: { borderColor: L.gold },
-  radioInner: { width: 11, height: 11, borderRadius: 6, backgroundColor: L.gold },
+  radioCircleActive: { borderColor: th.accent },
+  radioInner: { width: 11, height: 11, borderRadius: 6, backgroundColor: th.accent },
   radioBody: { flex: 1 },
-  radioLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  radioSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2 },
+  radioLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  radioSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
 
   // Notes (step 2)
   notesInput: {
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
-    padding: 12, fontSize: text.body.size, fontWeight: '500', color: L.text, minHeight: 100,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
+    padding: 12, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, minHeight: 100,
     marginTop: 6,
   },
-  charCounter: { fontSize: 11, color: L.textSub, textAlign: 'right', marginTop: 6 },
+  charCounter: { fontSize: 11, color: th.textSecondary, textAlign: 'right', marginTop: 6 },
 
   // Footer
   footer: {
     paddingHorizontal: spacing.screenH, paddingTop: 12,
-    backgroundColor: L.page,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    backgroundColor: th.background,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
   savingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 48 },
-  savingText: { fontSize: text.body.size, fontWeight: '500', color: L.navy },
+  savingText: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
 });

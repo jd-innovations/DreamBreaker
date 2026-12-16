@@ -6,7 +6,8 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
+
 import { LoadingState } from '@/components/states/ScreenState';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -22,21 +23,6 @@ import { reportSilentFailure } from '@/lib/observability/reportError';
 
 // ─── Theme ───────────────────────────────────────────────────────────────────────
 
-const L = {
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  bg:         colors.bg,
-  page:       colors.page,
-  border:     colors.border,
-  white:      colors.white,
-  success:    colors.success,
-  danger:     colors.danger,
-};
 
 const SILVER  = '#8E9EAB';
 const BRONZE  = '#C07D4A';
@@ -101,6 +87,9 @@ const MENU_ITEMS = [
 // ─── Screen ──────────────────────────────────────────────────────────────────────
 
 export default function ResultsScreen() {
+  const s = useThemedStyles(sStyles);
+  const mm = useThemedStyles(mmStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const isSupabase = UUID_RE.test(id ?? '');
@@ -253,7 +242,7 @@ export default function ResultsScreen() {
   if (loadingResults) {
     return (
       <View style={[s.root, s.center]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <LoadingState inline label="Loading results…" />
       </View>
     );
@@ -264,10 +253,10 @@ export default function ResultsScreen() {
   if (!champion) {
     return (
       <View style={s.root}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <View style={[s.header, { paddingTop: insets.top }]}>
           <TouchableOpacity style={s.headerBtn} onPress={() => router.back()} activeOpacity={0.6}>
-            <Ionicons name="chevron-back" size={22} color={L.navy} />
+            <Ionicons name="chevron-back" size={22} color={th.textPrimary} />
           </TouchableOpacity>
           <View style={s.headerCenter}>
             <Text style={s.headerTitle}>Tournament Results</Text>
@@ -276,7 +265,7 @@ export default function ResultsScreen() {
           <View style={{ width: 40 }} />
         </View>
         <View style={s.emptyWrap}>
-          <Ionicons name="hourglass-outline" size={44} color={L.textSub} />
+          <Ionicons name="hourglass-outline" size={44} color={th.textSecondary} />
           <Text style={s.emptyTitle}>Results Not Available</Text>
           <Text style={s.emptySub}>Complete all bracket matches to view tournament results.</Text>
           <TouchableOpacity style={s.emptyBtn} onPress={() => router.back()} activeOpacity={0.85}>
@@ -291,12 +280,12 @@ export default function ResultsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── HEADER ── */}
       <View style={[s.header, { paddingTop: insets.top }]}>
         <TouchableOpacity style={s.headerBtn} onPress={() => router.back()} activeOpacity={0.6}>
-          <Ionicons name="chevron-back" size={22} color={L.navy} />
+          <Ionicons name="chevron-back" size={22} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={s.headerCenter}>
           <Text style={s.headerTitle}>Tournament Results</Text>
@@ -304,10 +293,10 @@ export default function ResultsScreen() {
         </View>
         <View style={s.headerRight}>
           <TouchableOpacity style={s.headerBtn} onPress={handleShare} activeOpacity={0.7}>
-            <Ionicons name="share-outline" size={22} color={L.navy} />
+            <Ionicons name="share-outline" size={22} color={th.textPrimary} />
           </TouchableOpacity>
           <TouchableOpacity style={s.headerBtn} onPress={openMenu} activeOpacity={0.7}>
-            <Ionicons name="ellipsis-horizontal" size={22} color={L.navy} />
+            <Ionicons name="ellipsis-horizontal" size={22} color={th.textPrimary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -325,7 +314,7 @@ export default function ResultsScreen() {
         {/* ── 1. CHAMPION HERO ── */}
         <View style={s.heroCard}>
           <View style={s.heroTop}>
-            <Ionicons name="trophy" size={36} color={L.gold} />
+            <Ionicons name="trophy" size={36} color={th.accent} />
             <Text style={s.heroTopLabel}>CHAMPION</Text>
           </View>
           <View style={s.heroBody}>
@@ -349,8 +338,8 @@ export default function ResultsScreen() {
 
           {/* 1st Place */}
           <View style={[s.podiumRow, s.podiumRowFirst]}>
-            <View style={[s.medalBadge, { backgroundColor: L.goldBg, borderColor: L.goldBorder }]}>
-              <Text style={[s.medalText, { color: L.gold }]}>1</Text>
+            <View style={[s.medalBadge, { backgroundColor: th.accentBg, borderColor: th.accentBorder }]}>
+              <Text style={[s.medalText, { color: th.accent }]}>1</Text>
             </View>
             <View style={s.podiumAvatar}>
               <Text style={s.podiumAvatarText}>{pInitials(champion)}</Text>
@@ -410,7 +399,7 @@ export default function ResultsScreen() {
             { icon: 'pickleball',    label: matchFormat },
           ].map((row, i) => (
             <View key={i} style={[s.summaryRow, i > 0 && s.summaryRowBorder]}>
-              <AppIcon name={row.icon as AppIconName} size={14} color={L.textSub} />
+              <AppIcon name={row.icon as AppIconName} size={14} color={th.textSecondary} />
               <Text style={s.summaryText} numberOfLines={1}>{row.label}</Text>
             </View>
           ))}
@@ -425,7 +414,7 @@ export default function ResultsScreen() {
             { icon: 'trophy-outline',        value: `${championWins}`,            label: 'Champ Wins' },
           ].map(item => (
             <View key={item.label} style={s.statPill}>
-              <Ionicons name={item.icon as never} size={14} color={L.gold} />
+              <Ionicons name={item.icon as never} size={14} color={th.accent} />
               <Text style={s.statVal}>{item.value}</Text>
               <Text style={s.statLabel}>{item.label}</Text>
             </View>
@@ -474,7 +463,7 @@ export default function ResultsScreen() {
               {/* Champion row */}
               <View style={s.snapshotRow}>
                 <View style={[s.snapshotAvatar, s.snapshotAvatarGold]}>
-                  <Text style={[s.snapshotAvatarText, { color: L.gold }]}>{pInitials(champion)}</Text>
+                  <Text style={[s.snapshotAvatarText, { color: th.accent }]}>{pInitials(champion)}</Text>
                 </View>
                 <Text style={[s.snapshotName, s.snapshotNameWinner]} numberOfLines={1}>{champion.name}</Text>
                 <Text style={s.snapshotScore}>{champScore ?? '—'}</Text>
@@ -496,22 +485,22 @@ export default function ResultsScreen() {
               onPress={() => router.back()}
               activeOpacity={0.8}
             >
-              <Ionicons name="git-network-outline" size={14} color={L.navy} />
+              <Ionicons name="git-network-outline" size={14} color={th.textPrimary} />
               <Text style={s.viewBracketText}>View Full Bracket</Text>
-              <Ionicons name="chevron-forward" size={14} color={L.textSub} style={{ marginLeft: 'auto' }} />
+              <Ionicons name="chevron-forward" size={14} color={th.textSecondary} style={{ marginLeft: 'auto' }} />
             </TouchableOpacity>
           </View>
         )}
 
         {/* ── 7. SHARE RESULTS ── */}
         <TouchableOpacity style={s.primaryBtn} onPress={handleShare} activeOpacity={0.85}>
-          <Ionicons name="share-outline" size={18} color={L.white} />
+          <Ionicons name="share-outline" size={18} color={th.onGold} />
           <Text style={s.primaryBtnText}>Share Results</Text>
         </TouchableOpacity>
 
         {/* ── 8. REMATCH ── */}
         <TouchableOpacity style={s.secondaryBtn} onPress={handleRematch} activeOpacity={0.8}>
-          <Ionicons name="refresh-outline" size={18} color={L.navy} />
+          <Ionicons name="refresh-outline" size={18} color={th.textPrimary} />
           <Text style={s.secondaryBtnText}>Create Rematch Tournament</Text>
         </TouchableOpacity>
 
@@ -530,10 +519,10 @@ export default function ResultsScreen() {
               activeOpacity={0.7}
             >
               <View style={s.mgmtIconWrap}>
-                <Ionicons name={row.icon as never} size={17} color={L.navy} />
+                <Ionicons name={row.icon as never} size={17} color={th.textPrimary} />
               </View>
               <Text style={s.mgmtLabel}>{row.label}</Text>
-              <Ionicons name="chevron-forward" size={15} color={L.textSub} />
+              <Ionicons name="chevron-forward" size={15} color={th.textSecondary} />
             </TouchableOpacity>
           ))}
         </View>
@@ -547,7 +536,7 @@ export default function ResultsScreen() {
           ])}
           activeOpacity={0.75}
         >
-          <Ionicons name="trash-outline" size={16} color={L.danger} />
+          <Ionicons name="trash-outline" size={16} color={th.danger} />
           <Text style={s.deleteText}>Delete Tournament</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -578,7 +567,7 @@ export default function ResultsScreen() {
                 activeOpacity={0.7}
               >
                 <View style={mm.iconWrap}>
-                  <Ionicons name={item.icon as never} size={17} color={L.navy} />
+                  <Ionicons name={item.icon as never} size={17} color={th.textPrimary} />
                 </View>
                 <Text style={mm.rowLabel}>{item.label}</Text>
               </TouchableOpacity>
@@ -593,9 +582,9 @@ export default function ResultsScreen() {
               activeOpacity={0.7}
             >
               <View style={mm.iconWrap}>
-                <Ionicons name="trash-outline" size={17} color={L.danger} />
+                <Ionicons name="trash-outline" size={17} color={th.danger} />
               </View>
-              <Text style={[mm.rowLabel, { color: L.danger }]}>Delete Tournament</Text>
+              <Text style={[mm.rowLabel, { color: th.danger }]}>Delete Tournament</Text>
             </TouchableOpacity>
           </Animated.View>
         </>
@@ -606,102 +595,102 @@ export default function ResultsScreen() {
 
 // ─── Styles ──────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   center: { alignItems: 'center', justifyContent: 'center' },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.sm, height: 52, gap: 4,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   headerBtn: {
     width: 40, height: 40, borderRadius: 20,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   headerCenter: { flex: 1 },
-  headerTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: L.navy },
-  headerSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  headerTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary },
+  headerSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
   headerRight: { flexDirection: 'row', gap: 2, flexShrink: 0 },
 
   scroll: { paddingHorizontal: spacing.screenH, paddingTop: 16, gap: 14 },
 
   // Not complete guard
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 32 },
-  emptyTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: L.navy, textAlign: 'center' },
-  emptySub: { fontSize: text.body.size, fontWeight: '500', color: L.textSub, textAlign: 'center', lineHeight: 20 },
+  emptyTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary, textAlign: 'center' },
+  emptySub: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center', lineHeight: 20 },
   emptyBtn: {
-    backgroundColor: L.gold, borderRadius: shape.cta,
+    backgroundColor: th.accent, borderRadius: shape.cta,
     paddingVertical: 12, paddingHorizontal: 24, marginTop: 8,
   },
-  emptyBtnText: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.white },
+  emptyBtnText: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.onGold },
 
   // Complete banner
   completeBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     backgroundColor: '#E8F5E9',
     borderRadius: shape.cta,
-    borderWidth: 1, borderColor: colors.success + '55',
+    borderWidth: 1, borderColor: th.success + '55',
     paddingHorizontal: 12, paddingVertical: 7,
   },
-  completeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.success, flexShrink: 0 },
-  completeText: { fontSize: text.caption.size, fontWeight: '500', color: colors.success, flex: 1 },
+  completeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: th.success, flexShrink: 0 },
+  completeText: { fontSize: text.caption.size, fontWeight: '500', color: th.success, flex: 1 },
 
   // Champion hero
   heroCard: {
     borderRadius: shape.card,
     overflow: 'hidden',
-    borderWidth: 2, borderColor: L.goldBorder,
-    shadowColor: L.gold, shadowOpacity: 0.2,
+    borderWidth: 2, borderColor: th.accentBorder,
+    shadowColor: th.accent, shadowOpacity: 0.2,
     shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
   heroTop: {
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', paddingVertical: 16, gap: 6,
   },
   heroTopLabel: {
-    fontSize: text.cardLabel.size, fontWeight: '800', color: L.gold,
+    fontSize: text.cardLabel.size, fontWeight: '800', color: th.accent,
     letterSpacing: text.cardLabel.letterSpacing, textTransform: 'uppercase',
   },
   heroBody: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     alignItems: 'center', paddingVertical: 24, gap: 4,
   },
   heroAvatar: {
     width: 72, height: 72, borderRadius: 36,
-    backgroundColor: L.goldBg,
-    borderWidth: 3, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg,
+    borderWidth: 3, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 4,
   },
-  heroAvatarText: { fontSize: 20, fontWeight: '900', color: L.gold },
-  heroName: { fontSize: text.cardTitle.size, fontWeight: '800', color: L.navy },
-  heroMeta: { fontSize: text.body.size, fontWeight: '500', color: L.textSub },
-  heroCity: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
+  heroAvatarText: { fontSize: 20, fontWeight: '900', color: th.accent },
+  heroName: { fontSize: text.cardTitle.size, fontWeight: '800', color: th.textPrimary },
+  heroMeta: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary },
+  heroCity: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
   heroScore: {
     marginTop: 8,
     paddingHorizontal: 14, paddingVertical: 5,
-    backgroundColor: L.goldLight,
+    backgroundColor: th.accentSurface,
     borderRadius: shape.pill,
-    borderWidth: 1, borderColor: L.goldBorder,
+    borderWidth: 1, borderColor: th.accentBorder,
   },
-  heroScoreText: { fontSize: text.chipValue.size, fontWeight: '800', color: L.navy },
+  heroScoreText: { fontSize: text.chipValue.size, fontWeight: '800', color: th.textPrimary },
 
   // Cards
   card: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     overflow: 'hidden',
-    shadowColor: '#000', shadowOpacity: 0.04,
+    shadowColor: th.shadow, shadowOpacity: 0.04,
     shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
     elevation: 2,
     paddingVertical: 16,
   },
   cardTitle: {
-    fontSize: text.rowValue.size, fontWeight: '800', color: L.navy,
+    fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary,
     paddingHorizontal: 16, marginBottom: 12,
   },
 
@@ -710,8 +699,8 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 16, paddingVertical: 11,
   },
-  podiumRowFirst: { backgroundColor: L.goldLight },
-  podiumBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border },
+  podiumRowFirst: { backgroundColor: th.accentSurface },
+  podiumBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border },
   medalBadge: {
     width: 26, height: 26, borderRadius: 13,
     borderWidth: 1.5,
@@ -720,13 +709,13 @@ const s = StyleSheet.create({
   medalText: { fontSize: 11, fontWeight: '900' },
   podiumAvatar: {
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: L.goldBg, borderWidth: 1.5, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1.5, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  podiumAvatarText: { fontSize: 10, fontWeight: '800', color: L.gold },
+  podiumAvatarText: { fontSize: 10, fontWeight: '800', color: th.accent },
   podiumBody: { flex: 1 },
-  podiumName: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  podiumMeta: { fontSize: 11, color: L.textSub, marginTop: 1 },
+  podiumName: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  podiumMeta: { fontSize: 11, color: th.textSecondary, marginTop: 1 },
   podiumPlace: { fontSize: 11, fontWeight: '700', flexShrink: 0 },
 
   // Summary rows
@@ -734,24 +723,24 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 16, paddingVertical: 10,
   },
-  summaryRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border },
-  summaryText: { fontSize: text.caption.size, fontWeight: '500', color: L.navy, flex: 1 },
+  summaryRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border },
+  summaryText: { fontSize: text.caption.size, fontWeight: '500', color: th.textPrimary, flex: 1 },
 
   // Stats pills
   statsRow: { flexDirection: 'row', gap: 8 },
   statPill: {
     flex: 1, alignItems: 'center', gap: 3,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.cta,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     paddingVertical: 10,
   },
-  statVal: { fontSize: text.body.size, fontWeight: '500', color: L.navy },
-  statLabel: { fontSize: 10, color: L.textSub },
+  statVal: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  statLabel: { fontSize: 10, color: th.textSecondary },
 
   // Match history
   historyRoundLabel: {
-    fontSize: text.cardLabel.size, fontWeight: '800', color: L.textSub,
+    fontSize: text.cardLabel.size, fontWeight: '800', color: th.textSecondary,
     letterSpacing: text.cardLabel.letterSpacing, textTransform: 'uppercase',
     paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4,
   },
@@ -759,17 +748,17 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 9, gap: 12,
   },
-  historyRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border },
+  historyRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border },
   historyLeft: { flex: 1 },
-  historyWinner: { fontSize: text.fieldLabel.size, fontWeight: '800', color: L.navy },
-  historyDef: { fontSize: 11, color: L.textSub, marginTop: 1 },
-  historyScore: { fontSize: text.fieldLabel.size, fontWeight: '800', color: L.navy, flexShrink: 0 },
+  historyWinner: { fontSize: text.fieldLabel.size, fontWeight: '800', color: th.textPrimary },
+  historyDef: { fontSize: 11, color: th.textSecondary, marginTop: 1 },
+  historyScore: { fontSize: text.fieldLabel.size, fontWeight: '800', color: th.textPrimary, flexShrink: 0 },
 
   // Bracket snapshot
   snapshotCard: {
     marginHorizontal: 16, marginBottom: 10,
     borderRadius: shape.cta,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     overflow: 'hidden',
   },
   snapshotRow: {
@@ -778,74 +767,74 @@ const s = StyleSheet.create({
   },
   snapshotAvatar: {
     width: 28, height: 28, borderRadius: 14,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  snapshotAvatarGold: { backgroundColor: L.goldBg, borderColor: L.goldBorder },
-  snapshotAvatarText: { fontSize: 8, fontWeight: '800', color: L.textSub },
-  snapshotName: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: L.navy },
+  snapshotAvatarGold: { backgroundColor: th.accentBg, borderColor: th.accentBorder },
+  snapshotAvatarText: { fontSize: 8, fontWeight: '800', color: th.textSecondary },
+  snapshotName: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: th.textPrimary },
   snapshotNameWinner: { fontWeight: '800' },
-  snapshotScore: { fontSize: text.body.size, fontWeight: '500', color: L.navy, flexShrink: 0 },
-  snapshotDivider: { height: StyleSheet.hairlineWidth, backgroundColor: L.border },
+  snapshotScore: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, flexShrink: 0 },
+  snapshotDivider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
   viewBracketBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     paddingHorizontal: 16, paddingVertical: 12,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
-  viewBracketText: { fontSize: text.caption.size, fontWeight: '500', color: L.navy },
+  viewBracketText: { fontSize: text.caption.size, fontWeight: '500', color: th.textPrimary },
 
   // Primary / Secondary buttons
   primaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.gold, borderRadius: shape.cta, paddingVertical: 15,
-    shadowColor: L.gold, shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
+    backgroundColor: th.accent, borderRadius: shape.cta, paddingVertical: 15,
+    shadowColor: th.accent, shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
-  primaryBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: L.white },
+  primaryBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.onGold },
   secondaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.bg, borderRadius: shape.cta, paddingVertical: 14,
-    borderWidth: 1.5, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.cta, paddingVertical: 14,
+    borderWidth: 1.5, borderColor: th.border,
   },
-  secondaryBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: L.navy },
+  secondaryBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary },
 
   // Management rows
   mgmtRow: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingHorizontal: 16, paddingVertical: 13,
   },
-  mgmtRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border },
+  mgmtRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border },
   mgmtIconWrap: {
     width: 32, height: 32, borderRadius: 8,
-    backgroundColor: L.page,
+    backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  mgmtLabel: { flex: 1, fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
+  mgmtLabel: { flex: 1, fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
 
   // Delete row
   deleteRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     paddingVertical: 14,
   },
-  deleteText: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.danger },
+  deleteText: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.danger },
 });
 
 // ─── Context menu styles ──────────────────────────────────────────────────────────
 
-const mm = StyleSheet.create({
+const mmStyles = (th: ThemeRoles) => StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#0A1228',
+    backgroundColor: th.primary,
     zIndex: 30,
   },
   popover: {
     position: 'absolute',
     width: 252,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: th.surface,
     borderRadius: 22,
     paddingVertical: 5,
     zIndex: 31,
-    shadowColor: '#000',
+    shadowColor: th.shadow,
     shadowOpacity: 0.13,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -856,7 +845,7 @@ const mm = StyleSheet.create({
     width: 0, height: 0,
     borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 8,
     borderLeftColor: 'transparent', borderRightColor: 'transparent',
-    borderBottomColor: '#FFFFFF',
+    borderBottomColor: th.surface,
   },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -866,10 +855,10 @@ const mm = StyleSheet.create({
   rowFirst: { marginTop: 4 },
   iconWrap: {
     width: 32, height: 32, borderRadius: 9,
-    backgroundColor: '#F3F6FC',
+    backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  rowLabel: { color: '#0A1228', fontSize: text.rowTitle.size, fontWeight: '700' },
+  rowLabel: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
   divider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: '#E5E9F0',

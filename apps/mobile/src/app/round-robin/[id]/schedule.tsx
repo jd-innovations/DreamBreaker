@@ -9,7 +9,7 @@ import { IS_INTERNAL_BUILD } from '@/lib/featureFlags';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { StatusChip } from '@/components/StatusChip';
@@ -35,22 +35,6 @@ const FALLBACK_RR = {
 
 // ─── Theme alias ──────────────────────────────────────────────────────────────
 
-const L = {
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  bg:         colors.bg,
-  page:       colors.page,
-  border:     colors.border,
-  white:      colors.white,
-  success:    colors.success,
-  successBg:  colors.successBg,
-  danger:     colors.danger,
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -73,6 +57,8 @@ function MatchCard({
   match: RRMatch;
   tournamentId: string;
 }) {
+  const mc = useThemedStyles(mcStyles);
+  const { roles: th } = useTheme();
   const p1 = match.player1;
   const p2 = match.player2;
   const isCompleted = match.status === 'completed';
@@ -84,12 +70,12 @@ function MatchCard({
       {/* Court + Time row */}
       <View style={mc.metaRow}>
         <View style={mc.courtBadge}>
-          <PickleballIcon size={11} color={L.gold} />
+          <PickleballIcon size={11} color={th.accent} />
           <Text style={mc.courtText}>Court {match.courtNumber}</Text>
         </View>
         {match.scheduledTime && (
           <View style={mc.timeBadge}>
-            <Ionicons name="time-outline" size={11} color={L.textSub} />
+            <Ionicons name="time-outline" size={11} color={th.textSecondary} />
             <Text style={mc.timeText}>{match.scheduledTime}</Text>
           </View>
         )}
@@ -115,7 +101,7 @@ function MatchCard({
               </Text>
               {p1Won && (
                 <View style={mc.winnerBadge}>
-                  <Ionicons name="trophy-outline" size={10} color={L.gold} />
+                  <Ionicons name="trophy-outline" size={10} color={th.accent} />
                   <Text style={mc.winnerBadgeText}>Winner</Text>
                 </View>
               )}
@@ -138,7 +124,7 @@ function MatchCard({
               </Text>
               {p2Won && (
                 <View style={mc.winnerBadge}>
-                  <Ionicons name="trophy-outline" size={10} color={L.gold} />
+                  <Ionicons name="trophy-outline" size={10} color={th.accent} />
                   <Text style={mc.winnerBadgeText}>Winner</Text>
                 </View>
               )}
@@ -185,7 +171,7 @@ function MatchCard({
           }
           activeOpacity={0.85}
         >
-          <Ionicons name="create-outline" size={14} color={L.navy} />
+          <Ionicons name="create-outline" size={14} color={th.textPrimary} />
           <Text style={mc.enterBtnText}>Enter Scores</Text>
         </TouchableOpacity>
       )}
@@ -193,11 +179,11 @@ function MatchCard({
   );
 }
 
-const mc = StyleSheet.create({
+const mcStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.md,
     gap: 12,
     marginBottom: 10,
@@ -205,18 +191,18 @@ const mc = StyleSheet.create({
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   courtBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.goldBg, borderRadius: shape.pill,
+    backgroundColor: th.accentBg, borderRadius: shape.pill,
     paddingHorizontal: 8, paddingVertical: 3,
-    borderWidth: 1, borderColor: L.goldBorder,
+    borderWidth: 1, borderColor: th.accentBorder,
   },
-  courtText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: L.navy },
+  courtText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: th.textPrimary },
   timeBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: L.page, borderRadius: shape.pill,
+    backgroundColor: th.background, borderRadius: shape.pill,
     paddingHorizontal: 8, paddingVertical: 3,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
   },
-  timeText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: L.textSub },
+  timeText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: th.textSecondary },
 
   playersRow: {
     flexDirection: 'row', alignItems: 'center',
@@ -227,23 +213,23 @@ const mc = StyleSheet.create({
   playerSideRight: { justifyContent: 'flex-end' },
   avatar: {
     width: 38, height: 38, borderRadius: 19,
-    backgroundColor: L.goldBg, borderWidth: 1.5, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1.5, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  avatarText: { fontSize: 11, fontWeight: '800', color: L.navy },
+  avatarText: { fontSize: 11, fontWeight: '800', color: th.textPrimary },
   playerInfo: { flex: 1 },
-  playerName: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
+  playerName: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
   playerNameRight: { textAlign: 'right' },
-  playerDupr: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  playerDupr: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
   playerDuprRight: { textAlign: 'right' },
   vsDivider: {
     paddingHorizontal: 10,
     alignItems: 'center',
   },
-  vsText: { fontSize: text.chipValue.size, fontWeight: '800', color: L.textSub, letterSpacing: 0.5 },
+  vsText: { fontSize: text.chipValue.size, fontWeight: '800', color: th.textSecondary, letterSpacing: 0.5 },
 
   // Completed card accent
-  cardCompleted: { borderColor: colors.successBg },
+  cardCompleted: { borderColor: th.successBg },
 
   // Completed players layout
   completedPlayers: { gap: 6 },
@@ -252,51 +238,53 @@ const mc = StyleSheet.create({
   },
   resultRowLoser: { opacity: 0.45 },
   avatarWinner: {
-    borderColor: L.gold, backgroundColor: L.goldBg,
+    borderColor: th.accent, backgroundColor: th.accentBg,
   },
   winnerBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2,
   },
-  winnerBadgeText: { fontSize: text.microLabel.size, fontWeight: '700', color: L.gold },
-  playerNameLoser: { color: L.textSub },
+  winnerBadgeText: { fontSize: text.microLabel.size, fontWeight: '700', color: th.accent },
+  playerNameLoser: { color: th.textSecondary },
   resultDivider: {
-    height: StyleSheet.hairlineWidth, backgroundColor: L.border, marginVertical: 2,
+    height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginVertical: 2,
   },
   resultScore: {
     fontSize: text.cardTitle.size, fontWeight: '800', minWidth: 30, textAlign: 'right',
   },
-  resultScoreWinner: { color: L.navy },
-  resultScoreLoser: { color: L.textSub },
+  resultScoreWinner: { color: th.textPrimary },
+  resultScoreLoser: { color: th.textSecondary },
 
   enterBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingVertical: 9,
   },
-  enterBtnText: { fontSize: text.action.size, fontWeight: '800', color: L.navy },
+  enterBtnText: { fontSize: text.action.size, fontWeight: '800', color: th.textPrimary },
 });
 
 // ─── BYE Row ──────────────────────────────────────────────────────────────────
 
 function ByeRow({ playerName }: { playerName: string }) {
+  const br = useThemedStyles(brStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={br.row}>
-      <Ionicons name="pause-circle-outline" size={15} color={L.textSub} />
+      <Ionicons name="pause-circle-outline" size={15} color={th.textSecondary} />
       <Text style={br.text}>{playerName} has a BYE this round.</Text>
     </View>
   );
 }
 
-const br = StyleSheet.create({
+const brStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.page,
+    backgroundColor: th.background,
     borderRadius: shape.cta,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     paddingHorizontal: 12, paddingVertical: 9,
     marginBottom: 10,
   },
-  text: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, fontStyle: 'italic' },
+  text: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, fontStyle: 'italic' },
 });
 
 // ─── Round Section ────────────────────────────────────────────────────────────
@@ -308,6 +296,8 @@ function RoundSection({
   round: RRRound;
   tournamentId: string;
 }) {
+  const rs = useThemedStyles(rsStyles);
+  const { roles: th } = useTheme();
   const allDone = round.matches.length > 0 &&
     round.matches.every(m => m.status === 'completed');
 
@@ -317,7 +307,7 @@ function RoundSection({
         <Text style={rs.title}>Round {round.roundNumber}</Text>
         {allDone ? (
           <View style={rs.completeBadge}>
-            <Ionicons name="checkmark-circle" size={13} color={L.success} />
+            <Ionicons name="checkmark-circle" size={13} color={th.success} />
             <Text style={rs.completeBadgeText}>Round Complete</Text>
           </View>
         ) : (
@@ -334,21 +324,21 @@ function RoundSection({
   );
 }
 
-const rs = StyleSheet.create({
+const rsStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { marginBottom: 6 },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 10,
   },
-  title: { fontSize: text.titleSm.size, fontWeight: '800', color: L.navy },
-  sub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
+  title: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary },
+  sub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
   completeBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: colors.successBg,
+    backgroundColor: th.successBg,
     borderRadius: shape.pill,
     paddingHorizontal: 8, paddingVertical: 3,
   },
-  completeBadgeText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: L.success },
+  completeBadgeText: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, color: th.success },
 });
 
 // ─── Context Menu ─────────────────────────────────────────────────────────────
@@ -375,6 +365,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function RRScheduleScreen() {
+  const s = useThemedStyles(sStyles);
+  const mm = useThemedStyles(mmStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const tournamentId = id ?? '';
@@ -519,12 +512,12 @@ export default function RRScheduleScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── HEADER ── */}
       <View style={[s.header, { paddingTop: insets.top }]}>
         <TouchableOpacity style={s.headerBtn} onPress={() => router.back()} activeOpacity={0.6}>
-          <Ionicons name="chevron-back" size={20} color="#007AFF" />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
 
@@ -535,10 +528,10 @@ export default function RRScheduleScreen() {
 
         <View style={s.headerActions}>
           <TouchableOpacity style={s.headerIconBtn} onPress={handleShare} activeOpacity={0.7}>
-            <Ionicons name="share-outline" size={20} color={L.navy} />
+            <Ionicons name="share-outline" size={20} color={th.textPrimary} />
           </TouchableOpacity>
           <TouchableOpacity style={s.headerIconBtn} onPress={openMenu} activeOpacity={0.7}>
-            <Ionicons name="ellipsis-horizontal" size={20} color={L.navy} />
+            <Ionicons name="ellipsis-horizontal" size={20} color={th.textPrimary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -552,11 +545,11 @@ export default function RRScheduleScreen() {
         <View style={s.summaryCard}>
           <Text style={s.summaryTitle} numberOfLines={1}>{g.title}</Text>
           <View style={s.summaryRow}>
-            <Ionicons name="location-outline" size={13} color={L.textSub} />
+            <Ionicons name="location-outline" size={13} color={th.textSecondary} />
             <Text style={s.summaryMeta} numberOfLines={1}>{g.locationName}</Text>
           </View>
           <View style={s.summaryRow}>
-            <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+            <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
             <Text style={s.summaryMeta}>{'date' in g ? fmtDate(g.date) : ''}</Text>
           </View>
           <View style={s.summaryPills}>
@@ -610,12 +603,12 @@ export default function RRScheduleScreen() {
         {/* ── SCHEDULE VIEW ── */}
         {loadingRounds ? (
           <View style={s.emptyState}>
-            <ActivityIndicator size="large" color={colors.gold} />
+            <ActivityIndicator size="large" color={th.accent} />
             <Text style={s.emptySub}>Loading schedule…</Text>
           </View>
         ) : rounds.length === 0 ? (
           <View style={s.emptyState}>
-            <Ionicons name="calendar-outline" size={36} color={L.border} />
+            <Ionicons name="calendar-outline" size={36} color={th.border} />
             <Text style={s.emptyText}>No schedule available.</Text>
             <Text style={s.emptySub}>Return to the Command Center to generate a schedule.</Text>
           </View>
@@ -655,7 +648,7 @@ export default function RRScheduleScreen() {
                 activeOpacity={0.7}
               >
                 <View style={mm.iconWrap}>
-                  <Ionicons name={item.icon as never} size={17} color={L.navy} />
+                  <Ionicons name={item.icon as never} size={17} color={th.textPrimary} />
                 </View>
                 <Text style={mm.rowLabel}>{item.label}</Text>
               </TouchableOpacity>
@@ -667,7 +660,7 @@ export default function RRScheduleScreen() {
               activeOpacity={0.7}
             >
               <View style={mm.iconWrap}>
-                <Ionicons name="trash-outline" size={17} color={L.danger} />
+                <Ionicons name="trash-outline" size={17} color={th.danger} />
               </View>
               <Text style={[mm.rowLabel, mm.rowLabelDanger]}>{MENU_DANGER.label}</Text>
             </TouchableOpacity>
@@ -680,22 +673,22 @@ export default function RRScheduleScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.screenH,
     paddingBottom: 10,
-    backgroundColor: L.page,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    backgroundColor: th.background,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   headerBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 60 },
-  backText: { fontSize: text.link.size, color: '#007AFF', fontWeight: '700' },
+  backText: { fontSize: text.link.size, color: th.info, fontWeight: '700' },
   headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: L.navy },
-  headerSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  headerTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary },
+  headerSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
   headerActions: { flexDirection: 'row', gap: 4, minWidth: 60, justifyContent: 'flex-end' },
   headerIconBtn: {
     width: 36, height: 36, borderRadius: 18,
@@ -707,24 +700,24 @@ const s = StyleSheet.create({
 
   // Summary card
   summaryCard: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.md,
     gap: 8,
   },
-  summaryTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: L.navy },
+  summaryTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary },
   summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  summaryMeta: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, flex: 1 },
+  summaryMeta: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, flex: 1 },
   summaryPills: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: L.page, borderRadius: shape.cta,
+    backgroundColor: th.background, borderRadius: shape.cta,
     padding: 12, marginTop: 4,
   },
   summaryPill: { flex: 1, alignItems: 'center' },
-  summaryPillValue: { fontSize: text.cardTitle.size, fontWeight: '800', color: L.navy },
-  summaryPillLabel: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2 },
-  summaryPillDivider: { width: 1, height: 28, backgroundColor: L.border },
+  summaryPillValue: { fontSize: text.cardTitle.size, fontWeight: '800', color: th.textPrimary },
+  summaryPillLabel: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
+  summaryPillDivider: { width: 1, height: 28, backgroundColor: th.border },
 
   // Round filters
   filterRow: { marginHorizontal: -spacing.screenH },
@@ -732,12 +725,12 @@ const s = StyleSheet.create({
   filterChip: {
     paddingHorizontal: 16, paddingVertical: 8,
     borderRadius: shape.pill,
-    borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
   },
-  filterChipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  filterChipText: { fontSize: text.controlLabel.size, fontWeight: '700', color: L.navy },
-  filterChipTextActive: { color: L.white },
+  filterChipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  filterChipText: { fontSize: text.controlLabel.size, fontWeight: '700', color: th.textPrimary },
+  filterChipTextActive: { color: th.onPrimary },
 
   // Schedule body
   scheduleBody: { gap: 8 },
@@ -747,26 +740,26 @@ const s = StyleSheet.create({
     alignItems: 'center', gap: 8,
     paddingVertical: 48,
   },
-  emptyText: { fontSize: text.titleSm.size, fontWeight: '800', color: L.textSub },
-  emptySub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, textAlign: 'center', lineHeight: 18, paddingHorizontal: 32 },
+  emptyText: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textSecondary },
+  emptySub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center', lineHeight: 18, paddingHorizontal: 32 },
 });
 
 // ─── Context menu styles ──────────────────────────────────────────────────────
 
-const mm = StyleSheet.create({
+const mmStyles = (th: ThemeRoles) => StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#0A1228',
+    backgroundColor: th.primary,
     zIndex: 30,
   },
   popover: {
     position: 'absolute',
     width: 256,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: th.surface,
     borderRadius: shape.card,
     paddingVertical: 5,
     zIndex: 31,
-    shadowColor: '#000',
+    shadowColor: th.shadow,
     shadowOpacity: 0.13,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -777,7 +770,7 @@ const mm = StyleSheet.create({
     width: 0, height: 0,
     borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 8,
     borderLeftColor: 'transparent', borderRightColor: 'transparent',
-    borderBottomColor: '#FFFFFF',
+    borderBottomColor: th.surface,
   },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -787,14 +780,14 @@ const mm = StyleSheet.create({
   rowFirst: { marginTop: 4 },
   iconWrap: {
     width: 32, height: 32, borderRadius: shape.cta,
-    backgroundColor: '#F3F6FC',
+    backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  rowLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
-  rowLabelDanger: { color: L.danger },
+  rowLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  rowLabelDanger: { color: th.danger },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: L.border,
+    backgroundColor: th.border,
     marginHorizontal: 10, marginVertical: 3,
   },
 });

@@ -7,7 +7,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
+
 import { ErrorState, LoadingState } from '@/components/states/ScreenState';
 import { reportSilentFailure } from '@/lib/observability/reportError';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
@@ -27,21 +28,6 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 // ─── Theme ───────────────────────────────────────────────────────────────────────
 
-const L = {
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  bg:         colors.bg,
-  page:       colors.page,
-  border:     colors.border,
-  white:      colors.white,
-  success:    colors.success,
-  danger:     colors.danger,
-};
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────────
 
@@ -78,6 +64,7 @@ function parseTargetScore(matchFormat: string): number {
 // ─── Team avatar stack (overlapping bubbles for score entry header) ──────────────
 
 function TeamAvatarStack({ team }: { team: BTeam }) {
+  const sea = useThemedStyles(seaStyles);
   return (
     <View style={{ width: 64, height: 52, position: 'relative', alignSelf: 'center' }}>
       <View style={[sea.bubble, { top: 0, left: 0 }]}>
@@ -90,18 +77,20 @@ function TeamAvatarStack({ team }: { team: BTeam }) {
   );
 }
 
-const sea = StyleSheet.create({
+const seaStyles = (th: ThemeRoles) => StyleSheet.create({
   bubble: {
     width: 36, height: 36, borderRadius: 18, position: 'absolute',
-    backgroundColor: colors.goldBg, borderWidth: 2, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 2, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  bubbleText: { fontSize: 10, fontWeight: '800', color: colors.gold },
+  bubbleText: { fontSize: 10, fontWeight: '800', color: th.accent },
 });
 
 // ─── Screen ──────────────────────────────────────────────────────────────────────
 
 export default function ScoreEntryScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id, matchId } = useLocalSearchParams<{ id: string; matchId: string }>();
 
@@ -157,7 +146,7 @@ export default function ScoreEntryScreen() {
   if (loadingMatch) {
     return (
       <View style={[s.root, s.center]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <LoadingState inline label="Loading match…" />
       </View>
     );
@@ -166,7 +155,7 @@ export default function ScoreEntryScreen() {
   if (loadFailed) {
     return (
       <View style={[s.root, s.center]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <ErrorState
           inline
           title="Couldn't load this match"
@@ -180,8 +169,8 @@ export default function ScoreEntryScreen() {
   if (!match || !match.player1 || !match.player2) {
     return (
       <View style={[s.root, s.center]}>
-        <StatusBar style="dark" />
-        <Ionicons name="alert-circle-outline" size={40} color={L.textSub} />
+        <StatusBar style={statusBarStyle} />
+        <Ionicons name="alert-circle-outline" size={40} color={th.textSecondary} />
         <Text style={s.notFoundTitle}>Match not found</Text>
         <Text style={s.notFoundSub}>Return to the bracket and try again.</Text>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.8}>
@@ -256,9 +245,9 @@ export default function ScoreEntryScreen() {
     const winner = s1! > s2! ? p1 : p2;
     return (
       <View style={[s.root, s.center]}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBarStyle} />
         <View style={s.successIconWrap}>
-          <Ionicons name="checkmark-circle" size={56} color={L.success} />
+          <Ionicons name="checkmark-circle" size={56} color={th.success} />
         </View>
         <Text style={s.successTitle}>Result Saved</Text>
         <Text style={s.successSub}>
@@ -271,7 +260,7 @@ export default function ScoreEntryScreen() {
           onPress={() => router.back()}
           activeOpacity={0.85}
         >
-          <Ionicons name="git-network-outline" size={18} color={L.white} />
+          <Ionicons name="git-network-outline" size={18} color={th.onPrimary} />
           <Text style={s.viewBracketText}>View Updated Bracket</Text>
         </TouchableOpacity>
       </View>
@@ -285,12 +274,12 @@ export default function ScoreEntryScreen() {
       style={s.root}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── HEADER ── */}
       <View style={[s.header, { paddingTop: insets.top }]}>
         <TouchableOpacity style={s.headerBtn} onPress={() => router.back()} activeOpacity={0.6}>
-          <Ionicons name="chevron-back" size={22} color={L.navy} />
+          <Ionicons name="chevron-back" size={22} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={s.headerCenter}>
           <Text style={s.headerTitle}>Enter Scores</Text>
@@ -349,18 +338,18 @@ export default function ScoreEntryScreen() {
           <View style={s.matchMetaRow}>
             {match.court && (
               <View style={s.metaChip}>
-                <PickleballIcon size={11} color={L.textSub} />
+                <PickleballIcon size={11} color={th.textSecondary} />
                 <Text style={s.metaChipText}>{match.court}</Text>
               </View>
             )}
             {match.time && (
               <View style={s.metaChip}>
-                <Ionicons name="time-outline" size={11} color={L.textSub} />
+                <Ionicons name="time-outline" size={11} color={th.textSecondary} />
                 <Text style={s.metaChipText}>{match.time}</Text>
               </View>
             )}
             <View style={s.metaChip}>
-              <Ionicons name="layers-outline" size={11} color={L.textSub} />
+              <Ionicons name="layers-outline" size={11} color={th.textSecondary} />
               <Text style={s.metaChipText}>{roundLabel}</Text>
             </View>
           </View>
@@ -369,7 +358,7 @@ export default function ScoreEntryScreen() {
         {/* ── MATCH FORMAT CARD ── */}
         <View style={s.formatCard}>
           <View style={s.formatIconWrap}>
-            <Ionicons name="trophy-outline" size={16} color={L.gold} />
+            <Ionicons name="trophy-outline" size={16} color={th.accent} />
           </View>
           <View>
             <Text style={s.formatLabel}>Match Format</Text>
@@ -398,7 +387,7 @@ export default function ScoreEntryScreen() {
                 keyboardType="number-pad"
                 maxLength={2}
                 placeholder="0"
-                placeholderTextColor={L.border}
+                placeholderTextColor={th.border}
                 textAlign="center"
               />
             </View>
@@ -424,7 +413,7 @@ export default function ScoreEntryScreen() {
                 keyboardType="number-pad"
                 maxLength={2}
                 placeholder="0"
-                placeholderTextColor={L.border}
+                placeholderTextColor={th.border}
                 textAlign="center"
               />
             </View>
@@ -433,7 +422,7 @@ export default function ScoreEntryScreen() {
           {/* Validation error */}
           {saveError && (
             <View style={s.errorRow}>
-              <Ionicons name="alert-circle-outline" size={14} color={L.danger} />
+              <Ionicons name="alert-circle-outline" size={14} color={th.danger} />
               <Text style={s.errorText}>{saveError}</Text>
             </View>
           )}
@@ -443,7 +432,7 @@ export default function ScoreEntryScreen() {
         {liveWinner && (
           <View style={s.winnerCard}>
             <View style={s.winnerIconWrap}>
-              <Ionicons name="trophy" size={18} color={L.gold} />
+              <Ionicons name="trophy" size={18} color={th.accent} />
             </View>
             <View>
               <Text style={s.winnerLabel}>Winner</Text>
@@ -460,9 +449,9 @@ export default function ScoreEntryScreen() {
           activeOpacity={(liveWinner && !saving) ? 0.85 : 1}
         >
           {saving ? (
-            <ActivityIndicator size="small" color={L.white} />
+            <ActivityIndicator size="small" color={th.onGold} />
           ) : (
-            <Ionicons name="checkmark-circle-outline" size={18} color={liveWinner ? L.white : L.textSub} />
+            <Ionicons name="checkmark-circle-outline" size={18} color={liveWinner ? th.onGold : th.textSecondary} />
           )}
           <Text style={[s.saveBtnText, (!liveWinner || saving) && s.saveBtnTextDisabled]}>
             {saving ? 'Saving…' : 'Save Result'}
@@ -475,34 +464,34 @@ export default function ScoreEntryScreen() {
 
 // ─── Styles ──────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   center: { alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 32 },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.sm, height: 52, gap: 4,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   headerBtn: {
     width: 40, height: 40, borderRadius: 20,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   headerCenter: { flex: 1 },
-  headerTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: L.navy },
-  headerSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  headerTitle: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textPrimary },
+  headerSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
   headerRight: { flexDirection: 'row', gap: 6, alignItems: 'center', flexShrink: 0 },
 
   scroll: { paddingHorizontal: spacing.screenH, paddingTop: 20, gap: 14 },
 
   // Match summary card
   summaryCard: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     overflow: 'hidden',
-    shadowColor: '#000', shadowOpacity: 0.04,
+    shadowColor: th.shadow, shadowOpacity: 0.04,
     shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
@@ -512,79 +501,79 @@ const s = StyleSheet.create({
   },
   playerCol: { flex: 1, alignItems: 'center', gap: 8 },
   vsCol: { width: 36, alignItems: 'center' },
-  vsText: { fontSize: text.body.size, fontWeight: '500', color: L.textSub },
+  vsText: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary },
 
   avatarCircle: {
     width: 52, height: 52, borderRadius: 26,
-    backgroundColor: L.goldBg,
-    borderWidth: 2, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg,
+    borderWidth: 2, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  avatarText: { fontSize: 14, fontWeight: '800', color: L.gold },
-  playerName: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy, textAlign: 'center' },
+  avatarText: { fontSize: 14, fontWeight: '800', color: th.accent },
+  playerName: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary, textAlign: 'center' },
   teamName: { fontSize: text.caption.size, fontWeight: '500' },
-  playerMeta: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, textAlign: 'center' },
+  playerMeta: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center' },
 
   matchMetaRow: {
     flexDirection: 'row', gap: 8, flexWrap: 'wrap',
     paddingHorizontal: 16, paddingBottom: 14,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
     paddingTop: 12,
   },
   metaChip: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  metaChipText: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500' },
+  metaChipText: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500' },
 
   // Format card
   formatCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.cta,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     paddingHorizontal: 14, paddingVertical: 12,
   },
   formatIconWrap: {
     width: 32, height: 32, borderRadius: 8,
-    backgroundColor: L.goldLight,
+    backgroundColor: th.accentSurface,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  formatLabel: { fontSize: 11, color: L.textSub, fontWeight: '500' },
-  formatValue: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy, marginTop: 1 },
+  formatLabel: { fontSize: 11, color: th.textSecondary, fontWeight: '500' },
+  formatValue: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary, marginTop: 1 },
 
   // Score entry card
   scoreCard: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     paddingHorizontal: 20, paddingVertical: 20, gap: 16,
-    shadowColor: '#000', shadowOpacity: 0.04,
+    shadowColor: th.shadow, shadowOpacity: 0.04,
     shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
-  scoreCardTitle: { fontSize: text.fieldLabel.size, fontWeight: '800', color: L.navy, textAlign: 'center' },
+  scoreCardTitle: { fontSize: text.fieldLabel.size, fontWeight: '800', color: th.textPrimary, textAlign: 'center' },
   scoreRow: { flexDirection: 'row', alignItems: 'center' },
   scoreCol: { flex: 1, alignItems: 'center', gap: 8 },
-  scoreName: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, textAlign: 'center' },
+  scoreName: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center' },
   scoreInput: {
     width: 80, height: 80,
     borderRadius: shape.card,
-    borderWidth: 2, borderColor: L.border,
-    backgroundColor: L.page,
-    fontSize: 36, fontWeight: '900', color: L.navy,
+    borderWidth: 2, borderColor: th.border,
+    backgroundColor: th.background,
+    fontSize: 36, fontWeight: '900', color: th.textPrimary,
     textAlign: 'center',
   },
   scoreInputWinner: {
-    borderColor: L.gold,
-    backgroundColor: L.goldLight,
-    color: L.gold,
+    borderColor: th.accent,
+    backgroundColor: th.accentSurface,
+    color: th.accent,
   },
   scoreInputLoser: {
-    borderColor: L.border,
-    backgroundColor: L.page,
-    color: L.textSub,
+    borderColor: th.border,
+    backgroundColor: th.background,
+    color: th.textSecondary,
     opacity: 0.5,
   },
   scoreDivider: { width: 32, alignItems: 'center' },
-  scoreDividerText: { fontSize: 24, fontWeight: '300', color: L.border },
+  scoreDividerText: { fontSize: 24, fontWeight: '300', color: th.border },
 
   // Validation error
   errorRow: {
@@ -594,42 +583,42 @@ const s = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 8,
     borderWidth: 1, borderColor: '#FFCDD2',
   },
-  errorText: { fontSize: text.caption.size, fontWeight: '500', color: L.danger, flex: 1 },
+  errorText: { fontSize: text.caption.size, fontWeight: '500', color: th.danger, flex: 1 },
 
   // Live winner preview
   winnerCard: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
-    backgroundColor: L.goldLight,
+    backgroundColor: th.accentSurface,
     borderRadius: shape.panel,
-    borderWidth: 1.5, borderColor: L.goldBorder,
+    borderWidth: 1.5, borderColor: th.accentBorder,
     paddingHorizontal: 16, paddingVertical: 14,
   },
   winnerIconWrap: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  winnerLabel: { fontSize: text.cardLabel.size, color: L.gold, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
-  winnerName: { fontSize: text.sectionTitle.size, fontWeight: '900', color: L.navy, marginTop: 1 },
-  winnerSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2 },
+  winnerLabel: { fontSize: text.cardLabel.size, color: th.accent, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  winnerName: { fontSize: text.sectionTitle.size, fontWeight: '900', color: th.textPrimary, marginTop: 1 },
+  winnerSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
 
   // Save button
   saveBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.gold,
+    backgroundColor: th.accent,
     borderRadius: shape.cta,
     paddingVertical: 16,
-    shadowColor: L.gold, shadowOpacity: 0.3,
+    shadowColor: th.accent, shadowOpacity: 0.3,
     shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
   saveBtnDisabled: {
-    backgroundColor: L.border,
+    backgroundColor: th.border,
     shadowOpacity: 0,
     elevation: 0,
   },
-  saveBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: L.white },
-  saveBtnTextDisabled: { color: L.textSub },
+  saveBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.onGold },
+  saveBtnTextDisabled: { color: th.textSecondary },
 
   // Success state
   successIconWrap: {
@@ -637,24 +626,24 @@ const s = StyleSheet.create({
     backgroundColor: '#E8F5E9',
     alignItems: 'center', justifyContent: 'center', marginBottom: 4,
   },
-  successTitle: { fontSize: text.cardTitle.size, fontWeight: '800', color: L.navy },
-  successSub: { fontSize: text.body.size, fontWeight: '500', color: L.textSub, textAlign: 'center', lineHeight: 22 },
+  successTitle: { fontSize: text.cardTitle.size, fontWeight: '800', color: th.textPrimary },
+  successSub: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center', lineHeight: 22 },
 
   viewBracketBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.navy,
+    backgroundColor: th.primary,
     borderRadius: shape.cta,
     paddingVertical: 14, paddingHorizontal: 28,
     marginTop: 12,
   },
-  viewBracketText: { fontSize: text.actionLarge.size, fontWeight: '800', color: L.white },
+  viewBracketText: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.onPrimary },
 
   // Not-found state
-  notFoundTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: L.navy, textAlign: 'center' },
-  notFoundSub: { fontSize: text.body.size, fontWeight: '500', color: L.textSub, textAlign: 'center' },
+  notFoundTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary, textAlign: 'center' },
+  notFoundSub: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center' },
   backBtn: {
-    backgroundColor: L.gold, borderRadius: shape.cta,
+    backgroundColor: th.accent, borderRadius: shape.cta,
     paddingVertical: 12, paddingHorizontal: 24, marginTop: 8,
   },
-  backBtnText: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.white },
+  backBtnText: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.onGold },
 });

@@ -8,7 +8,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { goBack } from '@/lib/navigation';
 import { resolveExternalUrl } from '@/lib/externalRouting';
-import { colors, spacing } from '@/theme';
+import { fixedColors, spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -35,18 +35,6 @@ import {
 // ─── Design tokens ────────────────────────────────────────────────────────────
 
 // Theme-backed alias — brand values resolve from @/theme.
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-  div:        colors.border,
-};
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -119,15 +107,17 @@ function mapSentGroupToInvite(inv: SentGroupInviteDetails): Invite {
 
 // ─── Status chip ──────────────────────────────────────────────────────────────
 
-const STATUS_STYLE: Record<InvStatus, { bg: string; color: string; label: string }> = {
-  pending:   { bg: '#F0EDE4',               color: L.textSub,   label: 'Pending'   },
-  accepted:  { bg: L.goldBg,                color: L.gold,      label: 'Accepted'  },
-  declined:  { bg: '#F0F0F3',               color: L.textMuted, label: 'Declined'  },
-  cancelled: { bg: '#F0F0F3',               color: L.textMuted, label: 'Cancelled' },
-};
+const statusStyles = (th: ThemeRoles): Record<InvStatus, { bg: string; color: string; label: string }> => ({
+  pending:   { bg: th.surfaceElevated,               color: th.textSecondary,   label: 'Pending'   },
+  accepted:  { bg: th.accentBg,                color: th.accent,      label: 'Accepted'  },
+  declined:  { bg: th.surfaceElevated,               color: th.textSecondary, label: 'Declined'  },
+  cancelled: { bg: th.surfaceElevated,               color: th.textSecondary, label: 'Cancelled' },
+});
 
 function StatusChip({ status }: { status: InvStatus }) {
-  const { bg, color, label } = STATUS_STYLE[status];
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
+  const { bg, color, label } = statusStyles(th)[status];
   return (
     <View style={[s.chip, { backgroundColor: bg }]}>
       <Text style={[s.chipText, { color }]}>{label}</Text>
@@ -138,17 +128,19 @@ function StatusChip({ status }: { status: InvStatus }) {
 // ─── Avatar ───────────────────────────────────────────────────────────────────
 
 function Avatar({ uri, size = 44 }: { uri?: string; size?: number }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return uri ? (
     <Image
       source={{ uri }}
       style={{
         width: size, height: size, borderRadius: size / 2,
-        borderWidth: 1.5, borderColor: L.border, flexShrink: 0,
+        borderWidth: 1.5, borderColor: th.border, flexShrink: 0,
       }}
     />
   ) : (
     <View style={[s.avatarFallback, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Ionicons name="person" size={size * 0.5} color={L.textMuted} />
+      <Ionicons name="person" size={size * 0.5} color={th.textSecondary} />
     </View>
   );
 }
@@ -160,6 +152,8 @@ function InviteRow({
 }: {
   invite: Invite; last?: boolean; onCancel?: () => void; cancelling?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <>
       <View style={s.row}>
@@ -173,7 +167,7 @@ function InviteRow({
           {onCancel ? (
             <TouchableOpacity onPress={onCancel} disabled={cancelling} hitSlop={8}>
               {cancelling ? (
-                <ActivityIndicator size="small" color={L.textMuted} />
+                <ActivityIndicator size="small" color={th.textSecondary} />
               ) : (
                 <Text style={s.cancelLink}>Cancel</Text>
               )}
@@ -229,6 +223,8 @@ function GameInviteCard({
   onDecline: () => void;
   busy: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.newCard}>
       <View style={s.newCardTop}>
@@ -245,12 +241,12 @@ function GameInviteCard({
 
       <View style={s.newCardDetails}>
         <View style={s.detailRow}>
-          <Ionicons name="tennisball-outline" size={14} color={L.textSub} />
+          <Ionicons name="tennisball-outline" size={14} color={th.textSecondary} />
           <Text style={[s.detailText, s.detailTextFlex]}>{invite.play_event?.name ?? 'A game'}</Text>
         </View>
         {!!invite.play_event?.event_date && (
           <View style={s.detailRow}>
-            <Ionicons name="calendar-outline" size={14} color={L.textSub} />
+            <Ionicons name="calendar-outline" size={14} color={th.textSecondary} />
             <Text style={[s.detailText, s.detailTextFlex]}>
               {fmtInviteDate(invite.play_event.event_date, invite.play_event.start_time)}
             </Text>
@@ -266,7 +262,7 @@ function GameInviteCard({
             disabled={!invite.play_event?.facility_id}
             onPress={() => router.push(`/facility/${invite.play_event?.facility_id}` as never)}
           >
-            <Ionicons name="location-outline" size={14} color={L.textSub} />
+            <Ionicons name="location-outline" size={14} color={th.textSecondary} />
             <Text
               style={[
                 s.detailText,
@@ -277,7 +273,7 @@ function GameInviteCard({
               {invite.play_event?.venue_name ?? invite.play_event?.location}
             </Text>
             {!!invite.play_event?.facility_id && (
-              <Ionicons name="chevron-forward" size={13} color={L.gold} />
+              <Ionicons name="chevron-forward" size={13} color={th.accent} />
             )}
           </TouchableOpacity>
         )}
@@ -313,6 +309,8 @@ function GroupInviteCard({
   onDecline: () => void;
   busy: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.newCard}>
       <View style={s.newCardTop}>
@@ -327,12 +325,12 @@ function GroupInviteCard({
 
       <View style={s.newCardDetails}>
         <View style={s.detailRow}>
-          <Ionicons name="people-outline" size={14} color={L.textSub} />
+          <Ionicons name="people-outline" size={14} color={th.textSecondary} />
           <Text style={[s.detailText, s.detailTextFlex]}>{invite.group?.name ?? 'A group'}</Text>
         </View>
         {!!invite.group?.privacy && (
           <View style={s.detailRow}>
-            <Ionicons name={invite.group.privacy === 'public' ? 'globe-outline' : 'lock-closed-outline'} size={14} color={L.textSub} />
+            <Ionicons name={invite.group.privacy === 'public' ? 'globe-outline' : 'lock-closed-outline'} size={14} color={th.textSecondary} />
             <Text style={[s.detailText, s.detailTextFlex]}>{invite.group.privacy === 'public' ? 'Public group' : 'Private group'}</Text>
           </View>
         )}
@@ -398,6 +396,8 @@ function timeAgo(iso: string): string {
 }
 
 function NotificationRow({ notification, last, onPress }: { notification: AppNotification; last?: boolean; onPress: () => void }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const isUnread = !notification.readAt;
   return (
     <>
@@ -406,7 +406,7 @@ function NotificationRow({ notification, last, onPress }: { notification: AppNot
           <Ionicons
             name={(NOTIFICATION_ICON[notification.type] ?? 'notifications-outline') as never}
             size={18}
-            color={isUnread ? L.gold : L.textMuted}
+            color={isUnread ? th.accent : th.textSecondary}
           />
         </View>
         <View style={{ flex: 1 }}>
@@ -451,9 +451,11 @@ function mobileNotificationLink(link: string): string | null {
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 function EmptyState({ icon, title, sub }: { icon: string; title: string; sub: string }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={s.empty}>
-      <Ionicons name={icon as never} size={40} color={L.textMuted} />
+      <Ionicons name={icon as never} size={40} color={th.textSecondary} />
       <Text style={s.emptyTitle}>{title}</Text>
       <Text style={s.emptySub}>{sub}</Text>
     </View>
@@ -463,6 +465,8 @@ function EmptyState({ icon, title, sub }: { icon: string; title: string; sub: st
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function InvitesScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { profile } = useProfile();
@@ -642,7 +646,7 @@ export default function InvitesScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
@@ -651,7 +655,7 @@ export default function InvitesScreen() {
           floating below it. Pattern and rationale from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Activity</Text>
         <TouchableOpacity
@@ -664,7 +668,7 @@ export default function InvitesScreen() {
             ]);
           }}
         >
-          <Ionicons name="ellipsis-horizontal" size={20} color={L.navy} />
+          <Ionicons name="ellipsis-horizontal" size={20} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -855,83 +859,83 @@ export default function InvitesScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 8, paddingVertical: 12, backgroundColor: L.bg,
+    paddingHorizontal: 8, paddingVertical: 12, backgroundColor: th.surface,
   },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   // Tab bar
   tabBar: {
-    flexDirection: 'row', backgroundColor: L.bg,
+    flexDirection: 'row', backgroundColor: th.surface,
     paddingHorizontal: 20,
   },
   tabItem: {
     flex: 1, alignItems: 'center', paddingVertical: 12, position: 'relative',
   },
   tabLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tabLabel: { color: L.textMuted, fontSize: text.controlLabel.size, fontWeight: '700' },
+  tabLabel: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
   // Same bubble as the home Invitations tile.
   tabBadge: {
     minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4,
-    backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.danger, alignItems: 'center', justifyContent: 'center',
   },
-  tabBadgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
-  tabLabelActive: { color: L.gold },
+  tabBadgeText: { color: fixedColors.onStatus, fontSize: 10, fontWeight: '800' },
+  tabLabelActive: { color: th.accent },
   tabUnderline: {
     position: 'absolute', bottom: 0, left: 24, right: 24,
-    height: 2.5, backgroundColor: L.gold, borderRadius: 2,
+    height: 2.5, backgroundColor: th.accent, borderRadius: 2,
   },
-  tabDivider: { height: StyleSheet.hairlineWidth, backgroundColor: L.div },
+  tabDivider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
 
   // Scroll
   scroll: { padding: 16 },
 
   // Section label
   sectionLabel: {
-    color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
+    color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
     marginBottom: 10,
   },
 
   // New invite card
   newCard: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border,
     padding: 14, marginBottom: 8,
   },
   newCardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 10 },
   newCardNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 3 },
-  newCardName: { color: L.navy, fontSize: text.body.size, fontWeight: '500', flex: 1 },
-  newCardType: { color: L.gold, fontSize: text.caption.size, fontWeight: '500' },
+  newCardName: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', flex: 1 },
+  newCardType: { color: th.accent, fontSize: text.caption.size, fontWeight: '500' },
 
   newCardDetails: { gap: 6, paddingLeft: 58 },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  detailText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  detailLink: { color: L.gold, fontWeight: '700' },
+  detailText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  detailLink: { color: th.accent, fontWeight: '700' },
   detailTextFlex: { flex: 1, flexShrink: 1 },
 
   // Compact card group
   card: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border,
     overflow: 'hidden',
   },
   row: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 14, paddingVertical: 12, gap: 12,
   },
-  rowName: { color: L.navy, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
-  rowType: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  rowName: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', marginBottom: 2 },
+  rowType: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   rowRight: { alignItems: 'flex-end', gap: 5 },
-  rowDate: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
-  cancelLink: { color: L.gold, fontSize: text.link.size, fontWeight: '700' },
+  rowDate: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  cancelLink: { color: th.accent, fontSize: text.link.size, fontWeight: '700' },
 
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 68 },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 68 },
 
   // Status chip
   chip: { borderRadius: shape.pill, paddingHorizontal: 10, paddingVertical: 3 },
@@ -939,7 +943,7 @@ const s = StyleSheet.create({
 
   // Avatar fallback
   avatarFallback: {
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
 
@@ -948,22 +952,22 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     paddingTop: 80, paddingHorizontal: 32, gap: 12,
   },
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
-  emptySub: { color: L.textMuted, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20 },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
+  emptySub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20 },
 
   // Game invite actions (real play_event_invites)
   // The buttons sat directly against the location row.
   gameInviteActions: { flexDirection: 'row', gap: 8, paddingLeft: 58, marginTop: spacing.lg },
   declineBtn: {
     flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: shape.cta,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
   },
-  declineBtnText: { color: L.textSub, fontSize: text.action.size, fontWeight: '800' },
+  declineBtnText: { color: th.textSecondary, fontSize: text.action.size, fontWeight: '800' },
   acceptBtn: {
     flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: shape.cta,
-    backgroundColor: L.navy,
+    backgroundColor: th.primary,
   },
-  acceptBtnText: { color: '#FFFFFF', fontSize: text.action.size, fontWeight: '800' },
+  acceptBtnText: { color: th.onPrimary, fontSize: text.action.size, fontWeight: '800' },
 
   // Activity / notifications feed
   notifRow: {
@@ -971,13 +975,13 @@ const s = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 12, gap: 12,
   },
   notifIcon: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: L.page,
+    width: 36, height: 36, borderRadius: 18, backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  notifIconUnread: { backgroundColor: L.goldBg },
-  notifTitle: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
+  notifIconUnread: { backgroundColor: th.accentBg },
+  notifTitle: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
   notifTitleUnread: { fontWeight: '800' },
-  notifBody: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginBottom: 4 },
-  notifTime: { color: L.textMuted, fontSize: 11 },
-  notifDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: L.gold, marginTop: 4 },
+  notifBody: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18, marginBottom: 4 },
+  notifTime: { color: th.textSecondary, fontSize: 11 },
+  notifDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: th.accent, marginTop: 4 },
 });

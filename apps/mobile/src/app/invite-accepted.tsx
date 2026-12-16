@@ -6,26 +6,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
 // Local alias kept minimal; values sourced from the design system.
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-};
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function InviteAcceptedScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ senderName?: string }>();
 
@@ -37,12 +28,12 @@ export default function InviteAcceptedScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header with close affordance (returns to My Events) ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.closeBtn} onPress={goToMyEvents} activeOpacity={0.7}>
-          <Ionicons name="close" size={24} color={L.navy} />
+          <Ionicons name="close" size={24} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -64,7 +55,7 @@ export default function InviteAcceptedScreen() {
           {/* Calendar icon with checkmark */}
           <View style={s.iconWrap}>
             <View style={s.iconCircle}>
-              <Ionicons name="calendar-outline" size={40} color={L.gold} />
+              <Ionicons name="calendar-outline" size={40} color={th.accent} />
               <View style={s.checkBadge}>
                 <Ionicons name="checkmark" size={11} color="#FFFFFF" />
               </View>
@@ -98,12 +89,12 @@ export default function InviteAcceptedScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', justifyContent: 'flex-end',
-    paddingHorizontal: 16, paddingVertical: 8, backgroundColor: L.page,
+    paddingHorizontal: 16, paddingVertical: 8, backgroundColor: th.background,
   },
   closeBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 
@@ -115,17 +106,17 @@ const s = StyleSheet.create({
   // After accepting label + info
   afterRow: { marginBottom: 10 },
   afterLabel: {
-    color: L.gold, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
+    color: th.accent, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
   },
   infoText: {
-    color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', lineHeight: 26,
+    color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', lineHeight: 26,
     marginBottom: 28,
   },
 
   // Card
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     padding: 28, alignItems: 'center',
   },
 
@@ -133,41 +124,41 @@ const s = StyleSheet.create({
   iconWrap: { marginBottom: 20 },
   iconCircle: {
     width: 84, height: 84, borderRadius: 42,
-    backgroundColor: L.goldBg,
-    borderWidth: 1.5, borderColor: L.goldBorder,
+    backgroundColor: th.accentBg,
+    borderWidth: 1.5, borderColor: th.accentBorder,
     alignItems: 'center', justifyContent: 'center',
     position: 'relative',
   },
   checkBadge: {
     position: 'absolute', bottom: 6, right: 6,
     width: 22, height: 22, borderRadius: 11,
-    backgroundColor: L.gold,
+    backgroundColor: th.accent,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2, borderColor: L.bg,
+    borderWidth: 2, borderColor: th.surface,
   },
 
   title: {
-    color: L.navy, fontSize: text.heroTitle.size, fontWeight: '800',
+    color: th.textPrimary, fontSize: text.heroTitle.size, fontWeight: '800',
     letterSpacing: 0.1, marginBottom: 10, textAlign: 'center',
   },
   subtitle: {
-    color: L.textSub, fontSize: text.body.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.body.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 22, marginBottom: 24,
   },
-  subtitleBold: { color: L.navy, fontWeight: '700' },
+  subtitleBold: { color: th.textPrimary, fontWeight: '700' },
 
   divider: {
     width: '100%', height: StyleSheet.hairlineWidth,
-    backgroundColor: '#E0E8F5', marginBottom: 22,
+    backgroundColor: th.border, marginBottom: 22,
   },
 
   btnPrimary: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 15, alignItems: 'center',
     width: '100%', marginBottom: 12,
   },
-  btnPrimaryText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  btnPrimaryText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   btnDone: { paddingVertical: 6, alignItems: 'center', width: '100%' },
-  btnDoneText: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
+  btnDoneText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
 });

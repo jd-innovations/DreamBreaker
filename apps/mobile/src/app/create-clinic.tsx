@@ -10,7 +10,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing, iconCircle } from '@/theme';
+import { spacing, iconCircle, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { FieldLabel } from '@/components/FieldLabel';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -31,22 +31,6 @@ const DURATION_OPTIONS = ['1 Hour', '2 Hours', '3 Hours', '4 Hours'];
 const PLAYERS_MIN = 2;
 const PLAYERS_MAX = 20;
 
-const L = {
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldBg:    colors.goldBg,
-  goldLight: colors.goldLight,
-  goldBorder:colors.goldBorder,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  bg:        colors.bg,
-  page:      colors.page,
-  border:    colors.border,
-  white:     colors.white,
-  danger:    colors.danger,
-  success:   colors.success,
-  successBg: colors.successBg,
-};
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -67,26 +51,30 @@ function ratingLabel(p: InvitablePlayer): string {
 // ─── Sub-components ─────────────────────────────────────────────────────────────
 
 function CardHeader({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
+  const ch = useThemedStyles(chStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={ch.row}>
-      <Ionicons name={icon} size={17} color={L.gold} />
+      <Ionicons name={icon} size={17} color={th.accent} />
       <Text style={ch.label}>{label}</Text>
     </View>
   );
 }
-const ch = StyleSheet.create({
+const chStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  label: { fontSize: text.body.size, fontWeight: '500', color: L.navy, letterSpacing: 0.1 },
+  label: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, letterSpacing: 0.1 },
 });
 
 function Divider() {
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: L.border, marginVertical: 12 }} />;
+  const { roles: th } = useTheme();
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginVertical: 12 }} />;
 }
 
 
 // Instructor row — shows the currently-selected instructor with an avatar +
 // name, and a "Reassign" link that opens the search sheet below.
 function InstructorRow({ instructor, onReassign }: { instructor: InvitablePlayer | null; onReassign: () => void }) {
+  const ir = useThemedStyles(irStyles);
   return (
     <View style={ir.row}>
       {instructor?.avatar_url ? (
@@ -106,30 +94,33 @@ function InstructorRow({ instructor, onReassign }: { instructor: InvitablePlayer
     </View>
   );
 }
-const ir = StyleSheet.create({
+const irStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
     padding: 12,
   },
   avatar: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center',
   },
   avatarImg: { width: 40, height: 40, borderRadius: 20 },
-  avatarText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
-  name: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  rating: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  avatarText: { color: th.onPrimary, fontSize: 13, fontWeight: '800' },
+  name: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  rating: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
   reassignBtn: {
     borderRadius: shape.cta, paddingHorizontal: 12, paddingVertical: 8,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
   },
-  reassignText: { color: L.gold, fontSize: text.chipValue.size, fontWeight: '800' },
+  reassignText: { color: th.accent, fontSize: text.chipValue.size, fontWeight: '800' },
 });
 
 // ─── Screen ────────────────────────────────────────────────────────────────────
 
 export default function CreateClinicScreen() {
+  const s = useThemedStyles(sStyles);
+  const m = useThemedStyles(mStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user, profile } = useProfile();
   const { facilityId: preloadId } = useLocalSearchParams<{ facilityId?: string }>();
@@ -315,18 +306,18 @@ export default function CreateClinicScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── HEADER ── */}
       <View style={[s.header, { paddingTop: insets.top }]}>
         <View style={s.headerTop}>
           <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.6}>
-            <Ionicons name="chevron-back" size={20} color="#007AFF" />
+            <Ionicons name="chevron-back" size={20} color={th.info} />
             <Text style={s.backText}>Back</Text>
           </TouchableOpacity>
 
           <View style={s.headerIcon}>
-            <PickleballIcon size={22} color={L.gold} />
+            <PickleballIcon size={22} color={th.accent} />
           </View>
         </View>
 
@@ -358,7 +349,7 @@ export default function CreateClinicScreen() {
               <View style={s.photoPreviewWrap}>
                 <Image source={displayPhoto} style={s.photoPreview} resizeMode="cover" />
                 <TouchableOpacity style={s.cameraBtn} onPress={handlePhotoPress} activeOpacity={0.85}>
-                  <Ionicons name="camera" size={16} color={L.navy} />
+                  <Ionicons name="camera" size={16} color={th.textPrimary} />
                 </TouchableOpacity>
               </View>
 
@@ -370,7 +361,7 @@ export default function CreateClinicScreen() {
                 <Ionicons
                   name={photo ? 'checkmark-circle' : 'cloud-upload-outline'}
                   size={28}
-                  color={photo ? L.success : L.gold}
+                  color={photo ? th.success : th.accent}
                 />
                 <Text style={s.uploadTitle}>{photo ? 'Photo Added' : 'Upload Photo'}</Text>
                 <Text style={s.uploadSub}>
@@ -395,12 +386,12 @@ export default function CreateClinicScreen() {
                 value={clinicName}
                 onChangeText={setClinicName}
                 placeholder="Name your clinic"
-                placeholderTextColor={L.textSub}
+                placeholderTextColor={th.textSecondary}
                 returnKeyType="done"
               />
               {clinicName.length > 0 && (
                 <TouchableOpacity onPress={() => setClinicName('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                  <Ionicons name="close-circle" size={18} color={L.textSub} />
+                  <Ionicons name="close-circle" size={18} color={th.textSecondary} />
                 </TouchableOpacity>
               )}
             </View>
@@ -415,9 +406,9 @@ export default function CreateClinicScreen() {
                   onPress={() => setActivePicker(activePicker === 'date' ? null : 'date')}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+                  <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
                   <Text style={s.dtBtnText} numberOfLines={1}>{fmtDate(date)}</Text>
-                  <Ionicons name="chevron-down" size={12} color={L.textSub} />
+                  <Ionicons name="chevron-down" size={12} color={th.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -428,9 +419,9 @@ export default function CreateClinicScreen() {
                   onPress={() => setActivePicker(activePicker === 'time' ? null : 'time')}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="time-outline" size={13} color={L.textSub} />
+                  <Ionicons name="time-outline" size={13} color={th.textSecondary} />
                   <Text style={s.dtBtnText} numberOfLines={1}>{fmtTime(startTime)}</Text>
-                  <Ionicons name="chevron-down" size={12} color={L.textSub} />
+                  <Ionicons name="chevron-down" size={12} color={th.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -441,9 +432,9 @@ export default function CreateClinicScreen() {
                   onPress={handleDurationPress}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="alarm-outline" size={13} color={L.textSub} />
+                  <Ionicons name="alarm-outline" size={13} color={th.textSecondary} />
                   <Text style={s.dtBtnText} numberOfLines={1}>{duration}</Text>
-                  <Ionicons name="chevron-down" size={12} color={L.textSub} />
+                  <Ionicons name="chevron-down" size={12} color={th.textSecondary} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -453,7 +444,7 @@ export default function CreateClinicScreen() {
                 value={date}
                 mode="date"
                 display="spinner"
-                textColor={L.navy}
+                textColor={th.textPrimary}
                 onChange={(_, selected) => {
                   if (selected) setDate(selected);
                 }}
@@ -466,7 +457,7 @@ export default function CreateClinicScreen() {
                 value={startTime}
                 mode="time"
                 display="spinner"
-                textColor={L.navy}
+                textColor={th.textPrimary}
                 onChange={(_, selected) => {
                   if (selected) setStartTime(selected);
                 }}
@@ -524,7 +515,7 @@ export default function CreateClinicScreen() {
                 activeOpacity={0.8}
                 disabled={players <= PLAYERS_MIN}
               >
-                <Ionicons name="remove" size={20} color={players <= PLAYERS_MIN ? L.border : L.navy} />
+                <Ionicons name="remove" size={20} color={players <= PLAYERS_MIN ? th.border : th.textPrimary} />
               </TouchableOpacity>
 
               <Text style={s.stepperValue}>{players}</Text>
@@ -535,7 +526,7 @@ export default function CreateClinicScreen() {
                 activeOpacity={0.8}
                 disabled={players >= PLAYERS_MAX}
               >
-                <Ionicons name="add" size={20} color={players >= PLAYERS_MAX ? L.border : L.navy} />
+                <Ionicons name="add" size={20} color={players >= PLAYERS_MAX ? th.border : th.textPrimary} />
               </TouchableOpacity>
             </View>
 
@@ -591,7 +582,7 @@ export default function CreateClinicScreen() {
               value={notes}
               onChangeText={t => t.length <= 200 && setNotes(t)}
               placeholder="Add any details about your clinic..."
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
@@ -608,7 +599,7 @@ export default function CreateClinicScreen() {
       <View style={[s.ctaWrap, { paddingBottom: insets.bottom + spacing.md }]}>
         {saving ? (
           <View style={s.savingRow}>
-            <ActivityIndicator color={L.gold} />
+            <ActivityIndicator color={th.accent} />
             <Text style={s.savingText}>Creating clinic…</Text>
           </View>
         ) : (
@@ -627,16 +618,16 @@ export default function CreateClinicScreen() {
             <View style={m.sheetHeader}>
               <Text style={m.sheetTitle}>Reassign Instructor</Text>
               <TouchableOpacity onPress={() => setInstructorSheet(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Ionicons name="close" size={22} color={L.navy} />
+                <Ionicons name="close" size={22} color={th.textPrimary} />
               </TouchableOpacity>
             </View>
 
             <View style={m.searchBar}>
-              <Ionicons name="search-outline" size={16} color={L.textSub} />
+              <Ionicons name="search-outline" size={16} color={th.textSecondary} />
               <TextInput
                 style={m.searchInput}
                 placeholder="Search players by name"
-                placeholderTextColor={L.textSub}
+                placeholderTextColor={th.textSecondary}
                 value={instructorQuery}
                 onChangeText={setInstructorQuery}
                 autoCapitalize="none"
@@ -645,7 +636,7 @@ export default function CreateClinicScreen() {
 
             <ScrollView style={{ maxHeight: 360, flexShrink: 1 }} keyboardShouldPersistTaps="handled">
               {instructorSearching ? (
-                <ActivityIndicator size="small" color={L.gold} style={{ marginTop: 24 }} />
+                <ActivityIndicator size="small" color={th.accent} style={{ marginTop: 24 }} />
               ) : instructorQuery.trim().length < 2 ? (
                 <Text style={m.emptyText}>Type at least 2 characters to search.</Text>
               ) : instructorResults.length === 0 ? (
@@ -683,11 +674,11 @@ export default function CreateClinicScreen() {
 
 // ─── Styles ─────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
-    backgroundColor: L.page,
+    backgroundColor: th.background,
     paddingHorizontal: spacing.screenH,
     paddingBottom: spacing.lg,
   },
@@ -698,27 +689,27 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  backText: { fontSize: 17, color: '#007AFF', fontWeight: '400' },
+  backText: { fontSize: 17, color: th.info, fontWeight: '400' },
   headerIcon: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: L.bg,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface,
+    borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  title: { fontSize: text.heroTitle.size, fontWeight: '800', color: L.navy, lineHeight: 30, marginTop: 4 },
-  subtitle: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500', marginTop: 4 },
+  title: { fontSize: text.heroTitle.size, fontWeight: '800', color: th.textPrimary, lineHeight: 30, marginTop: 4 },
+  subtitle: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500', marginTop: 4 },
 
   scroll: { paddingHorizontal: spacing.screenH, paddingTop: spacing.md, gap: 14 },
 
   card: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.lg,
   },
-  cardSub: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500', marginBottom: 14, marginTop: -8 },
-  optionalTag: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500' },
+  cardSub: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500', marginBottom: 14, marginTop: -8 },
+  optionalTag: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500' },
 
   photoRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
   photoPreviewWrap: { flex: 1, borderRadius: shape.cta, overflow: 'hidden', aspectRatio: 16 / 9 },
@@ -726,137 +717,137 @@ const s = StyleSheet.create({
   cameraBtn: {
     position: 'absolute', bottom: 8, right: 8,
     width: 34, height: 34, borderRadius: 17,
-    backgroundColor: L.white,
+    backgroundColor: th.surface,
     alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    shadowColor: th.shadow, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15, shadowRadius: 4, elevation: 3,
   },
   uploadTile: {
     flex: 1,
-    borderWidth: 1.5, borderColor: L.border, borderStyle: 'dashed',
+    borderWidth: 1.5, borderColor: th.border, borderStyle: 'dashed',
     borderRadius: shape.cta,
     alignItems: 'center', justifyContent: 'center',
     padding: 12, gap: 6,
   },
   uploadTileSelected: {
-    borderColor: colors.success, borderStyle: 'solid',
-    backgroundColor: colors.successBg,
+    borderColor: th.success, borderStyle: 'solid',
+    backgroundColor: th.successBg,
   },
-  uploadTitle: { fontSize: text.fieldLabel.size, fontWeight: '800', color: L.navy },
-  uploadSub: { fontSize: 11, color: L.textSub, textAlign: 'center', lineHeight: 16 },
-  photoHelper: { fontSize: 11, color: L.textSub, textAlign: 'center', marginTop: 4 },
+  uploadTitle: { fontSize: text.fieldLabel.size, fontWeight: '800', color: th.textPrimary },
+  uploadSub: { fontSize: 11, color: th.textSecondary, textAlign: 'center', lineHeight: 16 },
+  photoHelper: { fontSize: 11, color: th.textSecondary, textAlign: 'center', marginTop: 4 },
 
   inputWrap: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 12, height: 46,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  input: { flex: 1, fontSize: text.body.size, color: L.text, fontWeight: '500' },
+  input: { flex: 1, fontSize: text.body.size, color: th.textPrimary, fontWeight: '500' },
 
   dtRow: { flexDirection: 'row', gap: 10 },
   dtCell: { flex: 1 },
   dtBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 8, height: 40,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  dtBtnText: { flex: 1, fontSize: 11, fontWeight: '600', color: L.navy },
+  dtBtnText: { flex: 1, fontSize: 11, fontWeight: '600', color: th.textPrimary },
 
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 10 },
   pill: {
     paddingHorizontal: 18, paddingVertical: 10,
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
   },
-  pillActive: { backgroundColor: L.gold, borderColor: L.gold },
-  pillText: { fontSize: text.controlLabel.size, fontWeight: '700', color: L.navy },
-  pillTextActive: { color: L.white },
+  pillActive: { backgroundColor: th.accent, borderColor: th.accent },
+  pillText: { fontSize: text.controlLabel.size, fontWeight: '700', color: th.textPrimary },
+  pillTextActive: { color: th.onGold },
 
-  helperText: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500' },
+  helperText: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500' },
 
   stepperRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28,
   },
   stepperBtn: {
     width: 44, height: 44, borderRadius: 12,
-    borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
     alignItems: 'center', justifyContent: 'center',
   },
-  stepperBtnDisabled: { borderColor: L.border, opacity: 0.4 },
-  stepperValue: { fontSize: 32, fontWeight: '900', color: L.navy, minWidth: 36, textAlign: 'center' },
+  stepperBtnDisabled: { borderColor: th.border, opacity: 0.4 },
+  stepperValue: { fontSize: 32, fontWeight: '900', color: th.textPrimary, minWidth: 36, textAlign: 'center' },
 
   radioOption: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, padding: 14,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  radioOptionActive: { borderColor: L.gold, backgroundColor: L.goldLight },
+  radioOptionActive: { borderColor: th.accent, backgroundColor: th.accentSurface },
   radioCircle: {
     width: 22, height: 22, borderRadius: 11,
-    borderWidth: 2, borderColor: L.border,
+    borderWidth: 2, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
-  radioCircleActive: { borderColor: L.gold },
+  radioCircleActive: { borderColor: th.accent },
   radioInner: {
     width: 11, height: 11, borderRadius: 6,
-    backgroundColor: L.gold,
+    backgroundColor: th.accent,
   },
   radioBody: { flex: 1 },
-  radioLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  radioSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2 },
+  radioLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  radioSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
 
   notesInput: {
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
-    padding: 12, fontSize: text.body.size, fontWeight: '500', color: L.text, minHeight: 100,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
+    padding: 12, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, minHeight: 100,
     marginTop: 6,
   },
-  charCounter: { fontSize: 11, color: L.textSub, textAlign: 'right', marginTop: 6 },
+  charCounter: { fontSize: 11, color: th.textSecondary, textAlign: 'right', marginTop: 6 },
 
   ctaWrap: {
     position: 'absolute', left: 0, right: 0, bottom: 0,
     paddingHorizontal: spacing.screenH, paddingTop: 12,
-    backgroundColor: L.page,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    backgroundColor: th.background,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
     gap: 8,
   },
   savingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 48 },
-  savingText: { fontSize: text.body.size, fontWeight: '500', color: L.navy },
+  savingText: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
 });
 
-const m = StyleSheet.create({
+const mStyles = (th: ThemeRoles) => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(10,18,40,0.4)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: L.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20,
+    backgroundColor: th.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20,
     paddingHorizontal: spacing.screenH, paddingTop: 16, maxHeight: '80%', flexShrink: 1,
   },
   sheetHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 14,
   },
-  sheetTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: L.navy },
+  sheetTitle: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border, borderRadius: shape.panel,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12,
   },
-  searchInput: { flex: 1, color: L.text, fontSize: text.body.size, fontWeight: '500' },
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 24, marginBottom: 24, lineHeight: 20 },
+  searchInput: { flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', marginTop: 24, marginBottom: 24, lineHeight: 20 },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderRadius: shape.panel, borderWidth: 1, borderColor: L.border,
+    borderRadius: shape.panel, borderWidth: 1, borderColor: th.border,
     padding: 12, marginBottom: 8,
   },
   avatar: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: L.navy, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center',
   },
   avatarImg: { width: 40, height: 40, borderRadius: 20 },
-  avatarText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
-  name: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  rating: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  avatarText: { color: th.onPrimary, fontSize: 13, fontWeight: '800' },
+  name: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  rating: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
 });

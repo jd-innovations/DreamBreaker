@@ -10,7 +10,7 @@ import { IS_INTERNAL_BUILD } from '@/lib/featureFlags';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing, iconCircle } from '@/theme';
+import { fixedColors, spacing, iconCircle, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { EmptyState, LoadingState } from '@/components/states/ScreenState';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -77,22 +77,6 @@ function playEventToMT(e: PlayEvent): MiniTournament {
 
 // ─── Theme alias ────────────────────────────────────────────────────────────────
 
-const L = {
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldLight:  colors.goldLight,
-  goldBorder: colors.goldBorder,
-  text:       colors.text,
-  textSub:    colors.textSub,
-  bg:         colors.bg,
-  page:       colors.page,
-  border:     colors.border,
-  white:      colors.white,
-  success:    colors.success,
-  danger:     colors.danger,
-  dangerBg:   colors.dangerBg,
-};
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -120,6 +104,8 @@ function ActionRow({
   disabled?: boolean;
   disabledSub?: string;
 }) {
+  const ar = useThemedStyles(arStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity
       style={[ar.row, !last && ar.border, disabled && ar.rowDisabled]}
@@ -128,35 +114,35 @@ function ActionRow({
       disabled={disabled}
     >
       <View style={[ar.iconWrap, disabled && ar.iconWrapDisabled]}>
-        <Ionicons name={icon} size={19} color={disabled ? L.textSub : L.gold} />
+        <Ionicons name={icon} size={19} color={disabled ? th.textSecondary : th.accent} />
       </View>
       <View style={ar.body}>
         <Text style={[ar.label, disabled && ar.labelDisabled]}>{label}</Text>
         <Text style={ar.sub}>{disabled && disabledSub ? disabledSub : sub}</Text>
       </View>
-      {!disabled && <Ionicons name="chevron-forward" size={17} color={L.textSub} />}
+      {!disabled && <Ionicons name="chevron-forward" size={17} color={th.textSecondary} />}
     </TouchableOpacity>
   );
 }
 
-const ar = StyleSheet.create({
+const arStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingHorizontal: spacing.lg, paddingVertical: 13,
   },
-  border: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border },
+  border: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
   iconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   body: { flex: 1 },
-  label: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  sub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  label: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  sub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
   rowDisabled: { opacity: 0.5 },
-  iconWrapDisabled: { backgroundColor: L.page },
-  labelDisabled: { color: L.textSub },
+  iconWrapDisabled: { backgroundColor: th.background },
+  labelDisabled: { color: th.textSecondary },
 });
 
 // ─── Context menu config ─────────────────────────────────────────────────────────
@@ -209,6 +195,9 @@ function comingSoon(feature: string) {
 }
 
 export default function MiniTournamentCreatedScreen() {
+  const s = useThemedStyles(sStyles);
+  const mm = useThemedStyles(mmStyles);
+  const { roles: th } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -576,7 +565,7 @@ export default function MiniTournamentCreatedScreen() {
 
   if (loadingEvt) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: th.background }}>
         <LoadingState inline label="Loading your tournament…" />
       </View>
     );
@@ -584,7 +573,7 @@ export default function MiniTournamentCreatedScreen() {
 
   if (isSupabase && notFound) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page, padding: 32 }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: th.background, padding: 32 }}>
         <EmptyState
           icon="alert-circle-outline"
           title="Tournament not found"
@@ -614,14 +603,14 @@ export default function MiniTournamentCreatedScreen() {
         {/* floating nav */}
         <View style={[s.navRow, { paddingTop: insets.top + 8 }]}>
           <TouchableOpacity style={s.navBtn} onPress={() => router.replace('/(tabs)/games' as never)} activeOpacity={0.8}>
-            <Ionicons name="chevron-back" size={22} color={L.white} />
+            <Ionicons name="chevron-back" size={22} color={fixedColors.onMedia} />
           </TouchableOpacity>
           <View style={s.navRight}>
             <PressableCTA style={s.navBtn} onPress={handleShare} accessibilityLabel="Share event">
-              <Ionicons name="share-outline" size={20} color={L.white} />
+              <Ionicons name="share-outline" size={20} color={fixedColors.onMedia} />
             </PressableCTA>
             <TouchableOpacity style={s.navBtn} onPress={openMenu} activeOpacity={0.8}>
-              <Ionicons name="ellipsis-horizontal" size={20} color={L.white} />
+              <Ionicons name="ellipsis-horizontal" size={20} color={fixedColors.onMedia} />
             </TouchableOpacity>
           </View>
         </View>
@@ -665,7 +654,7 @@ export default function MiniTournamentCreatedScreen() {
         <View style={s.fillCard}>
           <View style={s.fillLeft}>
             <View style={s.fillIconWrap}>
-              <Ionicons name="people-outline" size={20} color={L.gold} />
+              <Ionicons name="people-outline" size={20} color={th.accent} />
             </View>
             <View>
               <Text style={s.fillTitle}>
@@ -695,7 +684,7 @@ export default function MiniTournamentCreatedScreen() {
         <View style={s.acqCard}>
           {isPastEvent && (
             <View style={s.pastNotice}>
-              <Ionicons name="time-outline" size={13} color={L.textSub} />
+              <Ionicons name="time-outline" size={13} color={th.textSecondary} />
               <Text style={s.pastNoticeText}>
                 {isCancelled ? 'This tournament was cancelled — invites are closed.' : 'This tournament has ended — invites are closed.'}
               </Text>
@@ -720,13 +709,13 @@ export default function MiniTournamentCreatedScreen() {
             disabled={isPastEvent}
           >
             <View style={s.nearbyIconWrap}>
-              <Ionicons name="search-outline" size={17} color={isPastEvent ? L.textSub : L.gold} />
+              <Ionicons name="search-outline" size={17} color={isPastEvent ? th.textSecondary : th.accent} />
             </View>
             <View style={s.nearbyBody}>
               <Text style={[s.nearbyLabel, isPastEvent && s.nearbyLabelDisabled]}>Find {g.skillRange} Players Nearby</Text>
               <Text style={s.nearbySub}>Discover compatible players close to the court</Text>
             </View>
-            {!isPastEvent && <Ionicons name="chevron-forward" size={16} color={L.textSub} />}
+            {!isPastEvent && <Ionicons name="chevron-forward" size={16} color={th.textSecondary} />}
           </TouchableOpacity>
         </View>
 
@@ -734,7 +723,7 @@ export default function MiniTournamentCreatedScreen() {
         <View style={s.card}>
           <View style={s.rosterHeader}>
             <View style={s.rosterLeft}>
-              <Ionicons name="people-outline" size={15} color={L.navy} />
+              <Ionicons name="people-outline" size={15} color={th.textPrimary} />
               <Text style={s.rosterTitle}>Players ({currentPlayers} / {g.maxPlayers})</Text>
             </View>
             {/* mini-tournament/[id]/ has bracket, results and score-entry --
@@ -742,7 +731,7 @@ export default function MiniTournamentCreatedScreen() {
             {IS_INTERNAL_BUILD && (
             <TouchableOpacity style={s.viewAllBtn} activeOpacity={0.7} onPress={() => comingSoon('Full Roster')}>
               <Text style={s.viewAllText}>View Full Roster</Text>
-              <Ionicons name="chevron-forward" size={13} color={L.gold} />
+              <Ionicons name="chevron-forward" size={13} color={th.accent} />
             </TouchableOpacity>
             )}
           </View>
@@ -753,11 +742,11 @@ export default function MiniTournamentCreatedScreen() {
                 <Image source={{ uri: organizer.avatar_url }} style={s.avatar} />
               ) : (
                 <View style={[s.avatar, s.avatarFallback]}>
-                  <Ionicons name="person" size={20} color={L.textSub} />
+                  <Ionicons name="person" size={20} color={th.textSecondary} />
                 </View>
               )}
               <View style={s.crownBadge}>
-                <Ionicons name="star" size={8} color={L.white} />
+                <Ionicons name="star" size={8} color={th.onGold} />
               </View>
             </View>
             <View style={s.playerBody}>
@@ -778,12 +767,12 @@ export default function MiniTournamentCreatedScreen() {
             <View style={s.openAvatarGroup}>
               {Array.from({ length: Math.min(spotsLeft, 3) }).map((_, i) => (
                 <View key={i} style={[s.openAvatarCircle, { marginLeft: i > 0 ? -10 : 0, zIndex: 3 - i }]}>
-                  <Ionicons name="person-add-outline" size={13} color={L.textSub} />
+                  <Ionicons name="person-add-outline" size={13} color={th.textSecondary} />
                 </View>
               ))}
             </View>
             <Text style={s.openSpotsText}>+{spotsLeft} Open Spots</Text>
-            <Ionicons name="chevron-forward" size={15} color={L.textSub} style={{ marginLeft: 'auto' }} />
+            <Ionicons name="chevron-forward" size={15} color={th.textSecondary} style={{ marginLeft: 'auto' }} />
           </TouchableOpacity>
 
           {/* Dev utility — fill roster with mock players for bracket testing (local events only) */}
@@ -793,7 +782,7 @@ export default function MiniTournamentCreatedScreen() {
               onPress={() => { updateCurrentPlayers(g.maxPlayers); setCurrentPlayers(g.maxPlayers); }}
               activeOpacity={0.8}
             >
-              <Ionicons name="flask-outline" size={14} color={L.gold} />
+              <Ionicons name="flask-outline" size={14} color={th.accent} />
               <Text style={s.fillTestText}>Fill with Test Players ({g.maxPlayers})</Text>
             </TouchableOpacity>
           )}
@@ -803,7 +792,7 @@ export default function MiniTournamentCreatedScreen() {
         <View style={[s.generateCard, !canGenerate && s.generateCardDimmed]}>
           <View style={s.generateHeader}>
             <View style={s.generateIconWrap}>
-              <Ionicons name="git-network-outline" size={20} color={L.gold} />
+              <Ionicons name="git-network-outline" size={20} color={th.accent} />
             </View>
             <View style={s.generateHeaderText}>
               <Text style={s.generateTitle}>Generate Bracket</Text>
@@ -816,11 +805,11 @@ export default function MiniTournamentCreatedScreen() {
           </View>
           <View style={s.generateMeta}>
             <View style={s.generateMetaItem}>
-              <Ionicons name="trophy-outline" size={13} color={L.textSub} />
+              <Ionicons name="trophy-outline" size={13} color={th.textSecondary} />
               <Text style={s.generateMetaText}>{g.tournamentType}</Text>
             </View>
             <View style={s.generateMetaItem}>
-              <Ionicons name="people-outline" size={13} color={L.textSub} />
+              <Ionicons name="people-outline" size={13} color={th.textSecondary} />
               <Text style={s.generateMetaText}>{currentPlayers}/{g.maxPlayers} registered</Text>
             </View>
           </View>
@@ -830,9 +819,9 @@ export default function MiniTournamentCreatedScreen() {
             activeOpacity={(canGenerate && !generatingBracket) ? 0.85 : 0.5}
           >
             {generatingBracket ? (
-              <ActivityIndicator size="small" color={L.white} />
+              <ActivityIndicator size="small" color={th.onPrimary} />
             ) : (
-              <Ionicons name="git-network-outline" size={17} color={L.white} />
+              <Ionicons name="git-network-outline" size={17} color={th.onPrimary} />
             )}
             <Text style={s.generateBtnText}>
               {generatingBracket ? 'Generating…' : 'Generate Bracket'}
@@ -844,16 +833,16 @@ export default function MiniTournamentCreatedScreen() {
         <View style={s.card}>
           <View style={s.sectionHeader}>
             <View style={s.sectionIconWrap}>
-              <Ionicons name="git-network-outline" size={17} color={L.gold} />
+              <Ionicons name="git-network-outline" size={17} color={th.accent} />
             </View>
             <Text style={s.sectionTitle}>Bracket</Text>
             <TouchableOpacity style={s.viewAllBtn} onPress={() => router.push(`/mini-tournament/${g.id}/bracket` as never)} activeOpacity={0.7}>
               <Text style={s.viewAllText}>View</Text>
-              <Ionicons name="chevron-forward" size={13} color={L.gold} />
+              <Ionicons name="chevron-forward" size={13} color={th.accent} />
             </TouchableOpacity>
           </View>
           <View style={s.emptyState}>
-            <Ionicons name="git-network-outline" size={28} color={bracketExists ? L.gold : L.border} />
+            <Ionicons name="git-network-outline" size={28} color={bracketExists ? th.accent : th.border} />
             <Text style={s.emptyText}>
               {bracketExists ? 'Bracket generated — tap View to open' : 'No bracket generated yet.'}
             </Text>
@@ -865,7 +854,7 @@ export default function MiniTournamentCreatedScreen() {
         <View style={s.card}>
           <View style={s.sectionHeader}>
             <View style={s.sectionIconWrap}>
-              <Ionicons name="create-outline" size={17} color={L.gold} />
+              <Ionicons name="create-outline" size={17} color={th.accent} />
             </View>
             <Text style={s.sectionTitle}>Score Entry</Text>
             {bracketExists && (
@@ -875,12 +864,12 @@ export default function MiniTournamentCreatedScreen() {
                 onPress={() => router.push(`/mini-tournament/${g.id}/bracket` as never)}
               >
                 <Text style={s.viewAllText}>View</Text>
-                <Ionicons name="chevron-forward" size={13} color={L.gold} />
+                <Ionicons name="chevron-forward" size={13} color={th.accent} />
               </TouchableOpacity>
             )}
           </View>
           <View style={s.emptyState}>
-            <Ionicons name="create-outline" size={28} color={bracketExists ? L.gold : L.border} />
+            <Ionicons name="create-outline" size={28} color={bracketExists ? th.accent : th.border} />
             <Text style={s.emptyText}>
               {bracketExists
                 ? `${matchesDone} match${matchesDone !== 1 ? 'es' : ''} completed — tap bracket to enter scores`
@@ -893,7 +882,7 @@ export default function MiniTournamentCreatedScreen() {
         <View style={s.card}>
           <View style={s.sectionHeader}>
             <View style={s.sectionIconWrap}>
-              <Ionicons name="podium-outline" size={17} color={L.gold} />
+              <Ionicons name="podium-outline" size={17} color={th.accent} />
             </View>
             <Text style={s.sectionTitle}>Results</Text>
             {isCompleted && (
@@ -903,12 +892,12 @@ export default function MiniTournamentCreatedScreen() {
                 onPress={() => router.push(`/mini-tournament/${g.id}/results` as never)}
               >
                 <Text style={s.viewAllText}>View</Text>
-                <Ionicons name="chevron-forward" size={13} color={L.gold} />
+                <Ionicons name="chevron-forward" size={13} color={th.accent} />
               </TouchableOpacity>
             )}
           </View>
           <View style={s.emptyState}>
-            <Ionicons name="podium-outline" size={28} color={isCompleted ? L.gold : L.border} />
+            <Ionicons name="podium-outline" size={28} color={isCompleted ? th.accent : th.border} />
             <Text style={s.emptyText}>
               {isCompleted
                 ? 'Tournament complete — tap View to see results'
@@ -921,7 +910,7 @@ export default function MiniTournamentCreatedScreen() {
         <View style={s.card}>
           <View style={s.chatHeader}>
             <View style={s.chatIconWrap}>
-              <Ionicons name="chatbubble-outline" size={17} color={L.gold} />
+              <Ionicons name="chatbubble-outline" size={17} color={th.accent} />
             </View>
             <View style={s.chatHeaderText}>
               <Text style={s.chatTitle}>Mini Tournament Chat</Text>
@@ -929,7 +918,7 @@ export default function MiniTournamentCreatedScreen() {
             </View>
           </View>
           <View style={s.chatEmpty}>
-            <Ionicons name="chatbubbles-outline" size={28} color={L.border} />
+            <Ionicons name="chatbubbles-outline" size={28} color={th.border} />
             <Text style={s.chatEmptyText}>Chat becomes active when another player joins.</Text>
           </View>
           <TouchableOpacity style={s.chatCta} activeOpacity={0.8} onPress={() => isSupabase
@@ -937,7 +926,7 @@ export default function MiniTournamentCreatedScreen() {
               : comingSoon('Tournament Chat')
             }>
             <Text style={s.chatCtaText}>Open Chat</Text>
-            <Ionicons name="chevron-forward" size={15} color={L.gold} />
+            <Ionicons name="chevron-forward" size={15} color={th.accent} />
           </TouchableOpacity>
         </View>
 
@@ -973,13 +962,13 @@ export default function MiniTournamentCreatedScreen() {
         {canJoin && (
           <TouchableOpacity style={s.joinCard} onPress={handleJoin} activeOpacity={0.8}>
             <View style={s.joinIconWrap}>
-              <Ionicons name="enter-outline" size={18} color={L.gold} />
+              <Ionicons name="enter-outline" size={18} color={th.accent} />
             </View>
             <View style={s.cancelBody}>
               <Text style={s.joinTitle}>Join Tournament</Text>
               <Text style={s.joinSub}>Add yourself to the roster.</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={L.gold} />
+            <Ionicons name="chevron-forward" size={16} color={th.accent} />
           </TouchableOpacity>
         )}
 
@@ -987,13 +976,13 @@ export default function MiniTournamentCreatedScreen() {
         {canLeave && (
           <TouchableOpacity style={s.leaveCard} onPress={handleLeave} activeOpacity={0.8}>
             <View style={s.leaveIconWrap}>
-              <Ionicons name="exit-outline" size={18} color={L.danger} />
+              <Ionicons name="exit-outline" size={18} color={th.danger} />
             </View>
             <View style={s.cancelBody}>
               <Text style={s.leaveTitle}>Leave Tournament</Text>
               <Text style={s.leaveSub}>Remove yourself from the roster.</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={L.danger} />
+            <Ionicons name="chevron-forward" size={16} color={th.danger} />
           </TouchableOpacity>
         )}
 
@@ -1002,25 +991,25 @@ export default function MiniTournamentCreatedScreen() {
          g.status !== 'completed' && g.status !== 'cancelled' && (
           <TouchableOpacity style={s.completeCard} onPress={handleMarkComplete} activeOpacity={0.8}>
             <View style={s.completeIconWrap}>
-              <Ionicons name="checkmark-circle-outline" size={18} color={colors.success} />
+              <Ionicons name="checkmark-circle-outline" size={18} color={th.success} />
             </View>
             <View style={s.cancelBody}>
               <Text style={s.completeTitle}>Mark Tournament as Complete</Text>
               <Text style={s.completeSub}>Close the event and archive results.</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={colors.success} />
+            <Ionicons name="chevron-forward" size={16} color={th.success} />
           </TouchableOpacity>
         )}
 
         <TouchableOpacity style={s.cancelCard} onPress={handleCancel} activeOpacity={0.8}>
           <View style={s.cancelIconWrap}>
-            <Ionicons name="trash-outline" size={18} color={L.danger} />
+            <Ionicons name="trash-outline" size={18} color={th.danger} />
           </View>
           <View style={s.cancelBody}>
             <Text style={s.cancelTitle}>Cancel Mini Tournament</Text>
             <Text style={s.cancelSub}>This will remove the tournament for everyone.</Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color={L.danger} />
+          <Ionicons name="chevron-forward" size={16} color={th.danger} />
         </TouchableOpacity>
 
       </ScrollView>
@@ -1054,7 +1043,7 @@ export default function MiniTournamentCreatedScreen() {
                 activeOpacity={0.7}
               >
                 <View style={mm.iconWrap}>
-                  <Ionicons name={item.icon as never} size={17} color={L.navy} />
+                  <Ionicons name={item.icon as never} size={17} color={th.textPrimary} />
                 </View>
                 <Text style={mm.rowLabel}>{item.label}</Text>
               </TouchableOpacity>
@@ -1066,7 +1055,7 @@ export default function MiniTournamentCreatedScreen() {
               activeOpacity={0.7}
             >
               <View style={mm.iconWrap}>
-                <Ionicons name="trash-outline" size={17} color={L.danger} />
+                <Ionicons name="trash-outline" size={17} color={th.danger} />
               </View>
               <Text style={[mm.rowLabel, mm.rowLabelDanger]}>Cancel Mini Tournament</Text>
             </TouchableOpacity>
@@ -1088,22 +1077,22 @@ export default function MiniTournamentCreatedScreen() {
           </View>
           <ScrollView style={s.modalScroll} contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
             <Text style={s.fieldLabel}>Tournament Name</Text>
-            <TextInput style={s.fieldInput} value={editName} onChangeText={setEditName} placeholder="e.g. Saturday Mini Tournament" placeholderTextColor={L.textSub} />
+            <TextInput style={s.fieldInput} value={editName} onChangeText={setEditName} placeholder="e.g. Saturday Mini Tournament" placeholderTextColor={th.textSecondary} />
 
             <Text style={s.fieldLabel}>Date (YYYY-MM-DD)</Text>
-            <TextInput style={s.fieldInput} value={editDate} onChangeText={setEditDate} placeholder="2026-07-04" placeholderTextColor={L.textSub} keyboardType="numbers-and-punctuation" />
+            <TextInput style={s.fieldInput} value={editDate} onChangeText={setEditDate} placeholder="2026-07-04" placeholderTextColor={th.textSecondary} keyboardType="numbers-and-punctuation" />
 
             <Text style={s.fieldLabel}>Start Time (HH:MM)</Text>
-            <TextInput style={s.fieldInput} value={editTime} onChangeText={setEditTime} placeholder="09:00" placeholderTextColor={L.textSub} keyboardType="numbers-and-punctuation" />
+            <TextInput style={s.fieldInput} value={editTime} onChangeText={setEditTime} placeholder="09:00" placeholderTextColor={th.textSecondary} keyboardType="numbers-and-punctuation" />
 
             <Text style={s.fieldLabel}>Max Players</Text>
-            <TextInput style={s.fieldInput} value={editMax} onChangeText={setEditMax} keyboardType="number-pad" placeholder="8" placeholderTextColor={L.textSub} />
+            <TextInput style={s.fieldInput} value={editMax} onChangeText={setEditMax} keyboardType="number-pad" placeholder="8" placeholderTextColor={th.textSecondary} />
 
             <Text style={s.fieldLabel}>Location / Venue</Text>
-            <TextInput style={s.fieldInput} value={editVenue} onChangeText={setEditVenue} placeholder="Court name or address" placeholderTextColor={L.textSub} />
+            <TextInput style={s.fieldInput} value={editVenue} onChangeText={setEditVenue} placeholder="Court name or address" placeholderTextColor={th.textSecondary} />
 
             <Text style={s.fieldLabel}>Notes (optional)</Text>
-            <TextInput style={[s.fieldInput, s.fieldTextarea]} value={editNotes} onChangeText={setEditNotes} placeholder="Any extra info for players…" placeholderTextColor={L.textSub} multiline numberOfLines={3} />
+            <TextInput style={[s.fieldInput, s.fieldTextarea]} value={editNotes} onChangeText={setEditNotes} placeholder="Any extra info for players…" placeholderTextColor={th.textSecondary} multiline numberOfLines={3} />
           </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
@@ -1118,14 +1107,14 @@ export default function MiniTournamentCreatedScreen() {
 
 // ─── Styles ─────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   // ── Hero ──
   hero: {
     width: SW,
     height: Math.round(SW * 0.72),
-    backgroundColor: L.navy,
+    backgroundColor: th.primary,
     position: 'relative',
   },
   navRow: {
@@ -1146,10 +1135,10 @@ const s = StyleSheet.create({
     backgroundColor: '#DC2626',
     borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6,
   },
-  heroPillText: { fontSize: text.sectionLabel.size, fontWeight: '800', color: '#fff', letterSpacing: text.sectionLabel.letterSpacing },
+  heroPillText: { fontSize: text.sectionLabel.size, fontWeight: '800', color: fixedColors.onStatus, letterSpacing: text.sectionLabel.letterSpacing },
   heroContent: { position: 'absolute', bottom: 20, left: 20, right: 20, gap: 4 },
   heroTitle: {
-    color: L.white, fontSize: 32, fontWeight: '800', marginBottom: 4,
+    color: fixedColors.onMedia, fontSize: 32, fontWeight: '800', marginBottom: 4,
     textShadowColor: 'rgba(0,0,0,0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
@@ -1161,9 +1150,9 @@ const s = StyleSheet.create({
 
   // 3 — Fill status
   fillCard: {
-    backgroundColor: L.goldLight,
+    backgroundColor: th.accentSurface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.goldBorder,
+    borderWidth: 1, borderColor: th.accentBorder,
     padding: spacing.md,
     gap: 10,
   },
@@ -1171,54 +1160,54 @@ const s = StyleSheet.create({
   fillIconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  fillTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: L.navy },
-  fillSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2 },
-  fillSpots: { fontWeight: '700', color: L.success },
+  fillTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary },
+  fillSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
+  fillSpots: { fontWeight: '700', color: th.success },
   fillDots: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   fillDot: { width: 16, height: 6, borderRadius: 3 },
-  fillDotFilled: { backgroundColor: L.gold },
-  fillDotEmpty: { backgroundColor: L.border },
-  fillMore: { fontSize: 11, color: L.textSub },
+  fillDotFilled: { backgroundColor: th.accent },
+  fillDotEmpty: { backgroundColor: th.border },
+  fillMore: { fontSize: 11, color: th.textSecondary },
 
   // 4 — Acquisition
   acqCard: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.md,
     gap: 10,
   },
   nearbyBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
     marginTop: 2,
   },
   nearbyIconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   nearbyBody: { flex: 1 },
-  nearbyLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  nearbyLabelDisabled: { color: L.textSub },
-  nearbySub: { fontSize: 11, color: L.textSub, marginTop: 1 },
+  nearbyLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  nearbyLabelDisabled: { color: th.textSecondary },
+  nearbySub: { fontSize: 11, color: th.textSecondary, marginTop: 1 },
   nearbyBtnDisabled: { opacity: 0.6 },
   pastNotice: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingBottom: 4,
   },
-  pastNoticeText: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, flex: 1 },
+  pastNoticeText: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, flex: 1 },
 
   // 5 — Roster
   card: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.md,
     overflow: 'hidden',
   },
@@ -1227,48 +1216,48 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   rosterLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  rosterTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: L.navy },
+  rosterTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary },
   viewAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  viewAllText: { fontSize: text.chipValue.size, fontWeight: '800', color: L.gold },
+  viewAllText: { fontSize: text.chipValue.size, fontWeight: '800', color: th.accent },
 
   playerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
-  playerRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border },
+  playerRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
   avatarWrap: { position: 'relative', flexShrink: 0 },
   avatar: {
     width: 40, height: 40, borderRadius: 20,
-    borderWidth: 1.5, borderColor: L.gold,
+    borderWidth: 1.5, borderColor: th.accent,
   },
   avatarFallback: {
-    backgroundColor: L.bg, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.surface, alignItems: 'center', justifyContent: 'center',
   },
   crownBadge: {
     position: 'absolute', bottom: -2, right: -2,
     width: 16, height: 16, borderRadius: 8,
-    backgroundColor: L.gold,
+    backgroundColor: th.accent,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1.5, borderColor: L.white,
+    borderWidth: 1.5, borderColor: th.surface,
   },
   playerBody: { flex: 1 },
-  playerName: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  playerSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
-  playerLevel: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  playerName: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  playerSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
+  playerLevel: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
   openSpotsRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10,
   },
   openAvatarGroup: { flexDirection: 'row' },
   openAvatarCircle: {
     width: 34, height: 34, borderRadius: 17,
-    borderWidth: 1.5, borderColor: L.border, borderStyle: 'dashed',
-    backgroundColor: L.page,
+    borderWidth: 1.5, borderColor: th.border, borderStyle: 'dashed',
+    backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center',
   },
-  openSpotsText: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
+  openSpotsText: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
 
   // 6 — Generate bracket
   generateCard: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: L.goldBorder,
+    borderWidth: 1.5, borderColor: th.accentBorder,
     padding: spacing.md,
     gap: 12,
   },
@@ -1277,22 +1266,22 @@ const s = StyleSheet.create({
   generateIconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
     marginTop: 1,
   },
   generateHeaderText: { flex: 1 },
-  generateTitle: { fontSize: text.body.size, fontWeight: '500', color: L.navy },
-  generateSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2, lineHeight: 17 },
+  generateTitle: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  generateSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2, lineHeight: 17 },
   generateMeta: { flexDirection: 'row', gap: 16 },
   generateMetaItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  generateMetaText: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
+  generateMetaText: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
   generateBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 14,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 14,
   },
   generateBtnDisabled: { opacity: 0.45 },
-  generateBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: L.white },
+  generateBtnText: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.onPrimary },
 
   // 7-9 — Empty-state cards (bracket, score entry, results)
   sectionHeader: {
@@ -1301,116 +1290,116 @@ const s = StyleSheet.create({
   sectionIconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  sectionTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: L.navy, flex: 1 },
+  sectionTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary, flex: 1 },
   emptyState: {
     alignItems: 'center', gap: 6, paddingVertical: 20,
-    backgroundColor: L.page, borderRadius: shape.cta,
+    backgroundColor: th.background, borderRadius: shape.cta,
   },
-  emptyText: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
-  emptySub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub },
+  emptyText: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
+  emptySub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
 
   // 10 — Chat
   chatHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   chatIconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   chatHeaderText: { flex: 1 },
-  chatTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: L.navy },
-  chatSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 1 },
+  chatTitle: { fontSize: text.rowValue.size, fontWeight: '800', color: th.textPrimary },
+  chatSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 1 },
   chatEmpty: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: L.page, borderRadius: shape.cta,
+    backgroundColor: th.background, borderRadius: shape.cta,
     padding: 12, marginBottom: 10,
   },
-  chatEmptyText: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, flex: 1, lineHeight: 17 },
+  chatEmptyText: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, flex: 1, lineHeight: 17 },
   chatCta: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4,
-    borderWidth: 1.5, borderColor: L.goldBorder,
+    borderWidth: 1.5, borderColor: th.accentBorder,
     borderRadius: shape.cta, paddingVertical: 10,
   },
-  chatCtaText: { fontSize: text.action.size, fontWeight: '800', color: L.navy },
+  chatCtaText: { fontSize: text.action.size, fontWeight: '800', color: th.textPrimary },
 
   // 12 — Cancel
   joinCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: L.gold,
+    borderWidth: 1.5, borderColor: th.accent,
     padding: spacing.md,
   },
   joinIconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  joinTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.gold },
-  joinSub: { fontSize: text.caption.size, fontWeight: '500', color: L.gold, opacity: 0.7, marginTop: 1 },
+  joinTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.accent },
+  joinSub: { fontSize: text.caption.size, fontWeight: '500', color: th.accent, opacity: 0.7, marginTop: 1 },
 
   leaveCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.dangerBg,
+    backgroundColor: th.dangerBg,
     borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: L.danger,
+    borderWidth: 1.5, borderColor: th.danger,
     padding: spacing.md,
   },
   leaveIconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  leaveTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.danger },
-  leaveSub: { fontSize: text.caption.size, fontWeight: '500', color: L.danger, opacity: 0.7, marginTop: 1 },
+  leaveTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.danger },
+  leaveSub: { fontSize: text.caption.size, fontWeight: '500', color: th.danger, opacity: 0.7, marginTop: 1 },
 
   completeCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: colors.success,
+    borderWidth: 1.5, borderColor: th.success,
     padding: spacing.md,
   },
   completeIconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: colors.successBg,
+    backgroundColor: th.successBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  completeTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: colors.success },
-  completeSub: { fontSize: text.caption.size, fontWeight: '500', color: colors.success, opacity: 0.7, marginTop: 1 },
+  completeTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.success },
+  completeSub: { fontSize: text.caption.size, fontWeight: '500', color: th.success, opacity: 0.7, marginTop: 1 },
 
   cancelCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1.5, borderColor: colors.danger,
+    borderWidth: 1.5, borderColor: th.danger,
     padding: spacing.md,
   },
   cancelIconWrap: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: colors.dangerBg,
+    backgroundColor: th.dangerBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   cancelBody: { flex: 1 },
-  cancelTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: colors.danger },
-  cancelSub: { fontSize: text.caption.size, fontWeight: '500', color: colors.danger, opacity: 0.7, marginTop: 1 },
+  cancelTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.danger },
+  cancelSub: { fontSize: text.caption.size, fontWeight: '500', color: th.danger, opacity: 0.7, marginTop: 1 },
 
   // Edit modal
-  modalRoot: { flex: 1, backgroundColor: L.page },
-  modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: L.border },
-  modalTitle: { fontSize: text.modalTitle.size, fontWeight: '900', color: L.navy },
-  modalCancel: { fontSize: text.body.size, fontWeight: '500', color: L.textSub },
-  modalSave: { fontSize: text.body.size, fontWeight: '500', color: L.gold },
+  modalRoot: { flex: 1, backgroundColor: th.background },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: th.border },
+  modalTitle: { fontSize: text.modalTitle.size, fontWeight: '900', color: th.textPrimary },
+  modalCancel: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary },
+  modalSave: { fontSize: text.body.size, fontWeight: '500', color: th.accent },
   modalScroll: { flex: 1, paddingHorizontal: 20, paddingTop: 20 },
-  fieldLabel: { fontSize: text.sectionLabel.size, fontWeight: '800', color: L.textSub, letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginBottom: 6, marginTop: 16 },
-  fieldInput: { backgroundColor: L.bg, borderWidth: 1, borderColor: L.border, borderRadius: shape.card, paddingHorizontal: 14, paddingVertical: 11, fontSize: text.body.size, fontWeight: '500', color: L.navy },
+  fieldLabel: { fontSize: text.sectionLabel.size, fontWeight: '800', color: th.textSecondary, letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase', marginBottom: 6, marginTop: 16 },
+  fieldInput: { backgroundColor: th.surface, borderWidth: 1, borderColor: th.border, borderRadius: shape.card, paddingHorizontal: 14, paddingVertical: 11, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
   fieldTextarea: { minHeight: 80, textAlignVertical: 'top' },
 
   fillTestBtn: {
@@ -1418,29 +1407,29 @@ const s = StyleSheet.create({
     marginTop: 10,
     paddingVertical: 10,
     borderRadius: shape.cta,
-    borderWidth: 1.5, borderColor: L.goldBorder,
+    borderWidth: 1.5, borderColor: th.accentBorder,
     borderStyle: 'dashed',
-    backgroundColor: L.goldLight,
+    backgroundColor: th.accentSurface,
   },
-  fillTestText: { fontSize: text.link.size, fontWeight: '700', color: L.navy },
+  fillTestText: { fontSize: text.link.size, fontWeight: '700', color: th.textPrimary },
 });
 
 // ─── Context menu styles ─────────────────────────────────────────────────────────
 
-const mm = StyleSheet.create({
+const mmStyles = (th: ThemeRoles) => StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#0A1228',
+    backgroundColor: th.primary,
     zIndex: 30,
   },
   popover: {
     position: 'absolute',
     width: 252,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: th.surface,
     borderRadius: 22,
     paddingVertical: 5,
     zIndex: 31,
-    shadowColor: '#000',
+    shadowColor: th.shadow,
     shadowOpacity: 0.13,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -1451,7 +1440,7 @@ const mm = StyleSheet.create({
     width: 0, height: 0,
     borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 8,
     borderLeftColor: 'transparent', borderRightColor: 'transparent',
-    borderBottomColor: '#FFFFFF',
+    borderBottomColor: th.surface,
   },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -1461,14 +1450,14 @@ const mm = StyleSheet.create({
   rowFirst: { marginTop: 4 },
   iconWrap: {
     width: 32, height: 32, borderRadius: 9,
-    backgroundColor: '#F3F6FC',
+    backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  rowLabel: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  rowLabelDanger: { color: L.danger },
+  rowLabel: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  rowLabelDanger: { color: th.danger },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: L.border,
+    backgroundColor: th.border,
     marginHorizontal: 10, marginVertical: 3,
   },
 });

@@ -10,7 +10,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing, iconCircle } from '@/theme';
+import { spacing, iconCircle, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { FieldLabel } from '@/components/FieldLabel';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -30,22 +30,6 @@ const DURATION_OPTIONS = ['1 Hour', '2 Hours', '3 Hours', '4 Hours'];
 const PLAYERS_MIN = 2;
 const PLAYERS_MAX = 20;
 
-const L = {
-  navy:      colors.navy,
-  gold:      colors.gold,
-  goldBg:    colors.goldBg,
-  goldLight: colors.goldLight,
-  goldBorder:colors.goldBorder,
-  text:      colors.text,
-  textSub:   colors.textSub,
-  bg:        colors.bg,
-  page:      colors.page,
-  border:    colors.border,
-  white:     colors.white,
-  danger:    colors.danger,
-  success:   colors.success,
-  successBg: colors.successBg,
-};
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -61,26 +45,31 @@ function fmtTime(d: Date) {
 // ─── Sub-components ─────────────────────────────────────────────────────────────
 
 function CardHeader({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
+  const ch = useThemedStyles(chStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={ch.row}>
-      <Ionicons name={icon} size={17} color={L.gold} />
+      <Ionicons name={icon} size={17} color={th.accent} />
       <Text style={ch.label}>{label}</Text>
     </View>
   );
 }
-const ch = StyleSheet.create({
+const chStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  label: { fontSize: text.body.size, fontWeight: '500', color: L.navy, letterSpacing: 0.1 },
+  label: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, letterSpacing: 0.1 },
 });
 
 function Divider() {
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: L.border, marginVertical: 12 }} />;
+  const { roles: th } = useTheme();
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginVertical: 12 }} />;
 }
 
 
 // ─── Screen ────────────────────────────────────────────────────────────────────
 
 export default function CreateQuickGameScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { facilityId: preloadId } = useLocalSearchParams<{ facilityId?: string }>();
@@ -245,19 +234,19 @@ export default function CreateQuickGameScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── HEADER ── */}
       <View style={[s.header, { paddingTop: insets.top }]}>
         <View style={s.headerTop}>
           <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.6}>
-            <Ionicons name="chevron-back" size={20} color="#007AFF" />
+            <Ionicons name="chevron-back" size={20} color={th.info} />
             <Text style={s.backText}>Back</Text>
           </TouchableOpacity>
 
           {/* Pickleball icon — top right accent */}
           <View style={s.headerIcon}>
-            <PickleballIcon size={22} color={L.gold} />
+            <PickleballIcon size={22} color={th.accent} />
           </View>
         </View>
 
@@ -290,7 +279,7 @@ export default function CreateQuickGameScreen() {
               <View style={s.photoPreviewWrap}>
                 <Image source={displayPhoto} style={s.photoPreview} resizeMode="cover" />
                 <TouchableOpacity style={s.cameraBtn} onPress={handlePhotoPress} activeOpacity={0.85}>
-                  <Ionicons name="camera" size={16} color={L.navy} />
+                  <Ionicons name="camera" size={16} color={th.textPrimary} />
                 </TouchableOpacity>
               </View>
 
@@ -303,7 +292,7 @@ export default function CreateQuickGameScreen() {
                 <Ionicons
                   name={photo ? 'checkmark-circle' : 'cloud-upload-outline'}
                   size={28}
-                  color={photo ? L.success : L.gold}
+                  color={photo ? th.success : th.accent}
                 />
                 <Text style={s.uploadTitle}>{photo ? 'Photo Added' : 'Upload Photo'}</Text>
                 <Text style={s.uploadSub}>
@@ -329,12 +318,12 @@ export default function CreateQuickGameScreen() {
                 value={gameName}
                 onChangeText={setGameName}
                 placeholder="Name your game"
-                placeholderTextColor={L.textSub}
+                placeholderTextColor={th.textSecondary}
                 returnKeyType="done"
               />
               {gameName.length > 0 && (
                 <TouchableOpacity onPress={() => setGameName('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                  <Ionicons name="close-circle" size={18} color={L.textSub} />
+                  <Ionicons name="close-circle" size={18} color={th.textSecondary} />
                 </TouchableOpacity>
               )}
             </View>
@@ -351,9 +340,9 @@ export default function CreateQuickGameScreen() {
                   onPress={() => setActivePicker(activePicker === 'date' ? null : 'date')}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+                  <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
                   <Text style={s.dtBtnText} numberOfLines={1}>{fmtDate(date)}</Text>
-                  <Ionicons name="chevron-down" size={12} color={L.textSub} />
+                  <Ionicons name="chevron-down" size={12} color={th.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -365,9 +354,9 @@ export default function CreateQuickGameScreen() {
                   onPress={() => setActivePicker(activePicker === 'time' ? null : 'time')}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="time-outline" size={13} color={L.textSub} />
+                  <Ionicons name="time-outline" size={13} color={th.textSecondary} />
                   <Text style={s.dtBtnText} numberOfLines={1}>{fmtTime(startTime)}</Text>
-                  <Ionicons name="chevron-down" size={12} color={L.textSub} />
+                  <Ionicons name="chevron-down" size={12} color={th.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -379,9 +368,9 @@ export default function CreateQuickGameScreen() {
                   onPress={handleDurationPress}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="alarm-outline" size={13} color={L.textSub} />
+                  <Ionicons name="alarm-outline" size={13} color={th.textSecondary} />
                   <Text style={s.dtBtnText} numberOfLines={1}>{duration}</Text>
-                  <Ionicons name="chevron-down" size={12} color={L.textSub} />
+                  <Ionicons name="chevron-down" size={12} color={th.textSecondary} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -392,7 +381,7 @@ export default function CreateQuickGameScreen() {
                 value={date}
                 mode="date"
                 display="spinner"
-                textColor={L.navy}
+                textColor={th.textPrimary}
                 onChange={(_, selected) => {
                   if (selected) setDate(selected);
                 }}
@@ -406,7 +395,7 @@ export default function CreateQuickGameScreen() {
                 value={startTime}
                 mode="time"
                 display="spinner"
-                textColor={L.navy}
+                textColor={th.textPrimary}
                 onChange={(_, selected) => {
                   if (selected) setStartTime(selected);
                 }}
@@ -455,7 +444,7 @@ export default function CreateQuickGameScreen() {
                 activeOpacity={0.8}
                 disabled={players <= PLAYERS_MIN}
               >
-                <Ionicons name="remove" size={20} color={players <= PLAYERS_MIN ? L.border : L.navy} />
+                <Ionicons name="remove" size={20} color={players <= PLAYERS_MIN ? th.border : th.textPrimary} />
               </TouchableOpacity>
 
               <Text style={s.stepperValue}>{players}</Text>
@@ -466,7 +455,7 @@ export default function CreateQuickGameScreen() {
                 activeOpacity={0.8}
                 disabled={players >= PLAYERS_MAX}
               >
-                <Ionicons name="add" size={20} color={players >= PLAYERS_MAX ? L.border : L.navy} />
+                <Ionicons name="add" size={20} color={players >= PLAYERS_MAX ? th.border : th.textPrimary} />
               </TouchableOpacity>
             </View>
 
@@ -524,7 +513,7 @@ export default function CreateQuickGameScreen() {
               value={notes}
               onChangeText={t => t.length <= 200 && setNotes(t)}
               placeholder="Add any details about your game..."
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
@@ -538,7 +527,7 @@ export default function CreateQuickGameScreen() {
           <View style={s.card}>
             <View style={s.inviteRow}>
               <View style={s.inviteIconWrap}>
-                <Ionicons name="people-circle-outline" size={28} color={L.gold} />
+                <Ionicons name="people-circle-outline" size={28} color={th.accent} />
               </View>
               <View style={s.inviteBody}>
                 <Text style={s.inviteTitle}>You can invite players or share a link after creation.</Text>
@@ -557,7 +546,7 @@ export default function CreateQuickGameScreen() {
       <View style={[s.ctaWrap, { paddingBottom: insets.bottom + spacing.md }]}>
         {saving ? (
           <View style={s.savingRow}>
-            <ActivityIndicator color={colors.gold} />
+            <ActivityIndicator color={th.accent} />
             <Text style={s.savingText}>Creating game…</Text>
           </View>
         ) : (
@@ -570,12 +559,12 @@ export default function CreateQuickGameScreen() {
 
 // ─── Styles ─────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   // Header
   header: {
-    backgroundColor: L.page,
+    backgroundColor: th.background,
     paddingHorizontal: spacing.screenH,
     paddingBottom: spacing.lg,
   },
@@ -586,29 +575,29 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  backText: { fontSize: 17, color: '#007AFF', fontWeight: '400' },
+  backText: { fontSize: 17, color: th.info, fontWeight: '400' },
   headerIcon: {
     width: iconCircle.small, height: iconCircle.small,
     borderRadius: iconCircle.small / 2,
-    backgroundColor: L.bg,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface,
+    borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  title: { fontSize: text.heroTitle.size, fontWeight: '800', color: L.navy, lineHeight: 30, marginTop: 4 },
-  subtitle: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500', marginTop: 4 },
+  title: { fontSize: text.heroTitle.size, fontWeight: '800', color: th.textPrimary, lineHeight: 30, marginTop: 4 },
+  subtitle: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500', marginTop: 4 },
 
   // Scroll
   scroll: { paddingHorizontal: spacing.screenH, paddingTop: spacing.md, gap: 14 },
 
   // Card
   card: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.lg,
   },
-  cardSub: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500', marginBottom: 14, marginTop: -8 },
-  optionalTag: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500' },
+  cardSub: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500', marginBottom: 14, marginTop: -8 },
+  optionalTag: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500' },
 
   // Photo
   photoRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
@@ -617,66 +606,66 @@ const s = StyleSheet.create({
   cameraBtn: {
     position: 'absolute', bottom: 8, right: 8,
     width: 34, height: 34, borderRadius: 17,
-    backgroundColor: L.white,
+    backgroundColor: th.surface,
     alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    shadowColor: th.shadow, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15, shadowRadius: 4, elevation: 3,
   },
   uploadTile: {
     flex: 1,
-    borderWidth: 1.5, borderColor: L.border, borderStyle: 'dashed',
+    borderWidth: 1.5, borderColor: th.border, borderStyle: 'dashed',
     borderRadius: shape.cta,
     alignItems: 'center', justifyContent: 'center',
     padding: 12, gap: 6,
   },
   uploadTileSelected: {
-    borderColor: colors.success, borderStyle: 'solid',
-    backgroundColor: colors.successBg,
+    borderColor: th.success, borderStyle: 'solid',
+    backgroundColor: th.successBg,
   },
-  uploadTitle: { fontSize: text.fieldLabel.size, fontWeight: '800', color: L.navy },
-  uploadSub: { fontSize: 11, color: L.textSub, textAlign: 'center', lineHeight: 16 },
-  photoHelper: { fontSize: 11, color: L.textSub, textAlign: 'center', marginTop: 4 },
+  uploadTitle: { fontSize: text.fieldLabel.size, fontWeight: '800', color: th.textPrimary },
+  uploadSub: { fontSize: 11, color: th.textSecondary, textAlign: 'center', lineHeight: 16 },
+  photoHelper: { fontSize: 11, color: th.textSecondary, textAlign: 'center', marginTop: 4 },
 
   // Input
   inputWrap: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 12, height: 46,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  input: { flex: 1, fontSize: text.body.size, color: L.text, fontWeight: '500' },
+  input: { flex: 1, fontSize: text.body.size, color: th.textPrimary, fontWeight: '500' },
 
   // Date/Time row
   dtRow: { flexDirection: 'row', gap: 10 },
   dtCell: { flex: 1 },
   dtBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 8, height: 40,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  dtBtnText: { flex: 1, fontSize: 11, fontWeight: '600', color: L.navy },
+  dtBtnText: { flex: 1, fontSize: 11, fontWeight: '600', color: th.textPrimary },
 
   // Location
   locationBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, height: 44, marginTop: 10,
   },
-  locationBtnText: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
+  locationBtnText: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
 
   // Skill pills
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 10 },
   pill: {
     paddingHorizontal: 18, paddingVertical: 10,
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
   },
-  pillActive: { backgroundColor: L.gold, borderColor: L.gold },
-  pillText: { fontSize: text.controlLabel.size, fontWeight: '700', color: L.navy },
-  pillTextActive: { color: L.white },
+  pillActive: { backgroundColor: th.accent, borderColor: th.accent },
+  pillText: { fontSize: text.controlLabel.size, fontWeight: '700', color: th.textPrimary },
+  pillTextActive: { color: th.onGold },
 
-  helperText: { fontSize: text.caption.size, color: L.textSub, fontWeight: '500' },
+  helperText: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500' },
 
   // Stepper
   stepperRow: {
@@ -684,61 +673,61 @@ const s = StyleSheet.create({
   },
   stepperBtn: {
     width: 44, height: 44, borderRadius: 12,
-    borderWidth: 1.5, borderColor: L.border,
-    backgroundColor: L.bg,
+    borderWidth: 1.5, borderColor: th.border,
+    backgroundColor: th.surface,
     alignItems: 'center', justifyContent: 'center',
   },
-  stepperBtnDisabled: { borderColor: L.border, opacity: 0.4 },
-  stepperValue: { fontSize: 32, fontWeight: '900', color: L.navy, minWidth: 36, textAlign: 'center' },
+  stepperBtnDisabled: { borderColor: th.border, opacity: 0.4 },
+  stepperValue: { fontSize: 32, fontWeight: '900', color: th.textPrimary, minWidth: 36, textAlign: 'center' },
 
   // Radio
   radioOption: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     borderRadius: shape.cta, padding: 14,
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  radioOptionActive: { borderColor: L.gold, backgroundColor: L.goldLight },
+  radioOptionActive: { borderColor: th.accent, backgroundColor: th.accentSurface },
   radioCircle: {
     width: 22, height: 22, borderRadius: 11,
-    borderWidth: 2, borderColor: L.border,
+    borderWidth: 2, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
-  radioCircleActive: { borderColor: L.gold },
+  radioCircleActive: { borderColor: th.accent },
   radioInner: {
     width: 11, height: 11, borderRadius: 6,
-    backgroundColor: L.gold,
+    backgroundColor: th.accent,
   },
   radioBody: { flex: 1 },
-  radioLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  radioSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2 },
+  radioLabel: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  radioSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
 
   // Notes
   notesInput: {
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
-    padding: 12, fontSize: text.body.size, fontWeight: '500', color: L.text, minHeight: 100,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
+    padding: 12, fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, minHeight: 100,
     marginTop: 6,
   },
-  charCounter: { fontSize: 11, color: L.textSub, textAlign: 'right', marginTop: 6 },
+  charCounter: { fontSize: 11, color: th.textSecondary, textAlign: 'right', marginTop: 6 },
 
   // Invite Later
   inviteRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   inviteIconWrap: { flexShrink: 0 },
   inviteBody: { flex: 1 },
-  inviteTitle: { fontSize: text.caption.size, fontWeight: '500', color: L.navy, lineHeight: 18 },
-  inviteSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2 },
-  inviteLink: { fontSize: text.link.size, fontWeight: '700', color: L.gold },
+  inviteTitle: { fontSize: text.caption.size, fontWeight: '500', color: th.textPrimary, lineHeight: 18 },
+  inviteSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
+  inviteLink: { fontSize: text.link.size, fontWeight: '700', color: th.accent },
 
   // CTA
   ctaWrap: {
     position: 'absolute', left: 0, right: 0, bottom: 0,
     paddingHorizontal: spacing.screenH, paddingTop: 12,
-    backgroundColor: L.page,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    backgroundColor: th.background,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
     gap: 8,
   },
-  ctaHelper: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, textAlign: 'center' },
+  ctaHelper: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center' },
   savingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 48 },
-  savingText: { fontSize: text.body.size, fontWeight: '500', color: L.navy },
+  savingText: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
 });

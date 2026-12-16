@@ -6,7 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing, iconCircle } from '@/theme';
+import { spacing, iconCircle, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { isFeatureEnabled, type FeatureKey } from '@/lib/featureFlags';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -73,6 +73,8 @@ const VISIBLE_SECTIONS = SECTIONS
   .filter((section) => section.rows.length > 0);
 
 export default function PlayPickleballScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { facilityId } = useLocalSearchParams<{ facilityId?: string }>();
 
@@ -83,12 +85,12 @@ export default function PlayPickleballScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* iOS-style back header */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.6}>
-          <Ionicons name="chevron-back" size={20} color="#007AFF" />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
       </View>
@@ -114,7 +116,7 @@ export default function PlayPickleballScreen() {
                 >
                   {/* Icon circle */}
                   <View style={s.iconCircle}>
-                    <Ionicons name={row.icon} size={22} color={colors.gold} />
+                    <Ionicons name={row.icon} size={22} color={th.accent} />
                   </View>
 
                   {/* Text */}
@@ -130,7 +132,7 @@ export default function PlayPickleballScreen() {
                     <Text style={s.rowSub}>{row.sub}</Text>
                   </View>
 
-                  <Ionicons name="chevron-forward" size={18} color={colors.textSub} />
+                  <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
                 </TouchableOpacity>
               ))}
             </View>
@@ -145,35 +147,35 @@ export default function PlayPickleballScreen() {
 
 // ─── Styles ────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     height: 44,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.screenH,
-    backgroundColor: colors.page,
+    backgroundColor: th.background,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  backText: { fontSize: 17, color: '#007AFF', fontWeight: '400' },
+  backText: { fontSize: 17, color: th.info, fontWeight: '400' },
 
   scroll: { paddingHorizontal: spacing.screenH, paddingTop: spacing.xl },
 
-  title: { fontSize: text.pageTitle.size, fontWeight: '900', color: colors.navy, marginBottom: 6 },
-  subtitle: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, marginBottom: spacing.xl },
+  title: { fontSize: text.pageTitle.size, fontWeight: '900', color: th.textPrimary, marginBottom: 6 },
+  subtitle: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, marginBottom: spacing.xl },
 
   section: { marginBottom: spacing.xl },
   sectionLabel: {
     fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing,
-    color: colors.textSub, marginBottom: spacing.sm, marginLeft: 2,
+    color: th.textSecondary, marginBottom: spacing.sm, marginLeft: 2,
   },
 
   card: {
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: th.border,
     overflow: 'hidden',
   },
 
@@ -181,13 +183,13 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 14,
     paddingHorizontal: spacing.lg, paddingVertical: 14,
   },
-  rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
 
   iconCircle: {
     width: iconCircle.standard,
     height: iconCircle.standard,
     borderRadius: iconCircle.standard / 2,
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -195,14 +197,14 @@ const s = StyleSheet.create({
 
   rowBody: { flex: 1 },
   rowLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rowLabel: { fontSize: text.body.size, fontWeight: '500', color: colors.navy },
-  rowSub: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, marginTop: 2 },
+  rowLabel: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  rowSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
 
   badge: {
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
     borderRadius: shape.badge,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  badgeText: { fontSize: text.microLabel.size, fontWeight: '700', color: colors.white, letterSpacing: 0.5 },
+  badgeText: { fontSize: text.microLabel.size, fontWeight: '700', color: th.onGold, letterSpacing: 0.5 },
 });
