@@ -2,6 +2,7 @@ import React, {
   createContext, useCallback, useContext, useEffect, useMemo, useState,
 } from 'react';
 import { Appearance, Platform, useColorScheme } from 'react-native';
+import * as SystemUI from 'expo-system-ui';
 import { getPref, setPref } from '@/lib/localPrefs';
 import { themes, type ThemeName, type ThemeRoles } from './roles';
 
@@ -108,6 +109,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const follow = THEME_MIGRATION_COMPLETE && setting === 'system';
     Appearance.setColorScheme(follow ? null : scheme);
   }, [scheme, setting]);
+
+  // Android draws edge-to-edge: the strip behind the navigation bar shows the
+  // native root view, which stays white unless it is told otherwise. Paint it
+  // with the page background so dark mode has no white band at the bottom.
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    SystemUI.setBackgroundColorAsync(themes[scheme].background).catch(() => {});
+  }, [scheme]);
 
   const value = useMemo<ThemeContextValue>(() => ({
     roles: themes[scheme],

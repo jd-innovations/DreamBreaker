@@ -51,7 +51,7 @@ function memberSinceLabel(createdAt: string | null): string {
 
 export default function ListingDetailScreen() {
   const s = useThemedStyles(sStyles);
-  const { roles: th } = useTheme();
+  const { roles: th, scheme } = useTheme();
   const { id, action } = useLocalSearchParams<{ id: string; action?: string }>();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
@@ -436,7 +436,8 @@ export default function ListingDetailScreen() {
         // with a tall collapsed card was barely taller than collapsed.
         halfHeight={Math.min(SCREEN_H * 0.6, collapsedHeight + 140)}
         bottomInset={insets.bottom}
-        collapsedBackgroundColor="rgba(255,255,255,0.5)"
+        // Frosted over the photo: white in light, charcoal in dark so the text reads.
+        collapsedBackgroundColor={scheme === 'dark' ? 'rgba(30,27,22,0.82)' : 'rgba(255,255,255,0.5)'}
         renderCollapsed={() => (
           <CollapsedContent listing={listing} isOwner={isOwner} onRenew={handleRenew}
             tip={tip ? { text: tip.text, cta: tip.cta, onPress: () => runTipAction(tip.action, listing.id) } : null}
