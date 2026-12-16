@@ -56,7 +56,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // two cannot drift apart. See s.hero and the heroScale interpolation.
 const HERO_HEIGHT = 324;
 
-// ─── Mock: events ─────────────────────────────────────────────────────────────
+// ─── Event shape ──────────────────────────────────────────────────────────────
 
 // Every route into this screen passes a UUID from the database: the home and
 // nearby feeds, saved events, chat's relatedPlayEventId, a player's profile,
@@ -194,32 +194,6 @@ function mapPlayEvent(data: PlayEventWithOrganizer, participantCount: number): E
     weather: EMPTY_EVENT.weather,
   };
 }
-
-// ─── Mock: accepted players ───────────────────────────────────────────────────
-
-const INITIAL_ACCEPTED = [
-  { id: 'a1', name: 'John D.',   initials: 'JD', bg: '#0A1228', rating: '4.1 DUPR', level: 'Competitive',  userId: null as string | null },
-  { id: 'a2', name: 'Sarah M.',  initials: 'SM', bg: '#4A8C6F', rating: '3.8 DUPR', level: 'Competitive',  userId: null as string | null },
-  { id: 'a3', name: 'Jake R.',   initials: 'JR', bg: '#3A6B9A', rating: '4.0 DUPR', level: 'Competitive',  userId: null as string | null },
-  { id: 'a4', name: 'Maria K.',  initials: 'MK', bg: '#7A4F3A', rating: '3.6 DUPR', level: 'Recreational', userId: null as string | null },
-  { id: 'a5', name: 'Luis P.',   initials: 'LP', bg: '#2D5A3D', rating: '3.9 DUPR', level: 'Competitive',  userId: null as string | null },
-  { id: 'a6', name: 'Tara C.',   initials: 'TC', bg: '#5A3A7A', rating: '4.2 DUPR', level: 'Advanced',     userId: null as string | null },
-];
-
-const INITIAL_PENDING = [
-  { id: 'p1', name: 'Brian T.',   initials: 'BT', bg: '#6B4A2D', invitedDate: 'May 18' },
-  { id: 'p2', name: 'Jessica L.', initials: 'JL', bg: '#2D4A6B', invitedDate: 'May 18' },
-  { id: 'p3', name: 'Chris P.',   initials: 'CP', bg: '#4A6B2D', invitedDate: 'May 18' },
-];
-
-// ─── Mock: chat messages ──────────────────────────────────────────────────────
-
-const INITIAL_MESSAGES = [
-  { id: 'm1', sender: 'Anna Rodriguez', initials: 'AR', bg: '#4A8C6F', time: '2:15 PM', message: 'Looking forward to another great round robin tonight! 🎾', isMe: false },
-  { id: 'm2', sender: 'John D.',        initials: 'JD', bg: '#0A1228', time: '2:18 PM', message: 'Same! Will courts 3 and 4 be open again?', isMe: false },
-  { id: 'm3', sender: 'Anna Rodriguez', initials: 'AR', bg: '#4A8C6F', time: '2:20 PM', message: 'Yes, all 4 courts reserved for us from 6 to 8:30 PM.', isMe: false },
-  { id: 'm4', sender: 'Sarah M.',       initials: 'SM', bg: '#4A8C6F', time: '3:05 PM', message: "Can't wait! See everyone tonight 👋", isMe: false },
-];
 
 // ─── Participant roster helpers ───────────────────────────────────────────────
 
@@ -544,14 +518,11 @@ export default function CommunityEventScreen() {
   const [userStatus,   setUserStatus]   = useState<UserStatus>('not_joined');
   const [playerFilt,   setPlayerFilt]   = useState<PlayerFilt>('accepted');
   const [chatMsg,      setChatMsg]      = useState('');
-  const [messages,     setMessages]     = useState(INITIAL_MESSAGES);
   const [realMessages, setRealMessages] = useState<Message[]>([]);
   const [convId,       setConvId]       = useState<string | null>(null);
   const [chatLoading,  setChatLoading]  = useState(false);
   const [chatError,    setChatError]    = useState<string | null>(null);
   const [sending,      setSending]      = useState(false);
-  const [accepted,     setAccepted]     = useState(INITIAL_ACCEPTED);
-  const [pending,      setPending]      = useState(INITIAL_PENDING);
   // Was FALLBACK.players / FALLBACK.spots -- a real event flashed the demo
   // event's "12 players, 4 spots" until its own counts loaded.
   const [joinedCount,  setJoinedCount]  = useState(0);
@@ -607,7 +578,7 @@ export default function CommunityEventScreen() {
     if (!isChatTab) return;
     const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 80);
     return () => clearTimeout(timer);
-  }, [isChatTab, messages.length, realMessages.length]);
+  }, [isChatTab, realMessages.length]);
 
   // Sync count/spots when real event data arrives
   useEffect(() => {
@@ -774,7 +745,7 @@ export default function CommunityEventScreen() {
     return { name: 'Player', initials: '··', bg: '#8A9DC0' };
   }, [user, liveEvent, liveParticipants]);
 
-  // Unified render shape: real DB messages for UUID events, mock list otherwise.
+  // Real DB messages; non-UUID ids never reach here (they render "not found").
   const chatMessages = isUUID
     ? realMessages.map(m => {
         const meta = senderMeta(m.sender_id);
@@ -788,7 +759,7 @@ export default function CommunityEventScreen() {
           isMe: !!user && m.sender_id === user.id,
         };
       })
-    : messages;
+    : [];
 
   const openDM = useCallback(async (targetUserId: string, key: string) => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -996,31 +967,7 @@ export default function CommunityEventScreen() {
       return;
     }
 
-    // Mock / non-UUID path — unchanged
-    if (userStatus === 'not_joined') {
-      setUserStatus('joined');
-      setShowCelebration(true);
-      setJoinedCount(c => c + 1);
-      setSpotsLeft(s => s - 1);
-      setAccepted(prev => [
-        ...prev,
-        { id: 'me', name: 'You', initials: 'ME', bg: t.accent, rating: '3.5 DUPR', level: 'Recreational', userId: null },
-      ]);
-    } else if (userStatus === 'invited') {
-      setUserStatus('joined');
-      setShowCelebration(true);
-      setJoinedCount(c => c + 1);
-      setSpotsLeft(s => s - 1);
-      setAccepted(prev => [
-        ...prev,
-        { id: 'me', name: 'You', initials: 'ME', bg: t.accent, rating: '3.5 DUPR', level: 'Recreational', userId: null },
-      ]);
-      setPending(prev => prev.filter(p => p.id !== 'me-pending'));
-      setMessages(prev => [...prev, {
-        id: `sys-${Date.now()}`, sender: 'You', initials: 'ME', bg: t.accent,
-        time: 'Just now', message: 'Just accepted the invite! Looking forward to playing 🎾', isMe: true,
-      }]);
-    } else if (userStatus === 'joined') {
+    if (userStatus === 'joined') {
       setActiveTab('players');
     } else if (userStatus === 'organizer') {
       setShowManageSheet(true);
@@ -1049,14 +996,6 @@ export default function CommunityEventScreen() {
       }
       return;
     }
-
-    // Mock path (non-UUID demo events) — unchanged behaviour.
-    setMessages(prev => [...prev, {
-      id: `m${Date.now()}`, sender: 'You', initials: 'ME', bg: t.accent,
-      time: 'Just now', message: body, isMe: true,
-    }]);
-    setChatMsg('');
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
   }
 
   // ── Tab bar ──────────────────────────────────────────────────────────────────
@@ -1323,8 +1262,8 @@ export default function CommunityEventScreen() {
   // ── Players tab ───────────────────────────────────────────────────────────
 
   function PlayersContent() {
-    const displayParticipants = isUUID ? liveParticipants : accepted;
-    const TOTAL_ACCEPTED = isUUID ? event.players : accepted.length + 6;
+    const displayParticipants = liveParticipants;
+    const TOTAL_ACCEPTED = event.players;
     // Someone who already joined is no longer "pending", whatever the invite row says.
     const joinedIds = new Set(liveParticipants.map(lp => lp.userId).filter(Boolean));
     const displayPending = isUUID
@@ -1332,11 +1271,11 @@ export default function CommunityEventScreen() {
           id: inv.id,
           name: inv.name,
           initials: inv.name.split(/\s+/).map(w => w[0] ?? '').join('').slice(0, 2).toUpperCase(),
-          bg: t.textPrimary,
+          bg: PARTICIPANT_COLORS[0],
           avatarUrl: inv.avatarUrl,
           invitedDate: new Date(inv.invitedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
         }))
-      : pending.map(p => ({ ...p, avatarUrl: null as string | null }));
+      : [];
     const TOTAL_PENDING  = displayPending.length;
 
     return (
@@ -1536,8 +1475,7 @@ export default function CommunityEventScreen() {
   // ── Chat tab ──────────────────────────────────────────────────────────────
 
   function ChatContent() {
-    const memberCount = isUUID ? (liveParticipants.length || event.players) : accepted.length + 1;
-    const hasEnoughPlayers = accepted.length >= 1; // mock: >1 accepted total (organizer + 1)
+    const memberCount = liveParticipants.length || event.players;
 
     return (
       <>
@@ -1558,11 +1496,6 @@ export default function CommunityEventScreen() {
           <View style={ch.emptyWrap}>
             <Ionicons name="alert-circle-outline" size={36} color={t.textMuted} />
             <Text style={ch.emptyText}>{chatError}</Text>
-          </View>
-        ) : !isUUID && !hasEnoughPlayers ? (
-          <View style={ch.emptyWrap}>
-            <Ionicons name="chatbubble-ellipses-outline" size={36} color={t.textMuted} />
-            <Text style={ch.emptyText}>Chat becomes available once another player joins.</Text>
           </View>
         ) : chatMessages.length === 0 ? (
           <View style={ch.emptyWrap}>
