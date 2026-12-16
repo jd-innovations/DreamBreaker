@@ -707,8 +707,8 @@ function RealDMScreen({ conversationId }: { conversationId: string }) {
             activeOpacity={0.75}
           >
             {sending
-              ? <ActivityIndicator size="small" color={th.textPrimary} />
-              : <Ionicons name="send" size={18} color={draft.trim() ? th.textPrimary : th.textSecondary} />
+              ? <ActivityIndicator size="small" color={th.onAccent} />
+              : <Ionicons name="send" size={18} color={draft.trim() ? th.onAccent : th.textSecondary} />
             }
           </TouchableOpacity>
         </View>
@@ -963,7 +963,7 @@ function RealGroupChat({
           <Ionicons name="chevron-back" size={26} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={eg.iconCircle}>
-          <Ionicons name="trophy" size={20} color={th.textPrimary} />
+          <Ionicons name="trophy" size={20} color={th.onAccent} />
         </View>
         <View style={eg.headerInfo}>
           <Text style={eg.hdrName} numberOfLines={1}>{title}</Text>
@@ -1118,8 +1118,8 @@ function RealGroupChat({
             activeOpacity={0.75}
           >
             {sending
-              ? <ActivityIndicator size="small" color={th.textPrimary} />
-              : <Ionicons name="send" size={18} color={draft.trim() ? th.textPrimary : th.textSecondary} />}
+              ? <ActivityIndicator size="small" color={th.onAccent} />
+              : <Ionicons name="send" size={18} color={draft.trim() ? th.onAccent : th.textSecondary} />}
           </TouchableOpacity>
         </View>
       </View>

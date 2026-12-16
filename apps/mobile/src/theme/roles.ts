@@ -78,6 +78,8 @@ export type ThemeRoles = {
   accentBorder: string;
   /** Deep gold for icons on a light control (v1 `goldDeep`). */
   accentDeep: string;
+  /** Gold accent text/icons on a `primary` fill: gold on navy in light, navy on gold in dark. */
+  accentOnPrimary: string;
   /** Text/icon on a gold fill where light mode uses white: white on the light gold, navy on the brighter dark gold. */
   onGold: string;
   /** Solid pale-gold fill for a selected row or chip (v1 `goldLight`). */
@@ -147,6 +149,7 @@ export const lightRoles: ThemeRoles = {
   accentBg: 'rgba(201,168,76,0.12)',
   accentBorder: 'rgba(201,168,76,0.35)',
   accentDeep: '#7A6428',
+  accentOnPrimary: '#C9A84C',
   onGold: '#FFFFFF',
   accentSurface: '#FDF6E7',
 
@@ -219,6 +222,7 @@ export const darkRoles: ThemeRoles = {
   // Deep gold disappears on a dark control; a mid gold reads without
   // competing with the brighter accent.
   accentDeep: '#D9B95A',
+  accentOnPrimary: '#0A1228',
   onGold: '#0A1228',
   accentSurface: 'rgba(234,201,106,0.14)',
 

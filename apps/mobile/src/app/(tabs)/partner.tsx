@@ -71,7 +71,7 @@ const gcStyles = (th: ThemeRoles) => StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: th.accent,
   },
-  badgeText: { color: th.accent, fontSize: text.microLabel.size, fontWeight: '800' },
+  badgeText: { color: th.accentOnPrimary, fontSize: text.microLabel.size, fontWeight: '800' },
   info: { padding: 10, gap: 5 },
   name: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', lineHeight: 17 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },

@@ -1578,8 +1578,8 @@ export default function CommunityEventScreen() {
               disabled={joiningEvent}
             >
               {joiningEvent
-                ? <ActivityIndicator size="small" color={t.textPrimary} />
-                : <PickleballIcon size={18} color={t.textPrimary} />}
+                ? <ActivityIndicator size="small" color={t.onAccent} />
+                : <PickleballIcon size={18} color={t.onAccent} />}
               <Text style={s.joinBtnText}>{joiningEvent ? 'Joining…' : 'Join Event'}</Text>
             </TouchableOpacity>
           </>
@@ -1593,8 +1593,8 @@ export default function CommunityEventScreen() {
             </View>
             <TouchableOpacity style={s.joinBtn} onPress={handleCTAPress} activeOpacity={0.88}>
               {joiningEvent
-                ? <ActivityIndicator size="small" color={t.textPrimary} />
-                : <Ionicons name="checkmark-circle-outline" size={18} color={t.textPrimary} />}
+                ? <ActivityIndicator size="small" color={t.onAccent} />
+                : <Ionicons name="checkmark-circle-outline" size={18} color={t.onAccent} />}
               <Text style={s.joinBtnText}>{joiningEvent ? 'Joining…' : 'Accept Invite'}</Text>
             </TouchableOpacity>
             {isUUID && myInviteId && (
@@ -1651,7 +1651,7 @@ export default function CommunityEventScreen() {
               <Text style={s.bottomPlayers}>{joinedCount}/{event.maxPlayers} players joined</Text>
             </View>
             <TouchableOpacity style={s.joinBtn} onPress={handleCTAPress} activeOpacity={0.88}>
-              <Ionicons name="settings-outline" size={18} color={t.textPrimary} />
+              <Ionicons name="settings-outline" size={18} color={t.onAccent} />
               <Text style={s.joinBtnText}>Manage Event</Text>
             </TouchableOpacity>
           </>
@@ -2185,7 +2185,7 @@ const gfStyles = (t: ThemeRoles) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
     backgroundColor: t.accent, borderRadius: shape.cta, paddingVertical: spacing.md, marginTop: spacing.xs,
   },
-  submitText: { color: t.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  submitText: { color: t.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
   signInLink: { alignItems: 'center', marginTop: spacing.lg },
   signInText: { color: t.accent, fontSize: text.caption.size, fontWeight: '500' },
 });
@@ -2468,7 +2468,7 @@ const sStyles = (t: ThemeRoles) => StyleSheet.create({
     backgroundColor: t.accent, borderRadius: shape.cta,
     paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
   },
-  joinBtnText: { color: t.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  joinBtnText: { color: t.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
   viewPlayersBtn: { flexShrink: 1, paddingHorizontal: spacing.md },
   leaveBtn: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,

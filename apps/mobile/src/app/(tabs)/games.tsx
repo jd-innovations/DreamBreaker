@@ -658,7 +658,7 @@ function JoinedContent({ events, unreadEventIds }: { events: SBGameCard[]; unrea
           onPress={() => router.push('/play-pickleball' as never)}
           activeOpacity={0.85}
         >
-          <Text style={{ color: th.accent, fontSize: text.action.size, fontWeight: '800' }}>Create Community Play</Text>
+          <Text style={{ color: th.accentOnPrimary, fontSize: text.action.size, fontWeight: '800' }}>Create Community Play</Text>
         </TouchableOpacity>
       </View>
     );
@@ -721,7 +721,7 @@ const pfStyles = (th: ThemeRoles) => StyleSheet.create({
   },
   chipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
   chipText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
-  chipTextActive: { color: th.accent },
+  chipTextActive: { color: th.accentOnPrimary },
 });
 
 // ─── Past Type Filter (dropdown) ──────────────────────────────────────────────
@@ -1075,8 +1075,8 @@ const hsStyles = (th: ThemeRoles) => StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0, padding: 4,
   },
-  logoLine1: { color: th.accent, fontSize: 9, fontWeight: '900', textAlign: 'center' },
-  logoLine2: { color: th.accent, fontSize: 9, fontWeight: '900', textAlign: 'center' },
+  logoLine1: { color: th.accentOnPrimary, fontSize: 9, fontWeight: '900', textAlign: 'center' },
+  logoLine2: { color: th.accentOnPrimary, fontSize: 9, fontWeight: '900', textAlign: 'center' },
   label: { color: th.accent, fontSize: 10, fontWeight: '800', letterSpacing: 0.5, marginBottom: 2 },
   title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', marginBottom: 2 },
   division: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },

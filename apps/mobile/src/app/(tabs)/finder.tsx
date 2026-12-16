@@ -506,7 +506,7 @@ export default function PartnerFinderScreen() {
             accessibilityRole="button"
           >
             {loading
-              ? <ActivityIndicator size="small" color={th.textPrimary} />
+              ? <ActivityIndicator size="small" color={th.onAccent} />
               : <Text style={s.stateBtnText}>{failed ? 'Retry' : 'Check again'}</Text>}
           </TouchableOpacity>
         </View>
@@ -909,7 +909,7 @@ const sStyles = (th: ThemeRoles) => StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1.5, borderColor: th.textPrimary,
   },
-  topBadgeText: { color: th.textPrimary, fontSize: 10, fontWeight: '800' },
+  topBadgeText: { color: th.onAccent, fontSize: 10, fontWeight: '800' },
 
   // Swipe badges
   swipeBadge: {
@@ -972,7 +972,7 @@ const sStyles = (th: ThemeRoles) => StyleSheet.create({
     borderRadius: shape.pill, backgroundColor: th.accent,
     alignItems: 'center', justifyContent: 'center',
   },
-  stateBtnText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '800' },
+  stateBtnText: { color: th.onAccent, fontSize: text.controlLabel.size, fontWeight: '800' },
   photoCount: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     backgroundColor: whiteA(0.12), borderRadius: shape.cta,
