@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { goBack } from '@/lib/navigation';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { Avatar, StatusChip, WalletActivityRow, WalletActivityEmpty, WalletRedeemSheet } from '@/components';
@@ -21,18 +21,6 @@ import { DEFAULT_LESSON_COVER } from '@/lib/coach/defaultLessonCover';
 
 const OFFER_TYPE_LABELS = Object.fromEntries(OFFER_TYPE_OPTIONS.map((o) => [o.value, o.label])) as Record<string, string>;
 
-const L = {
-  bg:       colors.bg,
-  page:     colors.page,
-  navy:     colors.navy,
-  gold:     colors.gold,
-  goldBg:   colors.goldBg,
-  text:     colors.text,
-  textSub:  colors.textSub,
-  border:   colors.border,
-  danger:   colors.danger,
-  dangerBg: colors.dangerBg,
-};
 
 function partnerInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -62,6 +50,8 @@ async function handleShare(item: WalletItem) {
 }
 
 export default function WalletItemDetailScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { item, activity, entitlementSummary, loading, error } = useWalletItem(id);
@@ -97,23 +87,23 @@ export default function WalletItemDetailScreen() {
 
   if (loading || (!item && !error)) {
     return (
-      <View style={{ flex: 1, backgroundColor: L.page, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={colors.gold} />
+      <View style={{ flex: 1, backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
 
   if (error || !item) {
     return (
-      <View style={{ flex: 1, backgroundColor: L.page }}>
-        <StatusBar style="dark" />
+      <View style={{ flex: 1, backgroundColor: th.background }}>
+        <StatusBar style={statusBarStyle} />
         <View style={[s.header, { paddingTop: insets.top + 12 }]}>
           <TouchableOpacity style={s.iconBtn} onPress={() => goBack('/wallet')} activeOpacity={0.7}>
-            <Ionicons name="chevron-back" size={24} color={L.navy} />
+            <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
           </TouchableOpacity>
         </View>
         <View style={s.errorState}>
-          <Ionicons name="alert-circle-outline" size={44} color={L.textSub} />
+          <Ionicons name="alert-circle-outline" size={44} color={th.textSecondary} />
           <Text style={s.errorTitle}>{error ?? 'Item not found'}</Text>
         </View>
       </View>
@@ -129,22 +119,22 @@ export default function WalletItemDetailScreen() {
   const hasValue = item.valueAmount != null || item.valueLabel;
   // Navy reads better than white on the light gold surface; every other
   // accent is saturated enough for white text.
-  const btnTextColor = accent.color === colors.gold ? L.navy : '#FFFFFF';
+  const btnTextColor = accent.onColor;
 
   return (
     <>
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.iconBtn} onPress={() => goBack('/wallet')} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={[s.headerTitle, { color: accent.color }]}>ITEM DETAIL</Text>
         <TouchableOpacity style={s.iconBtn} onPress={() => handleShare(item)} activeOpacity={0.7}>
-          <Ionicons name="share-outline" size={20} color={L.navy} />
+          <Ionicons name="share-outline" size={20} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -241,7 +231,7 @@ export default function WalletItemDetailScreen() {
             <View style={s.redeemBlock}>
               <Text style={s.redeemTitle}>Show this to your coach</Text>
               <View style={s.qrFrame}>
-                <QRCode value={voucherQrValue(voucher.code)} size={190} backgroundColor="#FFFFFF" />
+                <QRCode value={voucherQrValue(voucher.code)} size={190} backgroundColor={th.surface} />
               </View>
               {/* The same code, readable. Cameras fail — bad light, cracked
                   screen, a coach whose phone is in the car — and a lesson
@@ -259,7 +249,7 @@ export default function WalletItemDetailScreen() {
             </View>
           ) : (
             <View style={[s.redeemBlock, s.redeemDone]}>
-              <Ionicons name="checkmark-circle" size={30} color={colors.success} />
+              <Ionicons name="checkmark-circle" size={30} color={th.success} />
               <Text style={s.redeemDoneText}>Redeemed</Text>
               <Text style={s.redeemNote}>This voucher has been used.</Text>
             </View>
@@ -280,7 +270,7 @@ export default function WalletItemDetailScreen() {
               },
             } as never)}
           >
-            <Ionicons name="help-circle-outline" size={15} color={L.textSub} />
+            <Ionicons name="help-circle-outline" size={15} color={th.textSecondary} />
             <Text style={s.refundLinkText}>Something wrong with this lesson?</Text>
           </TouchableOpacity>
         )}
@@ -296,7 +286,7 @@ export default function WalletItemDetailScreen() {
             disabled={item.actionType === 'redemption'}
             onPress={handleAction}
           >
-            <Text style={[s.primaryBtnText, { color: item.actionType === 'redemption' ? L.textSub : btnTextColor }]}>
+            <Text style={[s.primaryBtnText, { color: item.actionType === 'redemption' ? th.textSecondary : btnTextColor }]}>
               {item.actionType === 'redemption' ? 'Coming Soon' : item.actionLabel ?? 'Continue'}
             </Text>
             {item.actionType === 'external_url' && (
@@ -337,6 +327,7 @@ export default function WalletItemDetailScreen() {
 }
 
 function DetailRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
+  const dr = useThemedStyles(drStyles);
   return (
     <View style={[dr.row, last && dr.rowLast]}>
       <Text style={dr.label}>{label}</Text>
@@ -345,23 +336,23 @@ function DetailRow({ label, value, last }: { label: string; value: string; last?
   );
 }
 
-const dr = StyleSheet.create({
+const drStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'flex-start',
     paddingHorizontal: 14, paddingVertical: 11,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   rowLast: { borderBottomWidth: 0 },
-  label: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', width: 120, paddingTop: 1 },
-  value: { color: L.text, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
+  label: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', width: 120, paddingTop: 1 },
+  value: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
 });
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   iconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
@@ -371,61 +362,61 @@ const s = StyleSheet.create({
   eyebrow: { fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 
   hero: { width: '100%', height: 160, borderRadius: shape.card, marginBottom: 12 },
-  detailsCard: { backgroundColor: L.bg, borderWidth: 1, borderColor: L.border, borderRadius: shape.card },
+  detailsCard: { backgroundColor: th.surface, borderWidth: 1, borderColor: th.border, borderRadius: shape.card },
 
-  title: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 2 },
-  subtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginBottom: 16 },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900', marginBottom: 2 },
+  subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginBottom: 16 },
 
   infoCard: { borderRadius: shape.card, padding: 16, marginBottom: 16 },
   infoRow: { flexDirection: 'row', alignItems: 'center' },
   valueAmount: { fontSize: text.cardTitle.size, fontWeight: '800' },
-  valueStatus: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  valueSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
+  valueStatus: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  valueSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 8 },
   infoDivider: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(10,18,40,0.12)', marginVertical: 12 },
-  expiresText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  expiresText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   section: { marginBottom: 20 },
-  sectionTitle: { color: L.navy, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 10 },
-  description: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
+  sectionTitle: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing, marginBottom: 10 },
+  description: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
 
   activityCard: {
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, paddingHorizontal: 14,
   },
 
   redeemBlock: {
     alignItems: 'center', gap: 8, paddingVertical: 20, paddingHorizontal: 16,
-    backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.border, marginTop: 4,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, marginTop: 4,
   },
   redeemDone: { paddingVertical: 26 },
-  redeemDoneText: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
-  redeemTitle: { color: colors.navy, fontSize: text.body.size, fontWeight: '500' },
-  qrFrame: { padding: 12, backgroundColor: '#FFFFFF', borderRadius: shape.panel, marginVertical: 4 },
-  redeemCodeLabel: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  redeemDoneText: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  redeemTitle: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  qrFrame: { padding: 12, backgroundColor: th.surface, borderRadius: shape.panel, marginVertical: 4 },
+  redeemCodeLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
   redeemCode: {
-    color: colors.navy, fontSize: text.statNumber.size, fontWeight: '900',
+    color: th.textPrimary, fontSize: text.statNumber.size, fontWeight: '900',
     letterSpacing: 4, fontVariant: ['tabular-nums'],
   },
-  redeemRemaining: { color: colors.text, fontSize: text.caption.size, fontWeight: '500' },
-  redeemNote: { color: colors.textSub, fontSize: 11, textAlign: 'center' },
+  redeemRemaining: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500' },
+  redeemNote: { color: th.textSecondary, fontSize: 11, textAlign: 'center' },
   refundLink: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, paddingVertical: 14,
   },
-  refundLinkText: { color: colors.textSub, fontSize: text.link.size, fontWeight: '700', textDecorationLine: 'underline' },
+  refundLinkText: { color: th.textSecondary, fontSize: text.link.size, fontWeight: '700', textDecorationLine: 'underline' },
   primaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     borderRadius: shape.cta, paddingVertical: 14, marginBottom: 20,
   },
-  primaryBtnDisabled: { backgroundColor: L.border },
+  primaryBtnDisabled: { backgroundColor: th.border },
   primaryBtnText: { fontSize: text.actionLarge.size, fontWeight: '800' },
 
   addedText: {
-    color: L.textSub, fontSize: 11, fontWeight: '600', textAlign: 'center',
+    color: th.textSecondary, fontSize: 11, fontWeight: '600', textAlign: 'center',
     lineHeight: 16, marginTop: -8,
   },
 
   errorState: { alignItems: 'center', paddingTop: 80, gap: 12, paddingHorizontal: 32 },
-  errorTitle: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800', textAlign: 'center' },
+  errorTitle: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800', textAlign: 'center' },
 });

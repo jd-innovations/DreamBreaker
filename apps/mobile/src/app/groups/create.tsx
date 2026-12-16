@@ -8,17 +8,12 @@ import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
 import { createGroup, uploadGroupBanner } from '@/lib/groupService';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldLight: colors.goldLight, goldBg: colors.goldBg,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-};
 
 type Privacy = 'public' | 'private' | 'secret';
 type SkillLevel = 'All Levels' | '3.0–3.5' | '3.5–4.0' | '4.0–4.5' | '4.5+';
@@ -32,6 +27,7 @@ const PRIVACY_OPTIONS: { value: Privacy; label: string; icon: keyof typeof Ionic
 ];
 
 function CardSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const cs = useThemedStyles(csStyles);
   return (
     <View style={cs.wrap}>
       <Text style={cs.title}>{title}</Text>
@@ -39,17 +35,23 @@ function CardSection({ title, children }: { title: string; children: React.React
     </View>
   );
 }
-const cs = StyleSheet.create({
+const csStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { marginBottom: 24 },
-  title: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, marginLeft: 2 },
+  title: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, marginLeft: 2 },
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     overflow: 'hidden',
   },
 });
 
 export default function CreateGroupScreen() {
+  const s = useThemedStyles(sStyles);
+  const ph = useThemedStyles(phStyles);
+  const gd = useThemedStyles(gdStyles);
+  const prv = useThemedStyles(prvStyles);
+  const st = useThemedStyles(stStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
 
@@ -135,14 +137,14 @@ export default function CreateGroupScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Header */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.6}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={s.headerCenter}>
           <Text style={s.headerTitle}>Create Group</Text>
@@ -163,7 +165,7 @@ export default function CreateGroupScreen() {
               <Image source={{ uri: photo }} style={ph.preview} resizeMode="cover" />
             ) : (
               <>
-                <Ionicons name="camera-outline" size={28} color={L.textSub} />
+                <Ionicons name="camera-outline" size={28} color={th.textSecondary} />
                 <Text style={ph.uploadText}>Add Photo</Text>
                 <Text style={ph.uploadSub}>Tap to add from gallery or camera</Text>
               </>
@@ -179,7 +181,7 @@ export default function CreateGroupScreen() {
             <TextInput
               style={gd.input}
               placeholder="e.g. Lakewood Ranch Competitive"
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               value={groupName}
               onChangeText={setGroupName}
               maxLength={50}
@@ -192,7 +194,7 @@ export default function CreateGroupScreen() {
             <TextInput
               style={[gd.input, gd.textArea]}
               placeholder="Tell people what your group is about..."
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               value={description}
               onChangeText={(t) => t.length <= 250 && setDescription(t)}
               multiline
@@ -221,7 +223,7 @@ export default function CreateGroupScreen() {
             <TextInput
               style={gd.input}
               placeholder="e.g. Lakewood Ranch, FL"
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               value={location}
               onChangeText={setLocation}
             />
@@ -245,7 +247,7 @@ export default function CreateGroupScreen() {
                 <Ionicons
                   name={opt.icon}
                   size={18}
-                  color={privacy === opt.value ? L.gold : L.textSub}
+                  color={privacy === opt.value ? th.accent : th.textSecondary}
                 />
               </View>
               <View style={prv.body}>
@@ -269,7 +271,7 @@ export default function CreateGroupScreen() {
             <Switch
               value={allowInvites}
               onValueChange={setAllowInvites}
-              trackColor={{ false: L.border, true: L.gold }}
+              trackColor={{ false: th.border, true: th.accent }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -281,7 +283,7 @@ export default function CreateGroupScreen() {
             <Switch
               value={allowPosts}
               onValueChange={setAllowPosts}
-              trackColor={{ false: L.border, true: L.gold }}
+              trackColor={{ false: th.border, true: th.accent }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -300,94 +302,94 @@ export default function CreateGroupScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.screenH, paddingVertical: 12,
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
   },
   backBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  headerSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   scroll: { padding: spacing.screenH, paddingTop: 20 },
   cta: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: L.bg, borderTopWidth: 1, borderTopColor: L.border,
+    backgroundColor: th.surface, borderTopWidth: 1, borderTopColor: th.border,
     paddingHorizontal: spacing.screenH, paddingTop: 14,
-    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -3 },
+    shadowColor: th.shadow, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -3 },
     elevation: 8,
   },
   ctaBtn: {
-    backgroundColor: L.gold, borderRadius: shape.cta,
+    backgroundColor: th.accent, borderRadius: shape.cta,
     paddingVertical: 16, alignItems: 'center',
   },
-  ctaBtnText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  ctaBtnText: { color: th.onGold, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
 
-const ph = StyleSheet.create({
+const phStyles = (th: ThemeRoles) => StyleSheet.create({
   uploadTile: {
     minHeight: 140, borderRadius: shape.panel,
-    borderWidth: 2, borderColor: L.border, borderStyle: 'dashed',
+    borderWidth: 2, borderColor: th.border, borderStyle: 'dashed',
     alignItems: 'center', justifyContent: 'center', gap: 4,
-    backgroundColor: L.page, margin: 14, overflow: 'hidden',
+    backgroundColor: th.background, margin: 14, overflow: 'hidden',
   },
   preview: { width: '100%', height: 140 },
-  uploadText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
-  uploadSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
-  label: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', paddingHorizontal: 14, paddingBottom: 10 },
+  uploadText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
+  uploadSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  label: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', paddingHorizontal: 14, paddingBottom: 10 },
 });
 
-const gd = StyleSheet.create({
+const gdStyles = (th: ThemeRoles) => StyleSheet.create({
   field: { paddingHorizontal: 16, paddingVertical: 12 },
-  fieldBorder: { borderTopWidth: 1, borderTopColor: L.border },
-  fieldLabel: { color: L.textSub, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6 },
-  input: { color: L.text, fontSize: text.body.size, fontWeight: '500', padding: 0 },
+  fieldBorder: { borderTopWidth: 1, borderTopColor: th.border },
+  fieldLabel: { color: th.textSecondary, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6 },
+  input: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', padding: 0 },
   textArea: { minHeight: 72, lineHeight: 22 },
-  charCount: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'right', marginTop: 4 },
+  charCount: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'right', marginTop: 4 },
   skillRow: { gap: 8, paddingVertical: 4 },
   skillChip: {
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
     paddingHorizontal: 14, paddingVertical: 7,
   },
-  skillChipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  skillText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  skillTextActive: { color: '#FFFFFF' },
+  skillChipActive: { backgroundColor: th.primary, borderColor: th.primary },
+  skillText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  skillTextActive: { color: th.onPrimary },
 });
 
-const prv = StyleSheet.create({
+const prvStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingHorizontal: 16, paddingVertical: 14,
   },
-  rowBorder: { borderTopWidth: 1, borderTopColor: L.border },
-  rowActive: { backgroundColor: L.goldLight },
+  rowBorder: { borderTopWidth: 1, borderTopColor: th.border },
+  rowActive: { backgroundColor: th.accentSurface },
   iconCircle: {
     width: 38, height: 38, borderRadius: 19,
-    backgroundColor: L.page, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.background, alignItems: 'center', justifyContent: 'center',
   },
-  iconCircleActive: { backgroundColor: colors.goldBg },
+  iconCircleActive: { backgroundColor: th.accentBg },
   body: { flex: 1 },
-  label: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
-  labelActive: { color: L.navy },
-  desc: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
+  label: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
+  labelActive: { color: th.textPrimary },
+  desc: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
   radio: {
     width: 22, height: 22, borderRadius: 11,
-    borderWidth: 2, borderColor: L.border,
+    borderWidth: 2, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  radioActive: { borderColor: L.gold },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: L.gold },
+  radioActive: { borderColor: th.accent },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: th.accent },
 });
 
-const st = StyleSheet.create({
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 14,
   },
-  rowBorder: { borderTopWidth: 1, borderTopColor: L.border },
+  rowBorder: { borderTopWidth: 1, borderTopColor: th.border },
   body: { flex: 1 },
-  label: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
-  sub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  label: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });

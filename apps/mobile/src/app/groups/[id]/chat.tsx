@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import EmojiPicker from 'rn-emoji-keyboard';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -47,6 +47,8 @@ function CurrentEventsSheet({
 }: {
   visible: boolean; groupId: string; onClose: () => void;
 }) {
+  const es = useThemedStyles(esStyles);
+  const { roles: th } = useTheme();
   const [events, setEvents] = useState<Tables<'play_events'>[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -68,15 +70,15 @@ function CurrentEventsSheet({
           <View style={es.headerRow}>
             <Text style={es.title}>Current Events</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="close" size={22} color={colors.navy} />
+              <Ionicons name="close" size={22} color={th.textPrimary} />
             </TouchableOpacity>
           </View>
 
           {loading ? (
-            <View style={es.loading}><ActivityIndicator color={colors.gold} /></View>
+            <View style={es.loading}><ActivityIndicator color={th.accent} /></View>
           ) : events.length === 0 ? (
             <View style={es.empty}>
-              <Ionicons name="calendar-outline" size={28} color={colors.border} />
+              <Ionicons name="calendar-outline" size={28} color={th.border} />
               <Text style={es.emptyTitle}>No events yet</Text>
             </View>
           ) : (
@@ -106,34 +108,29 @@ function CurrentEventsSheet({
   );
 }
 
-const es = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(10,18,40,0.45)', justifyContent: 'flex-end' },
+const esStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: th.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: colors.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    backgroundColor: th.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: 16, paddingTop: 10, paddingBottom: 24, maxHeight: '75%',
   },
-  grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 12 },
+  grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: th.border, alignSelf: 'center', marginBottom: 12 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  title: { color: colors.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
   loading: { paddingVertical: 40, alignItems: 'center' },
   empty: { paddingVertical: 40, alignItems: 'center', gap: 8 },
-  emptyTitle: { color: colors.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   list: { gap: 10, paddingBottom: 12 },
   card: {
-    flexDirection: 'row', gap: 12, backgroundColor: colors.page, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.border, overflow: 'hidden', padding: 8,
+    flexDirection: 'row', gap: 12, backgroundColor: th.background, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden', padding: 8,
   },
   cardImage: { width: 64, height: 64, borderRadius: shape.cta },
   cardBody: { flex: 1, justifyContent: 'center', gap: 3 },
-  cardTitle: { color: colors.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  cardMeta: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  cardTitle: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  cardMeta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldLight: colors.goldLight, goldBg: colors.goldBg,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-};
 
 function TextMessage({
   msg, isMe, reactions, currentUserId, onLongPress, onToggleReaction,
@@ -141,6 +138,7 @@ function TextMessage({
   msg: Message; isMe: boolean; reactions: MessageReaction[]; currentUserId: string | undefined;
   onLongPress: () => void; onToggleReaction: (emoji: string) => void;
 }) {
+  const tm = useThemedStyles(tmStyles);
   return (
     <View style={[tm.row, isMe && tm.rowMe]}>
       <View style={[tm.col, isMe && tm.colMe]}>
@@ -174,26 +172,28 @@ function TextMessage({
   );
 }
 
-const tm = StyleSheet.create({
+const tmStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', marginVertical: 3 },
   rowMe: { flexDirection: 'row-reverse' },
   col: { maxWidth: '78%', gap: 3 },
   colMe: { alignItems: 'flex-end' },
   bubble: {
-    backgroundColor: L.bg, borderRadius: shape.cta, borderTopLeftRadius: 4,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.cta, borderTopLeftRadius: 4,
+    borderWidth: 1, borderColor: th.border,
     paddingHorizontal: 12, paddingVertical: 10,
   },
-  bubbleMe: { backgroundColor: L.navy, borderColor: L.navy, borderTopLeftRadius: 14, borderTopRightRadius: 4 },
+  bubbleMe: { backgroundColor: th.primary, borderColor: th.primary, borderTopLeftRadius: 14, borderTopRightRadius: 4 },
   bubblePhoto: { borderRadius: shape.cta, overflow: 'hidden' },
-  photo: { width: 220, height: 220, backgroundColor: L.page },
-  text: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 20 },
-  textMe: { color: '#FFFFFF' },
-  time: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginLeft: 4 },
+  photo: { width: 220, height: 220, backgroundColor: th.background },
+  text: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 20 },
+  textMe: { color: th.onPrimary },
+  time: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginLeft: 4 },
   timeMe: { marginLeft: 0, marginRight: 4 },
 });
 
 export default function GroupChat() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useSession();
@@ -350,7 +350,7 @@ export default function GroupChat() {
   if (loading) {
     return (
       <View style={[s.root, { alignItems: 'center', justifyContent: 'center' }]}>
-        <ActivityIndicator color={L.gold} />
+        <ActivityIndicator color={th.accent} />
       </View>
     );
   }
@@ -362,11 +362,11 @@ export default function GroupChat() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={0}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={[s.header, { paddingTop: insets.top + 6 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={s.headerCenter}>
           <Text style={s.headerTitle} numberOfLines={1}>{group?.name ?? 'Group Chat'}</Text>
@@ -374,7 +374,7 @@ export default function GroupChat() {
         </View>
         <View style={s.headerRight}>
           <TouchableOpacity style={s.headerBtn} onPress={handleShare}>
-            <Ionicons name="share-outline" size={22} color={L.navy} />
+            <Ionicons name="share-outline" size={22} color={th.textPrimary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -388,7 +388,7 @@ export default function GroupChat() {
       >
         {messages.length === 0 && (
           <View style={s.empty}>
-            <Ionicons name="chatbubbles-outline" size={32} color={L.border} />
+            <Ionicons name="chatbubbles-outline" size={32} color={th.border} />
             <Text style={s.emptyTitle}>No messages yet</Text>
             <Text style={s.emptySub}>Say hello to the group.</Text>
           </View>
@@ -419,15 +419,15 @@ export default function GroupChat() {
       <View style={[s.composer, { paddingBottom: insets.bottom + 8 }]}>
         <View style={s.quickActions}>
           <TouchableOpacity style={s.quickAction} onPress={() => setEventsSheetVisible(true)} activeOpacity={0.8}>
-            <View style={s.quickActionCircle}><Ionicons name="albums-outline" size={20} color={L.gold} /></View>
+            <View style={s.quickActionCircle}><Ionicons name="albums-outline" size={20} color={th.accent} /></View>
             <Text style={s.quickActionLabel}>Current{'\n'}Events</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.quickAction} onPress={handleCreateEvent} activeOpacity={0.8}>
-            <View style={s.quickActionCircle}><Ionicons name="calendar-outline" size={20} color={L.gold} /></View>
+            <View style={s.quickActionCircle}><Ionicons name="calendar-outline" size={20} color={th.accent} /></View>
             <Text style={s.quickActionLabel}>Create{'\n'}Event</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.quickAction} onPress={handleShare} activeOpacity={0.8}>
-            <View style={s.quickActionCircle}><Ionicons name="share-outline" size={20} color={L.gold} /></View>
+            <View style={s.quickActionCircle}><Ionicons name="share-outline" size={20} color={th.accent} /></View>
             <Text style={s.quickActionLabel}>Share{'\n'}Group</Text>
           </TouchableOpacity>
         </View>
@@ -435,15 +435,15 @@ export default function GroupChat() {
         <View style={s.inputRow}>
           <TouchableOpacity style={s.cameraBtn} onPress={() => setAttachmentSheetVisible(true)} disabled={uploadingPhoto}>
             {uploadingPhoto
-              ? <ActivityIndicator size="small" color={L.textSub} />
-              : <Ionicons name="camera-outline" size={22} color={L.textSub} />
+              ? <ActivityIndicator size="small" color={th.textSecondary} />
+              : <Ionicons name="camera-outline" size={22} color={th.textSecondary} />
             }
           </TouchableOpacity>
           <View style={s.inputWrap}>
             <TextInput
               style={s.input}
               placeholder={`Message ${group?.name ?? 'group'}...`}
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               value={draft}
               onChangeText={setDraft}
               multiline
@@ -456,7 +456,7 @@ export default function GroupChat() {
             onPress={handleSend}
             disabled={!draft.trim() || sending}
           >
-            <Ionicons name="send" size={18} color={draft.trim() ? '#FFFFFF' : L.textSub} />
+            <Ionicons name="send" size={18} color={draft.trim() ? '#FFFFFF' : th.textSecondary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -479,19 +479,19 @@ export default function GroupChat() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: L.bg, paddingHorizontal: 8,
-    paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, paddingHorizontal: 8,
+    paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: th.border,
     gap: 4,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  headerSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   headerRight: { flexDirection: 'row', alignItems: 'center' },
   headerBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
 
@@ -499,30 +499,30 @@ const s = StyleSheet.create({
   messageContent: { padding: 12, gap: 2, paddingBottom: 20 },
 
   empty: { alignItems: 'center', gap: 8, paddingTop: 60 },
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  emptySub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  emptySub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
-  composer: { backgroundColor: L.bg, borderTopWidth: 1, borderTopColor: L.border, paddingTop: 8 },
+  composer: { backgroundColor: th.surface, borderTopWidth: 1, borderTopColor: th.border, paddingTop: 8 },
   quickActions: { flexDirection: 'row', paddingHorizontal: 12, gap: 16, paddingBottom: 10 },
   quickAction: { alignItems: 'center', gap: 5 },
   quickActionCircle: {
-    width: 44, height: 44, borderRadius: 22, backgroundColor: L.goldLight,
+    width: 44, height: 44, borderRadius: 22, backgroundColor: th.accentSurface,
     alignItems: 'center', justifyContent: 'center',
   },
-  quickActionLabel: { color: L.textSub, fontSize: 10, fontWeight: '600', textAlign: 'center', lineHeight: 13 },
+  quickActionLabel: { color: th.textSecondary, fontSize: 10, fontWeight: '600', textAlign: 'center', lineHeight: 13 },
 
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingBottom: 4 },
   cameraBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   inputWrap: {
     flex: 1, flexDirection: 'row', alignItems: 'flex-end',
-    backgroundColor: L.page, borderRadius: shape.pill,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderRadius: shape.pill,
+    borderWidth: 1, borderColor: th.border,
     paddingHorizontal: 14, paddingVertical: 8, gap: 6,
   },
-  input: { flex: 1, color: L.text, fontSize: text.body.size, fontWeight: '500', maxHeight: 80, padding: 0 },
+  input: { flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', maxHeight: 80, padding: 0 },
   sendBtn: {
     width: 38, height: 38, borderRadius: 19,
-    backgroundColor: L.gold, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: th.accent, alignItems: 'center', justifyContent: 'center',
   },
-  sendBtnDisabled: { backgroundColor: L.border },
+  sendBtnDisabled: { backgroundColor: th.border },
 });

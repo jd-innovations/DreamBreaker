@@ -8,17 +8,12 @@ import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
 import { fetchGroup, updateGroup, uploadGroupBanner, type Group, type GroupPrivacy } from '@/lib/groupService';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldLight: colors.goldLight, goldBg: colors.goldBg,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-};
 
 type SkillLevel = 'All Levels' | '3.0–3.5' | '3.5–4.0' | '4.0–4.5' | '4.5+';
 const SKILL_LEVELS: SkillLevel[] = ['All Levels', '3.0–3.5', '3.5–4.0', '4.0–4.5', '4.5+'];
@@ -30,6 +25,7 @@ const PRIVACY_OPTIONS: { value: GroupPrivacy; label: string; icon: keyof typeof 
 ];
 
 function CardSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const cs = useThemedStyles(csStyles);
   return (
     <View style={cs.wrap}>
       <Text style={cs.title}>{title}</Text>
@@ -37,13 +33,19 @@ function CardSection({ title, children }: { title: string; children: React.React
     </View>
   );
 }
-const cs = StyleSheet.create({
+const csStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { marginBottom: 24 },
-  title: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, marginLeft: 2 },
-  card: { backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border, overflow: 'hidden' },
+  title: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, marginLeft: 2 },
+  card: { backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border, overflow: 'hidden' },
 });
 
 export default function EditGroupScreen() {
+  const s = useThemedStyles(sStyles);
+  const ph = useThemedStyles(phStyles);
+  const gd = useThemedStyles(gdStyles);
+  const prv = useThemedStyles(prvStyles);
+  const st = useThemedStyles(stStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useSession();
@@ -131,7 +133,7 @@ export default function EditGroupScreen() {
   if (loading) {
     return (
       <View style={[s.root, { alignItems: 'center', justifyContent: 'center' }]}>
-        <ActivityIndicator color={L.gold} />
+        <ActivityIndicator color={th.accent} />
       </View>
     );
   }
@@ -140,13 +142,13 @@ export default function EditGroupScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.6}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={s.headerCenter}>
           <Text style={s.headerTitle}>Group Settings</Text>
@@ -165,7 +167,7 @@ export default function EditGroupScreen() {
               <Image source={{ uri: bannerUri }} style={ph.preview} resizeMode="cover" />
             ) : (
               <>
-                <Ionicons name="camera-outline" size={28} color={L.textSub} />
+                <Ionicons name="camera-outline" size={28} color={th.textSecondary} />
                 <Text style={ph.uploadText}>Add Photo</Text>
               </>
             )}
@@ -175,7 +177,7 @@ export default function EditGroupScreen() {
         <CardSection title="GROUP DETAILS">
           <View style={gd.field}>
             <Text style={gd.fieldLabel}>Group Name</Text>
-            <TextInput style={gd.input} value={groupName} onChangeText={setGroupName} maxLength={50} placeholderTextColor={L.textSub} />
+            <TextInput style={gd.input} value={groupName} onChangeText={setGroupName} maxLength={50} placeholderTextColor={th.textSecondary} />
           </View>
           <View style={[gd.field, gd.fieldBorder]}>
             <Text style={gd.fieldLabel}>Description</Text>
@@ -185,7 +187,7 @@ export default function EditGroupScreen() {
               onChangeText={(t) => t.length <= 250 && setDescription(t)}
               multiline
               textAlignVertical="top"
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
             />
           </View>
           <View style={[gd.field, gd.fieldBorder]}>
@@ -200,7 +202,7 @@ export default function EditGroupScreen() {
           </View>
           <View style={[gd.field, gd.fieldBorder]}>
             <Text style={gd.fieldLabel}>Location</Text>
-            <TextInput style={gd.input} value={location} onChangeText={setLocation} placeholderTextColor={L.textSub} />
+            <TextInput style={gd.input} value={location} onChangeText={setLocation} placeholderTextColor={th.textSecondary} />
           </View>
         </CardSection>
 
@@ -213,7 +215,7 @@ export default function EditGroupScreen() {
               activeOpacity={0.8}
             >
               <View style={[prv.iconCircle, privacy === opt.value && prv.iconCircleActive]}>
-                <Ionicons name={opt.icon} size={18} color={privacy === opt.value ? L.gold : L.textSub} />
+                <Ionicons name={opt.icon} size={18} color={privacy === opt.value ? th.accent : th.textSecondary} />
               </View>
               <View style={prv.body}>
                 <Text style={[prv.label, privacy === opt.value && prv.labelActive]}>{opt.label}</Text>
@@ -232,14 +234,14 @@ export default function EditGroupScreen() {
               <Text style={st.label}>Allow Member Invites</Text>
               <Text style={st.sub}>Members can invite others to join</Text>
             </View>
-            <Switch value={allowInvites} onValueChange={setAllowInvites} trackColor={{ false: L.border, true: L.gold }} thumbColor="#FFFFFF" />
+            <Switch value={allowInvites} onValueChange={setAllowInvites} trackColor={{ false: th.border, true: th.accent }} thumbColor="#FFFFFF" />
           </View>
           <View style={[st.row, st.rowBorder]}>
             <View style={st.body}>
               <Text style={st.label}>Allow Member Posts</Text>
               <Text style={st.sub}>Members can post to the group feed</Text>
             </View>
-            <Switch value={allowPosts} onValueChange={setAllowPosts} trackColor={{ false: L.border, true: L.gold }} thumbColor="#FFFFFF" />
+            <Switch value={allowPosts} onValueChange={setAllowPosts} trackColor={{ false: th.border, true: th.accent }} thumbColor="#FFFFFF" />
           </View>
         </CardSection>
       </ScrollView>
@@ -253,71 +255,71 @@ export default function EditGroupScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.screenH, paddingVertical: 12,
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
   },
   backBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   scroll: { padding: spacing.screenH, paddingTop: 20 },
   cta: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: L.bg, borderTopWidth: 1, borderTopColor: L.border,
+    backgroundColor: th.surface, borderTopWidth: 1, borderTopColor: th.border,
     paddingHorizontal: spacing.screenH, paddingTop: 14,
-    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -3 },
+    shadowColor: th.shadow, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -3 },
     elevation: 8,
   },
-  ctaBtn: { backgroundColor: L.gold, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center' },
-  ctaBtnText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  ctaBtn: { backgroundColor: th.accent, borderRadius: shape.cta, paddingVertical: 16, alignItems: 'center' },
+  ctaBtnText: { color: th.onGold, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
 
-const ph = StyleSheet.create({
+const phStyles = (th: ThemeRoles) => StyleSheet.create({
   uploadTile: {
     minHeight: 140, borderRadius: shape.panel,
-    borderWidth: 2, borderColor: L.border, borderStyle: 'dashed',
+    borderWidth: 2, borderColor: th.border, borderStyle: 'dashed',
     alignItems: 'center', justifyContent: 'center', gap: 4,
-    backgroundColor: L.page, margin: 14, overflow: 'hidden',
+    backgroundColor: th.background, margin: 14, overflow: 'hidden',
   },
   preview: { width: '100%', height: 140 },
-  uploadText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  uploadText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 });
 
-const gd = StyleSheet.create({
+const gdStyles = (th: ThemeRoles) => StyleSheet.create({
   field: { paddingHorizontal: 16, paddingVertical: 12 },
-  fieldBorder: { borderTopWidth: 1, borderTopColor: L.border },
-  fieldLabel: { color: L.textSub, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6 },
-  input: { color: L.text, fontSize: text.body.size, fontWeight: '500', padding: 0 },
+  fieldBorder: { borderTopWidth: 1, borderTopColor: th.border },
+  fieldLabel: { color: th.textSecondary, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6 },
+  input: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', padding: 0 },
   textArea: { minHeight: 72, lineHeight: 22 },
   skillRow: { gap: 8, paddingVertical: 4 },
-  skillChip: { borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border, paddingHorizontal: 14, paddingVertical: 7 },
-  skillChipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  skillText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  skillTextActive: { color: '#FFFFFF' },
+  skillChip: { borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border, paddingHorizontal: 14, paddingVertical: 7 },
+  skillChipActive: { backgroundColor: th.primary, borderColor: th.primary },
+  skillText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  skillTextActive: { color: th.onPrimary },
 });
 
-const prv = StyleSheet.create({
+const prvStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
-  rowBorder: { borderTopWidth: 1, borderTopColor: L.border },
-  rowActive: { backgroundColor: L.goldLight },
-  iconCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: L.page, alignItems: 'center', justifyContent: 'center' },
-  iconCircleActive: { backgroundColor: colors.goldBg },
+  rowBorder: { borderTopWidth: 1, borderTopColor: th.border },
+  rowActive: { backgroundColor: th.accentSurface },
+  iconCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' },
+  iconCircleActive: { backgroundColor: th.accentBg },
   body: { flex: 1 },
-  label: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
-  labelActive: { color: L.navy },
-  desc: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: L.border, alignItems: 'center', justifyContent: 'center' },
-  radioActive: { borderColor: L.gold },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: L.gold },
+  label: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
+  labelActive: { color: th.textPrimary },
+  desc: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: th.border, alignItems: 'center', justifyContent: 'center' },
+  radioActive: { borderColor: th.accent },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: th.accent },
 });
 
-const st = StyleSheet.create({
+const stStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 },
-  rowBorder: { borderTopWidth: 1, borderTopColor: L.border },
+  rowBorder: { borderTopWidth: 1, borderTopColor: th.border },
   body: { flex: 1 },
-  label: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
-  sub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  label: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', marginBottom: 2 },
+  sub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 });

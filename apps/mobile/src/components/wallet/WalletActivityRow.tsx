@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 import type { WalletActivityEntry } from '@/lib/walletTypes';
@@ -27,10 +27,12 @@ function formatDate(iso: string): string {
 }
 
 export function WalletActivityRow({ entry, last }: { entry: WalletActivityEntry; last?: boolean }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={[s.row, !last && s.rowBorder]}>
       <View style={s.iconWrap}>
-        <Ionicons name={EVENT_ICON[entry.eventType] ?? 'ellipse-outline'} size={16} color={colors.gold} />
+        <Ionicons name={EVENT_ICON[entry.eventType] ?? 'ellipse-outline'} size={16} color={th.accent} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={s.title}>{entry.title}</Text>
@@ -47,19 +49,20 @@ export function WalletActivityRow({ entry, last }: { entry: WalletActivityEntry;
 }
 
 export function WalletActivityEmpty() {
+  const s = useThemedStyles(sStyles);
   return <Text style={s.empty}>No activity yet.</Text>;
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 12 },
-  rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border },
   iconWrap: {
-    width: 30, height: 30, borderRadius: 15, backgroundColor: colors.goldBg,
+    width: 30, height: 30, borderRadius: 15, backgroundColor: th.accentBg,
     alignItems: 'center', justifyContent: 'center', marginTop: 2,
   },
-  title: { color: colors.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  description: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  date: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 4 },
-  amount: { color: colors.navy, fontSize: text.rowValue.size, fontWeight: '800' },
-  empty: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingVertical: 20 },
+  title: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  description: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  date: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 4 },
+  amount: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
+  empty: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center', paddingVertical: 20 },
 });

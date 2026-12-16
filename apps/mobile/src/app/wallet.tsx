@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { goBack } from '@/lib/navigation';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { WalletSection, WalletEmptyState, WalletSkeleton } from '@/components';
@@ -12,17 +12,10 @@ import { useWallet } from '@/hooks/useWallet';
 import { groupWalletItems } from '@/lib/walletItemStatus';
 import { useSupportContext } from '@/lib/support/supportContext';
 
-const L = {
-  bg:       colors.bg,
-  page:     colors.page,
-  navy:     colors.navy,
-  textSub:  colors.textSub,
-  border:   colors.border,
-  danger:   colors.danger,
-  dangerBg: colors.dangerBg,
-};
 
 export default function WalletScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { items, loading, refreshing, error, refresh } = useWallet();
 
@@ -33,7 +26,7 @@ export default function WalletScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* The safe-area inset lives on the HEADER, not the root, so the white
           header colour runs to the top of the screen. With it on the root the
@@ -41,7 +34,7 @@ export default function WalletScreen() {
           float below a grey band. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack('/(tabs)/profile')} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Wallet</Text>
         <View style={{ width: 40 }} />
@@ -50,11 +43,11 @@ export default function WalletScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[s.scroll, { paddingBottom: insets.bottom + 32 }]}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={th.accent} />}
       >
         {!!error && (
           <View style={s.errorBanner}>
-            <Ionicons name="alert-circle-outline" size={18} color={L.danger} />
+            <Ionicons name="alert-circle-outline" size={18} color={th.danger} />
             <Text style={s.errorText}>{error}</Text>
           </View>
         )}
@@ -73,19 +66,19 @@ export default function WalletScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   scroll: { paddingHorizontal: 16, paddingTop: 16 },
   errorBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.dangerBg, borderRadius: shape.panel, padding: 12, marginBottom: 16,
+    backgroundColor: th.dangerBg, borderRadius: shape.panel, padding: 12, marginBottom: 16,
   },
-  errorText: { color: L.danger, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
+  errorText: { color: th.danger, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
 });

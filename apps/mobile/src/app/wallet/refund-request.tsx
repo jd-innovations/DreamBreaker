@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams } from 'expo-router';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -25,12 +25,10 @@ import { REFUND_REASONS, submitRefundRequest, type RefundReason } from '@/lib/co
 // status and a reply thread. A dedicated refund inbox would be a second inbox
 // to abandon.
 
-const L = {
-  navy: colors.navy, gold: colors.gold, text: colors.text, textSub: colors.textSub,
-  border: colors.border, bg: colors.bg, page: colors.page, white: '#FFFFFF',
-};
 
 export default function RefundRequestScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const params = useLocalSearchParams<{
@@ -81,10 +79,10 @@ export default function RefundRequestScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity style={s.back} onPress={() => goBack(`/wallet/${params.walletItemId}`)} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Request a Refund</Text>
         <View style={{ width: 40 }} />
@@ -97,7 +95,7 @@ export default function RefundRequestScreen() {
         {/* Said before the form, not after it: a buyer who is going to be
             refused should learn that before writing a paragraph. */}
         <View style={s.notice}>
-          <Ionicons name="information-circle-outline" size={18} color={L.gold} />
+          <Ionicons name="information-circle-outline" size={18} color={th.accent} />
           <Text style={s.noticeText}>
             Lessons are normally non-refundable. We review exceptions — a coach who cancelled or
             did not show up, or a problem on our side.
@@ -125,7 +123,7 @@ export default function RefundRequestScreen() {
               <Ionicons
                 name={reason === r.key ? 'radio-button-on' : 'radio-button-off'}
                 size={18}
-                color={reason === r.key ? L.gold : L.border}
+                color={reason === r.key ? th.accent : th.border}
               />
               <Text style={[s.reasonText, reason === r.key && s.reasonTextOn]}>{r.label}</Text>
             </TouchableOpacity>
@@ -139,7 +137,7 @@ export default function RefundRequestScreen() {
             value={details}
             onChangeText={setDetails}
             placeholder="When was the lesson, and what went wrong?"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             multiline
             textAlignVertical="top"
             maxLength={1000}
@@ -156,56 +154,56 @@ export default function RefundRequestScreen() {
           activeOpacity={0.85}
           onPress={submit}
         >
-          {busy ? <ActivityIndicator size="small" color={L.white} /> : <Text style={s.submitText}>Send Request</Text>}
+          {busy ? <ActivityIndicator size="small" color={th.onPrimary} /> : <Text style={s.submitText}>Send Request</Text>}
         </TouchableOpacity>
       </ScrollView>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingBottom: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingBottom: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   notice: {
     flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 14,
-    backgroundColor: colors.goldBg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.accentBorder,
   },
-  noticeText: { flex: 1, color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
+  noticeText: { flex: 1, color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 19 },
 
   itemCard: {
-    padding: 14, backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, gap: 2,
+    padding: 14, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, gap: 2,
   },
-  itemTitle: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
-  itemSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  itemTitle: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  itemSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
-  label: { color: L.navy, fontSize: text.rowValue.size, fontWeight: '800' },
+  label: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
   reason: {
     flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14,
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1.5, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1.5, borderColor: th.border,
   },
-  reasonOn: { borderColor: L.gold, backgroundColor: colors.goldBg },
-  reasonText: { color: L.text, fontSize: text.rowTitle.size, fontWeight: '700' },
-  reasonTextOn: { color: L.navy, fontWeight: '800' },
+  reasonOn: { borderColor: th.accent, backgroundColor: th.accentBg },
+  reasonText: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  reasonTextOn: { color: th.textPrimary, fontWeight: '800' },
 
   input: {
-    minHeight: 120, borderWidth: 1, borderColor: L.border, borderRadius: shape.card,
-    padding: 12, color: L.navy, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, backgroundColor: L.bg,
+    minHeight: 120, borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
+    padding: 12, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 20, backgroundColor: th.surface,
   },
-  counter: { color: L.textSub, fontSize: 11, textAlign: 'right' },
+  counter: { color: th.textSecondary, fontSize: 11, textAlign: 'right' },
 
   submit: {
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 15,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 15,
     alignItems: 'center', justifyContent: 'center', minHeight: 52, marginTop: 4,
   },
   submitDisabled: { opacity: 0.4 },
-  submitText: { color: L.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  submitText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

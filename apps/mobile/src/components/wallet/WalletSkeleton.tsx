@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { colors, radius } from '@/theme';
+import { radius, useThemedStyles, type ThemeRoles } from '@/theme';
 
 function SkeletonCard() {
+  const s = useThemedStyles(sStyles);
   return (
     <View style={s.card}>
       <View style={s.header}>
@@ -27,12 +28,12 @@ export function WalletSkeleton() {
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: radius.card, padding: 14, marginBottom: 12,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.page },
-  bar: { height: 12, borderRadius: 6, backgroundColor: colors.page },
+  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: th.background },
+  bar: { height: 12, borderRadius: 6, backgroundColor: th.background },
 });

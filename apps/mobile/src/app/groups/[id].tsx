@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
-import { colors } from '@/theme';
+import { fixedColors, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -51,13 +51,6 @@ const { width: SW } = Dimensions.get('window');
 const BANNER_H   = SW * 0.62;
 const PHOTO_SIZE = (SW - 32 - 8) / 3;
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldLight: colors.goldLight, goldBg: colors.goldBg,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-  success: colors.success, successBg: colors.successBg,
-  danger: colors.danger, dangerBg: colors.dangerBg,
-};
 
 type Tab = 'Feed' | 'Events' | 'Members' | 'Photos';
 const TABS: Tab[] = ['Feed', 'Events', 'Members', 'Photos'];
@@ -111,6 +104,8 @@ function ReportSheet({
 }: {
   visible: boolean; onClose: () => void; onSubmit: (reason: ReportReason, notes: string) => void;
 }) {
+  const rs = useThemedStyles(rsStyles);
+  const { roles: th } = useTheme();
   const [reason, setReason] = useState<ReportReason>('spam_or_inappropriate');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -137,7 +132,7 @@ function ReportSheet({
           <View style={rs.headerRow}>
             <Text style={rs.title}>Report Content</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="close" size={22} color={L.navy} />
+              <Ionicons name="close" size={22} color={th.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -159,7 +154,7 @@ function ReportSheet({
           <TextInput
             style={rs.notesInput}
             placeholder="Additional details (optional)"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             value={notes}
             onChangeText={setNotes}
             multiline
@@ -176,32 +171,32 @@ function ReportSheet({
   );
 }
 
-const rs = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(10,18,40,0.45)', justifyContent: 'flex-end' },
+const rsStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: th.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: L.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    backgroundColor: th.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: 16, paddingTop: 10, paddingBottom: 28, flexShrink: 1,
   },
-  grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: L.border, alignSelf: 'center', marginBottom: 12 },
+  grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: th.border, alignSelf: 'center', marginBottom: 12 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  title: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
-  sectionLabel: { color: L.textSub, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 6 },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
+  sectionLabel: { color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 6 },
   reasonRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 },
-  reasonRowBorder: { borderTopWidth: 1, borderTopColor: L.border },
-  reasonLabel: { color: L.text, fontSize: text.body.size, fontWeight: '500' },
+  reasonRowBorder: { borderTopWidth: 1, borderTopColor: th.border },
+  reasonLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
   radio: {
-    width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: L.border,
+    width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  radioActive: { borderColor: L.danger },
-  radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: L.danger },
+  radioActive: { borderColor: th.danger },
+  radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: th.danger },
   notesInput: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: 12, paddingVertical: 10, color: L.text, fontSize: text.body.size, fontWeight: '500',
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 12, paddingVertical: 10, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500',
     minHeight: 60, marginTop: 12, marginBottom: 16,
   },
-  submitBtn: { backgroundColor: L.danger, borderRadius: shape.cta, paddingVertical: 14, alignItems: 'center' },
-  submitText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  submitBtn: { backgroundColor: th.danger, borderRadius: shape.cta, paddingVertical: 14, alignItems: 'center' },
+  submitText: { color: fixedColors.onStatus, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
 
 // ─── Feed tab ─────────────────────────────────────────────────────────────────
@@ -212,6 +207,9 @@ function CommentRow({
   comment: GroupComment; groupId: string; userId: string; onChanged: () => void;
   onReply?: (comment: GroupComment) => void; isReply?: boolean;
 }) {
+  const ft = useThemedStyles(ftStyles);
+  const fp = useThemedStyles(fpStyles);
+  const { roles: th } = useTheme();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(comment.body);
   const [body, setBody] = useState(comment.body);
@@ -291,7 +289,7 @@ function CommentRow({
           <Text style={fp.commentBody}>{body}{editedAt ? <Text style={fp.commentEdited}> (edited)</Text> : null}</Text>
         </View>
         <TouchableOpacity onPress={handleMenu} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Ionicons name="ellipsis-horizontal" size={14} color={L.textSub} />
+          <Ionicons name="ellipsis-horizontal" size={14} color={th.textSecondary} />
         </TouchableOpacity>
       </View>
       {!isReply && onReply && (
@@ -309,6 +307,9 @@ function FeedPostCard({
 }: {
   item: GroupPostWithMeta; groupId: string; userId: string; onChanged: () => void;
 }) {
+  const ft = useThemedStyles(ftStyles);
+  const fp = useThemedStyles(fpStyles);
+  const { roles: th } = useTheme();
   const [liking, setLiking] = useState(false);
   const [liked, setLiked] = useState(item.likedByMe);
   const [likeCount, setLikeCount] = useState(item.likeCount);
@@ -438,7 +439,7 @@ function FeedPostCard({
           {item.author.avatar_url ? (
             <Image source={{ uri: item.author.avatar_url }} style={fp.avatar} />
           ) : (
-            <Ionicons name="person-outline" size={18} color={L.textSub} />
+            <Ionicons name="person-outline" size={18} color={th.textSecondary} />
           )}
         </View>
         <View style={fp.authorInfo}>
@@ -449,7 +450,7 @@ function FeedPostCard({
           </Text>
         </View>
         <TouchableOpacity onPress={handleMenu} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Ionicons name="ellipsis-horizontal" size={18} color={L.textSub} />
+          <Ionicons name="ellipsis-horizontal" size={18} color={th.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -522,11 +523,11 @@ function FeedPostCard({
 
       <View style={fp.footer}>
         <TouchableOpacity style={fp.footerBtn} onPress={handleLike} disabled={liking}>
-          <Ionicons name={liked ? 'thumbs-up' : 'thumbs-up-outline'} size={16} color={liked ? L.gold : L.textSub} />
-          <Text style={[fp.footerText, liked && { color: L.gold }]}>{likeCount}</Text>
+          <Ionicons name={liked ? 'thumbs-up' : 'thumbs-up-outline'} size={16} color={liked ? th.accent : th.textSecondary} />
+          <Text style={[fp.footerText, liked && { color: th.accent }]}>{likeCount}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={fp.footerBtn} onPress={toggleCommentsOpen}>
-          <Ionicons name="chatbubble-outline" size={16} color={L.textSub} />
+          <Ionicons name="chatbubble-outline" size={16} color={th.textSecondary} />
           <Text style={fp.footerText}>{item.commentCount} Comments</Text>
         </TouchableOpacity>
       </View>
@@ -558,7 +559,7 @@ function FeedPostCard({
             <View style={fp.replyingToRow}>
               <Text style={fp.replyingToText}>Replying to {replyTo.author?.full_name ?? 'Player'}</Text>
               <TouchableOpacity onPress={() => setReplyTo(null)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-                <Ionicons name="close" size={14} color={L.textSub} />
+                <Ionicons name="close" size={14} color={th.textSecondary} />
               </TouchableOpacity>
             </View>
           )}
@@ -566,14 +567,14 @@ function FeedPostCard({
             <TextInput
               style={fp.commentInput}
               placeholder={replyTo ? `Reply to ${replyTo.author?.full_name ?? 'Player'}...` : 'Write a comment...'}
-              placeholderTextColor={L.textSub}
+              placeholderTextColor={th.textSecondary}
               value={commentDraft}
               onChangeText={setCommentDraft}
               onSubmitEditing={handleSendComment}
               returnKeyType="send"
             />
             <TouchableOpacity onPress={handleSendComment}>
-              <Ionicons name="send" size={18} color={L.gold} />
+              <Ionicons name="send" size={18} color={th.accent} />
             </TouchableOpacity>
           </View>
         </View>
@@ -584,6 +585,8 @@ function FeedPostCard({
 }
 
 function FeedEventCard({ event }: { event: Tables<'play_events'> }) {
+  const fp = useThemedStyles(fpStyles);
+  const { roles: th } = useTheme();
   const route =
     event.event_type === 'round_robin'     ? `/round-robin-created?id=${event.id}` :
     event.event_type === 'mini_tournament' ? `/mini-tournament-created?id=${event.id}` :
@@ -591,7 +594,7 @@ function FeedEventCard({ event }: { event: Tables<'play_events'> }) {
   return (
     <TouchableOpacity style={fp.card} activeOpacity={0.9} onPress={() => router.push(route as never)}>
       <View style={fp.header}>
-        <View style={fp.avatarFallback}><Ionicons name="calendar-outline" size={18} color={L.gold} /></View>
+        <View style={fp.avatarFallback}><Ionicons name="calendar-outline" size={18} color={th.accent} /></View>
         <View style={fp.authorInfo}>
           <Text style={fp.author}>New event created</Text>
           <Text style={fp.meta}>{new Date(event.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</Text>
@@ -602,11 +605,11 @@ function FeedEventCard({ event }: { event: Tables<'play_events'> }) {
         <View style={fp.eventBody}>
           <Text style={fp.eventTitle}>{event.name}</Text>
           <View style={fp.eventRow}>
-            <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+            <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
             <Text style={fp.eventMeta}>{event.event_date}</Text>
           </View>
           <View style={fp.eventRow}>
-            <Ionicons name="location-outline" size={13} color={L.textSub} />
+            <Ionicons name="location-outline" size={13} color={th.textSecondary} />
             <Text style={fp.eventMeta}>{event.venue_name ?? event.location}</Text>
           </View>
         </View>
@@ -616,6 +619,8 @@ function FeedEventCard({ event }: { event: Tables<'play_events'> }) {
 }
 
 function PollComposer({ onSubmit, onCancel }: { onSubmit: (q: string, opts: string[]) => void; onCancel: () => void }) {
+  const ft = useThemedStyles(ftStyles);
+  const { roles: th } = useTheme();
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState(['', '']);
 
@@ -624,7 +629,7 @@ function PollComposer({ onSubmit, onCancel }: { onSubmit: (q: string, opts: stri
       <TextInput
         style={ft.pollComposerInput}
         placeholder="Ask a question..."
-        placeholderTextColor={L.textSub}
+        placeholderTextColor={th.textSecondary}
         value={question}
         onChangeText={setQuestion}
       />
@@ -633,7 +638,7 @@ function PollComposer({ onSubmit, onCancel }: { onSubmit: (q: string, opts: stri
           key={i}
           style={ft.pollComposerInput}
           placeholder={`Option ${i + 1}`}
-          placeholderTextColor={L.textSub}
+          placeholderTextColor={th.textSecondary}
           value={opt}
           onChangeText={(t) => setOptions(prev => prev.map((o, idx) => idx === i ? t : o))}
         />
@@ -667,6 +672,8 @@ function PhotoComposer({
 }: {
   uri: string; onSubmit: (caption: string) => void; onCancel: () => void; posting: boolean;
 }) {
+  const ft = useThemedStyles(ftStyles);
+  const { roles: th } = useTheme();
   const [caption, setCaption] = useState('');
 
   return (
@@ -675,7 +682,7 @@ function PhotoComposer({
       <TextInput
         style={ft.pollComposerInput}
         placeholder="Say something about this photo... (optional)"
-        placeholderTextColor={L.textSub}
+        placeholderTextColor={th.textSecondary}
         value={caption}
         onChangeText={setCaption}
         multiline
@@ -685,7 +692,7 @@ function PhotoComposer({
           <Text style={ft.pollComposerCancel}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => onSubmit(caption)} disabled={posting}>
-          {posting ? <ActivityIndicator size="small" color={L.gold} /> : <Text style={ft.pollComposerSubmit}>Post Photo</Text>}
+          {posting ? <ActivityIndicator size="small" color={th.accent} /> : <Text style={ft.pollComposerSubmit}>Post Photo</Text>}
         </TouchableOpacity>
       </View>
     </View>
@@ -693,6 +700,9 @@ function PhotoComposer({
 }
 
 function FeedTab({ groupId, userId }: { groupId: string; userId: string }) {
+  const ft = useThemedStyles(ftStyles);
+  const et = useThemedStyles(etStyles);
+  const { roles: th } = useTheme();
   const [items, setItems] = useState<GroupFeedItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState('');
@@ -767,7 +777,7 @@ function FeedTab({ groupId, userId }: { groupId: string; userId: string }) {
   }
 
   if (loading) {
-    return <View style={ft.loading}><ActivityIndicator color={L.gold} /></View>;
+    return <View style={ft.loading}><ActivityIndicator color={th.accent} /></View>;
   }
 
   return (
@@ -776,18 +786,18 @@ function FeedTab({ groupId, userId }: { groupId: string; userId: string }) {
         <TextInput
           style={ft.composeInput}
           placeholder="What's on your mind?"
-          placeholderTextColor={L.textSub}
+          placeholderTextColor={th.textSecondary}
           value={draft}
           onChangeText={setDraft}
           multiline
         />
         <View style={ft.composeActions}>
           <TouchableOpacity style={ft.composeAction} onPress={handleAddPhoto}>
-            <Ionicons name="image-outline" size={18} color={L.textSub} />
+            <Ionicons name="image-outline" size={18} color={th.textSecondary} />
             <Text style={ft.composeActionText}>Photo</Text>
           </TouchableOpacity>
           <TouchableOpacity style={ft.composeAction} onPress={() => setShowPollComposer(v => !v)}>
-            <Ionicons name="bar-chart-outline" size={18} color={L.textSub} />
+            <Ionicons name="bar-chart-outline" size={18} color={th.textSecondary} />
             <Text style={ft.composeActionText}>Poll</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -795,10 +805,10 @@ function FeedTab({ groupId, userId }: { groupId: string; userId: string }) {
             onPress={handlePost}
             disabled={!draft.trim() || posting}
           >
-            {posting ? <ActivityIndicator size="small" color={L.gold} /> : (
+            {posting ? <ActivityIndicator size="small" color={th.accent} /> : (
               <>
-                <Ionicons name="send-outline" size={18} color={draft.trim() ? L.gold : L.textSub} />
-                <Text style={[ft.composeActionText, draft.trim() && { color: L.gold }]}>Post</Text>
+                <Ionicons name="send-outline" size={18} color={draft.trim() ? th.accent : th.textSecondary} />
+                <Text style={[ft.composeActionText, draft.trim() && { color: th.accent }]}>Post</Text>
               </>
             )}
           </TouchableOpacity>
@@ -820,7 +830,7 @@ function FeedTab({ groupId, userId }: { groupId: string; userId: string }) {
 
       {items.length === 0 && (
         <View style={et.empty}>
-          <Ionicons name="chatbubbles-outline" size={32} color={L.border} />
+          <Ionicons name="chatbubbles-outline" size={32} color={th.border} />
           <Text style={et.emptyTitle}>No posts yet</Text>
           <Text style={et.emptySub}>Be the first to post to this group.</Text>
         </View>
@@ -834,109 +844,109 @@ function FeedTab({ groupId, userId }: { groupId: string; userId: string }) {
   );
 }
 
-const ft = StyleSheet.create({
+const ftStyles = (th: ThemeRoles) => StyleSheet.create({
   loading: { paddingTop: 60, alignItems: 'center' },
   scroll: { paddingVertical: 12, gap: 12, paddingBottom: 100 },
   compose: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, padding: 14, gap: 10,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, padding: 14, gap: 10,
   },
-  composeInput: { color: L.text, fontSize: text.body.size, fontWeight: '500', minHeight: 40, paddingHorizontal: 4 },
-  composeActions: { flexDirection: 'row', gap: 16, borderTopWidth: 1, borderTopColor: L.border, paddingTop: 10 },
+  composeInput: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', minHeight: 40, paddingHorizontal: 4 },
+  composeActions: { flexDirection: 'row', gap: 16, borderTopWidth: 1, borderTopColor: th.border, paddingTop: 10 },
   composeAction: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   composeActionDisabled: { opacity: 0.6 },
-  composeActionText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
+  composeActionText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
   pollComposer: {
-    backgroundColor: L.bg, borderRadius: shape.card, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card, borderWidth: 1, borderColor: th.border,
     padding: 14, gap: 8,
   },
   photoComposerPreview: { width: '100%', height: 200, borderRadius: shape.panel },
   pollComposerInput: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: 12, paddingVertical: 10, color: L.text, fontSize: text.body.size, fontWeight: '500',
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 12, paddingVertical: 10, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500',
   },
-  pollComposerAdd: { color: L.gold, fontSize: text.action.size, fontWeight: '800' },
+  pollComposerAdd: { color: th.accent, fontSize: text.action.size, fontWeight: '800' },
   pollComposerActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 16, marginTop: 4 },
-  pollComposerCancel: { color: L.textSub, fontSize: text.action.size, fontWeight: '800' },
-  pollComposerSubmit: { color: L.gold, fontSize: text.action.size, fontWeight: '800' },
+  pollComposerCancel: { color: th.textSecondary, fontSize: text.action.size, fontWeight: '800' },
+  pollComposerSubmit: { color: th.accent, fontSize: text.action.size, fontWeight: '800' },
 });
 
-const fp = StyleSheet.create({
+const fpStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, padding: 14, gap: 10,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, padding: 14, gap: 10,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 38, height: 38, borderRadius: 19 },
   avatarFallback: {
-    width: 38, height: 38, borderRadius: 19, backgroundColor: L.page,
+    width: 38, height: 38, borderRadius: 19, backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
   },
   authorInfo: { flex: 1 },
-  author: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  meta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  content: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
+  author: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  content: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 21 },
   // No fixed height: aspectRatio is supplied per-photo at the call site once
   // the image reports its real dimensions. The background shows during load,
   // so the reserved box is never a bare white gap.
-  postImage: { width: '100%', borderRadius: shape.panel, backgroundColor: L.border },
+  postImage: { width: '100%', borderRadius: shape.panel, backgroundColor: th.border },
   editWrap: { gap: 8 },
   editInput: {
-    borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: 12, paddingVertical: 10, color: L.text, fontSize: text.body.size, fontWeight: '500', minHeight: 60,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 12, paddingVertical: 10, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', minHeight: 60,
   },
   editActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 16 },
 
-  eventCard: { borderRadius: shape.panel, overflow: 'hidden', borderWidth: 1, borderColor: L.border },
+  eventCard: { borderRadius: shape.panel, overflow: 'hidden', borderWidth: 1, borderColor: th.border },
   eventImage: { width: '100%', height: 120 },
   eventBody: { padding: 12, gap: 5 },
-  eventTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  eventTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   eventRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  eventMeta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  eventMeta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   pollCard: { gap: 10 },
-  pollQuestion: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', lineHeight: 20 },
+  pollQuestion: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', lineHeight: 20 },
   pollOptions: { gap: 6 },
   pollOption: {
     position: 'relative', flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between',
     height: 40, borderRadius: shape.cta,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     paddingHorizontal: 12, overflow: 'hidden',
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
   },
-  pollOptionVoted: { borderColor: L.gold },
+  pollOptionVoted: { borderColor: th.accent },
   pollFill: {
     position: 'absolute', left: 0, top: 0, bottom: 0,
-    backgroundColor: L.goldLight, borderRadius: shape.cta,
+    backgroundColor: th.accentSurface, borderRadius: shape.cta,
   },
-  pollLabel: { color: L.navy, fontSize: text.caption.size, fontWeight: '500', zIndex: 1 },
-  pollLabelVoted: { color: L.gold },
-  pollPct: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', zIndex: 1 },
-  pollMeta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  pollLabel: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', zIndex: 1 },
+  pollLabelVoted: { color: th.accent },
+  pollPct: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', zIndex: 1 },
+  pollMeta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
-  footer: { flexDirection: 'row', gap: 20, borderTopWidth: 1, borderTopColor: L.border, paddingTop: 10 },
+  footer: { flexDirection: 'row', gap: 20, borderTopWidth: 1, borderTopColor: th.border, paddingTop: 10 },
   footerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  footerText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  footerText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
-  commentsWrap: { gap: 8, borderTopWidth: 1, borderTopColor: L.border, paddingTop: 10 },
+  commentsWrap: { gap: 8, borderTopWidth: 1, borderTopColor: th.border, paddingTop: 10 },
   commentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   commentBubble: { flex: 1, flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  commentAuthor: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  commentBody: { color: L.text, fontSize: text.caption.size, fontWeight: '500', flexShrink: 1 },
-  commentEdited: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', fontStyle: 'italic' },
+  commentAuthor: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  commentBody: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', flexShrink: 1 },
+  commentEdited: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', fontStyle: 'italic' },
   commentCol: { gap: 2 },
   commentColReply: { marginLeft: 28 },
-  commentReplyLink: { color: L.textSub, fontSize: text.link.size, fontWeight: '700', marginLeft: 4 },
+  commentReplyLink: { color: th.textSecondary, fontSize: text.link.size, fontWeight: '700', marginLeft: 4 },
   replyingToRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.page, borderRadius: shape.cta, paddingHorizontal: 10, paddingVertical: 6,
+    backgroundColor: th.background, borderRadius: shape.cta, paddingHorizontal: 10, paddingVertical: 6,
   },
-  replyingToText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  replyingToText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   commentInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   commentInput: {
-    flex: 1, borderWidth: 1, borderColor: L.border, borderRadius: shape.cta,
-    paddingHorizontal: 12, paddingVertical: 8, color: L.text, fontSize: text.body.size, fontWeight: '500',
+    flex: 1, borderWidth: 1, borderColor: th.border, borderRadius: shape.cta,
+    paddingHorizontal: 12, paddingVertical: 8, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500',
   },
 });
 
@@ -951,6 +961,9 @@ function routeForEvent(ev: Tables<'play_events'>): string {
 }
 
 function EventsTab({ groupId }: { groupId: string }) {
+  const ft = useThemedStyles(ftStyles);
+  const et = useThemedStyles(etStyles);
+  const { roles: th } = useTheme();
   const [events, setEvents] = useState<Tables<'play_events'>[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -966,7 +979,7 @@ function EventsTab({ groupId }: { groupId: string }) {
     router.push('/play-pickleball' as never);
   }
 
-  if (loading) return <View style={ft.loading}><ActivityIndicator color={L.gold} /></View>;
+  if (loading) return <View style={ft.loading}><ActivityIndicator color={th.accent} /></View>;
 
   return (
     <ScrollView
@@ -974,13 +987,13 @@ function EventsTab({ groupId }: { groupId: string }) {
       contentContainerStyle={{ paddingVertical: 12, gap: 12, paddingBottom: 100 }}
     >
       <TouchableOpacity style={et.createBtn} onPress={handleCreateEvent} activeOpacity={0.85}>
-        <Ionicons name="add-circle-outline" size={20} color={L.gold} />
+        <Ionicons name="add-circle-outline" size={20} color={th.accent} />
         <Text style={et.createBtnText}>Create Event for This Group</Text>
       </TouchableOpacity>
 
       {events.length === 0 && (
         <View style={et.empty}>
-          <Ionicons name="calendar-outline" size={32} color={L.border} />
+          <Ionicons name="calendar-outline" size={32} color={th.border} />
           <Text style={et.emptyTitle}>No events yet</Text>
           <Text style={et.emptySub}>Create the first event for this group.</Text>
         </View>
@@ -1007,13 +1020,13 @@ function EventsTab({ groupId }: { groupId: string }) {
               </View>
               <Text style={et.title}>{ev.name}</Text>
               <View style={et.row}>
-                <Ionicons name="calendar-outline" size={13} color={L.textSub} />
+                <Ionicons name="calendar-outline" size={13} color={th.textSecondary} />
                 <Text style={et.meta}>
                   {new Date(`${ev.event_date}T${ev.start_time ?? '00:00:00'}`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                 </Text>
               </View>
               <View style={et.row}>
-                <Ionicons name="location-outline" size={13} color={L.textSub} />
+                <Ionicons name="location-outline" size={13} color={th.textSecondary} />
                 <Text style={et.meta}>{ev.venue_name ?? ev.location}</Text>
               </View>
             </View>
@@ -1024,34 +1037,34 @@ function EventsTab({ groupId }: { groupId: string }) {
   );
 }
 
-const et = StyleSheet.create({
+const etStyles = (th: ThemeRoles) => StyleSheet.create({
   createBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    borderWidth: 1.5, borderColor: L.gold, borderRadius: shape.cta,
-    paddingVertical: 12, paddingHorizontal: 16, backgroundColor: L.goldLight,
+    borderWidth: 1.5, borderColor: th.accent, borderRadius: shape.cta,
+    paddingVertical: 12, paddingHorizontal: 16, backgroundColor: th.accentSurface,
   },
-  createBtnText: { color: L.gold, fontSize: text.action.size, fontWeight: '800' },
+  createBtnText: { color: th.accent, fontSize: text.action.size, fontWeight: '800' },
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, overflow: 'hidden',
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, overflow: 'hidden',
   },
   image: { width: '100%', height: 130 },
   body: { padding: 14, gap: 6 },
   tagRow: { flexDirection: 'row' },
-  tag: { backgroundColor: L.goldLight, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 3 },
-  tagTournament: { backgroundColor: colors.navy + '18' },
-  tagText: { color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
-  tagTextTournament: { color: L.navy },
-  title: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  tag: { backgroundColor: th.accentSurface, borderRadius: shape.badge, paddingHorizontal: 8, paddingVertical: 3 },
+  tagTournament: { backgroundColor: th.primary + '18' },
+  tagText: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  tagTextTournament: { color: th.textPrimary },
+  title: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   empty: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     padding: 28, alignItems: 'center', gap: 8,
   },
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  emptySub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  emptySub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
 });
 
 // ─── Members tab ──────────────────────────────────────────────────────────────
@@ -1063,6 +1076,8 @@ function MemberRow({
 }: {
   member: GroupMember; groupId: string; isAdmin: boolean; myUserId: string; onChanged: () => void;
 }) {
+  const mt = useThemedStyles(mtStyles);
+  const { roles: th } = useTheme();
   const [busy, setBusy] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('unknown');
 
@@ -1128,10 +1143,10 @@ function MemberRow({
       ? 'time-outline'
       : 'person-add-outline';
   const connectColor = connectionStatus === 'connected'
-    ? L.success
+    ? th.success
     : connectionStatus === 'pending'
-      ? L.gold
-      : L.navy;
+      ? th.accent
+      : th.textPrimary;
 
   function handleManage() {
     const buttons: AlertButton[] = [];
@@ -1150,7 +1165,7 @@ function MemberRow({
       {member.avatarUrl ? (
         <Image source={{ uri: member.avatarUrl }} style={mt.avatar} />
       ) : (
-        <View style={[mt.avatar, mt.avatarFallback]}><Ionicons name="person-outline" size={20} color={L.textSub} /></View>
+        <View style={[mt.avatar, mt.avatarFallback]}><Ionicons name="person-outline" size={20} color={th.textSecondary} /></View>
       )}
       <View style={mt.info}>
         <View style={mt.nameRow}>
@@ -1176,13 +1191,13 @@ function MemberRow({
               <Ionicons name={connectIcon} size={18} color={connectColor} />
             </TouchableOpacity>
             <TouchableOpacity style={mt.actionBtn} onPress={handleMessage}>
-              <Ionicons name="chatbubble-outline" size={18} color={L.navy} />
+              <Ionicons name="chatbubble-outline" size={18} color={th.textPrimary} />
             </TouchableOpacity>
           </>
         )}
         {isAdmin && member.userId !== myUserId && member.role !== 'owner' && (
           <TouchableOpacity style={mt.actionBtn} onPress={handleManage}>
-            <Ionicons name="ellipsis-horizontal" size={18} color={L.navy} />
+            <Ionicons name="ellipsis-horizontal" size={18} color={th.textPrimary} />
           </TouchableOpacity>
         )}
       </View>
@@ -1191,6 +1206,9 @@ function MemberRow({
 }
 
 function MembersTab({ groupId, myUserId, isAdmin }: { groupId: string; myUserId: string; isAdmin: boolean }) {
+  const ft = useThemedStyles(ftStyles);
+  const mt = useThemedStyles(mtStyles);
+  const { roles: th } = useTheme();
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'All' | 'Admins' | 'Members'>('All');
@@ -1205,7 +1223,7 @@ function MembersTab({ groupId, myUserId, isAdmin }: { groupId: string; myUserId:
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  if (loading) return <View style={ft.loading}><ActivityIndicator color={L.gold} /></View>;
+  if (loading) return <View style={ft.loading}><ActivityIndicator color={th.accent} /></View>;
 
   const active = members.filter(m => m.status === 'active');
   const pending = members.filter(m => m.status === 'pending');
@@ -1262,51 +1280,55 @@ function MembersTab({ groupId, myUserId, isAdmin }: { groupId: string; myUserId:
   );
 }
 
-const mt = StyleSheet.create({
+const mtStyles = (th: ThemeRoles) => StyleSheet.create({
   filterRow: { flexDirection: 'row', gap: 8 },
   filterChip: {
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
     paddingHorizontal: 14, paddingVertical: 7,
   },
-  filterChipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  filterText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  filterTextActive: { color: '#FFFFFF' },
+  filterChipActive: { backgroundColor: th.primary, borderColor: th.primary },
+  filterText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  filterTextActive: { color: th.onPrimary },
   card: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, padding: 12,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, padding: 12,
   },
   avatar: { width: 46, height: 46, borderRadius: 23 },
-  avatarFallback: { backgroundColor: L.page, alignItems: 'center', justifyContent: 'center' },
+  avatarFallback: { backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 3 },
-  name: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  adminBadge: { backgroundColor: L.goldLight, borderRadius: shape.badge, paddingHorizontal: 6, paddingVertical: 2 },
-  adminText: { color: L.gold, fontSize: text.microLabel.size, fontWeight: '700' },
-  meta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  name: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  adminBadge: { backgroundColor: th.accentSurface, borderRadius: shape.badge, paddingHorizontal: 6, paddingVertical: 2 },
+  adminText: { color: th.accent, fontSize: text.microLabel.size, fontWeight: '700' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   actions: { flexDirection: 'row', gap: 4 },
   actionBtn: {
     width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: L.border,
+    borderWidth: 1.5, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  connectedActionBtn: { backgroundColor: L.successBg, borderColor: L.success },
+  connectedActionBtn: { backgroundColor: th.successBg, borderColor: th.success },
   pendingSection: {
-    backgroundColor: L.goldLight, borderRadius: shape.card, padding: 12, gap: 8,
+    backgroundColor: th.accentSurface, borderRadius: shape.card, padding: 12, gap: 8,
   },
-  pendingTitle: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
+  pendingTitle: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing },
   pendingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pendingName: { color: L.text, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
+  pendingName: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', flex: 1 },
   pendingActions: { flexDirection: 'row', gap: 8 },
-  pendingApprove: { backgroundColor: L.gold, borderRadius: shape.cta, paddingHorizontal: 10, paddingVertical: 6 },
-  pendingApproveText: { color: '#FFFFFF', fontSize: text.action.size, fontWeight: '800' },
-  pendingDecline: { borderWidth: 1, borderColor: L.border, borderRadius: shape.cta, paddingHorizontal: 10, paddingVertical: 6 },
-  pendingDeclineText: { color: L.textSub, fontSize: text.action.size, fontWeight: '800' },
+  pendingApprove: { backgroundColor: th.accent, borderRadius: shape.cta, paddingHorizontal: 10, paddingVertical: 6 },
+  pendingApproveText: { color: th.onGold, fontSize: text.action.size, fontWeight: '800' },
+  pendingDecline: { borderWidth: 1, borderColor: th.border, borderRadius: shape.cta, paddingHorizontal: 10, paddingVertical: 6 },
+  pendingDeclineText: { color: th.textSecondary, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // ─── Photos tab ───────────────────────────────────────────────────────────────
 
 function PhotosTab({ groupId, userId }: { groupId: string; userId: string }) {
+  const ft = useThemedStyles(ftStyles);
+  const et = useThemedStyles(etStyles);
+  const ph = useThemedStyles(phStyles);
+  const { roles: th } = useTheme();
   const [photos, setPhotos] = useState<GroupPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -1336,14 +1358,14 @@ function PhotosTab({ groupId, userId }: { groupId: string; userId: string }) {
     }
   }
 
-  if (loading) return <View style={ft.loading}><ActivityIndicator color={L.gold} /></View>;
+  if (loading) return <View style={ft.loading}><ActivityIndicator color={th.accent} /></View>;
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 12, paddingBottom: 100 }}>
       <TouchableOpacity style={et.createBtn} onPress={handleUpload} activeOpacity={0.85} disabled={uploading}>
-        {uploading ? <ActivityIndicator size="small" color={L.gold} /> : (
+        {uploading ? <ActivityIndicator size="small" color={th.accent} /> : (
           <>
-            <Ionicons name="camera-outline" size={20} color={L.gold} />
+            <Ionicons name="camera-outline" size={20} color={th.accent} />
             <Text style={et.createBtnText}>Add Photo</Text>
           </>
         )}
@@ -1351,7 +1373,7 @@ function PhotosTab({ groupId, userId }: { groupId: string; userId: string }) {
       <View style={{ height: 12 }} />
       {photos.length === 0 ? (
         <View style={et.empty}>
-          <Ionicons name="images-outline" size={32} color={L.border} />
+          <Ionicons name="images-outline" size={32} color={th.border} />
           <Text style={et.emptyTitle}>No photos yet</Text>
           <Text style={et.emptySub}>Add the first photo to this group.</Text>
         </View>
@@ -1385,7 +1407,7 @@ function PhotosTab({ groupId, userId }: { groupId: string; userId: string }) {
   );
 }
 
-const ph = StyleSheet.create({
+const phStyles = (th: ThemeRoles) => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   cell: { width: PHOTO_SIZE, height: PHOTO_SIZE, borderRadius: shape.badge, overflow: 'hidden' },
   photo: { width: '100%', height: '100%' },
@@ -1394,6 +1416,10 @@ const ph = StyleSheet.create({
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export default function GroupDetail() {
+  const et = useThemedStyles(etStyles);
+  const im = useThemedStyles(imStyles);
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const groupId = id;
@@ -1579,8 +1605,8 @@ export default function GroupDetail() {
   if (!groupId || loading || !group) {
     return (
       <View style={[s.root, { alignItems: 'center', justifyContent: 'center' }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator color={L.gold} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator color={th.accent} />
       </View>
     );
   }
@@ -1592,12 +1618,12 @@ export default function GroupDetail() {
       {/* ── Floating back + actions ── */}
       <View style={[s.topBar, { top: insets.top + 8 }]} pointerEvents="box-none">
         <TouchableOpacity style={s.topCircle} onPress={() => router.back()} activeOpacity={0.8}>
-          <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
+          <Ionicons name="chevron-back" size={22} color={fixedColors.onMedia} />
         </TouchableOpacity>
         <View style={s.topRight}>
           <View ref={headerDotRef} collapsable={false}>
             <TouchableOpacity style={s.topCircle} onPress={openGroupMenu} activeOpacity={0.8}>
-              <Ionicons name="ellipsis-horizontal" size={20} color="#FFFFFF" />
+              <Ionicons name="ellipsis-horizontal" size={20} color={fixedColors.onMedia} />
             </TouchableOpacity>
           </View>
         </View>
@@ -1646,7 +1672,7 @@ export default function GroupDetail() {
                 onPress={() => router.push(`/groups/${groupId}/chat` as never)}
                 activeOpacity={0.85}
               >
-                <Ionicons name="chatbubble-outline" size={18} color={L.gold} />
+                <Ionicons name="chatbubble-outline" size={18} color={th.accent} />
               </TouchableOpacity>
             )}
           </View>
@@ -1668,7 +1694,7 @@ export default function GroupDetail() {
         <View style={s.tabContentPad}>
           {!joined && !pending && tab !== 'Feed' && tab !== 'Members' ? (
             <View style={et.empty}>
-              <Ionicons name="lock-closed-outline" size={32} color={L.border} />
+              <Ionicons name="lock-closed-outline" size={32} color={th.border} />
               <Text style={et.emptyTitle}>Join to see more</Text>
               <Text style={et.emptySub}>Join this group to view events and photos.</Text>
             </View>
@@ -1676,7 +1702,7 @@ export default function GroupDetail() {
             <>
               {tab === 'Feed' && (joined ? <FeedTab groupId={groupId} userId={myUserId} /> : (
                 <View style={et.empty}>
-                  <Ionicons name="lock-closed-outline" size={32} color={L.border} />
+                  <Ionicons name="lock-closed-outline" size={32} color={th.border} />
                   <Text style={et.emptyTitle}>Join to see the feed</Text>
                 </View>
               ))}
@@ -1707,18 +1733,18 @@ export default function GroupDetail() {
               )}
             </View>
             <TouchableOpacity style={im.closeBtn} onPress={() => setInviteModalVisible(false)} activeOpacity={0.8}>
-              <Ionicons name="close" size={22} color={L.navy} />
+              <Ionicons name="close" size={22} color={th.textPrimary} />
             </TouchableOpacity>
           </View>
 
           {loadingInviteCandidates ? (
             <View style={im.empty}>
-              <ActivityIndicator color={L.gold} />
+              <ActivityIndicator color={th.accent} />
               <Text style={im.emptyText}>Loading players...</Text>
             </View>
           ) : inviteCandidates.length === 0 ? (
             <View style={im.empty}>
-              <Ionicons name="people-outline" size={42} color={L.textSub} />
+              <Ionicons name="people-outline" size={42} color={th.textSecondary} />
               <Text style={im.emptyTitle}>No one to invite yet</Text>
               <Text style={im.emptyText}>Connect with players first, then invite them into this group.</Text>
             </View>
@@ -1733,7 +1759,7 @@ export default function GroupDetail() {
                       <Image source={{ uri: candidate.avatar_url }} style={im.avatar} />
                     ) : (
                       <View style={[im.avatar, im.avatarFallback]}>
-                        <Ionicons name="person-outline" size={19} color={L.textSub} />
+                        <Ionicons name="person-outline" size={19} color={th.textSecondary} />
                       </View>
                     )}
                     <View style={im.info}>
@@ -1786,54 +1812,54 @@ export default function GroupDetail() {
   );
 }
 
-const im = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page, paddingHorizontal: 16 },
+const imStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background, paddingHorizontal: 16 },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingBottom: 16,
   },
-  title: { color: L.navy, fontSize: text.cardTitle.size, fontWeight: '800' },
-  subtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 3 },
+  title: { color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800' },
+  subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 3 },
   feedback: { fontSize: text.chipValue.size, fontWeight: '800', marginTop: 8 },
-  feedbackSuccess: { color: L.success },
-  feedbackError: { color: L.danger },
+  feedbackSuccess: { color: th.success },
+  feedbackError: { color: th.danger },
   closeBtn: {
     width: 38, height: 38, borderRadius: 19,
-    backgroundColor: L.bg, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
   list: { gap: 10, paddingBottom: 24 },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     padding: 12,
   },
   avatar: { width: 44, height: 44, borderRadius: 22 },
-  avatarFallback: { backgroundColor: L.page, alignItems: 'center', justifyContent: 'center' },
+  avatarFallback: { backgroundColor: th.background, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, minWidth: 0 },
-  name: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  meta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 3 },
+  name: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 3 },
   inviteBtn: {
     minWidth: 74, height: 36, borderRadius: shape.cta,
-    backgroundColor: L.gold,
+    backgroundColor: th.accent,
     alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: 14,
   },
-  invitedBtn: { backgroundColor: 'rgba(36, 176, 96, 0.13)', borderWidth: 1, borderColor: L.success },
-  inviteText: { color: '#FFFFFF', fontSize: text.action.size, fontWeight: '800' },
-  invitedText: { color: L.success },
+  invitedBtn: { backgroundColor: 'rgba(36, 176, 96, 0.13)', borderWidth: 1, borderColor: th.success },
+  inviteText: { color: th.onGold, fontSize: text.action.size, fontWeight: '800' },
+  invitedText: { color: th.success },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 24 },
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
-  emptyText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 20, textAlign: 'center' },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
+  emptyText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 20, textAlign: 'center' },
 });
 // ─── Shared context menu styles ───────────────────────────────────────────────
 
 
 // ─── Root layout styles ───────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   topBar: {
     position: 'absolute', left: 16, right: 16, zIndex: 20,
@@ -1851,7 +1877,7 @@ const s = StyleSheet.create({
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: 16, gap: 6,
   },
-  groupName: { color: '#FFFFFF', fontSize: text.cardTitle.size, fontWeight: '800' },
+  groupName: { color: fixedColors.onMedia, fontSize: text.cardTitle.size, fontWeight: '800' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   metaText: { color: 'rgba(255,255,255,0.85)', fontSize: text.caption.size, fontWeight: '500' },
   metaDot: { color: 'rgba(255,255,255,0.5)', fontSize: text.caption.size, fontWeight: '500' },
@@ -1860,25 +1886,25 @@ const s = StyleSheet.create({
   actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
 
   joinBtn: {
-    backgroundColor: L.gold, borderRadius: shape.pill,
+    backgroundColor: th.accent, borderRadius: shape.pill,
     paddingHorizontal: 18, paddingVertical: 9, minWidth: 90, alignItems: 'center',
   },
   joinedBtn: { backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)' },
-  joinBtnText: { color: '#FFFFFF', fontSize: text.action.size, fontWeight: '800' },
-  joinedBtnText: { color: '#FFFFFF' },
+  joinBtnText: { color: th.onGold, fontSize: text.action.size, fontWeight: '800' },
+  joinedBtnText: { color: fixedColors.onMedia },
   chatBtn: {
     width: 38, height: 38, borderRadius: 19,
     backgroundColor: 'rgba(255,255,255,0.20)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)',
     alignItems: 'center', justifyContent: 'center',
   },
 
-  tabBar: { flexDirection: 'row', backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border },
+  tabBar: { flexDirection: 'row', backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border },
   tabItem: { flex: 1, alignItems: 'center', paddingVertical: 13, position: 'relative' },
-  tabText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  tabTextActive: { color: L.gold, fontWeight: '800' },
+  tabText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  tabTextActive: { color: th.accent, fontWeight: '800' },
   tabUnderline: {
     position: 'absolute', bottom: 0, left: 8, right: 8,
-    height: 2.5, borderRadius: 2, backgroundColor: L.gold,
+    height: 2.5, borderRadius: 2, backgroundColor: th.accent,
   },
 
   content: { fontSize: text.body.size, fontWeight: '500', flex: 1 },

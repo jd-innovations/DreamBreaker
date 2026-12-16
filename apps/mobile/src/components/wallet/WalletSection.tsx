@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors } from '@/theme';
+import { useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 import { getWalletSectionLabel, type WalletDashboardSection } from '@/lib/walletItemStatus';
@@ -8,6 +8,7 @@ import { WalletCard } from './WalletCard';
 import type { WalletItem } from '@/lib/walletTypes';
 
 export function WalletSection({ section, items }: { section: WalletDashboardSection; items: WalletItem[] }) {
+  const s = useThemedStyles(sStyles);
   if (items.length === 0) return null;
   return (
     <View style={s.root}>
@@ -22,10 +23,10 @@ export function WalletSection({ section, items }: { section: WalletDashboardSect
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   root: { marginBottom: 8 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  title: { color: colors.navy, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
-  badge: { backgroundColor: colors.goldBg, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
-  badgeText: { color: colors.gold, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  title: { color: th.textPrimary, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
+  badge: { backgroundColor: th.accentBg, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
+  badgeText: { color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800', letterSpacing: text.cardLabel.letterSpacing },
 });

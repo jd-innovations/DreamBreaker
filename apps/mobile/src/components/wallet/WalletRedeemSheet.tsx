@@ -1,20 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet, Modal, Pressable, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { Avatar } from '@/components/Avatar';
 import type { WalletItem } from '@/lib/walletTypes';
 import type { WalletTypeAccent } from '@/lib/walletItemAccent';
 
-const L = {
-  bg:      colors.bg,
-  navy:    colors.navy,
-  text:    colors.text,
-  textSub: colors.textSub,
-  border:  colors.border,
-};
 
 function partnerInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -72,6 +65,8 @@ export function WalletRedeemSheet({
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const partnerName = item.partner?.name ?? item.title;
   const { heading, body, steps } = getRedeemCopy(item, partnerName);
 
@@ -80,13 +75,13 @@ export function WalletRedeemSheet({
       <Pressable style={s.backdrop} onPress={onClose}>
         <Pressable style={s.card} onPress={() => {}}>
           <TouchableOpacity style={s.closeBtn} onPress={onClose} activeOpacity={0.7}>
-            <Ionicons name="close" size={20} color={L.textSub} />
+            <Ionicons name="close" size={20} color={th.textSecondary} />
           </TouchableOpacity>
 
           <View style={s.iconWrap}>
             <Avatar uri={item.partner?.logoUrl} initials={partnerInitials(partnerName)} bg={accent.color} size={64} />
             <View style={[s.badge, { backgroundColor: accent.color }]}>
-              <Ionicons name="checkmark" size={13} color="#FFFFFF" />
+              <Ionicons name="checkmark" size={13} color={accent.onColor} />
             </View>
           </View>
 
@@ -110,10 +105,10 @@ export function WalletRedeemSheet({
             activeOpacity={0.85}
             onPress={onConfirm}
           >
-            <Text style={[s.confirmText, { color: accent.color === colors.gold ? L.navy : '#FFFFFF' }]}>
+            <Text style={[s.confirmText, { color: accent.onColor }]}>
               Continue to {partnerName}
             </Text>
-            <Ionicons name="open-outline" size={15} color={accent.color === colors.gold ? L.navy : '#FFFFFF'} />
+            <Ionicons name="open-outline" size={15} color={accent.onColor} />
           </TouchableOpacity>
 
           <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
@@ -125,15 +120,15 @@ export function WalletRedeemSheet({
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   backdrop: {
     flex: 1, backgroundColor: 'rgba(10,18,40,0.55)',
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24,
   },
   card: {
-    width: '100%', backgroundColor: L.bg,
+    width: '100%', backgroundColor: th.surface,
     borderRadius: 20, padding: 24, alignItems: 'center',
-    shadowColor: '#000', shadowOpacity: 0.18,
+    shadowColor: th.shadow, shadowOpacity: 0.18,
     shadowRadius: 20, shadowOffset: { width: 0, height: 8 },
     elevation: 12,
   },
@@ -144,21 +139,21 @@ const s = StyleSheet.create({
     position: 'absolute', bottom: -2, right: -2,
     width: 22, height: 22, borderRadius: 11,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2, borderColor: L.bg,
+    borderWidth: 2, borderColor: th.surface,
   },
 
-  heading: { fontSize: text.modalTitle.size, fontWeight: '900', color: L.navy, textAlign: 'center', marginBottom: 8 },
-  body: { fontSize: text.body.size, fontWeight: '500', color: L.textSub, lineHeight: 20, textAlign: 'center', marginBottom: 20 },
+  heading: { fontSize: text.modalTitle.size, fontWeight: '900', color: th.textPrimary, textAlign: 'center', marginBottom: 8 },
+  body: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, lineHeight: 20, textAlign: 'center', marginBottom: 20 },
 
   steps: { width: '100%', gap: 16, marginBottom: 20 },
   stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  stepTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: L.navy },
-  stepSub: { fontSize: text.caption.size, fontWeight: '500', color: L.textSub, marginTop: 2 },
+  stepTitle: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  stepSub: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2 },
 
   confirmBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     width: '100%', borderRadius: shape.cta, paddingVertical: 14, marginBottom: 14,
   },
   confirmText: { fontSize: text.actionLarge.size, fontWeight: '800' },
-  cancelText: { color: L.textSub, fontSize: text.action.size, fontWeight: '800' },
+  cancelText: { color: th.textSecondary, fontSize: text.action.size, fontWeight: '800' },
 });

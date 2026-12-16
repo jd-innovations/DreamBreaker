@@ -8,7 +8,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { goBack } from '@/lib/navigation';
 import { fetchReceipt, type Receipt } from '@/lib/supabase/payments';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { formatCents } from '@shared/money';
@@ -60,6 +60,7 @@ function cardLabel(brand: string, last4: string): string {
 }
 
 function Line({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  const s = useThemedStyles(sStyles);
   return (
     <View style={s.line}>
       <Text style={[s.lineLabel, strong && s.lineLabelStrong]}>{label}</Text>
@@ -69,6 +70,8 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
 }
 
 export default function ReceiptScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -130,33 +133,33 @@ export default function ReceiptScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + spacing.md }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={22} color={colors.navy} />
+          <Ionicons name="chevron-back" size={22} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Receipt</Text>
         {receipt ? (
           <TouchableOpacity onPress={share} hitSlop={10} accessibilityLabel="Share receipt">
-            <Ionicons name="share-outline" size={22} color={colors.navy} />
+            <Ionicons name="share-outline" size={22} color={th.textPrimary} />
           </TouchableOpacity>
         ) : <View style={{ width: 22 }} />}
       </View>
 
       {loading ? (
-        <View style={s.center}><ActivityIndicator color={colors.gold} size="large" /></View>
+        <View style={s.center}><ActivityIndicator color={th.accent} size="large" /></View>
       ) : failed || !receipt ? (
         <View style={s.center}>
-          <Ionicons name="receipt-outline" size={48} color={colors.textMuted} />
+          <Ionicons name="receipt-outline" size={48} color={th.textSecondary} />
           <Text style={s.emptyText}>This receipt could not be loaded.</Text>
         </View>
       ) : (
         <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: insets.bottom + spacing.xxl }]}>
           {/* ── Business header ── */}
           <View style={s.businessBlock}>
-            <Ionicons name="receipt-outline" size={28} color={colors.gold} />
+            <Ionicons name="receipt-outline" size={28} color={th.accent} />
             {!!receipt.subtitle && <Text style={s.businessName}>{receipt.subtitle}</Text>}
             <Text style={s.title}>{PURPOSE_LABEL[receipt.purposeType] ?? 'Purchase'}</Text>
           </View>
@@ -222,7 +225,7 @@ export default function ReceiptScreen() {
           <View style={s.metaBlock}>
             {receipt.cardBrand && receipt.cardLast4 && (
               <View style={s.metaRow}>
-                <Ionicons name="card-outline" size={14} color={colors.textSub} />
+                <Ionicons name="card-outline" size={14} color={th.textSecondary} />
                 <Text style={s.metaText}>{cardLabel(receipt.cardBrand, receipt.cardLast4)}</Text>
               </View>
             )}
@@ -250,57 +253,57 @@ export default function ReceiptScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    backgroundColor: colors.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+    backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 22, alignItems: 'flex-start' },
-  headerTitle: { color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900' },
+  headerTitle: { color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900' },
 
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  emptyText: { color: colors.textMuted, fontSize: text.body.size, fontWeight: '500' },
+  emptyText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500' },
 
   scroll: { padding: spacing.lg },
 
   businessBlock: { alignItems: 'center', gap: 6, marginBottom: spacing.lg },
-  businessName: { color: colors.navy, fontSize: text.titleSm.size, fontWeight: '900', textAlign: 'center' },
-  title: { color: colors.textSub, fontSize: text.body.size, fontWeight: '600' },
+  businessName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '900', textAlign: 'center' },
+  title: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '600' },
 
-  rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.sm },
+  rule: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginVertical: spacing.sm },
   ruleDashed: {
-    borderBottomWidth: StyleSheet.hairlineWidth, borderStyle: 'dashed', borderBottomColor: colors.border,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderStyle: 'dashed', borderBottomColor: th.border,
     marginVertical: spacing.sm,
   },
 
   card: {
-    backgroundColor: colors.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border,
     padding: spacing.lg,
   },
-  itemTitle: { color: colors.navy, fontSize: text.body.size, fontWeight: '800' },
-  itemWhen: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  itemTitle: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '800' },
+  itemWhen: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
 
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
-  lineLabel: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', flexShrink: 1 },
-  lineLabelStrong: { color: colors.navy, fontWeight: '900' },
-  lineValue: { color: colors.text, fontSize: text.body.size, fontWeight: '600' },
-  lineValueStrong: { color: colors.navy, fontWeight: '900' },
+  lineLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', flexShrink: 1 },
+  lineLabelStrong: { color: th.textPrimary, fontWeight: '900' },
+  lineValue: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '600' },
+  lineValueStrong: { color: th.textPrimary, fontWeight: '900' },
 
   metaBlock: { marginTop: spacing.lg, gap: 4 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  metaText: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '600' },
-  metaMuted: { color: colors.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  metaText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '600' },
+  metaMuted: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   refBlock: { marginTop: spacing.lg },
-  refLabel: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '700' },
-  refValue: { color: colors.text, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  refLabel: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '700' },
+  refValue: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
 
   footnote: {
-    color: colors.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     marginTop: spacing.xl, lineHeight: 18,
   },
 });
