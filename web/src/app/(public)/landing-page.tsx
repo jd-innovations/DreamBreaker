@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight, Plus, Heart, Lightning, Trophy, Users, UsersThree, Smiley, MapPin, Calendar, CalendarBlank, UserPlus } from "@phosphor-icons/react/dist/ssr";
+import { AppleLogo, ArrowRight, Plus, Heart, Lightning, Trophy, Users, UsersThree, Smiley, MapPin, Calendar, CalendarBlank, UserPlus } from "@phosphor-icons/react/dist/ssr";
 import { PageShell } from "@/components/layout/page-shell";
 import { HERO_IMG, eventCover } from "@/lib/stock-images";
 import { createClient } from "@/lib/supabase/server";
@@ -150,11 +150,15 @@ export default async function LandingPage() {
                   EXPLORE TOURNAMENTS <ArrowRight size={18} weight="bold" />
                 </button>
               </Link>
-              <Link href="/director" className="flex-1">
-                <button className="w-full rounded-full h-14 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-display tracking-[0.2em] flex items-center justify-between px-7 transition-colors" data-testid="hero-create-btn">
-                  CREATE TOURNAMENT <Plus size={18} weight="bold" />
-                </button>
-              </Link>
+              {/* /get-app redirects to the App Store with a campaign token
+                  (ct=web_hero) so installs from this button are attributed. */}
+              <a
+                href="/get-app?ct=web_hero"
+                className="flex-1 w-full rounded-full h-14 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-display tracking-[0.2em] flex items-center justify-between px-7 transition-colors"
+                data-testid="hero-download-ios-btn"
+              >
+                DOWNLOAD FOR iOS <AppleLogo size={20} weight="fill" />
+              </a>
             </div>
           </div>
         </div>
