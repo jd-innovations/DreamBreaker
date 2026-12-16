@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, Switch } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import {
@@ -61,6 +61,8 @@ export function OperatingHoursEditor({
   ownerId: string;
   canEdit: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const [week, setWeek] = useState<DayHours[]>(emptyWeek());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -160,7 +162,7 @@ export function OperatingHoursEditor({
   }
 
   if (loading) {
-    return <ActivityIndicator size="small" color={colors.gold} style={{ marginVertical: spacing.lg }} />;
+    return <ActivityIndicator size="small" color={th.accent} style={{ marginVertical: spacing.lg }} />;
   }
 
   return (
@@ -179,7 +181,7 @@ export function OperatingHoursEditor({
                 value={!d.isClosed}
                 disabled={!canEdit}
                 onValueChange={v => patch(d.dayOfWeek, { isClosed: !v })}
-                trackColor={{ true: colors.gold, false: colors.border }}
+                trackColor={{ true: th.accent, false: th.border }}
               />
             </View>
           </View>
@@ -211,7 +213,7 @@ export function OperatingHoursEditor({
                   activeOpacity={0.7}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Ionicons name="copy-outline" size={18} color={colors.textSub} />
+                  <Ionicons name="copy-outline" size={18} color={th.textSecondary} />
                 </TouchableOpacity>
               )}
             </View>
@@ -225,7 +227,7 @@ export function OperatingHoursEditor({
               )}
               mode="time"
               display="spinner"
-              textColor={colors.navy}
+              textColor={th.textPrimary}
               minuteInterval={15}
               onChange={(_, sel) => {
                 if (!sel) return;
@@ -246,7 +248,7 @@ export function OperatingHoursEditor({
           activeOpacity={0.85}
         >
           {saving
-            ? <ActivityIndicator size="small" color={colors.white} />
+            ? <ActivityIndicator size="small" color={th.onPrimary} />
             : <Text style={s.saveText}>{dirty ? 'Save hours' : 'Saved'}</Text>}
         </TouchableOpacity>
       )}
@@ -254,25 +256,25 @@ export function OperatingHoursEditor({
   );
 }
 
-const s = StyleSheet.create({
-  note: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  note: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, },
   dayRow: {
-    padding: spacing.md, backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.border, gap: spacing.sm,
+    padding: spacing.md, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, gap: spacing.sm,
   },
   dayHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  dayName: { fontSize: text.rowTitle.size, fontWeight: '700', color: colors.navy, },
-  openLabel: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, },
+  dayName: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary, },
+  openLabel: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, },
   timeBtn: {
     flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: shape.cta,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.bg,
+    borderWidth: 1.5, borderColor: th.border, backgroundColor: th.surface,
   },
-  timeText: { color: colors.navy, fontSize: text.rowTitle.size, fontWeight: '700' },
-  dash: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, },
+  timeText: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
+  dash: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, },
   saveBtn: {
-    backgroundColor: colors.navy, borderRadius: shape.cta, paddingVertical: spacing.md,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: spacing.md,
     alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs,
   },
-  saveText: { color: colors.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  saveText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   disabled: { opacity: 0.4 },
 });

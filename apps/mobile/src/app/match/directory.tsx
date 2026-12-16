@@ -10,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { goBack } from '@/lib/navigation';
 import { useSession } from '@/hooks/useSession';
 import { getOrCreateConversation } from '@/lib/conversationService';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { formatPlayerRating } from '@/lib/playerRating';
@@ -19,26 +19,23 @@ import {
 } from '@/lib/supabase/playerDirectory';
 import { useCurrentLocation } from '@/lib/location';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldBg: colors.goldBg,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-};
 
 /** Long enough that a fast typist makes one request, short enough to feel live. */
 const DEBOUNCE_MS = 300;
 
 function Avatar({ uri, size }: { uri: string | null; size: number }) {
+  const av = useThemedStyles(avStyles);
+  const { roles: th } = useTheme();
   if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
   return (
     <View style={[av.circle, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Ionicons name="person" size={size * 0.46} color={L.textSub} />
+      <Ionicons name="person" size={size * 0.46} color={th.textSecondary} />
     </View>
   );
 }
-const av = StyleSheet.create({
+const avStyles = (th: ThemeRoles) => StyleSheet.create({
   circle: {
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
 });
@@ -48,6 +45,8 @@ function PlayerRow({ player, onMessage, messaging }: {
   onMessage: () => void;
   messaging: boolean;
 }) {
+  const r = useThemedStyles(rStyles);
+  const { roles: th } = useTheme();
   const mutuals = mutualLabel(player.mutualCount);
   return (
     <TouchableOpacity
@@ -64,7 +63,7 @@ function PlayerRow({ player, onMessage, messaging }: {
           <Text style={r.name} numberOfLines={1}>{player.name}</Text>
           {player.isConnected && (
             <View style={r.connectedPill}>
-              <Ionicons name="checkmark" size={10} color={L.gold} />
+              <Ionicons name="checkmark" size={10} color={th.accent} />
               <Text style={r.connectedText}>CONNECTED</Text>
             </View>
           )}
@@ -73,7 +72,7 @@ function PlayerRow({ player, onMessage, messaging }: {
         {!!player.handle && <Text style={r.handle} numberOfLines={1}>@{player.handle}</Text>}
 
         <View style={r.metaRow}>
-          <Ionicons name="speedometer-outline" size={12} color={L.gold} />
+          <Ionicons name="speedometer-outline" size={12} color={th.accent} />
           <Text style={r.meta}>{formatPlayerRating(player.rating)}</Text>
           {!player.place && !!player.location && (
             <>
@@ -87,7 +86,7 @@ function PlayerRow({ player, onMessage, messaging }: {
             city), and roughly how far that is. Never the player's own location. */}
         {!!player.place && (
           <View style={r.metaRow}>
-            <Ionicons name={player.placeKind === 'court' ? 'tennisball-outline' : 'location-outline'} size={12} color={L.textSub} />
+            <Ionicons name={player.placeKind === 'court' ? 'tennisball-outline' : 'location-outline'} size={12} color={th.textSecondary} />
             <Text style={r.meta} numberOfLines={1}>
               {player.placeKind === 'court' ? `Plays at ${player.place}` : player.place}
               {distanceLabel(player.distanceMiles) ? ` · ${distanceLabel(player.distanceMiles)}` : ''}
@@ -100,7 +99,7 @@ function PlayerRow({ player, onMessage, messaging }: {
             tapping — which is the decision actually being made on this row. */}
         {!!mutuals && (
           <View style={r.mutualRow}>
-            <Ionicons name="people-outline" size={12} color={L.textSub} />
+            <Ionicons name="people-outline" size={12} color={th.textSecondary} />
             <Text style={r.mutual}>{mutuals}</Text>
           </View>
         )}
@@ -117,14 +116,16 @@ function PlayerRow({ player, onMessage, messaging }: {
         accessibilityLabel={`Message ${player.name}`}
       >
         {messaging
-          ? <ActivityIndicator size="small" color={L.navy} />
-          : <Ionicons name="chatbubble-outline" size={17} color={L.navy} />}
+          ? <ActivityIndicator size="small" color={th.textPrimary} />
+          : <Ionicons name="chatbubble-outline" size={17} color={th.textPrimary} />}
       </TouchableOpacity>
     </TouchableOpacity>
   );
 }
 
 export default function PlayerDirectoryScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<DirectoryPlayer[]>([]);
@@ -221,11 +222,11 @@ export default function PlayerDirectoryScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={L.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.headerTitle}>Find Players</Text>
@@ -235,11 +236,11 @@ export default function PlayerDirectoryScreen() {
 
       <View style={s.searchWrap}>
         <View style={s.searchBar}>
-          <Ionicons name="search-outline" size={18} color={L.textSub} />
+          <Ionicons name="search-outline" size={18} color={th.textSecondary} />
           <TextInput
             style={s.searchInput}
             placeholder="Search by name or @handle"
-            placeholderTextColor={L.textSub}
+            placeholderTextColor={th.textSecondary}
             value={query}
             onChangeText={setQuery}
             autoCapitalize="none"
@@ -249,7 +250,7 @@ export default function PlayerDirectoryScreen() {
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="close-circle" size={18} color={L.textSub} />
+              <Ionicons name="close-circle" size={18} color={th.textSecondary} />
             </TouchableOpacity>
           )}
         </View>
@@ -263,10 +264,10 @@ export default function PlayerDirectoryScreen() {
         showsVerticalScrollIndicator={false}
       >
         {searching && results.length === 0 ? (
-          <View style={s.state}><ActivityIndicator color={L.gold} /></View>
+          <View style={s.state}><ActivityIndicator color={th.accent} /></View>
         ) : error ? (
           <View style={s.state}>
-            <Ionicons name="warning-outline" size={40} color={L.textSub} />
+            <Ionicons name="warning-outline" size={40} color={th.textSecondary} />
             <Text style={s.stateTitle}>Couldn&apos;t search</Text>
             <Text style={s.stateSub}>Check your connection and try again.</Text>
             <TouchableOpacity style={s.retryBtn} onPress={() => { void runSearch(query); }} activeOpacity={0.8}>
@@ -284,7 +285,7 @@ export default function PlayerDirectoryScreen() {
           ))
         ) : searched ? (
           <View style={s.state}>
-            <Ionicons name="search-outline" size={40} color={L.textSub} />
+            <Ionicons name="search-outline" size={40} color={th.textSecondary} />
             <Text style={s.stateTitle}>No players found</Text>
             {/* Naming the discoverability rule matters: without it "no results"
                 reads as "this person is not on the app", which may be false. */}
@@ -305,7 +306,7 @@ export default function PlayerDirectoryScreen() {
               />
             ))}
             {nearbyLoading ? (
-              <View style={[s.state, nearby.length ? { paddingTop: 16 } : null]}><ActivityIndicator color={L.gold} /></View>
+              <View style={[s.state, nearby.length ? { paddingTop: 16 } : null]}><ActivityIndicator color={th.accent} /></View>
             ) : nearbyError ? (
               <View style={s.state}>
                 <Text style={s.stateSub}>Couldn&apos;t load nearby players.</Text>
@@ -315,7 +316,7 @@ export default function PlayerDirectoryScreen() {
               </View>
             ) : nearby.length === 0 ? (
               <View style={s.state}>
-                <Ionicons name="people-outline" size={40} color={L.textSub} />
+                <Ionicons name="people-outline" size={40} color={th.textSecondary} />
                 <Text style={s.stateTitle}>No players nearby yet</Text>
                 {/* Without location permission the list is anchored on the
                     viewer's home court or city; with neither there is no "near". */}
@@ -342,63 +343,63 @@ export default function PlayerDirectoryScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 16, paddingBottom: 12, backgroundColor: L.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.border,
+    paddingHorizontal: 16, paddingBottom: 12, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
 
-  searchWrap: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, backgroundColor: L.bg },
+  searchWrap: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, backgroundColor: th.surface },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: L.page, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.cta, paddingHorizontal: 12, height: 44,
   },
-  searchInput: { flex: 1, color: L.text, fontSize: text.body.size, fontWeight: '500' },
-  hint: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 8, marginLeft: 4 },
+  searchInput: { flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  hint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 8, marginLeft: 4 },
 
   list: { paddingHorizontal: 16, paddingTop: 12 },
 
   state: { alignItems: 'center', justifyContent: 'center', paddingTop: 72, paddingHorizontal: 32, gap: 10 },
-  stateTitle: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '800' },
-  stateSub: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 21 },
+  stateTitle: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '800' },
+  stateSub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 21 },
   retryBtn: {
     marginTop: 8, paddingHorizontal: 22, height: 40, borderRadius: 999,
-    borderWidth: 1.5, borderColor: L.gold, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1.5, borderColor: th.accent, alignItems: 'center', justifyContent: 'center',
   },
-  retryLabel: { color: L.gold, fontSize: text.caption.size, fontWeight: '800', letterSpacing: 1 },
-  sectionTitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '800', letterSpacing: 1, marginBottom: 10, marginLeft: 2 },
+  retryLabel: { color: th.accent, fontSize: text.caption.size, fontWeight: '800', letterSpacing: 1 },
+  sectionTitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '800', letterSpacing: 1, marginBottom: 10, marginLeft: 2 },
   moreBtn: { alignSelf: 'center', marginTop: 4, marginBottom: 8 },
 });
 
-const r = StyleSheet.create({
+const rStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     padding: 12, marginBottom: 10,
   },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  name: { color: L.navy, fontSize: text.rowTitle.size, fontWeight: '700', flexShrink: 1 },
+  name: { color: th.textPrimary, fontSize: text.rowTitle.size, fontWeight: '700', flexShrink: 1 },
   connectedPill: {
     flexDirection: 'row', alignItems: 'center', gap: 2,
-    backgroundColor: L.goldBg, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2,
+    backgroundColor: th.accentBg, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2,
   },
-  connectedText: { color: L.gold, fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
-  handle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '600', marginTop: 1 },
+  connectedText: { color: th.accent, fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
+  handle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '600', marginTop: 1 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
-  meta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '600', flexShrink: 1 },
-  dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: L.border },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '600', flexShrink: 1 },
+  dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: th.border },
   mutualRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
-  mutual: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  mutual: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   msgBtn: {
     width: 38, height: 38, borderRadius: 19,
-    borderWidth: 1.5, borderColor: L.border, backgroundColor: L.page,
+    borderWidth: 1.5, borderColor: th.border, backgroundColor: th.background,
     alignItems: 'center', justifyContent: 'center',
   },
 });

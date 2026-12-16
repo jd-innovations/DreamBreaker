@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams } from 'expo-router';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -31,6 +31,8 @@ type Phase =
   | { kind: 'done'; subject: ReviewSubject };
 
 export default function ReviewScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { token } = useLocalSearchParams<{ token?: string }>();
@@ -69,10 +71,10 @@ export default function ReviewScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
       <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
         <TouchableOpacity style={s.back} onPress={() => goBack('/(tabs)')} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color={colors.navy} />
+          <Ionicons name="chevron-back" size={24} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Leave a Review</Text>
         <View style={{ width: 40 }} />
@@ -88,13 +90,13 @@ export default function ReviewScreen() {
       >
         {phase.kind === 'loading' && (
           <View style={s.centered}>
-            <ActivityIndicator size="large" color={colors.gold} />
+            <ActivityIndicator size="large" color={th.accent} />
           </View>
         )}
 
         {phase.kind === 'error' && (
           <View style={s.card}>
-            <Ionicons name="alert-circle-outline" size={28} color={colors.textSub} />
+            <Ionicons name="alert-circle-outline" size={28} color={th.textSecondary} />
             <Text style={s.cardTitle}>Review link</Text>
             <Text style={s.cardBody}>{phase.message}</Text>
           </View>
@@ -102,7 +104,7 @@ export default function ReviewScreen() {
 
         {phase.kind === 'done' && (
           <View style={s.card}>
-            <Ionicons name="checkmark-circle" size={32} color={colors.success} />
+            <Ionicons name="checkmark-circle" size={32} color={th.success} />
             <Text style={s.cardTitle}>Thank you</Text>
             <Text style={s.cardBody}>
               Your rating for {phase.subject.subjectLabel} has been saved. It helps the next
@@ -141,7 +143,7 @@ export default function ReviewScreen() {
                   <Ionicons
                     name={n <= rating ? 'star' : 'star-outline'}
                     size={40}
-                    color={n <= rating ? colors.gold : colors.border}
+                    color={n <= rating ? th.accent : th.border}
                   />
                 </TouchableOpacity>
               ))}
@@ -152,7 +154,7 @@ export default function ReviewScreen() {
               value={body}
               onChangeText={setBody}
               placeholder="Anything you'd want the next player to know? (optional)"
-              placeholderTextColor={colors.textSub}
+              placeholderTextColor={th.textSecondary}
               multiline
               textAlignVertical="top"
               maxLength={2000}
@@ -166,7 +168,7 @@ export default function ReviewScreen() {
               onPress={submit}
             >
               {busy
-                ? <ActivityIndicator size="small" color={colors.white} />
+                ? <ActivityIndicator size="small" color={th.onPrimary} />
                 : <Text style={s.submitText}>Submit Review</Text>}
             </TouchableOpacity>
           </>
@@ -176,31 +178,31 @@ export default function ReviewScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.screenH, paddingBottom: spacing.md, backgroundColor: colors.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+    paddingHorizontal: spacing.screenH, paddingBottom: spacing.md, backgroundColor: th.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: text.pageTitle.size, fontWeight: '900', color: colors.navy, },
+  headerTitle: { fontSize: text.pageTitle.size, fontWeight: '900', color: th.textPrimary, },
 
   centered: { paddingVertical: spacing.xxxl, alignItems: 'center' },
 
   card: {
-    padding: spacing.xl, backgroundColor: colors.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', gap: spacing.sm,
+    padding: spacing.xl, backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, alignItems: 'center', gap: spacing.sm,
   },
-  cardTitle: { fontSize: text.sectionTitle.size, fontWeight: '900', color: colors.navy, textAlign: 'center' },
-  cardBody: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, textAlign: 'center', lineHeight: 21 },
+  cardTitle: { fontSize: text.sectionTitle.size, fontWeight: '900', color: th.textPrimary, textAlign: 'center' },
+  cardBody: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center', lineHeight: 21 },
 
   prompt: {
-    color: colors.navy, fontSize: text.cardTitle.size, fontWeight: '800', textAlign: 'center',
+    color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', textAlign: 'center',
     lineHeight: 30, marginTop: spacing.sm,
   },
-  promptSubject: { color: colors.gold },
-  note: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, textAlign: 'center' },
+  promptSubject: { color: th.accent },
+  note: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center' },
 
   stars: {
     flexDirection: 'row', justifyContent: 'center', gap: spacing.sm,
@@ -208,20 +210,20 @@ const s = StyleSheet.create({
   },
 
   input: {
-    minHeight: 120, borderWidth: 1, borderColor: colors.border, borderRadius: shape.card,
-    padding: spacing.md, color: colors.navy, fontSize: text.body.size, fontWeight: '500', lineHeight: 20,
-    backgroundColor: colors.bg,
+    minHeight: 120, borderWidth: 1, borderColor: th.border, borderRadius: shape.card,
+    padding: spacing.md, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 20,
+    backgroundColor: th.surface,
   },
 
   submit: {
-    backgroundColor: colors.navy, borderRadius: shape.cta, paddingVertical: 15,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 15,
     alignItems: 'center', justifyContent: 'center', minHeight: 52,
   },
   submitDisabled: { opacity: 0.4 },
   secondary: {
     marginTop: spacing.sm, paddingVertical: spacing.md, paddingHorizontal: spacing.xxl,
-    borderRadius: shape.cta, borderWidth: 1.5, borderColor: colors.border,
+    borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.border,
   },
-  secondaryText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
-  submitText: { color: colors.white, fontSize: text.actionLarge.size, fontWeight: '800' },
+  secondaryText: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  submitText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

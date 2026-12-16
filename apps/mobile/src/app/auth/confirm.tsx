@@ -34,12 +34,14 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { completeEmailConfirmation, describeAuthLink } from '@/lib/auth';
 import { ResendConfirmation } from '@/components/auth/ResendConfirmation';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 
 type Status = 'verifying' | 'confirmed' | 'invalid';
 
 export default function ConfirmEmailScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const url = Linking.useLinkingURL();
   const [status, setStatus] = useState<Status>('verifying');
   // What the link actually carried, shown on failure. A generic "didn't work"
@@ -67,8 +69,8 @@ export default function ConfirmEmailScreen() {
   if (status === 'verifying') {
     return (
       <View style={s.center}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={colors.gold} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.accent} />
         <Text style={s.body}>Confirming your email…</Text>
       </View>
     );
@@ -77,8 +79,8 @@ export default function ConfirmEmailScreen() {
   if (status === 'confirmed') {
     return (
       <View style={s.center}>
-        <StatusBar style="dark" />
-        <Ionicons name="checkmark-circle" size={56} color={colors.success} />
+        <StatusBar style={statusBarStyle} />
+        <Ionicons name="checkmark-circle" size={56} color={th.success} />
         <Text style={s.title}>Email confirmed</Text>
         <Text style={s.body}>You&apos;re all set. Let&apos;s get you playing.</Text>
         <TouchableOpacity style={s.cta} activeOpacity={0.85} onPress={() => router.replace('/')}>
@@ -94,8 +96,8 @@ export default function ConfirmEmailScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={s.center} keyboardShouldPersistTaps="handled">
-        <StatusBar style="dark" />
-        <Ionicons name="alert-circle-outline" size={56} color={colors.textSub} />
+        <StatusBar style={statusBarStyle} />
+        <Ionicons name="alert-circle-outline" size={56} color={th.textSecondary} />
         <Text style={s.title}>This link didn&apos;t work</Text>
         <Text style={s.body}>
           It may have been used already, expired, or come from an older email. Get a new link
@@ -114,27 +116,27 @@ export default function ConfirmEmailScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   center: {
     flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xl,
-    backgroundColor: colors.bg, paddingHorizontal: spacing.xl, gap: spacing.md,
+    backgroundColor: th.surface, paddingHorizontal: spacing.xl, gap: spacing.md,
   },
   title: {
-    color: colors.text, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center',
+    color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center',
   },
   body: {
-    color: colors.textSub, fontSize: text.body.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.body.size, fontWeight: '500',
     lineHeight: 20, textAlign: 'center',
   },
   cta: {
     marginTop: spacing.md, borderRadius: shape.cta,
-    backgroundColor: colors.gold, paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
+    backgroundColor: th.accent, paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
     minWidth: 200, alignItems: 'center',
   },
-  ctaText: { color: colors.navy, fontSize: text.action.size, fontWeight: '800' },
-  codeLink: { color: colors.navy, fontSize: text.body.size, fontWeight: '700', textAlign: 'center', marginTop: spacing.sm },
+  ctaText: { color: th.onAccent, fontSize: text.action.size, fontWeight: '800' },
+  codeLink: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '700', textAlign: 'center', marginTop: spacing.sm },
   detail: {
-    color: colors.textSub, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', marginTop: spacing.md, opacity: 0.8,
   },
 });

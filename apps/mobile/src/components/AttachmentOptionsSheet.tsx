@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -14,6 +14,7 @@ export function AttachmentOptionsSheet({
   onChooseLibrary: () => void;
   onChooseFile: () => void;
 }) {
+  const styles = useThemedStyles(stylesStyles);
   const pendingAction = useRef<null | (() => void)>(null);
 
   // iOS only allows one modal presentation at a time — launching a native
@@ -62,18 +63,20 @@ export function AttachmentOptionsSheet({
 }
 
 function Row({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th } = useTheme();
   return (
     <Pressable style={styles.row} onPress={onPress}>
-      <Ionicons name={icon} size={22} color={colors.navy} />
+      <Ionicons name={icon} size={22} color={th.textPrimary} />
       <Text style={styles.rowLabel}>{label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(10,18,40,0.45)', justifyContent: 'flex-end' },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: th.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     borderTopLeftRadius: shape.card + 8,
     borderTopRightRadius: shape.card + 8,
     paddingHorizontal: spacing.lg,
@@ -82,20 +85,20 @@ const styles = StyleSheet.create({
   },
   grabber: {
     width: 40, height: 4, borderRadius: 2,
-    backgroundColor: colors.border, alignSelf: 'center', marginBottom: spacing.md,
+    backgroundColor: th.border, alignSelf: 'center', marginBottom: spacing.md,
   },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
     paddingVertical: spacing.md,
   },
-  rowLabel: { fontSize: text.body.size, fontWeight: '500', color: colors.navy },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+  rowLabel: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
   cancelBtn: {
     marginTop: spacing.sm,
     paddingVertical: spacing.md,
     alignItems: 'center',
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
-  cancelText: { fontSize: text.actionLarge.size, fontWeight: '800', color: colors.textSub },
+  cancelText: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textSecondary },
 });

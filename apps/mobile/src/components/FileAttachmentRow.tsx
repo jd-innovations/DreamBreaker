@@ -1,7 +1,7 @@
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { fixedColors, spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 
@@ -15,9 +15,11 @@ export function FileAttachmentRow({
   name: string | null;
   onDark?: boolean;
 }) {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th } = useTheme();
   return (
     <Pressable style={styles.row} onPress={() => Linking.openURL(url)}>
-      <Ionicons name="document-outline" size={20} color={onDark ? colors.white : colors.navy} />
+      <Ionicons name="document-outline" size={20} color={onDark ? fixedColors.onMedia : th.textPrimary} />
       <Text style={[styles.name, onDark && styles.nameOnDark]} numberOfLines={1}>
         {name ?? 'File'}
       </Text>
@@ -25,13 +27,13 @@ export function FileAttachmentRow({
   );
 }
 
-const styles = StyleSheet.create({
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     maxWidth: 200,
   },
-  name: { fontSize: text.rowTitle.size, fontWeight: '700', color: colors.navy },
-  nameOnDark: { color: colors.white },
+  name: { fontSize: text.rowTitle.size, fontWeight: '700', color: th.textPrimary },
+  nameOnDark: { color: fixedColors.onMedia },
 });

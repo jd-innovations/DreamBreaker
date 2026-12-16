@@ -6,7 +6,7 @@ import {
 import QRCode from 'react-native-qrcode-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { APP_DOWNLOAD_URL, APP_LINK_DOMAIN } from '@/lib/appLinks';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -40,6 +40,8 @@ const SHARE_MESSAGE =
   `Get Pickleball App — find games, book courts and track your matches. ${APP_DOWNLOAD_URL}`;
 
 export function ShareAppSheet({ visible, onClose }: Props) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const [busy, setBusy] = useState(false);
 
   async function shareBySms() {
@@ -92,8 +94,8 @@ export function ShareAppSheet({ visible, onClose }: Props) {
             <QRCode
               value={APP_DOWNLOAD_URL}
               size={190}
-              backgroundColor="#FFFFFF"
-              color={colors.navy}
+              backgroundColor={th.surface}
+              color={th.textPrimary}
               ecl="H"
             />
           </View>
@@ -113,7 +115,7 @@ export function ShareAppSheet({ visible, onClose }: Props) {
             disabled={busy}
             activeOpacity={0.85}
           >
-            <Ionicons name="chatbubble-ellipses" size={18} color={colors.navy} />
+            <Ionicons name="chatbubble-ellipses" size={18} color={th.onAccent} />
             <Text style={s.primaryText}>Share via SMS</Text>
           </TouchableOpacity>
 
@@ -123,7 +125,7 @@ export function ShareAppSheet({ visible, onClose }: Props) {
             disabled={busy}
             activeOpacity={0.85}
           >
-            <Ionicons name="link-outline" size={18} color={colors.navy} />
+            <Ionicons name="link-outline" size={18} color={th.textPrimary} />
             <Text style={s.secondaryText}>Share Link</Text>
           </TouchableOpacity>
 
@@ -134,11 +136,11 @@ export function ShareAppSheet({ visible, onClose }: Props) {
   );
 }
 
-const s = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,18,40,0.45)' },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: th.overlay },
   anchor: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     // Same derivation as ClaimInviteSheet and ManageEventSheet: the radius
     // scale tops out at pill (20) with no sheet radius of its own.
     borderTopLeftRadius: shape.card + 8,
@@ -150,30 +152,30 @@ const s = StyleSheet.create({
   },
   grabber: {
     width: 38, height: 4, borderRadius: 2,
-    backgroundColor: colors.border, marginBottom: spacing.lg,
+    backgroundColor: th.border, marginBottom: spacing.lg,
   },
 
   // modalTitle is the documented role for a bottom-sheet heading. The
   // reference mockup used a compressed display face the type system does not
   // carry, so the headline is set on the scale instead.
   title: {
-    color: colors.navy, fontSize: text.modalTitle.size, fontWeight: '900',
+    color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900',
     textAlign: 'center', paddingHorizontal: spacing.md,
   },
   subtitle: {
-    color: colors.textSub, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 19, marginTop: 6, marginBottom: spacing.lg,
   },
 
   qrFrame: {
     width: 226, height: 226, borderRadius: shape.panel,
-    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
   // sectionLabel is the tracked uppercase role, and it carries its own
   // letterSpacing — no reason to invent one here.
   qrCaption: {
-    color: colors.textSub, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, marginTop: spacing.md,
   },
 
@@ -181,29 +183,29 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
     width: '100%', marginTop: spacing.xl, marginBottom: spacing.lg,
   },
-  dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+  dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: th.border },
   dividerText: {
-    color: colors.textSub, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing,
   },
 
   primary: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
-    width: '100%', backgroundColor: colors.gold, borderRadius: shape.cta,
+    width: '100%', backgroundColor: th.accent, borderRadius: shape.cta,
     paddingVertical: spacing.lg,
   },
-  primaryText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  primaryText: { color: th.onAccent, fontSize: text.actionLarge.size, fontWeight: '800' },
   secondary: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
-    width: '100%', backgroundColor: colors.bg, borderRadius: shape.cta,
-    borderWidth: 1, borderColor: colors.border,
+    width: '100%', backgroundColor: th.surface, borderRadius: shape.cta,
+    borderWidth: 1, borderColor: th.border,
     paddingVertical: spacing.lg, marginTop: spacing.md,
   },
-  secondaryText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  secondaryText: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
   disabled: { opacity: 0.6 },
 
   footer: {
-    color: colors.textSub, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     marginTop: spacing.lg,
   },
 });

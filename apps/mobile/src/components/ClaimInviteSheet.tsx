@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -54,6 +54,8 @@ function formatPhone(raw: string): string {
 export function ClaimInviteSheet({
   visible, guestName, claimUrl, sending, initialPhone, onSendSms, onClose,
 }: ClaimInviteSheetProps) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const [mode, setMode] = useState<Mode>('qr');
   const [phone, setPhone] = useState('');
 
@@ -95,11 +97,11 @@ export function ClaimInviteSheet({
             <View style={s.qrBlock}>
               <View style={s.qrFrame}>
                 {claimUrl
-                  ? <QRCode value={claimUrl} size={190} backgroundColor="#FFFFFF" />
-                  : <ActivityIndicator color={colors.gold} size="large" />}
+                  ? <QRCode value={claimUrl} size={190} backgroundColor={th.surface} />
+                  : <ActivityIndicator color={th.accent} size="large" />}
               </View>
               <TouchableOpacity style={s.secondary} onPress={() => setMode('sms')} activeOpacity={0.7}>
-                <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.navy} />
+                <Ionicons name="chatbubble-ellipses-outline" size={16} color={th.textPrimary} />
                 <Text style={s.secondaryText}>Send by text instead</Text>
               </TouchableOpacity>
             </View>
@@ -111,7 +113,7 @@ export function ClaimInviteSheet({
                 value={phone}
                 onChangeText={(next) => setPhone(formatPhone(next))}
                 placeholder="(941) 555-0142"
-                placeholderTextColor={colors.textSub}
+                placeholderTextColor={th.textSecondary}
                 keyboardType="phone-pad"
                 // Surfaces the number from Contacts in the QuickType bar, with
                 // no contacts permission and no native dependency.
@@ -129,7 +131,7 @@ export function ClaimInviteSheet({
                 <Text style={s.primaryText}>{sending ? 'Opening…' : 'Send invite'}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={s.secondary} onPress={() => setMode('qr')} activeOpacity={0.7}>
-                <Ionicons name="qr-code-outline" size={16} color={colors.navy} />
+                <Ionicons name="qr-code-outline" size={16} color={th.textPrimary} />
                 <Text style={s.secondaryText}>Show the QR code instead</Text>
               </TouchableOpacity>
             </View>
@@ -144,11 +146,11 @@ export function ClaimInviteSheet({
   );
 }
 
-const s = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,18,40,0.45)' },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: th.overlay },
   anchor: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     // Matches AttachmentOptionsSheet and ManageEventSheet -- the scale tops out
     // at pill (20) with no sheet radius of its own, so both derive one this way.
     borderTopLeftRadius: shape.card + 8,
@@ -160,47 +162,47 @@ const s = StyleSheet.create({
   },
   grabber: {
     width: 38, height: 4, borderRadius: 2,
-    backgroundColor: colors.border, marginBottom: spacing.lg,
+    backgroundColor: th.border, marginBottom: spacing.lg,
   },
   title: {
-    color: colors.navy, fontSize: text.sectionTitle.size, fontWeight: '900',
+    color: th.textPrimary, fontSize: text.sectionTitle.size, fontWeight: '900',
     textAlign: 'center',
   },
   subtitle: {
-    color: colors.textSub, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'center', lineHeight: 19, marginTop: 6, marginBottom: spacing.lg,
   },
 
   qrBlock: { alignItems: 'center', width: '100%' },
   qrFrame: {
     width: 226, height: 226, borderRadius: shape.panel,
-    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
 
   smsBlock: { width: '100%' },
   label: {
-    color: colors.text, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6,
+    color: th.textPrimary, fontSize: text.fieldLabel.size, fontWeight: '800', marginBottom: 6,
   },
   input: {
-    backgroundColor: colors.page, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.background, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.panel, paddingHorizontal: 14, paddingVertical: 13,
-    color: colors.text, fontSize: text.body.size, fontWeight: '600',
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '600',
   },
 
   primary: {
-    backgroundColor: colors.gold, borderRadius: shape.cta,
+    backgroundColor: th.accent, borderRadius: shape.cta,
     paddingVertical: 15, alignItems: 'center', marginTop: spacing.md, width: '100%',
   },
   primaryDisabled: { opacity: 0.45 },
-  primaryText: { color: colors.navy, fontSize: text.action.size, fontWeight: '800' },
+  primaryText: { color: th.onAccent, fontSize: text.action.size, fontWeight: '800' },
 
   secondary: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
     paddingVertical: spacing.md, marginTop: spacing.sm,
   },
-  secondaryText: { color: colors.navy, fontSize: text.body.size, fontWeight: '700' },
+  secondaryText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '700' },
 
   cancel: { paddingVertical: spacing.sm, marginTop: 2 },
-  cancelText: { color: colors.textSub, fontSize: text.body.size, fontWeight: '600' },
+  cancelText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '600' },
 });

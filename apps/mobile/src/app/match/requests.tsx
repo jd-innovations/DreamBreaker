@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { resolvePlayerRating, formatPlayerRating } from '@/lib/playerRating';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { supabase } from '@/lib/supabase';
@@ -16,20 +16,13 @@ import { useSupportContext } from '@/lib/support/supportContext';
 import { haptics } from '@/lib/haptics';
 import type { ConnectionRequest } from '@/lib/connectionStore';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-  success: colors.success,
-  danger: colors.danger, dangerBg: colors.dangerBg,
-};
 
-const STATUS_META: Record<string, { label: string; color: string; bgColor: string }> = {
-  pending:  { label: 'Pending',  color: colors.textSub,  bgColor: colors.page    },
-  viewed:   { label: 'Viewed',   color: colors.gold,     bgColor: colors.goldBg  },
-  accepted: { label: 'Accepted', color: colors.success,  bgColor: colors.successBg },
-  declined: { label: 'Declined', color: colors.danger,   bgColor: colors.dangerBg  },
-};
+const STATUS_META = (th: ThemeRoles): Record<string, { label: string; color: string; bgColor: string }> => ({
+  pending:  { label: 'Pending',  color: th.textSecondary,  bgColor: th.background    },
+  viewed:   { label: 'Viewed',   color: th.accent,     bgColor: th.accentBg  },
+  accepted: { label: 'Accepted', color: th.success,  bgColor: th.successBg },
+  declined: { label: 'Declined', color: th.danger,   bgColor: th.dangerBg  },
+});
 
 function relativeTime(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -42,22 +35,26 @@ function relativeTime(iso: string): string {
 }
 
 function Avatar({ uri, size }: { uri?: string; size: number }) {
+  const av = useThemedStyles(avStyles);
+  const { roles: th } = useTheme();
   if (uri) {
     return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
   }
   return (
     <View style={[av.circle, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Ionicons name="person" size={size * 0.46} color={L.textSub} />
+      <Ionicons name="person" size={size * 0.46} color={th.textSecondary} />
     </View>
   );
 }
-const av = StyleSheet.create({
-  circle: { backgroundColor: L.page, borderWidth: 1, borderColor: L.border, alignItems: 'center', justifyContent: 'center' },
+const avStyles = (th: ThemeRoles) => StyleSheet.create({
+  circle: { backgroundColor: th.background, borderWidth: 1, borderColor: th.border, alignItems: 'center', justifyContent: 'center' },
 });
 
 function IncomingCard({ req, onAccept, onDecline }: {
   req: ConnectionRequest; onAccept: () => void; onDecline: () => void;
 }) {
+  const ic = useThemedStyles(icStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={ic.card}>
       <View style={ic.topRow}>
@@ -66,14 +63,14 @@ function IncomingCard({ req, onAccept, onDecline }: {
           <View style={ic.nameRow}>
             <Text style={ic.name}>{req.player.name}</Text>
             <View style={ic.duprBadge}>
-              <Ionicons name="speedometer-outline" size={10} color={L.gold} />
+              <Ionicons name="speedometer-outline" size={10} color={th.accent} />
               <Text style={ic.duprText}>
                 {formatPlayerRating({ value: req.player.dupr, source: req.player.ratingSource })}
               </Text>
             </View>
           </View>
           <View style={ic.metaRow}>
-            <Ionicons name="location-outline" size={12} color={L.textSub} />
+            <Ionicons name="location-outline" size={12} color={th.textSecondary} />
             <Text style={ic.meta}>{req.player.distance} mi · {req.player.lookingFor}</Text>
           </View>
           <Text style={ic.time}>{relativeTime(req.sentAt)}</Text>
@@ -82,7 +79,7 @@ function IncomingCard({ req, onAccept, onDecline }: {
           style={ic.profileBtn}
           onPress={() => router.push(`/match/profile/${req.player.id}` as never)}
         >
-          <Ionicons name="person-outline" size={16} color={L.navy} />
+          <Ionicons name="person-outline" size={16} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -94,7 +91,7 @@ function IncomingCard({ req, onAccept, onDecline }: {
 
       <View style={ic.actions}>
         <TouchableOpacity style={ic.declineBtn} onPress={onDecline} activeOpacity={0.8}>
-          <Ionicons name="close" size={16} color={L.danger} />
+          <Ionicons name="close" size={16} color={th.danger} />
           <Text style={ic.declineText}>Decline</Text>
         </TouchableOpacity>
         <TouchableOpacity style={ic.acceptBtn} onPress={onAccept} activeOpacity={0.85}>
@@ -106,42 +103,44 @@ function IncomingCard({ req, onAccept, onDecline }: {
   );
 }
 
-const ic = StyleSheet.create({
+const icStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border, padding: 14, gap: 12,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border, padding: 14, gap: 12,
   },
   topRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   info: { flex: 1, gap: 3 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  name: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
+  name: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
   duprBadge: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  duprText: { color: L.gold, fontSize: 11, fontWeight: '700' },
+  duprText: { color: th.accent, fontSize: 11, fontWeight: '700' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  meta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  time: { color: L.textSub, fontSize: 11 },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  time: { color: th.textSecondary, fontSize: 11 },
   profileBtn: {
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: L.page, borderWidth: 1.5, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1.5, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  bubble: { backgroundColor: L.page, borderRadius: shape.panel, padding: 12, borderWidth: 1, borderColor: L.border },
-  bubbleText: { color: L.text, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
+  bubble: { backgroundColor: th.background, borderRadius: shape.panel, padding: 12, borderWidth: 1, borderColor: th.border },
+  bubbleText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
   actions: { flexDirection: 'row', gap: 10 },
   declineBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: L.dangerBg, borderRadius: shape.cta, paddingVertical: 10, backgroundColor: L.dangerBg,
+    borderWidth: 1.5, borderColor: th.dangerBg, borderRadius: shape.cta, paddingVertical: 10, backgroundColor: th.dangerBg,
   },
-  declineText: { color: L.danger, fontSize: text.rowTitle.size, fontWeight: '700' },
+  declineText: { color: th.danger, fontSize: text.rowTitle.size, fontWeight: '700' },
   acceptBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 10,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 10,
   },
-  acceptText: { color: '#FFFFFF', fontSize: text.rowTitle.size, fontWeight: '700' },
+  acceptText: { color: th.onPrimary, fontSize: text.rowTitle.size, fontWeight: '700' },
 });
 
 function OutgoingCard({ req, onCancel }: { req: ConnectionRequest; onCancel: () => void }) {
-  const meta = STATUS_META[req.status] ?? STATUS_META.pending;
+  const oc = useThemedStyles(ocStyles);
+  const { roles: th } = useTheme();
+  const meta = STATUS_META(th)[req.status] ?? STATUS_META(th).pending;
   return (
     <View style={oc.card}>
       <Avatar uri={req.player.photoUri} size={50} />
@@ -149,7 +148,7 @@ function OutgoingCard({ req, onCancel }: { req: ConnectionRequest; onCancel: () 
         <View style={oc.nameRow}>
           <Text style={oc.name}>{req.player.name}</Text>
           <View style={oc.duprBadge}>
-            <Ionicons name="speedometer-outline" size={10} color={L.gold} />
+            <Ionicons name="speedometer-outline" size={10} color={th.accent} />
             <Text style={oc.duprText}>
               {formatPlayerRating({ value: req.player.dupr, source: req.player.ratingSource })}
             </Text>
@@ -169,36 +168,36 @@ function OutgoingCard({ req, onCancel }: { req: ConnectionRequest; onCancel: () 
           style={oc.profileBtn}
           onPress={() => router.push(`/match/profile/${req.player.id}` as never)}
         >
-          <Ionicons name="person-outline" size={15} color={L.navy} />
+          <Ionicons name="person-outline" size={15} color={th.textPrimary} />
         </TouchableOpacity>
       )}
     </View>
   );
 }
 
-const oc = StyleSheet.create({
+const ocStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border,
     paddingVertical: 12, paddingHorizontal: 14,
   },
   info: { flex: 1, gap: 4 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  name: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
+  name: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
   duprBadge: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  duprText: { color: L.gold, fontSize: 11, fontWeight: '700' },
-  sent: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  duprText: { color: th.accent, fontSize: 11, fontWeight: '700' },
+  sent: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   statusBadge: { alignSelf: 'flex-start', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
   statusText: { fontSize: 11, fontWeight: '700' },
   cancelBtn: {
-    borderWidth: 1.5, borderColor: L.border, borderRadius: shape.cta,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.cta,
     paddingHorizontal: 12, paddingVertical: 7,
   },
-  cancelText: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  cancelText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   profileBtn: {
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: L.page, borderWidth: 1.5, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1.5, borderColor: th.border,
     alignItems: 'center', justifyContent: 'center',
   },
 });
@@ -289,6 +288,8 @@ async function fetchRequests(uid: string): Promise<ConnectionRequest[]> {
 }
 
 export default function MatchRequestsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<'incoming' | 'outgoing'>('incoming');
   const [requests, setRequests]   = useState<ConnectionRequest[]>([]);
@@ -339,13 +340,13 @@ export default function MatchRequestsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.title}>Match Requests</Text>
         <View style={{ width: 36 }} />
@@ -375,7 +376,7 @@ export default function MatchRequestsScreen() {
       >
         {loading ? (
           <View style={s.empty}>
-            <ActivityIndicator size="large" color={L.navy} />
+            <ActivityIndicator size="large" color={th.textPrimary} />
           </View>
         ) : activeTab === 'incoming' ? (
           incoming.length > 0 ? (
@@ -391,7 +392,7 @@ export default function MatchRequestsScreen() {
             </View>
           ) : (
             <View style={s.empty}>
-              <Ionicons name="mail-outline" size={52} color={L.textSub} />
+              <Ionicons name="mail-outline" size={52} color={th.textSecondary} />
               <Text style={s.emptyTitle}>No pending requests</Text>
               <Text style={s.emptySub}>When players send you a connect request, they'll appear here.</Text>
             </View>
@@ -409,7 +410,7 @@ export default function MatchRequestsScreen() {
             </View>
           ) : (
             <View style={s.empty}>
-              <Ionicons name="paper-plane-outline" size={52} color={L.textSub} />
+              <Ionicons name="paper-plane-outline" size={52} color={th.textSecondary} />
               <Text style={s.emptyTitle}>No outgoing requests</Text>
               <Text style={s.emptySub}>Connect with players from the Partner Finder to see your sent requests here.</Text>
               <TouchableOpacity style={s.emptyBtn} onPress={() => router.back()} activeOpacity={0.85}>
@@ -423,32 +424,32 @@ export default function MatchRequestsScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.screenH, paddingVertical: 12,
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900', textAlign: 'center' },
+  title: { flex: 1, color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900', textAlign: 'center' },
   segWrap: {
-    backgroundColor: L.bg, paddingHorizontal: spacing.screenH,
-    paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, paddingHorizontal: spacing.screenH,
+    paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: th.border,
   },
-  segControl: { flexDirection: 'row', backgroundColor: L.page, borderRadius: shape.panel, padding: 4, gap: 4 },
+  segControl: { flexDirection: 'row', backgroundColor: th.background, borderRadius: shape.panel, padding: 4, gap: 4 },
   segBtn: { flex: 1, paddingVertical: 9, borderRadius: shape.cta, alignItems: 'center' },
-  segBtnActive: { backgroundColor: L.bg, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, elevation: 2 },
-  segText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  segTextActive: { color: L.navy, fontWeight: '800' },
+  segBtnActive: { backgroundColor: th.surface, shadowColor: th.shadow, shadowOpacity: 0.06, shadowRadius: 4, elevation: 2 },
+  segText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  segTextActive: { color: th.textPrimary, fontWeight: '800' },
   scroll: { paddingHorizontal: spacing.screenH, paddingTop: 16 },
   list: { gap: 12 },
   empty: { alignItems: 'center', paddingTop: 60, gap: 12 },
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  emptySub: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20, maxWidth: 280 },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  emptySub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20, maxWidth: 280 },
   emptyBtn: {
-    backgroundColor: L.gold, borderRadius: shape.cta,
+    backgroundColor: th.accent, borderRadius: shape.cta,
     paddingHorizontal: 28, paddingVertical: 13, marginTop: 8,
   },
-  emptyBtnText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  emptyBtnText: { color: th.onGold, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

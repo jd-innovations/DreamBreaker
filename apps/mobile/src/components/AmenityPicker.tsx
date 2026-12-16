@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { AMENITY_CATALOG, MAX_AMENITIES } from '@/lib/tournamentAmenities';
@@ -18,6 +18,8 @@ type Props = {
 };
 
 export default function AmenityPicker({ value, onChange }: Props) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const atLimit = value.length >= MAX_AMENITIES;
 
   const toggle = (key: string) => {
@@ -64,12 +66,12 @@ export default function AmenityPicker({ value, onChange }: Props) {
               <Ionicons
                 name={a.icon}
                 size={15}
-                color={selected ? colors.navy : dimmed ? colors.textSub : colors.gold}
+                color={selected ? th.textPrimary : dimmed ? th.textSecondary : th.accent}
               />
               <Text style={[s.chipText, selected && s.chipTextOn, dimmed && s.chipTextDim]}>
                 {a.title}
               </Text>
-              {selected && <Ionicons name="checkmark" size={14} color={colors.navy} />}
+              {selected && <Ionicons name="checkmark" size={14} color={th.textPrimary} />}
             </TouchableOpacity>
           );
         })}
@@ -78,23 +80,23 @@ export default function AmenityPicker({ value, onChange }: Props) {
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  label: { color: colors.navy, fontSize: text.controlLabel.size, fontWeight: '700' },
-  optional: { color: colors.textSub, fontWeight: '400' },
-  counter: { color: colors.textSub, fontSize: text.chipValue.size, fontWeight: '800' },
-  counterFull: { color: colors.gold },
-  hint: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginTop: 2, marginBottom: spacing.sm },
+  label: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  optional: { color: th.textSecondary, fontWeight: '400' },
+  counter: { color: th.textSecondary, fontSize: text.chipValue.size, fontWeight: '800' },
+  counterFull: { color: th.accent },
+  hint: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17, marginTop: 2, marginBottom: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: colors.border, borderRadius: shape.pill,
+    borderWidth: 1.5, borderColor: th.border, borderRadius: shape.pill,
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
   },
-  chipOn: { borderColor: colors.gold, backgroundColor: colors.goldBg },
+  chipOn: { borderColor: th.accent, backgroundColor: th.accentBg },
   chipDim: { opacity: 0.45 },
-  chipText: { color: colors.text, fontSize: text.controlLabel.size, fontWeight: '700' },
-  chipTextOn: { color: colors.navy, fontWeight: '800' },
-  chipTextDim: { color: colors.textSub },
+  chipText: { color: th.textPrimary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  chipTextOn: { color: th.textPrimary, fontWeight: '800' },
+  chipTextDim: { color: th.textSecondary },
 });

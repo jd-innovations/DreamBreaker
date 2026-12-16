@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import type { SupportContext } from '@/lib/support/supportContext';
@@ -40,6 +40,7 @@ export function SupportSheet({
   context: SupportContext | null;
   routeName: string;
 }) {
+  const styles = useThemedStyles(stylesStyles);
   const [step, setStep] = useState<Step>('home');
   const feature = context?.feature ?? 'unknown';
   const openedAtRef = useRef<number | null>(null);
@@ -159,20 +160,22 @@ function Row({
   label: string;
   onPress: () => void;
 }) {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th } = useTheme();
   return (
     <Pressable style={styles.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
-      <Ionicons name={icon} size={22} color={colors.navy} />
+      <Ionicons name={icon} size={22} color={th.textPrimary} />
       <Text style={styles.rowLabel}>{label}</Text>
-      <Ionicons name="chevron-forward" size={18} color={colors.textSub} style={styles.rowChevron} />
+      <Ionicons name="chevron-forward" size={18} color={th.textSecondary} style={styles.rowChevron} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(10,18,40,0.45)', justifyContent: 'flex-end' },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: th.overlay, justifyContent: 'flex-end' },
   sheet: {
     maxHeight: '85%',
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     borderTopLeftRadius: shape.card + 8,
     borderTopRightRadius: shape.card + 8,
     paddingHorizontal: spacing.lg,
@@ -183,27 +186,27 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.border,
+    backgroundColor: th.border,
     alignSelf: 'center',
     marginBottom: spacing.md,
   },
-  title: { fontSize: text.titleSm.size, fontWeight: '800', color: colors.navy },
-  subtitle: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, marginTop: 2, marginBottom: spacing.sm },
+  title: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary },
+  subtitle: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: 2, marginBottom: spacing.sm },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.md,
   },
-  rowLabel: { fontSize: text.body.size, fontWeight: '500', color: colors.navy, flex: 1 },
+  rowLabel: { fontSize: text.body.size, fontWeight: '500', color: th.textPrimary, flex: 1 },
   rowChevron: { marginLeft: spacing.sm },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
   cancelBtn: {
     marginTop: spacing.md,
     paddingVertical: spacing.md,
     alignItems: 'center',
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    borderTopColor: th.border,
   },
-  cancelText: { fontSize: text.actionLarge.size, fontWeight: '800', color: colors.textSub },
+  cancelText: { fontSize: text.actionLarge.size, fontWeight: '800', color: th.textSecondary },
 });

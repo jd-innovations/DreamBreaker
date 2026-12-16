@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { colors } from '@/theme';
+import { useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -18,6 +18,7 @@ export function SectionCard({
   /** add internal padding (off by default so list rows can sit flush) */
   padded?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
   return (
     <View>
       {title && <Text style={s.title}>{title}</Text>}
@@ -26,10 +27,10 @@ export function SectionCard({
   );
 }
 
-const s = StyleSheet.create({
-  title: { fontSize: text.sectionTitle.size, fontWeight: '900', color: colors.navy, marginBottom: 12, marginTop: 4 },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  title: { fontSize: text.sectionTitle.size, fontWeight: '900', color: th.textPrimary, marginBottom: 12, marginTop: 4 },
   card: {
-    backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, overflow: 'hidden',
   },
   padded: { padding: 14 },

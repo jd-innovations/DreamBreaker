@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { useSession } from '@/hooks/useSession';
@@ -43,6 +43,8 @@ export function ReportProblemForm({
   onSubmitted: (ticket: SupportTicket) => void;
   onCancel: () => void;
 }) {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th } = useTheme();
   const { user } = useSession();
   const [category, setCategory] = useState<SupportTicketCategory>(
     initialCategory ?? suggestSupportCategory(context),
@@ -118,7 +120,7 @@ export function ReportProblemForm({
         value={description}
         onChangeText={setDescription}
         placeholder="Tell us what happened…"
-        placeholderTextColor={colors.textSub}
+        placeholderTextColor={th.textSecondary}
         multiline
         textAlignVertical="top"
         autoFocus
@@ -143,19 +145,19 @@ export function ReportProblemForm({
       </View>
 
       <Pressable style={styles.attachRow} onPress={() => setAttachmentSheetVisible(true)}>
-        <Ionicons name="attach-outline" size={18} color={colors.gold} />
+        <Ionicons name="attach-outline" size={18} color={th.accent} />
         <Text style={styles.attachText}>
           {attachment ? (attachment.fileName ?? 'Attachment added') : 'Add a screenshot or file'}
         </Text>
         {attachment ? (
           <Pressable onPress={() => setAttachment(null)} hitSlop={8}>
-            <Ionicons name="close-circle" size={18} color={colors.textSub} />
+            <Ionicons name="close-circle" size={18} color={th.textSecondary} />
           </Pressable>
         ) : null}
       </Pressable>
 
       <Pressable style={styles.disclosureToggle} onPress={() => setDisclosureOpen((v) => !v)}>
-        <Ionicons name={disclosureOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.textSub} />
+        <Ionicons name={disclosureOpen ? 'chevron-up' : 'chevron-down'} size={14} color={th.textSecondary} />
         <Text style={styles.disclosureToggleText}>What we&apos;ll include</Text>
       </Pressable>
       {disclosureOpen ? (
@@ -180,7 +182,7 @@ export function ReportProblemForm({
           onPress={handleSubmit}
           disabled={!canSubmit}
         >
-          {submitting ? <ActivityIndicator size="small" color={colors.gold} /> : <Text style={styles.submitText}>Submit</Text>}
+          {submitting ? <ActivityIndicator size="small" color={th.accentOnPrimary} /> : <Text style={styles.submitText}>Submit</Text>}
         </Pressable>
       </View>
 
@@ -196,6 +198,7 @@ export function ReportProblemForm({
 }
 
 function DisclosureRow({ label, value }: { label: string; value: string }) {
+  const styles = useThemedStyles(stylesStyles);
   return (
     <View style={styles.disclosureRow}>
       <Text style={styles.disclosureLabel}>{label}</Text>
@@ -204,17 +207,17 @@ function DisclosureRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  label: { fontSize: text.fieldLabel.size, fontWeight: '800', color: colors.navy, marginBottom: spacing.sm, marginTop: spacing.md },
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
+  label: { fontSize: text.fieldLabel.size, fontWeight: '800', color: th.textPrimary, marginBottom: spacing.sm, marginTop: spacing.md },
   textarea: {
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: th.border,
     borderRadius: shape.cta,
     padding: spacing.md,
     minHeight: 100,
     fontSize: text.body.size, fontWeight: '500',
-    color: colors.text,
-    backgroundColor: colors.bg,
+    color: th.textPrimary,
+    backgroundColor: th.surface,
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
@@ -222,12 +225,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: shape.pill,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
+    borderColor: th.border,
+    backgroundColor: th.surface,
   },
-  chipActive: { backgroundColor: colors.navy, borderColor: colors.navy },
-  chipText: { fontSize: text.controlLabel.size, fontWeight: '700', color: colors.textSub },
-  chipTextActive: { color: colors.gold },
+  chipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  chipText: { fontSize: text.controlLabel.size, fontWeight: '700', color: th.textSecondary },
+  chipTextActive: { color: th.accentOnPrimary },
   attachRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -236,35 +239,35 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
     borderWidth: 1,
-    borderColor: colors.goldBorder,
+    borderColor: th.accentBorder,
     borderRadius: shape.cta,
-    backgroundColor: colors.goldBg,
+    backgroundColor: th.accentBg,
   },
-  attachText: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: colors.navy },
+  attachText: { flex: 1, fontSize: text.caption.size, fontWeight: '500', color: th.textPrimary },
   disclosureToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md },
-  disclosureToggleText: { fontSize: text.caption.size, color: colors.textSub, fontWeight: '500' },
+  disclosureToggleText: { fontSize: text.caption.size, color: th.textSecondary, fontWeight: '500' },
   disclosureBody: {
     marginTop: spacing.sm,
     padding: spacing.md,
     borderRadius: shape.cta,
-    backgroundColor: colors.page,
+    backgroundColor: th.background,
     gap: 6,
   },
   disclosureRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
-  disclosureLabel: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub },
-  disclosureValue: { fontSize: text.caption.size, color: colors.navy, fontWeight: '500', flexShrink: 1, textAlign: 'right' },
-  disclosureFootnote: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, marginTop: spacing.sm },
-  errorText: { fontSize: text.caption.size, fontWeight: '500', color: colors.danger, marginTop: spacing.md },
+  disclosureLabel: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary },
+  disclosureValue: { fontSize: text.caption.size, color: th.textPrimary, fontWeight: '500', flexShrink: 1, textAlign: 'right' },
+  disclosureFootnote: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: spacing.sm },
+  errorText: { fontSize: text.caption.size, fontWeight: '500', color: th.danger, marginTop: spacing.md },
   actionsRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
   cancelInlineBtn: { flex: 1, paddingVertical: spacing.md, alignItems: 'center', justifyContent: 'center' },
-  cancelInlineText: { fontSize: text.action.size, fontWeight: '800', color: colors.textSub },
+  cancelInlineText: { fontSize: text.action.size, fontWeight: '800', color: th.textSecondary },
   submitBtn: {
     flex: 2,
-    backgroundColor: colors.navy,
+    backgroundColor: th.primary,
     borderRadius: shape.cta,
     paddingVertical: spacing.md,
     alignItems: 'center',
   },
   submitBtnDisabled: { opacity: 0.5 },
-  submitText: { color: colors.gold, fontSize: text.actionLarge.size, fontWeight: '800' },
+  submitText: { color: th.accentOnPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

@@ -7,19 +7,13 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { supabase } from '@/lib/supabase';
 import { useSupportContext } from '@/lib/support/supportContext';
 import { GAME_TYPES } from '@/lib/partnerLookingFor';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldBg: colors.goldBg, goldLight: colors.goldLight,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-  success: colors.success,
-};
 
 const SKILL_RANGES = ['3.0–3.5', '3.5–4.0', '4.0–4.5', '4.5–5.0', '5.0+'];
 const DISTANCE_STEPS = ['5 mi', '25 mi', '50 mi', '100+ mi'];
@@ -29,10 +23,11 @@ const GENDERS = ['No Preference', 'Men', 'Women', 'Non-binary'];
 const AGES = ['No Preference', '18–25', '26–35', '36–45', '46–55', '55+'];
 
 function SectionLabel({ label }: { label: string }) {
+  const sl = useThemedStyles(slStyles);
   return <Text style={sl.label}>{label}</Text>;
 }
-const sl = StyleSheet.create({
-  label: { color: L.navy, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, marginTop: 4 },
+const slStyles = (th: ThemeRoles) => StyleSheet.create({
+  label: { color: th.textPrimary, fontSize: text.sectionLabel.size, fontWeight: '800', letterSpacing: text.sectionLabel.letterSpacing, marginBottom: 10, marginTop: 4 },
 });
 
 function ChipGroup({ options, selected, onToggle, multi = true }: {
@@ -41,6 +36,8 @@ function ChipGroup({ options, selected, onToggle, multi = true }: {
   onToggle: (v: string) => void;
   multi?: boolean;
 }) {
+  const cg = useThemedStyles(cgStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={cg.row}>
       {options.map(o => {
@@ -51,7 +48,7 @@ function ChipGroup({ options, selected, onToggle, multi = true }: {
             style={[cg.chip, active && cg.chipActive]}
             onPress={() => onToggle(o)}
           >
-            {active && <Ionicons name="checkmark" size={12} color="#FFFFFF" />}
+            {active && <Ionicons name="checkmark" size={12} color={th.onPrimary} />}
             <Text style={[cg.text, active && cg.textActive]}>{o}</Text>
           </TouchableOpacity>
         );
@@ -59,19 +56,21 @@ function ChipGroup({ options, selected, onToggle, multi = true }: {
     </View>
   );
 }
-const cg = StyleSheet.create({
+const cgStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border,
-    paddingHorizontal: 14, paddingVertical: 8, backgroundColor: L.bg,
+    borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border,
+    paddingHorizontal: 14, paddingVertical: 8, backgroundColor: th.surface,
   },
-  chipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  text: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  textActive: { color: '#FFFFFF' },
+  chipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  text: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  textActive: { color: th.onPrimary },
 });
 
 export default function PartnerPreferencesScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
 
   // Measured rather than hardcoded so the floating support button clears
@@ -151,22 +150,22 @@ export default function PartnerPreferencesScreen() {
   if (loading) {
     return (
       <View style={[s.root, { paddingTop: insets.top, alignItems: 'center', justifyContent: 'center' }]}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color={L.navy} />
+        <StatusBar style={statusBarStyle} />
+        <ActivityIndicator size="large" color={th.textPrimary} />
       </View>
     );
   }
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Header */}
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. Pattern from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={s.headerCenter}>
           <Text style={s.title}>Partner Preferences</Text>
@@ -184,7 +183,7 @@ export default function PartnerPreferencesScreen() {
           <View style={s.switchRow}>
             <View style={s.switchInfo}>
               <View style={s.switchLabelRow}>
-                <View style={[s.statusDot, { backgroundColor: activelyLooking ? L.success : L.textSub }]} />
+                <View style={[s.statusDot, { backgroundColor: activelyLooking ? th.success : th.textSecondary }]} />
                 <Text style={s.switchLabel}>Actively Looking</Text>
               </View>
               <Text style={s.switchSub}>
@@ -194,7 +193,7 @@ export default function PartnerPreferencesScreen() {
             <Switch
               value={activelyLooking}
               onValueChange={setActivelyLooking}
-              trackColor={{ false: L.border, true: L.gold }}
+              trackColor={{ false: th.border, true: th.accent }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -321,24 +320,24 @@ export default function PartnerPreferencesScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: spacing.screenH, paddingVertical: 12,
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   headerCenter: { flex: 1 },
-  title: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
-  subtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
+  subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
 
   scroll: { padding: spacing.screenH, paddingTop: 20 },
 
   card: {
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border, marginBottom: 4,
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, marginBottom: 4,
     overflow: 'hidden',
   },
   cardPad: { padding: 14 },
@@ -350,29 +349,29 @@ const s = StyleSheet.create({
   switchInfo: { flex: 1, gap: 3 },
   switchLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  switchLabel: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
-  switchSub: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
+  switchLabel: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  switchSub: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 17 },
 
   distRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   distStep: {
-    flex: 1, borderRadius: shape.cta, borderWidth: 1.5, borderColor: L.border,
-    paddingVertical: 8, alignItems: 'center', backgroundColor: L.page,
+    flex: 1, borderRadius: shape.cta, borderWidth: 1.5, borderColor: th.border,
+    paddingVertical: 8, alignItems: 'center', backgroundColor: th.background,
   },
-  distStepActive: { backgroundColor: L.navy, borderColor: L.navy },
-  distText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  distTextActive: { color: '#FFFFFF' },
-  distBar: { height: 4, backgroundColor: L.page, borderRadius: 2, overflow: 'hidden' },
-  distFill: { height: '100%', backgroundColor: L.gold, borderRadius: 2 },
+  distStepActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  distText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  distTextActive: { color: th.onPrimary },
+  distBar: { height: 4, backgroundColor: th.background, borderRadius: 2, overflow: 'hidden' },
+  distFill: { height: '100%', backgroundColor: th.accent, borderRadius: 2 },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: L.bg, borderTopWidth: 1, borderTopColor: L.border,
+    backgroundColor: th.surface, borderTopWidth: 1, borderTopColor: th.border,
     paddingHorizontal: spacing.screenH, paddingTop: 14,
   },
   saveBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 16,
+    backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 16,
   },
-  saveBtnDone: { backgroundColor: L.success },
-  saveBtnText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  saveBtnDone: { backgroundColor: th.success },
+  saveBtnText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

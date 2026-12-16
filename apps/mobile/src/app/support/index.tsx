@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -14,25 +14,22 @@ import { LoadingState, ErrorState } from '@/components';
 import { useSession } from '@/hooks/useSession';
 import { fetchMyTickets, type SupportTicket, type SupportTicketStatus } from '@/lib/supportTicketService';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  blue: '#007AFF', text: colors.text, textSub: colors.textSub, textMuted: colors.textSub,
-  border: colors.border, greenBg: colors.successBg, green: colors.success,
-};
 
-const STATUS_STYLE: Record<SupportTicketStatus, { label: string; bg: string; color: string }> = {
-  open:        { label: 'Open',        bg: L.greenBg,       color: L.green },
-  in_progress: { label: 'In Progress', bg: '#DBEAFE',       color: '#2563EB' },
-  resolved:    { label: 'Resolved',    bg: '#F3F4F6',       color: '#6B7280' },
-  closed:      { label: 'Closed',      bg: '#F3F4F6',       color: '#6B7280' },
-};
+const STATUS_STYLE = (th: ThemeRoles): Record<SupportTicketStatus, { label: string; bg: string; color: string }> => ({
+  open:        { label: 'Open',        bg: th.successBg,       color: th.success },
+  in_progress: { label: 'In Progress', bg: th.infoBg,       color: th.info },
+  resolved:    { label: 'Resolved',    bg: th.surfaceElevated,     color: th.textSecondary },
+  closed:      { label: 'Closed',      bg: th.surfaceElevated,     color: th.textSecondary },
+});
 
 function fmtDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
 function TicketRow({ ticket }: { ticket: SupportTicket }) {
-  const st = STATUS_STYLE[ticket.status];
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
+  const st = STATUS_STYLE(th)[ticket.status];
   return (
     <TouchableOpacity
       style={s.row}
@@ -48,12 +45,14 @@ function TicketRow({ ticket }: { ticket: SupportTicket }) {
         </View>
         <Text style={s.meta}>Updated {fmtDate(ticket.updated_at)}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={L.textMuted} />
+      <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
     </TouchableOpacity>
   );
 }
 
 export default function MyTicketsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
@@ -82,11 +81,11 @@ export default function MyTicketsScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.blue} />
+          <Ionicons name="chevron-back" size={20} color={th.info} />
           <Text style={s.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={s.headerTitle}>My Tickets</Text>
@@ -102,7 +101,7 @@ export default function MyTicketsScreen() {
         />
       ) : tickets.length === 0 ? (
         <View style={s.centered}>
-          <Ionicons name="chatbubbles-outline" size={48} color={L.textMuted} />
+          <Ionicons name="chatbubbles-outline" size={48} color={th.textSecondary} />
           <Text style={s.emptyTitle}>No tickets yet</Text>
           <Text style={s.emptySub}>Questions or issues you report will show up here.</Text>
           <TouchableOpacity
@@ -127,47 +126,47 @@ export default function MyTicketsScreen() {
         activeOpacity={0.85}
         onPress={() => router.push('/support/new-ticket' as never)}
       >
-        <Ionicons name="add" size={26} color={L.navy} />
+        <Ionicons name="add" size={26} color={th.textPrimary} />
       </TouchableOpacity>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
     paddingHorizontal: 8, paddingVertical: 12,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minWidth: 80 },
-  backText: { color: L.blue, fontSize: 17, fontWeight: '400' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  backText: { color: th.info, fontSize: 17, fontWeight: '400' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40, gap: 10 },
-  emptyTitle: { color: L.text, fontSize: text.titleSm.size, fontWeight: '800' },
-  emptySub: { color: L.textMuted, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20 },
-  newBtn: { marginTop: 8, backgroundColor: L.navy, borderRadius: shape.cta, paddingVertical: 12, paddingHorizontal: 22 },
-  newBtnText: { color: L.gold, fontSize: text.rowValue.size, fontWeight: '800' },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  emptySub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20 },
+  newBtn: { marginTop: 8, backgroundColor: th.primary, borderRadius: shape.cta, paddingVertical: 12, paddingHorizontal: 22 },
+  newBtnText: { color: th.accentOnPrimary, fontSize: text.rowValue.size, fontWeight: '800' },
 
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: L.bg, borderRadius: shape.panel, borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.panel, borderWidth: 1, borderColor: th.border,
     padding: 14, marginBottom: 10,
   },
   rowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
-  subject: { flex: 1, color: L.navy, fontSize: text.body.size, fontWeight: '500' },
-  meta: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  subject: { flex: 1, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   badge: { borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 3, flexShrink: 0 },
   badgeText: { fontSize: 11, fontWeight: '700' },
 
   fab: {
     position: 'absolute', right: 20,
     width: 56, height: 56, borderRadius: 28,
-    backgroundColor: L.bg, borderWidth: 1.5, borderColor: L.gold,
+    backgroundColor: th.surface, borderWidth: 1.5, borderColor: th.accent,
     alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
+    shadowColor: th.shadow, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.10, shadowRadius: 8, elevation: 4,
   },
 });

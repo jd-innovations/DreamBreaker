@@ -1,16 +1,18 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import type { SupportTicket } from '@/lib/supportTicketService';
 
 export function SupportConfirmation({ ticket, onViewTicket }: { ticket: SupportTicket; onViewTicket: () => void }) {
+  const styles = useThemedStyles(stylesStyles);
+  const { roles: th } = useTheme();
   return (
     <View style={styles.wrap}>
       <View style={styles.iconCircle}>
-        <Ionicons name="checkmark" size={28} color={colors.gold} />
+        <Ionicons name="checkmark" size={28} color={th.accentOnPrimary} />
       </View>
       <Text style={styles.title}>We&apos;ve got it</Text>
       <Text style={styles.subject} numberOfLines={2}>{ticket.subject}</Text>
@@ -22,27 +24,27 @@ export function SupportConfirmation({ ticket, onViewTicket }: { ticket: SupportT
   );
 }
 
-const styles = StyleSheet.create({
+const stylesStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { alignItems: 'center', paddingVertical: spacing.lg },
   iconCircle: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.navy,
+    backgroundColor: th.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.md,
   },
-  title: { fontSize: text.titleSm.size, fontWeight: '800', color: colors.navy },
-  subject: { fontSize: text.body.size, fontWeight: '500', color: colors.textSub, textAlign: 'center', marginTop: spacing.sm },
-  footnote: { fontSize: text.caption.size, fontWeight: '500', color: colors.textSub, marginTop: spacing.md },
+  title: { fontSize: text.titleSm.size, fontWeight: '800', color: th.textPrimary },
+  subject: { fontSize: text.body.size, fontWeight: '500', color: th.textSecondary, textAlign: 'center', marginTop: spacing.sm },
+  footnote: { fontSize: text.caption.size, fontWeight: '500', color: th.textSecondary, marginTop: spacing.md },
   viewBtn: {
     marginTop: spacing.lg,
     alignSelf: 'stretch',
-    backgroundColor: colors.navy,
+    backgroundColor: th.primary,
     borderRadius: shape.cta,
     paddingVertical: spacing.md,
     alignItems: 'center',
   },
-  viewBtnText: { color: colors.gold, fontSize: text.actionLarge.size, fontWeight: '800' },
+  viewBtnText: { color: th.accentOnPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

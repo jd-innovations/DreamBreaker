@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { resolvePlayerRating, formatPlayerRating } from '@/lib/playerRating';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { supabase } from '@/lib/supabase';
@@ -21,14 +21,6 @@ import { useSupportContext } from '@/lib/support/supportContext';
 import { fetchContacts, removeContact, type Contact } from '@/lib/supabase/savedPlayers';
 import type { Connection } from '@/lib/connectionStore';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy,
-  gold: colors.gold, goldBg: colors.goldBg,
-  text: colors.text, textSub: colors.textSub, border: colors.border,
-  success: colors.success, successBg: colors.successBg,
-  danger: colors.danger,
-  white: colors.white,
-};
 
 // Contacts is a DIFFERENT relationship from the other two, not a filter of
 // them: All/Recent slice mutual connections (partner_matches), Contacts is
@@ -57,17 +49,19 @@ function relativeDate(iso: string): string {
 }
 
 function Avatar({ uri, size }: { uri?: string; size: number }) {
+  const av = useThemedStyles(avStyles);
+  const { roles: th } = useTheme();
   if (uri) {
     return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
   }
   return (
     <View style={[av.circle, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Ionicons name="person" size={size * 0.46} color={L.textSub} />
+      <Ionicons name="person" size={size * 0.46} color={th.textSecondary} />
     </View>
   );
 }
-const av = StyleSheet.create({
-  circle: { backgroundColor: L.page, borderWidth: 1, borderColor: L.border, alignItems: 'center', justifyContent: 'center' },
+const avStyles = (th: ThemeRoles) => StyleSheet.create({
+  circle: { backgroundColor: th.background, borderWidth: 1, borderColor: th.border, alignItems: 'center', justifyContent: 'center' },
 });
 
 /**
@@ -82,6 +76,8 @@ function ContactCard({ contact, onRemove, onMessage, messaging }: {
   onMessage: () => void;
   messaging: boolean;
 }) {
+  const cc = useThemedStyles(ccStyles);
+  const { roles: th } = useTheme();
   return (
     <TouchableOpacity
       style={cc.card}
@@ -93,7 +89,7 @@ function ContactCard({ contact, onRemove, onMessage, messaging }: {
         <View style={cc.info}>
           <Text style={cc.name} numberOfLines={2}>{contact.player.name}</Text>
           <View style={cc.duprBadge}>
-            <Ionicons name="speedometer-outline" size={10} color={L.gold} />
+            <Ionicons name="speedometer-outline" size={10} color={th.accent} />
             <Text style={cc.duprText}>
               {formatPlayerRating({ value: contact.player.dupr, source: contact.player.ratingSource })}
             </Text>
@@ -107,7 +103,7 @@ function ContactCard({ contact, onRemove, onMessage, messaging }: {
           accessibilityRole="button"
           accessibilityLabel={`Remove ${contact.player.name} from contacts`}
         >
-          <Ionicons name="close" size={18} color={L.textSub} />
+          <Ionicons name="close" size={18} color={th.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -120,10 +116,10 @@ function ContactCard({ contact, onRemove, onMessage, messaging }: {
         accessibilityLabel={`Message ${contact.player.name}`}
       >
         {messaging
-          ? <ActivityIndicator size="small" color={L.navy} />
+          ? <ActivityIndicator size="small" color={th.textPrimary} />
           : (
             <>
-              <Ionicons name="chatbubble-outline" size={15} color={L.navy} />
+              <Ionicons name="chatbubble-outline" size={15} color={th.textPrimary} />
               <Text style={cc.msgLabel}>Message</Text>
             </>
           )}
@@ -138,6 +134,8 @@ function ConnectionCard({ conn, onMore, onMessage, messaging }: {
   onMessage: () => void;
   messaging: boolean;
 }) {
+  const cc = useThemedStyles(ccStyles);
+  const { roles: th } = useTheme();
   return (
     // The row itself opens the profile. It was a plain View, so tapping a
     // person — the reflexive gesture on a row like this — did nothing, while a
@@ -156,7 +154,7 @@ function ConnectionCard({ conn, onMore, onMessage, messaging }: {
         <View style={cc.info}>
           <Text style={cc.name} numberOfLines={2}>{conn.player.name}</Text>
           <View style={cc.duprBadge}>
-            <Ionicons name="speedometer-outline" size={10} color={L.gold} />
+            <Ionicons name="speedometer-outline" size={10} color={th.accent} />
             <Text style={cc.duprText}>
               {formatPlayerRating({ value: conn.player.dupr, source: conn.player.ratingSource })}
             </Text>
@@ -169,7 +167,7 @@ function ConnectionCard({ conn, onMore, onMessage, messaging }: {
         </View>
 
         <TouchableOpacity style={cc.moreBtn} onPress={onMore} activeOpacity={0.7} hitSlop={8}>
-          <Ionicons name="ellipsis-horizontal" size={18} color={L.textSub} />
+          <Ionicons name="ellipsis-horizontal" size={18} color={th.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -184,9 +182,9 @@ function ConnectionCard({ conn, onMore, onMessage, messaging }: {
             Apple's minimum target size, four of them side by side. */}
         <TouchableOpacity style={cc.primaryBtn} onPress={onMessage} disabled={messaging} activeOpacity={0.8}>
           {messaging
-            ? <ActivityIndicator size="small" color={L.navy} />
+            ? <ActivityIndicator size="small" color={th.textPrimary} />
             : <>
-                <Ionicons name="chatbubble-outline" size={15} color={L.navy} />
+                <Ionicons name="chatbubble-outline" size={15} color={th.textPrimary} />
                 <Text style={cc.primaryText}>Message</Text>
               </>}
         </TouchableOpacity>
@@ -200,7 +198,7 @@ function ConnectionCard({ conn, onMore, onMessage, messaging }: {
             `/players/${conn.player.id}/invite?name=${encodeURIComponent(conn.player.name)}` as never,
           )}
         >
-          <Ionicons name="paper-plane-outline" size={15} color={L.white} />
+          <Ionicons name="paper-plane-outline" size={15} color={th.onGold} />
           <Text style={cc.inviteText}>Invite</Text>
         </TouchableOpacity>
 
@@ -209,18 +207,18 @@ function ConnectionCard({ conn, onMore, onMessage, messaging }: {
   );
 }
 
-const cc = StyleSheet.create({
+const ccStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
     gap: spacing.md,
-    backgroundColor: L.bg, borderRadius: shape.panel,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border,
     paddingVertical: 12, paddingHorizontal: 12,
   },
   info: { flex: 1, minWidth: 0, gap: 3 },
-  name: { color: L.navy, fontSize: text.body.size, lineHeight: 18, fontWeight: '500' },
+  name: { color: th.textPrimary, fontSize: text.body.size, lineHeight: 18, fontWeight: '500' },
   duprBadge: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' },
-  duprText: { color: L.gold, fontSize: 11, fontWeight: '700' },
-  meta: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  duprText: { color: th.accent, fontSize: 11, fontWeight: '700' },
+  meta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   // spacing.md for avatar-to-info, matching invites.tsx's newCardTop, which
   // is the same relationship on a comparable card.
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -228,24 +226,24 @@ const cc = StyleSheet.create({
   primaryBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs,
     minHeight: TOUCH_TARGET, paddingHorizontal: spacing.md, borderRadius: shape.cta,
-    backgroundColor: L.page, borderWidth: 1.5, borderColor: L.border,
+    backgroundColor: th.background, borderWidth: 1.5, borderColor: th.border,
   },
-  primaryText: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  primaryText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
   inviteBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs,
     minHeight: TOUCH_TARGET, paddingHorizontal: spacing.md, borderRadius: shape.cta,
-    backgroundColor: L.gold,
+    backgroundColor: th.accent,
   },
-  inviteText: { color: L.white, fontSize: text.action.size, fontWeight: '800' },
+  inviteText: { color: th.onGold, fontSize: text.action.size, fontWeight: '800' },
   moreBtn: { minHeight: TOUCH_TARGET, width: spacing.xxl, alignItems: 'center', justifyContent: 'center' },
   // Contacts card. Same shape as primaryBtn, full width — a contact row has
   // one action, not two, so nothing needs to share the line with it.
   msgBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs,
     minHeight: TOUCH_TARGET, marginTop: spacing.sm, paddingHorizontal: spacing.md,
-    borderRadius: shape.cta, backgroundColor: L.page, borderWidth: 1.5, borderColor: L.border,
+    borderRadius: shape.cta, backgroundColor: th.background, borderWidth: 1.5, borderColor: th.border,
   },
-  msgLabel: { color: L.navy, fontSize: text.action.size, fontWeight: '800' },
+  msgLabel: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
 });
 
 // Takes the viewer's id rather than calling supabase.auth.getUser().
@@ -306,6 +304,8 @@ async function fetchMatches(userId: string, mine: Coordinates | null): Promise<C
 }
 
 export default function MyConnectionsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   // Deep-linkable: the Partner menu's "My Contacts" entry lands on that tab
   // directly rather than dropping people on All and making them find it.
@@ -441,7 +441,7 @@ export default function MyConnectionsScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* Safe-area inset on the HEADER, not the root, so the white header
           colour runs to the top of the screen. On the root, the status-bar
@@ -449,7 +449,7 @@ export default function MyConnectionsScreen() {
           floating below it. Pattern and rationale from wallet.tsx. */}
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={s.headerCenter}>
           <Text style={s.title}>My Connections</Text>
@@ -469,7 +469,7 @@ export default function MyConnectionsScreen() {
           accessibilityRole="button"
           accessibilityLabel="Find players"
         >
-          <Ionicons name="search" size={19} color={L.navy} />
+          <Ionicons name="search" size={19} color={th.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -495,7 +495,7 @@ export default function MyConnectionsScreen() {
       >
         {tab === 'Contacts' ? (
           contactsLoading && contacts.length === 0 ? (
-            <View style={s.empty}><ActivityIndicator size="large" color={L.navy} /></View>
+            <View style={s.empty}><ActivityIndicator size="large" color={th.textPrimary} /></View>
           ) : contacts.length > 0 ? (
             <View style={s.list}>
               {contacts.map(c => (
@@ -510,7 +510,7 @@ export default function MyConnectionsScreen() {
             </View>
           ) : (
             <View style={s.empty}>
-              <Ionicons name="bookmark-outline" size={52} color={L.textSub} />
+              <Ionicons name="bookmark-outline" size={52} color={th.textSecondary} />
               <Text style={s.emptyTitle}>No contacts yet</Text>
               <Text style={s.emptySub}>
                 Save a player from their profile to keep them here. A contact is
@@ -527,7 +527,7 @@ export default function MyConnectionsScreen() {
           )
         ) : loading ? (
           <View style={s.empty}>
-            <ActivityIndicator size="large" color={L.navy} />
+            <ActivityIndicator size="large" color={th.textPrimary} />
           </View>
         ) : shown.length > 0 ? (
           <View style={s.list}>
@@ -543,7 +543,7 @@ export default function MyConnectionsScreen() {
           </View>
         ) : (
           <View style={s.empty}>
-            <Ionicons name="people-outline" size={52} color={L.textSub} />
+            <Ionicons name="people-outline" size={52} color={th.textSecondary} />
             <Text style={s.emptyTitle}>
               {tab === 'Recent' ? 'No recent connections' : 'No connections yet'}
             </Text>
@@ -582,28 +582,28 @@ export default function MyConnectionsScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.screenH, paddingVertical: 12,
-    backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border,
+    backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border,
   },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   headerCenter: { flex: 1, alignItems: 'center' },
-  title: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
-  subtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  tabBar: { backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border, maxHeight: 50, flexGrow: 0 },
+  title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
+  subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
+  tabBar: { backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border, maxHeight: 50, flexGrow: 0 },
   tabStrip: { paddingHorizontal: spacing.screenH, paddingVertical: 8, gap: 8 },
-  tabChip: { borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: L.bg },
-  tabChipActive: { backgroundColor: L.navy, borderColor: L.navy },
-  tabText: { color: L.textSub, fontSize: text.controlLabel.size, fontWeight: '700' },
-  tabTextActive: { color: '#FFFFFF' },
+  tabChip: { borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: th.surface },
+  tabChipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
+  tabText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
+  tabTextActive: { color: th.onPrimary },
   scroll: { paddingHorizontal: spacing.screenH, paddingTop: 16 },
   list: { gap: 10 },
   empty: { alignItems: 'center', paddingTop: 60, gap: 12 },
-  emptyTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  emptySub: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20, maxWidth: 280 },
-  emptyBtn: { backgroundColor: L.gold, borderRadius: shape.cta, paddingHorizontal: 28, paddingVertical: 13, marginTop: 8 },
-  emptyBtnText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  emptyTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  emptySub: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', lineHeight: 20, maxWidth: 280 },
+  emptyBtn: { backgroundColor: th.accent, borderRadius: shape.cta, paddingHorizontal: 28, paddingVertical: 13, marginTop: 8 },
+  emptyBtnText: { color: th.onGold, fontSize: text.actionLarge.size, fontWeight: '800' },
 });

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 import { useTournamentDirector } from '@/hooks/useTournamentDirector';
@@ -40,6 +40,8 @@ type Props = {
  * This is UI-level only. RLS remains the real enforcement.
  */
 export function DirectorOnly({ tournamentId, children }: Props) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const { canManage, denyReason, loading, profileLoading, directorLoading, error, refresh } =
     useTournamentDirector(tournamentId);
 
@@ -78,12 +80,12 @@ export function DirectorOnly({ tournamentId, children }: Props) {
               tournament: {directorLoading ? 'still loading' : 'ready'}
             </Text>
             <TouchableOpacity onPress={() => { void refresh(true); }} style={{ marginTop: 16 }}>
-              <Text style={[s.text, { color: colors.gold }]}>Retry</Text>
+              <Text style={[s.text, { color: th.accent }]}>Retry</Text>
             </TouchableOpacity>
           </>
         ) : (
           <>
-            <ActivityIndicator size="large" color={colors.gold} />
+            <ActivityIndicator size="large" color={th.accent} />
             <Text style={s.text}>Checking permissions…</Text>
           </>
         )}
@@ -100,7 +102,7 @@ export function DirectorOnly({ tournamentId, children }: Props) {
         <Text style={s.text}>Could not verify your permissions.</Text>
         <Text style={s.text}>{error}</Text>
         <TouchableOpacity onPress={() => { void refresh(true); }} style={{ marginTop: 16 }}>
-          <Text style={[s.text, { color: colors.gold }]}>Retry</Text>
+          <Text style={[s.text, { color: th.accent }]}>Retry</Text>
         </TouchableOpacity>
       </View>
     );
@@ -121,16 +123,16 @@ export function DirectorOnly({ tournamentId, children }: Props) {
   return <>{children}</>;
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   root: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     padding: 24,
   },
   text: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.rowTitle.size,
     fontWeight: '700',
     textAlign: 'center',

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { VenueMapCard } from './VenueMapCard';
@@ -41,6 +41,8 @@ type Props = {
 export default function LocationCard({
   name, addressLines, latitude, longitude, verified, directionsQuery, meta, onViewFacility,
 }: Props) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const hasCoords = latitude != null && longitude != null;
 
   return (
@@ -50,7 +52,7 @@ export default function LocationCard({
           <VenueMapCard latitude={latitude} longitude={longitude} name={name} />
         ) : (
           <>
-            <Ionicons name="map-outline" size={36} color={colors.textSub} />
+            <Ionicons name="map-outline" size={36} color={th.textSecondary} />
             <Text style={s.mapText}>Map preview</Text>
           </>
         )}
@@ -61,7 +63,7 @@ export default function LocationCard({
           <Text style={s.venue}>{name}</Text>
           {verified && (
             <View style={s.verifiedBadge}>
-              <Ionicons name="shield-checkmark" size={11} color="#2563EB" />
+              <Ionicons name="shield-checkmark" size={11} color={th.info} />
               <Text style={s.verifiedText}>VERIFIED</Text>
             </View>
           )}
@@ -98,26 +100,26 @@ export default function LocationCard({
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   card: {
-    backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: th.surface, borderWidth: 1, borderColor: th.border,
     borderRadius: shape.card, overflow: 'hidden',
   },
   mapWell: {
-    height: 130, backgroundColor: '#F0F4FA',
+    height: 130, backgroundColor: th.surfaceElevated,
     alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
   },
-  mapText: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  mapText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   info: { padding: spacing.md, gap: spacing.xs },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
-  venue: { color: colors.navy, fontSize: text.rowValue.size, fontWeight: '800', flexShrink: 1 },
+  venue: { color: th.textPrimary, fontSize: text.rowValue.size, fontWeight: '800', flexShrink: 1 },
   verifiedBadge: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
     backgroundColor: '#DBEAFE', borderRadius: shape.pill,
     paddingHorizontal: spacing.sm, paddingVertical: spacing.xs,
   },
-  verifiedText: { fontSize: 9, fontWeight: '800', color: '#2563EB', letterSpacing: 0.4 },
-  addr: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500' },
+  verifiedText: { fontSize: 9, fontWeight: '800', color: th.info, letterSpacing: 0.4 },
+  addr: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
   // Soft buttons (owner, 2026-09-30), equal width across the row.
   btnRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   btn: { flex: 1 },

@@ -10,7 +10,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { goBack } from '@/lib/navigation';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { supabase } from '@/lib/supabase';
@@ -26,19 +26,6 @@ import { fetchInvitedUserIds, sendPlayEventInvite } from '@/lib/supabase/playEve
 // ─── Design tokens ────────────────────────────────────────────────────────────
 
 // Theme-backed alias — brand values resolve from @/theme.
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-  div:        colors.border,
-  disabled:   '#B0BFDA',
-};
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -94,6 +81,7 @@ function FormRow({
 }: {
   label: string; last?: boolean; children: React.ReactNode;
 }) {
+  const s = useThemedStyles(sStyles);
   return (
     <>
       <View style={s.formRow}>
@@ -115,6 +103,8 @@ function SkillModal({
   onSelect: (v: string) => void;
   onClose: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <TouchableOpacity style={s.modalOverlay} activeOpacity={1} onPress={onClose}>
@@ -129,7 +119,7 @@ function SkillModal({
             >
               <Text style={[s.modalOption, selected === r && s.modalOptionSelected]}>{r}</Text>
               {selected === r && (
-                <Ionicons name="checkmark" size={18} color={L.gold} />
+                <Ionicons name="checkmark" size={18} color={th.accent} />
               )}
             </TouchableOpacity>
           ))}
@@ -146,6 +136,8 @@ function EventRow({
 }: {
   event: PlayEventWithCount; selected: boolean; alreadyInvited: boolean; onPress: () => void;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const venue = event.venue_name || [event.city, event.state].filter(Boolean).join(', ');
   return (
     <TouchableOpacity
@@ -161,9 +153,9 @@ function EventRow({
       {alreadyInvited ? (
         <Text style={s.eventInvitedTag}>Invited</Text>
       ) : selected ? (
-        <Ionicons name="checkmark-circle" size={22} color={L.gold} />
+        <Ionicons name="checkmark-circle" size={22} color={th.accent} />
       ) : (
-        <Ionicons name="ellipse-outline" size={22} color={L.border} />
+        <Ionicons name="ellipse-outline" size={22} color={th.border} />
       )}
     </TouchableOpacity>
   );
@@ -172,6 +164,8 @@ function EventRow({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function InviteDetailsScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const params = useLocalSearchParams<{
@@ -383,12 +377,12 @@ export default function InviteDetailsScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Invite Details</Text>
         <View style={s.backBtn} />
@@ -422,7 +416,7 @@ export default function InviteDetailsScreen() {
         {/* ── Player summary card ── */}
         {profileLoading ? (
           <View style={[s.playerCard, { justifyContent: 'center' }]}>
-            <ActivityIndicator size="small" color={L.navy} />
+            <ActivityIndicator size="small" color={th.textPrimary} />
           </View>
         ) : (
           <View style={s.playerCard}>
@@ -451,7 +445,7 @@ export default function InviteDetailsScreen() {
               })()}
               {profile?.locationLabel && (
                 <View style={s.locationRow}>
-                  <Ionicons name="location-outline" size={13} color={L.textMuted} />
+                  <Ionicons name="location-outline" size={13} color={th.textSecondary} />
                   <Text style={s.locationText}>{profile.locationLabel}</Text>
                 </View>
               )}
@@ -463,11 +457,11 @@ export default function InviteDetailsScreen() {
           /* ── Event picker ── */
           eventsLoading ? (
             <View style={[s.formCard, s.emptyWrap]}>
-              <ActivityIndicator size="small" color={L.navy} />
+              <ActivityIndicator size="small" color={th.textPrimary} />
             </View>
           ) : events.length === 0 ? (
             <View style={[s.formCard, s.emptyWrap]}>
-              <Ionicons name="calendar-outline" size={28} color={L.textMuted} />
+              <Ionicons name="calendar-outline" size={28} color={th.textSecondary} />
               <Text style={s.emptyText}>You don&apos;t have any upcoming games to invite them to.</Text>
               <TouchableOpacity onPress={() => router.push('/create-quick-game' as never)} activeOpacity={0.7}>
                 <Text style={s.emptyLink}>Create a Community Play event</Text>
@@ -496,7 +490,7 @@ export default function InviteDetailsScreen() {
               <FormRow label="Type">
                 <View style={s.readonlyRow}>
                   <Text style={s.readonlyText}>{typeLabel}</Text>
-                  <Ionicons name="chevron-down" size={16} color={L.textMuted} />
+                  <Ionicons name="chevron-down" size={16} color={th.textSecondary} />
                 </View>
               </FormRow>
 
@@ -507,7 +501,7 @@ export default function InviteDetailsScreen() {
                   onPress={() => setShowDate(true)}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="calendar-outline" size={16} color={L.textSub} />
+                  <Ionicons name="calendar-outline" size={16} color={th.textSecondary} />
                   <Text style={s.pickerText}>{fmtDate(date)}</Text>
                 </TouchableOpacity>
               </FormRow>
@@ -519,7 +513,7 @@ export default function InviteDetailsScreen() {
                   onPress={() => setShowTime(true)}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="time-outline" size={16} color={L.textSub} />
+                  <Ionicons name="time-outline" size={16} color={th.textSecondary} />
                   <Text style={s.pickerText}>{fmtTime(time)}</Text>
                 </TouchableOpacity>
               </FormRow>
@@ -537,7 +531,7 @@ export default function InviteDetailsScreen() {
                   activeOpacity={0.7}
                 >
                   <Text style={s.pickerText}>{skillRange}</Text>
-                  <Ionicons name="chevron-down" size={16} color={L.textMuted} />
+                  <Ionicons name="chevron-down" size={16} color={th.textSecondary} />
                 </TouchableOpacity>
               </FormRow>
             </View>
@@ -550,11 +544,11 @@ export default function InviteDetailsScreen() {
                 value={message}
                 onChangeText={(v) => setMessage(v.slice(0, MAX_MSG))}
                 placeholder={`Hey! I'm heading to the courts Saturday morning. Want to join?`}
-                placeholderTextColor={L.textMuted}
+                placeholderTextColor={th.textSecondary}
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
-                selectionColor={L.gold}
+                selectionColor={th.accent}
                 underlineColorAndroid="transparent"
               />
               <Text style={s.charCount}>{message.length}/{MAX_MSG}</Text>
@@ -655,52 +649,52 @@ export default function InviteDetailsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
   keyboardWrap: { flex: 1 },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 8, paddingVertical: 12, backgroundColor: L.page,
+    paddingHorizontal: 8, paddingVertical: 12, backgroundColor: th.background,
   },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
 
   scroll: { paddingHorizontal: 20, paddingTop: 4 },
 
   subtitle: {
-    color: L.navy, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 20,
+    color: th.textPrimary, fontSize: text.cardTitle.size, fontWeight: '800', marginBottom: 20,
   },
 
   // Player card
   playerCard: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     padding: 16, gap: 14, marginBottom: 16, minHeight: 88,
   },
   avatar: {
     width: 56, height: 56, borderRadius: 28,
-    borderWidth: 2, borderColor: L.goldBorder, flexShrink: 0,
+    borderWidth: 2, borderColor: th.accentBorder, flexShrink: 0,
   },
   playerInfo: { flex: 1, gap: 6 },
-  playerName: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
+  playerName: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
   chipRow: { flexDirection: 'row', gap: 6 },
   chip: {
     backgroundColor: '#F0EDE4', borderRadius: shape.pill,
     paddingHorizontal: 10, paddingVertical: 4,
   },
-  chipGold: { backgroundColor: L.goldBg, borderWidth: 1, borderColor: L.goldBorder },
-  chipText: { color: L.navy, fontSize: text.caption.size, fontWeight: '500' },
-  chipGoldText: { color: L.gold, fontSize: text.chipValue.size, fontWeight: '800' },
+  chipGold: { backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder },
+  chipText: { color: th.textPrimary, fontSize: text.caption.size, fontWeight: '500' },
+  chipGoldText: { color: th.accent, fontSize: text.chipValue.size, fontWeight: '800' },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  locationText: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  locationText: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // Form card
   formCard: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     overflow: 'hidden', marginBottom: 16,
   },
   formRow: {
@@ -709,82 +703,82 @@ const s = StyleSheet.create({
     minHeight: 52,
   },
   rowLabel: {
-    width: 88, color: L.navy, fontSize: text.body.size, fontWeight: '500', flexShrink: 0,
+    width: 88, color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', flexShrink: 0,
   },
   rowValue: { flex: 1 },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 16 },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 16 },
 
   // Read-only type row
   readonlyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  readonlyText: { color: L.textSub, fontSize: text.body.size, fontWeight: '500' },
+  readonlyText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500' },
 
   // Picker rows
   pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  pickerText: { color: L.textSub, fontSize: text.body.size, fontWeight: '500', flex: 1 },
+  pickerText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', flex: 1 },
 
   // Event picker rows
   eventRow: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 14, gap: 10,
   },
-  eventRowSelected: { backgroundColor: L.goldBg },
-  eventName: { color: L.navy, fontSize: text.body.size, fontWeight: '500' },
-  eventMeta: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
-  eventInvitedTag: { color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  eventRowSelected: { backgroundColor: th.accentBg },
+  eventName: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  eventMeta: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', marginTop: 2 },
+  eventInvitedTag: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
   // Empty state
   emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 32, gap: 10 },
-  emptyText: { color: L.textMuted, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', paddingHorizontal: 24 },
-  emptyLink: { color: L.gold, fontSize: text.link.size, fontWeight: '700' },
+  emptyText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500', textAlign: 'center', paddingHorizontal: 24 },
+  emptyLink: { color: th.accent, fontSize: text.link.size, fontWeight: '700' },
 
   // Message
   msgLabel: {
-    color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase',
     marginBottom: 8,
   },
   msgCard: {
-    backgroundColor: L.bg, borderRadius: shape.card,
-    borderWidth: 1, borderColor: L.border,
+    backgroundColor: th.surface, borderRadius: shape.card,
+    borderWidth: 1, borderColor: th.border,
     padding: 14,
   },
   msgInput: {
-    color: L.navy, fontSize: text.body.size, fontWeight: '500', lineHeight: 22,
+    color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 22,
     minHeight: 96,
     borderWidth: 0, backgroundColor: 'transparent',
     padding: 0, margin: 0,
   },
   charCount: {
-    color: L.textMuted, fontSize: text.caption.size, fontWeight: '500',
+    color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500',
     textAlign: 'right', marginTop: 8,
   },
 
   // Footer
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: L.page,
-    borderTopWidth: 1, borderTopColor: L.border,
+    backgroundColor: th.background,
+    borderTopWidth: 1, borderTopColor: th.border,
     paddingHorizontal: 20, paddingTop: 12,
   },
   sendBtn: {
-    backgroundColor: L.navy, borderRadius: shape.cta,
+    backgroundColor: th.primary, borderRadius: shape.cta,
     paddingVertical: 16, alignItems: 'center',
   },
-  sendBtnDisabled: { backgroundColor: L.disabled },
-  sendText: { color: '#FFFFFF', fontSize: text.actionLarge.size, fontWeight: '800' },
+  sendBtnDisabled: { backgroundColor: th.borderStrong },
+  sendText: { color: th.onPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   // Date/time picker sheet
   pickerSheetOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' },
   pickerSheet: {
-    backgroundColor: L.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20,
+    backgroundColor: th.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20,
     paddingBottom: 32,
   },
   pickerSheetHeader: {
     flexDirection: 'row', justifyContent: 'flex-end',
     paddingHorizontal: 20, paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: L.div,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: th.border,
   },
-  pickerDone: { color: L.gold, fontSize: text.actionLarge.size, fontWeight: '800' },
+  pickerDone: { color: th.accent, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   // Skill modal
   modalOverlay: {
@@ -793,19 +787,19 @@ const s = StyleSheet.create({
     padding: 32,
   },
   modalCard: {
-    backgroundColor: L.bg, borderRadius: shape.card, width: '100%',
+    backgroundColor: th.surface, borderRadius: shape.card, width: '100%',
     paddingVertical: 8, overflow: 'hidden',
   },
   modalTitle: {
-    color: L.textMuted, fontSize: text.sectionLabel.size, fontWeight: '800',
+    color: th.textSecondary, fontSize: text.sectionLabel.size, fontWeight: '800',
     letterSpacing: text.sectionLabel.letterSpacing, textTransform: 'uppercase',
     paddingHorizontal: 20, paddingVertical: 12,
   },
   modalRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 14,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.div,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
-  modalOption: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
-  modalOptionSelected: { color: L.gold, fontWeight: '700' },
+  modalOption: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  modalOptionSelected: { color: th.accent, fontWeight: '700' },
 });

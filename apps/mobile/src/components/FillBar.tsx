@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { text } from '@shared/tokens';
 
@@ -38,6 +38,8 @@ type Props = {
  * 100% overflows the track.
  */
 export function FillBar({ filled, capacity, showLabel = false, waitlist = false, style }: Props) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const safeCapacity = capacity > 0 ? capacity : 0;
   const pct = safeCapacity > 0
     ? Math.min(100, Math.max(0, Math.round((filled / safeCapacity) * 100)))
@@ -52,7 +54,7 @@ export function FillBar({ filled, capacity, showLabel = false, waitlist = false,
             s.bar,
             {
               width: `${pct}%` as `${number}%`,
-              backgroundColor: pct >= 90 ? colors.danger : pct >= 70 ? colors.gold : colors.success,
+              backgroundColor: pct >= 90 ? th.danger : pct >= 70 ? th.accent : th.success,
             },
           ]}
         />
@@ -64,9 +66,9 @@ export function FillBar({ filled, capacity, showLabel = false, waitlist = false,
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  track: { flex: 1, height: 4, backgroundColor: colors.page, borderRadius: 2, overflow: 'hidden' },
+  track: { flex: 1, height: 4, backgroundColor: th.background, borderRadius: 2, overflow: 'hidden' },
   bar: { height: '100%', borderRadius: 2 },
-  label: { color: colors.textSub, fontSize: text.microLabel.size, fontWeight: '700' },
+  label: { color: th.textSecondary, fontSize: text.microLabel.size, fontWeight: '700' },
 });

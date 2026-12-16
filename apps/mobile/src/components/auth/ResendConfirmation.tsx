@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 import { radius as shape, text } from '@shared/tokens';
 import {
   RESEND_COOLDOWN_SECONDS, RESEND_SENT_MESSAGE, looksLikeEmail, resendErrorMessage,
@@ -32,6 +32,8 @@ export async function resendWithAlert(email: string, then?: () => void) {
 
 /** Email field + button, for the "This link didn't work" screen. */
 export function ResendConfirmation({ initialEmail = '' }: { initialEmail?: string }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const [email, setEmail] = useState(initialEmail);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -57,7 +59,7 @@ export function ResendConfirmation({ initialEmail = '' }: { initialEmail?: strin
         value={email}
         onChangeText={t => { setEmail(t); setMessage(null); }}
         placeholder="Email you signed up with"
-        placeholderTextColor={colors.textSub}
+        placeholderTextColor={th.textSecondary}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="email-address"
@@ -86,19 +88,19 @@ export function ResendConfirmation({ initialEmail = '' }: { initialEmail?: strin
   );
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   wrap: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.md },
   input: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: shape.panel,
+    borderWidth: 1, borderColor: th.border, borderRadius: shape.panel,
     paddingHorizontal: spacing.md, paddingVertical: 12,
-    color: colors.text, fontSize: text.body.size, backgroundColor: colors.bg,
+    color: th.textPrimary, fontSize: text.body.size, backgroundColor: th.surface,
   },
   btn: {
-    borderRadius: shape.cta, borderWidth: 1, borderColor: colors.navy,
+    borderRadius: shape.cta, borderWidth: 1, borderColor: th.textPrimary,
     paddingVertical: spacing.md, alignItems: 'center',
   },
   btnDisabled: { opacity: 0.5 },
-  btnText: { color: colors.navy, fontSize: text.action.size, fontWeight: '800' },
-  message: { color: colors.textSub, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
-  messageError: { color: colors.danger },
+  btnText: { color: th.textPrimary, fontSize: text.action.size, fontWeight: '800' },
+  message: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', textAlign: 'center' },
+  messageError: { color: th.danger },
 });

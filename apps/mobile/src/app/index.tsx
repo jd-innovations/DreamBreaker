@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSession } from '@/hooks/useSession';
 import { useProfile, reloadProfile } from '@/hooks/useProfile';
 import { resolveAuthGate } from '@/lib/authGate';
-import { colors, spacing } from '@/theme';
+import { spacing, useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 
@@ -17,6 +17,8 @@ import { radius as shape, text } from '@shared/tokens';
 // an authenticated-only screen is mounted for a signed-out user, and no effect
 // ordering race against useFeatureRouteGuard or useExternalLinks.
 export default function Index() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   const { loading: sessionLoading, isAuthenticated } = useSession();
   const { profile, status } = useProfile();
 
@@ -31,7 +33,7 @@ export default function Index() {
     return (
       <View style={s.center}>
         <StatusBar style="light" />
-        <ActivityIndicator size="large" color={colors.gold} />
+        <ActivityIndicator size="large" color={th.accent} />
       </View>
     );
   }
@@ -54,23 +56,23 @@ export default function Index() {
   return <Redirect href={gate.href as never} />;
 }
 
-const s = StyleSheet.create({
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
   center: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
+    backgroundColor: th.surface,
     paddingHorizontal: spacing.xl,
   },
   errorTitle: {
-    color: colors.white,
+    color: th.textPrimary,
     fontSize: text.titleSm.size,
     fontWeight: '800',
     textAlign: 'center',
     marginBottom: spacing.sm,
   },
   errorBody: {
-    color: colors.textSub,
+    color: th.textSecondary,
     fontSize: text.body.size, fontWeight: '500',
     lineHeight: 20,
     textAlign: 'center',
@@ -79,9 +81,9 @@ const s = StyleSheet.create({
   retryBtn: {
     borderRadius: shape.cta,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: th.accent,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
   },
-  retryText: { color: colors.gold, fontSize: text.body.size, fontWeight: '500' },
+  retryText: { color: th.accent, fontSize: text.body.size, fontWeight: '500' },
 });

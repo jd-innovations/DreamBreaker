@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { goBack } from '@/lib/navigation';
@@ -26,24 +26,21 @@ import {
   AttachmentPermissionError, type PickedAttachment,
 } from '@/lib/attachmentPicker';
 
-const L = {
-  bg: colors.bg, page: colors.page, navy: colors.navy, gold: colors.gold,
-  goldLight: colors.goldLight, text: colors.text, textSub: colors.textSub,
-  textMuted: colors.textSub, border: colors.border, received: '#F0F4FA',
-};
 
-const STATUS_STYLE: Record<SupportTicketStatus, { label: string; bg: string; color: string }> = {
-  open:        { label: 'Open',        bg: colors.successBg, color: colors.success },
-  in_progress: { label: 'In Progress', bg: '#DBEAFE',         color: '#2563EB' },
-  resolved:    { label: 'Resolved',    bg: '#F3F4F6',         color: '#6B7280' },
-  closed:      { label: 'Closed',      bg: '#F3F4F6',         color: '#6B7280' },
-};
+const STATUS_STYLE = (th: ThemeRoles): Record<SupportTicketStatus, { label: string; bg: string; color: string }> => ({
+  open:        { label: 'Open',        bg: th.successBg, color: th.success },
+  in_progress: { label: 'In Progress', bg: th.infoBg,         color: th.info },
+  resolved:    { label: 'Resolved',    bg: th.surfaceElevated,       color: th.textSecondary },
+  closed:      { label: 'Closed',      bg: th.surfaceElevated,       color: th.textSecondary },
+});
 
 function fmtTime(iso: string): string {
   return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 }
 
 export default function SupportTicketScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
@@ -126,18 +123,18 @@ export default function SupportTicketScreen() {
     }
   }, [ticket, user?.id]);
 
-  const st = ticket ? STATUS_STYLE[ticket.status] : null;
+  const st = ticket ? STATUS_STYLE(th)[ticket.status] : null;
 
   return (
     <KeyboardAvoidingView
       style={[s.root, { paddingTop: insets.top }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={26} color={L.navy} />
+          <Ionicons name="chevron-back" size={26} color={th.textPrimary} />
         </TouchableOpacity>
         <View style={s.headerInfo}>
           <Text style={s.hdrTitle} numberOfLines={1}>{ticket?.subject ?? 'Ticket'}</Text>
@@ -161,19 +158,19 @@ export default function SupportTicketScreen() {
       >
         {loading ? (
           <View style={s.centered}>
-            <ActivityIndicator size="large" color={L.gold} />
+            <ActivityIndicator size="large" color={th.accent} />
           </View>
         ) : loadError ? (
           <View style={s.centered}>
-            <Ionicons name="alert-circle-outline" size={36} color={L.textMuted} />
+            <Ionicons name="alert-circle-outline" size={36} color={th.textSecondary} />
             <Text style={s.stateText}>{loadError}</Text>
             <TouchableOpacity onPress={load} style={{ marginTop: 8 }}>
-              <Text style={{ color: L.gold, fontWeight: '600' }}>Retry</Text>
+              <Text style={{ color: th.accent, fontWeight: '600' }}>Retry</Text>
             </TouchableOpacity>
           </View>
         ) : messages.length === 0 ? (
           <View style={s.centered}>
-            <Ionicons name="chatbubble-outline" size={36} color={L.textMuted} />
+            <Ionicons name="chatbubble-outline" size={36} color={th.textSecondary} />
             <Text style={s.stateText}>No messages yet</Text>
           </View>
         ) : (
@@ -205,7 +202,7 @@ export default function SupportTicketScreen() {
 
       {closed ? (
         <View style={[s.closedBanner, { paddingBottom: insets.bottom + 12 }]}>
-          <Ionicons name="checkmark-done-circle-outline" size={16} color={L.textMuted} />
+          <Ionicons name="checkmark-done-circle-outline" size={16} color={th.textSecondary} />
           <Text style={s.closedText}>This ticket is {ticket?.status}. Open a new ticket if you need more help.</Text>
         </View>
       ) : (
@@ -213,15 +210,15 @@ export default function SupportTicketScreen() {
           <View style={s.inputRow}>
             <TouchableOpacity style={s.inputIcon} onPress={() => setAttachmentSheetVisible(true)} disabled={uploading}>
               {uploading
-                ? <ActivityIndicator size="small" color={L.textMuted} />
-                : <Ionicons name="attach-outline" size={22} color={L.textMuted} />
+                ? <ActivityIndicator size="small" color={th.textSecondary} />
+                : <Ionicons name="attach-outline" size={22} color={th.textSecondary} />
               }
             </TouchableOpacity>
             <View style={s.inputBox}>
               <TextInput
                 style={s.inputText}
                 placeholder="Reply…"
-                placeholderTextColor={L.textMuted}
+                placeholderTextColor={th.textSecondary}
                 value={draft}
                 onChangeText={setDraft}
                 multiline
@@ -235,8 +232,8 @@ export default function SupportTicketScreen() {
               activeOpacity={0.75}
             >
               {sending
-                ? <ActivityIndicator size="small" color={L.navy} />
-                : <Ionicons name="send" size={18} color={draft.trim() ? L.navy : L.textMuted} />
+                ? <ActivityIndicator size="small" color={th.textPrimary} />
+                : <Ionicons name="send" size={18} color={draft.trim() ? th.textPrimary : th.textSecondary} />
               }
             </TouchableOpacity>
           </View>
@@ -266,8 +263,8 @@ export default function SupportTicketScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.bg },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.surface },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -275,8 +272,8 @@ const s = StyleSheet.create({
   },
   backBtn: { width: 26 },
   headerInfo: { flex: 1, gap: 4 },
-  hdrTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800' },
-  headerBorder: { height: StyleSheet.hairlineWidth, backgroundColor: L.border },
+  hdrTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800' },
+  headerBorder: { height: StyleSheet.hairlineWidth, backgroundColor: th.border },
 
   badge: { borderRadius: shape.pill, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontSize: 11, fontWeight: '700' },
@@ -284,40 +281,40 @@ const s = StyleSheet.create({
   messageList: { flex: 1 },
   messageContent: { padding: 16 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingTop: 60 },
-  stateText: { color: L.textMuted, fontSize: text.body.size, fontWeight: '500' },
+  stateText: { color: th.textSecondary, fontSize: text.body.size, fontWeight: '500' },
 
   sentRow: { alignItems: 'flex-end', marginBottom: 14 },
   receivedRow: { alignItems: 'flex-start', marginBottom: 14 },
   sentBubble: {
-    backgroundColor: L.navy, borderRadius: shape.card, borderBottomRightRadius: 4,
+    backgroundColor: th.primary, borderRadius: shape.card, borderBottomRightRadius: 4,
     paddingHorizontal: 14, paddingVertical: 10, maxWidth: '82%',
   },
   receivedBubble: {
-    backgroundColor: L.received, borderRadius: shape.card, borderBottomLeftRadius: 4,
+    backgroundColor: th.surfaceElevated, borderRadius: shape.card, borderBottomLeftRadius: 4,
     paddingHorizontal: 14, paddingVertical: 10, maxWidth: '82%',
   },
-  sentText: { color: L.bg, fontSize: text.body.size, fontWeight: '500', lineHeight: 20 },
-  receivedText: { color: L.text, fontSize: text.body.size, fontWeight: '500', lineHeight: 20 },
+  sentText: { color: th.onPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 20 },
+  receivedText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500', lineHeight: 20 },
   // No fixed height: ChatPhoto supplies aspectRatio once the image reports
   // its real dimensions. backgroundColor fills the reserved box during load.
-  msgPhoto: { width: 200, borderRadius: shape.cta, backgroundColor: L.received },
-  msgTime: { color: L.textMuted, fontSize: 11, marginTop: 4 },
+  msgPhoto: { width: 200, borderRadius: shape.cta, backgroundColor: th.surfaceElevated },
+  msgTime: { color: th.textSecondary, fontSize: 11, marginTop: 4 },
 
   closedBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     paddingHorizontal: 16, paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border,
   },
-  closedText: { flex: 1, color: L.textMuted, fontSize: text.caption.size, fontWeight: '500' },
+  closedText: { flex: 1, color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
 
-  inputArea: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: L.border, paddingHorizontal: 10, paddingTop: 8 },
+  inputArea: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.border, paddingHorizontal: 10, paddingTop: 8 },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   inputIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   inputBox: {
-    flex: 1, backgroundColor: L.page, borderRadius: 18,
+    flex: 1, backgroundColor: th.background, borderRadius: 18,
     paddingHorizontal: 14, paddingVertical: 8, maxHeight: 100,
   },
-  inputText: { color: L.text, fontSize: text.body.size, fontWeight: '500' },
-  sendBtn: { backgroundColor: L.page, borderRadius: 18, borderWidth: 1, borderColor: L.border },
-  sendBtnActive: { backgroundColor: L.gold, borderColor: L.gold },
+  inputText: { color: th.textPrimary, fontSize: text.body.size, fontWeight: '500' },
+  sendBtn: { backgroundColor: th.background, borderRadius: 18, borderWidth: 1, borderColor: th.border },
+  sendBtnActive: { backgroundColor: th.accent, borderColor: th.accent },
 });

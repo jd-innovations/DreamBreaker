@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { goBack } from '@/lib/navigation';
-import { colors } from '@/theme';
+import { useThemedStyles, useTheme, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { AppIcon, type AppIconName } from '@/components';
@@ -15,18 +15,6 @@ import { AppIcon, type AppIconName } from '@/components';
 // ─── Design tokens ────────────────────────────────────────────────────────────
 
 // Theme-backed alias — brand values resolve from @/theme.
-const L = {
-  bg:         colors.bg,
-  page:       colors.page,
-  navy:       colors.navy,
-  gold:       colors.gold,
-  goldBg:     colors.goldBg,
-  goldBorder: colors.goldBorder,
-  textSub:    colors.textSub,
-  textMuted:  colors.textSub,
-  border:     colors.border,
-  div:        colors.border,
-};
 
 // ─── Invite types ─────────────────────────────────────────────────────────────
 
@@ -81,6 +69,8 @@ function InviteRow({
   onPress: () => void;
   last?: boolean;
 }) {
+  const s = useThemedStyles(sStyles);
+  const { roles: th } = useTheme();
   // A plain View when there is nowhere to go: a row that dims on press and
   // then does nothing reads as broken rather than unavailable.
   const Row = option.comingSoon ? View : TouchableOpacity;
@@ -95,7 +85,7 @@ function InviteRow({
           <AppIcon
             name={option.icon as AppIconName}
             size={option.icon === 'pickleball' ? 38 : 24}
-            color={L.gold}
+            color={th.accent}
           />
         </View>
 
@@ -109,7 +99,7 @@ function InviteRow({
             <Text style={s.comingSoonText}>SOON</Text>
           </View>
         ) : (
-          <Ionicons name="chevron-forward" size={18} color={L.textMuted} />
+          <Ionicons name="chevron-forward" size={18} color={th.textSecondary} />
         )}
       </Row>
       {!last && <View style={s.divider} />}
@@ -120,6 +110,8 @@ function InviteRow({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function InviteToPlayScreen() {
+  const s = useThemedStyles(sStyles);
+  const { roles: th, statusBarStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id: string; name?: string }>();
 
@@ -139,12 +131,12 @@ export default function InviteToPlayScreen() {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style={statusBarStyle} />
 
       {/* ── Header ── */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color={L.navy} />
+          <Ionicons name="chevron-back" size={20} color={th.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Invite to Play</Text>
         <View style={s.backBtn} />
@@ -180,21 +172,21 @@ export default function InviteToPlayScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: L.page },
+const sStyles = (th: ThemeRoles) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: th.background },
 
   // Header
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 8, paddingVertical: 12, backgroundColor: L.page,
+    paddingHorizontal: 8, paddingVertical: 12, backgroundColor: th.background,
   },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: L.navy, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
+  headerTitle: { color: th.textPrimary, fontSize: text.titleSm.size, fontWeight: '800', textAlign: 'center' },
 
   scroll: { paddingHorizontal: 20, paddingTop: 8 },
 
   subtitle: {
-    color:      L.navy,
+    color: th.textPrimary,
     fontSize: text.pageTitle.size,
     fontWeight: '900',
     lineHeight: 34,
@@ -203,10 +195,10 @@ const s = StyleSheet.create({
 
   // Card containing all rows
   card: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.card,
     borderWidth:     1,
-    borderColor:     L.border,
+    borderColor: th.border,
     overflow:        'hidden',
     marginBottom:    20,
   },
@@ -223,38 +215,38 @@ const s = StyleSheet.create({
     width:           48,
     height:          48,
     borderRadius:    24,
-    backgroundColor: L.goldBg,
+    backgroundColor: th.accentBg,
     borderWidth:     1,
-    borderColor:     L.goldBorder,
+    borderColor: th.accentBorder,
     alignItems:      'center',
     justifyContent:  'center',
     flexShrink:      0,
   },
   rowText: { flex: 1, gap: 3 },
-  rowTitle: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
-  rowDesc: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
+  rowTitle: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
+  rowDesc: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500', lineHeight: 18 },
 
   iconCircleMuted: { opacity: 0.45 },
   comingSoonPill: {
     paddingHorizontal: 9, paddingVertical: 4, borderRadius: shape.pill,
-    backgroundColor: colors.goldBg, borderWidth: 1, borderColor: colors.goldBorder,
+    backgroundColor: th.accentBg, borderWidth: 1, borderColor: th.accentBorder,
   },
   comingSoonText: {
-    color: L.gold, fontSize: text.cardLabel.size, fontWeight: '800',
+    color: th.accent, fontSize: text.cardLabel.size, fontWeight: '800',
     letterSpacing: text.cardLabel.letterSpacing,
   },
   divider: {
-    height: StyleSheet.hairlineWidth, backgroundColor: L.div, marginLeft: 78,
+    height: StyleSheet.hairlineWidth, backgroundColor: th.border, marginLeft: 78,
   },
 
   // Cancel
   cancelBtn: {
-    backgroundColor: L.bg,
+    backgroundColor: th.surface,
     borderRadius: shape.cta,
     borderWidth:     1,
-    borderColor:     L.border,
+    borderColor: th.border,
     paddingVertical: 16,
     alignItems:      'center',
   },
-  cancelText: { color: L.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  cancelText: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 });
