@@ -131,6 +131,11 @@ module.exports = {
       backgroundImage: './assets/images/android-icon-background.png',
     },
     predictiveBackGestureEnabled: false,
+    // expo-sensors' library manifest declares ACTIVITY_RECOGNITION for its
+    // Pedometer. We only use DeviceMotion (onboarding welcome tilt), which
+    // needs no permission. Left in, Play treats the app as a health app and
+    // demands a Health Connect justification for a permission we never use.
+    blockedPermissions: ['android.permission.ACTIVITY_RECOGNITION'],
     // Android resizes rather than pans by default, which pushes chat input off
     // screen — see the note in src/app/community/[id].tsx.
     softwareKeyboardLayoutMode: 'pan',
