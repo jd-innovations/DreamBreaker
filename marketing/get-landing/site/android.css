@@ -3,3 +3,4 @@ dialog{border:0;border-radius:22px;width:min(430px,92vw);padding:33px 28px;color
 @media(max-width:1190px){.actions .qr{display:none}}
 @media(max-width:760px){.actions{gap:9px}.actions .badge,.join{width:min(43vw,173px)}.join{height:min(14.35vw,58px);font-size:clamp(14px,4vw,17px);gap:6px}.join svg{width:21px}.join small{font-size:11px}.android nav .cta{font-size:14px}}
 .join:after{display:none}.join{flex-shrink:0}.android .join:hover{background:var(--accent-hover)}@media(max-width:760px){.actions{gap:2vw}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
