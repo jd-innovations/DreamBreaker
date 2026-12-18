@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
-import heroImage from "@/assets/hero-retro.jpg.asset.json";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -143,13 +142,13 @@ export function Recruitment() {
     <>
       <section className="relative isolate overflow-hidden bg-hero text-hero-foreground">
         <img
-          src={heroImage.url}
-          alt="A player in a striped polo and headband lunges for a low orange ball on a sunlit clay-colored court"
-          width={1792}
-          height={1008}
+          src="/images/hero-court.jpg"
+          alt="Overhead view of a skinny singles match on a dark indoor court, the two playing halves in red, crowd on both sides"
+          width={1942}
+          height={809}
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 -z-10 size-full object-cover object-[72%_center]"
+          className="absolute inset-0 -z-10 size-full object-cover object-[70%_center] opacity-50"
         />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-hero via-hero/80 to-hero/20 md:bg-linear-to-r md:from-hero md:via-hero/80 md:to-transparent" />
 
