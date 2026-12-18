@@ -36,10 +36,11 @@ const STORAGE_KEY = 'theme_setting';
  * honoured — that is how migrated screens get verified — which is why the
  * user-facing control stays behind dev tools until this flips.
  *
- * Flip to true at the end of Phase 3, in the same change that ships the
- * Appearance setting. See THEMING_PLAN.md.
+ * Flipped for ANDROID in the change that shipped the Appearance setting
+ * (account-settings). iOS stays clamped until it gets the same native change.
+ * See THEMING_PLAN.md.
  */
-export const THEME_MIGRATION_COMPLETE = false;
+export const THEME_MIGRATION_COMPLETE = Platform.OS === 'android';
 
 function isThemeSetting(value: string | null): value is ThemeSetting {
   return value === 'light' || value === 'dark' || value === 'system';

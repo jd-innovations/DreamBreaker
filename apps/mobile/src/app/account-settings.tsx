@@ -7,6 +7,7 @@ import {
   ScrollView,
   Image,
   Alert,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,6 +23,7 @@ import { signOut } from '@/lib/auth';
 import { openPrivacy, openTerms } from '@/lib/legal';
 import { isFeatureEnabled, IS_INTERNAL_BUILD } from '@/lib/featureFlags';
 import { ProfileCompletionRing, ShimmerOverlay } from '@/components';
+import { AppearancePicker } from '@/components/settings/AppearancePicker';
 
 // Theme-backed alias — brand values resolve from @/theme.
 
@@ -270,6 +272,10 @@ export default function AccountSettingsScreen() {
             </View>
           ))}
         </View>
+
+        {/* ── APPEARANCE ── Android only until iOS gets dark-mode native
+            support (THEMING_PLAN.md). */}
+        {Platform.OS === 'android' ? <AppearancePicker /> : null}
 
         {/* ── HELP CARD ── */}
         <TouchableOpacity style={styles.helpCard} activeOpacity={0.88}
