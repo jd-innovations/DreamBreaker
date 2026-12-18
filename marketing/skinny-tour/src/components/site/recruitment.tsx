@@ -494,7 +494,14 @@ export function Recruitment() {
             <p className="font-mono text-xs font-bold uppercase tracking-widest text-brand">
               One event platform
             </p>
-            <h3 className="mt-2 text-4xl">Play stays on Pickleballapp.app</h3>
+            <h3 className="mt-2 text-4xl">Play stays on</h3>
+            <img
+              src="/images/pickleballapp-logo-dark.png"
+              alt="Pickleball App"
+              width={780}
+              height={134}
+              className="mt-3 h-10 w-auto sm:h-12"
+            />
             <p className="mt-3 text-sm text-hero-muted">
               Signing up here tells us you want in. Once an event is on, the tour uses
               Pickleballapp.app for:
