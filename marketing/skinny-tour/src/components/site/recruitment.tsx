@@ -500,7 +500,7 @@ export function Recruitment() {
               alt="Pickleball App"
               width={780}
               height={134}
-              className="mt-3 h-10 w-auto sm:h-12"
+              className="mx-auto mt-3 block h-10 w-auto sm:h-12"
             />
             <p className="mt-3 text-sm text-hero-muted">
               Signing up here tells us you want in. Once an event is on, the tour uses
@@ -522,7 +522,7 @@ export function Recruitment() {
               rel="noreferrer"
               className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-ink bg-brand px-5 text-sm font-bold text-brand-foreground transition-opacity hover:opacity-90"
             >
-              Open Pickleballapp.app
+              Open pickleballapp.app
               <ExternalLink className="size-4" aria-hidden="true" />
             </a>
           </aside>
