@@ -12,18 +12,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { signInWithGoogle, signInWithApple, signUp } from '@/lib/auth';
-import { colors, gradients } from '@/theme';
+import { gradients, useTheme, useThemedStyles, type ThemeRoles } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
 import { isPasswordLongEnough, PASSWORD_PLACEHOLDER, PASSWORD_TOO_SHORT_MESSAGE } from '@/lib/authPolicy';
 import { haptics } from '@/lib/haptics';
 import { openPrivacy, openTerms } from '@/lib/legal';
 
-const INPUT_BG = '#EAF1FF';
-const MUTED_BLUE = '#8297C3';
 
 export default function SignUpScreen() {
   const insets = useSafeAreaInsets();
+  const s = useThemedStyles(styles);
+  const { roles: th, scheme } = useTheme();
+  // Light keeps the warm page gradient; dark is the flat page colour.
+  const pageGradient = scheme === 'dark'
+    ? ([th.background, th.background] as const)
+    : gradients.appLight;
   const params = useLocalSearchParams<{ returnTo?: string }>();
   // In-app paths only: an outside URL here would be opened after login (see safeReturnTo).
   const returnTo = safeReturnTo(params.returnTo);
@@ -144,7 +148,7 @@ export default function SignUpScreen() {
   const glowScale = ctaGlow.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1.035] });
 
   return (
-    <LinearGradient colors={gradients.appLight} style={s.gradientRoot}>
+    <LinearGradient colors={pageGradient} style={s.gradientRoot}>
       <KeyboardAvoidingView
         style={s.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -168,7 +172,7 @@ export default function SignUpScreen() {
                   value={fullName}
                   onChangeText={setFullName}
                   placeholder="Jane Smith"
-                  placeholderTextColor={MUTED_BLUE}
+                  placeholderTextColor={th.textSecondary}
                   autoComplete="name"
                   returnKeyType="next"
                 />
@@ -181,7 +185,7 @@ export default function SignUpScreen() {
                   value={email}
                   onChangeText={setEmail}
                   placeholder="you@email.com"
-                  placeholderTextColor={MUTED_BLUE}
+                  placeholderTextColor={th.textSecondary}
                   autoCapitalize="none"
                   keyboardType="email-address"
                   autoComplete="email"
@@ -197,7 +201,7 @@ export default function SignUpScreen() {
                     value={password}
                     onChangeText={setPassword}
                     placeholder={PASSWORD_PLACEHOLDER}
-                    placeholderTextColor={MUTED_BLUE}
+                    placeholderTextColor={th.textSecondary}
                     secureTextEntry={!showPassword}
                     autoComplete="new-password"
                     returnKeyType="done"
@@ -209,7 +213,7 @@ export default function SignUpScreen() {
                     activeOpacity={0.7}
                     hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                   >
-                    <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={21} color={MUTED_BLUE} />
+                    <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={21} color={th.textSecondary} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -226,7 +230,7 @@ export default function SignUpScreen() {
                 activeOpacity={0.92}
               >
                 {loading
-                  ? <ActivityIndicator color={colors.navy} />
+                  ? <ActivityIndicator color={th.onAccent} />
                   : <Text style={s.btnText}>Create Account</Text>}
               </TouchableOpacity>
             </Animated.View>
@@ -240,7 +244,7 @@ export default function SignUpScreen() {
             {appleAvailable && (
               appleLoading ? (
                 <View style={[s.googleBtn, s.btnLoading]}>
-                  <ActivityIndicator color={colors.navy} />
+                  <ActivityIndicator color={th.onAccent} />
                 </View>
               ) : (
                 <AppleAuthentication.AppleAuthenticationButton
@@ -260,7 +264,7 @@ export default function SignUpScreen() {
               activeOpacity={0.85}
             >
               {googleLoading ? (
-                <ActivityIndicator color={colors.navy} />
+                <ActivityIndicator color={th.onAccent} />
               ) : (
                 <View style={s.googleBtnContent}>
                   <Ionicons name="logo-google" size={20} color="#4285F4" />
@@ -291,7 +295,7 @@ export default function SignUpScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const styles = (th: ThemeRoles) => StyleSheet.create({
   gradientRoot: { flex: 1 },
   flex: { flex: 1, backgroundColor: 'transparent' },
   container: {
@@ -310,14 +314,14 @@ const s = StyleSheet.create({
     marginBottom: 30,
   },
   heading: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.pageTitle.size,
     lineHeight: 36,
     fontWeight: '900',
     textAlign: 'center',
   },
   sub: {
-    color: MUTED_BLUE,
+    color: th.textSecondary,
     fontSize: text.body.size, fontWeight: '500',
     lineHeight: 22,
     marginTop: 5,
@@ -327,18 +331,18 @@ const s = StyleSheet.create({
   form: { gap: 18 },
   field: { gap: 8 },
   label: {
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.fieldLabel.size,
     fontWeight: '800',
   },
   input: {
     minHeight: 48,
-    backgroundColor: INPUT_BG,
+    backgroundColor: th.surfaceElevated,
     borderWidth: 1,
-    borderColor: 'rgba(130,151,195,0.08)',
+    borderColor: th.border,
     borderRadius: shape.panel,
     paddingHorizontal: 15,
-    color: colors.navy,
+    color: th.textPrimary,
     fontSize: text.body.size,
     fontWeight: '500',
   },
@@ -364,8 +368,8 @@ const s = StyleSheet.create({
     top: 5,
     bottom: -7,
     borderRadius: shape.cta,
-    backgroundColor: colors.gold,
-    shadowColor: colors.gold,
+    backgroundColor: th.accent,
+    shadowColor: th.accent,
     shadowOpacity: 0.45,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 0 },
@@ -373,13 +377,13 @@ const s = StyleSheet.create({
   },
   btn: {
     minHeight: 54,
-    backgroundColor: colors.gold,
+    backgroundColor: th.accent,
     borderRadius: shape.cta,
     borderWidth: 2,
-    borderColor: colors.navy,
+    borderColor: th.onAccent,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.navy,
+    shadowColor: th.shadow,
     shadowOpacity: 0.14,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
@@ -387,7 +391,7 @@ const s = StyleSheet.create({
   },
   btnLoading: { opacity: 0.78 },
   btnText: {
-    color: colors.navy,
+    color: th.onAccent,
     fontSize: text.actionLarge.size,
     fontWeight: '800',
   },
@@ -399,8 +403,8 @@ const s = StyleSheet.create({
     marginTop: 30,
     marginBottom: 26,
   },
-  dividerLine: { flex: 1, height: 1, backgroundColor: '#E4E9F4' },
-  dividerText: { color: MUTED_BLUE, fontSize: text.controlLabel.size, fontWeight: '700' },
+  dividerLine: { flex: 1, height: 1, backgroundColor: th.border },
+  dividerText: { color: th.textSecondary, fontSize: text.controlLabel.size, fontWeight: '700' },
 
   appleBtn: {
     height: 54,
@@ -413,9 +417,9 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E7DED0',
+    borderColor: th.borderWarm,
     borderRadius: shape.card,
-    backgroundColor: 'rgba(255,255,255,0.86)',
+    backgroundColor: th.surface,
     marginBottom: 20,
   },
   googleBtnContent: {
@@ -424,12 +428,12 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  googleBtnText: { color: colors.navy, fontSize: text.actionLarge.size, fontWeight: '800' },
+  googleBtnText: { color: th.textPrimary, fontSize: text.actionLarge.size, fontWeight: '800' },
 
   linkBtn: { alignItems: 'center', marginBottom: 18 },
-  linkText: { color: MUTED_BLUE, fontSize: text.link.size, fontWeight: '700' },
-  linkAccent: { color: colors.gold, fontWeight: '900' },
+  linkText: { color: th.textSecondary, fontSize: text.link.size, fontWeight: '700' },
+  linkAccent: { color: th.accent, fontWeight: '900' },
 
-  terms: { color: MUTED_BLUE, fontSize: 11, textAlign: 'center', lineHeight: 16 },
-  termsLink: { color: MUTED_BLUE, fontSize: 11, lineHeight: 16, fontWeight: '700', textDecorationLine: 'underline' },
+  terms: { color: th.textSecondary, fontSize: 11, textAlign: 'center', lineHeight: 16 },
+  termsLink: { color: th.textSecondary, fontSize: 11, lineHeight: 16, fontWeight: '700', textDecorationLine: 'underline' },
 });
