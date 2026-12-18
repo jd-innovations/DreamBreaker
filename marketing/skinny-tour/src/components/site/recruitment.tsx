@@ -9,18 +9,12 @@ import {
   MapPin,
   UserRound,
 } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Input } from "@/components/ui/input";
+import { fetchSignupBoard, submitSignup } from "@/lib/signup-api";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  ROLES,
-  addSignup,
-  rankRegions,
-  roleTotals,
-  toPublicSignup,
-  type SignupSort,
-} from "@/lib/recruitment";
+import { ROLES, rankRegions, roleTotals, toPublicSignup, type SignupSort } from "@/lib/recruitment";
 import {
   RECENT_SIGNUPS,
   REGION_NAMES,
@@ -78,11 +72,14 @@ const EMPTY_DRAFT = {
   region: "SoCal" as Region,
   roles: [] as RecruitmentRole[],
   notes: "",
+  showPublic: false,
+  website: "",
 };
 
 const inputClass =
   "min-h-11 border-2 border-ink bg-background text-base shadow-none md:text-base focus-visible:ring-2";
-const selectClass = "mt-1.5 min-h-11 w-full rounded-md border-2 border-ink bg-background px-3 text-base";
+const selectClass =
+  "mt-1.5 min-h-11 w-full rounded-md border-2 border-ink bg-background px-3 text-base";
 
 function sectionOf(region: Region) {
   return SECTION_NAMES.find((name) => (SECTIONS[name] as readonly Region[]).includes(region));
@@ -106,7 +103,34 @@ export function Recruitment() {
   const [sort, setSort] = useState<SignupSort>("all");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const nextId = useRef(1);
+  const [saving, setSaving] = useState(false);
+
+  // Real sign-ups are added on top of the sample board, which stays for now.
+  async function loadBoard() {
+    const board = await fetchSignupBoard();
+    if (!board) return;
+    let merged = SIGNUP_COUNTS;
+    for (const row of board.counts) {
+      merged = merged.some((m) => m.region === row.region)
+        ? merged.map((m) =>
+            m.region === row.region
+              ? {
+                  ...m,
+                  player: m.player + row.player,
+                  director: m.director + row.director,
+                  facility: m.facility + row.facility,
+                }
+              : m,
+          )
+        : [...merged, row];
+    }
+    setCounts(merged);
+    setRecent([...board.recent, ...RECENT_SIGNUPS]);
+  }
+
+  useEffect(() => {
+    void loadBoard();
+  }, []);
 
   const totals = roleTotals(counts);
   const ranked = rankRegions(counts, sort);
@@ -121,21 +145,33 @@ export function Recruitment() {
     setError("");
   }
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
+    if (saving) return;
     if (draft.roles.length === 0) {
       setError("Choose at least one role. A director can also select Player.");
       setNotice("");
       return;
     }
 
-    // Only the public fields leave the form: email and notes are never put on the page.
-    const signup = toPublicSignup(`session-${nextId.current++}`, draft);
-    setRecent((current) => [signup, ...current]);
-    setCounts((current) => addSignup(current, signup.region, signup.roles));
-    setDraft({ ...EMPTY_DRAFT });
+    setSaving(true);
     setError("");
-    setNotice(`You're on the board as ${signup.displayName}.`);
+    setNotice("");
+    const failure = await submitSignup(draft);
+    setSaving(false);
+    if (failure) {
+      setError(failure);
+      return;
+    }
+
+    const shown = draft.showPublic ? toPublicSignup("you", draft).displayName : null;
+    setDraft({ ...EMPTY_DRAFT });
+    setNotice(
+      shown
+        ? `You're in! You're on the board as ${shown}.`
+        : "You're in! We'll be in touch by email.",
+    );
+    await loadBoard();
   }
 
   return (
@@ -386,9 +422,7 @@ export function Recruitment() {
                 Tour region
                 <select
                   value={draft.region}
-                  onChange={(event) =>
-                    setDraft({ ...draft, region: event.target.value as Region })
-                  }
+                  onChange={(event) => setDraft({ ...draft, region: event.target.value as Region })}
                   className={selectClass}
                 >
                   {REGION_NAMES.map((region) => (
@@ -411,6 +445,28 @@ export function Recruitment() {
               </label>
             </div>
 
+            {/* Honeypot: hidden from people, filled in by bots. */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={draft.website}
+              onChange={(event) => setDraft({ ...draft, website: event.target.value })}
+              className="absolute -left-[9999px] h-0 w-0 opacity-0"
+            />
+
+            <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm font-semibold">
+              <input
+                type="checkbox"
+                checked={draft.showPublic}
+                onChange={(event) => setDraft({ ...draft, showPublic: event.target.checked })}
+                className="mt-0.5 size-4 accent-brand"
+              />
+              Show me on the public sign-up list (first name and last initial only)
+            </label>
+
             <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
               <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               Your email and notes are for tour admins only and never appear on this page.
@@ -418,13 +474,14 @@ export function Recruitment() {
 
             <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-muted-foreground">
-                Preview only: nothing is saved or sent yet, and your entry clears on reload.
+                One sign-up per email. Need a change? Email support@pickleballapp.app.
               </p>
               <button
                 type="submit"
+                disabled={saving}
                 className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border-2 border-ink bg-brand px-5 text-sm font-bold text-brand-foreground transition-opacity hover:opacity-90"
               >
-                Count me in
+                {saving ? "Saving…" : "Count me in"}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>
             </div>
