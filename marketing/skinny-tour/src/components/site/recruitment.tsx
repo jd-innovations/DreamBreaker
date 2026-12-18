@@ -500,7 +500,7 @@ export function Recruitment() {
               alt="Pickleball App"
               width={780}
               height={134}
-              className="mx-auto mt-3 block h-10 w-auto sm:h-12"
+              className="mt-3 h-10 w-auto sm:h-12"
             />
             <p className="mt-3 text-sm text-hero-muted">
               Signing up here tells us you want in. Once an event is on, the tour uses
