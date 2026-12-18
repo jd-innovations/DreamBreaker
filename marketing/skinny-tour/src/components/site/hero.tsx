@@ -16,7 +16,7 @@ export function Hero() {
         decoding="async"
         className="absolute inset-0 -z-10 size-full object-cover object-[70%_center] opacity-50"
       />
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-hero via-hero/70 to-hero/10 md:bg-linear-to-r md:from-hero md:via-hero/75 md:to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-t from-hero/80 via-hero/40 to-transparent md:bg-linear-to-r md:from-hero/80 md:via-hero/35 md:to-transparent" />
 
       <div className="mx-auto flex min-h-[34rem] max-w-6xl flex-col justify-end px-4 pb-8 pt-40 md:min-h-[38rem] md:justify-center md:py-20">
         <p className="inline-flex w-fit items-center rounded-full border-2 border-brand px-3 py-1 text-sm font-bold text-brand">
