@@ -1,23 +1,17 @@
 import { cn } from "@/lib/utils";
 
-/** Tour mark: half a pickleball beside a court centerline — one half, one player. */
+/** Tour mark: a skinny singles court, the half in play shaded red. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn("size-8", className)} aria-hidden="true">
-      <rect width="32" height="32" rx="7" fill="var(--hero)" />
-      <path d="M15 5a11 11 0 0 0 0 22Z" fill="var(--brand)" />
-      <circle cx="10" cy="11.5" r="1.4" fill="var(--hero)" />
-      <circle cx="8.5" cy="17" r="1.4" fill="var(--hero)" />
-      <circle cx="12" cy="21.5" r="1.4" fill="var(--hero)" />
-      <circle cx="12.5" cy="15.5" r="1.1" fill="var(--hero)" />
-      <rect x="17" y="5" width="2" height="22" rx="1" fill="var(--hero-foreground)" />
-      <path
-        d="M21 5a11 11 0 0 1 0 22"
-        fill="none"
-        stroke="var(--hero-muted)"
-        strokeWidth="1.5"
-        strokeDasharray="2 3"
-      />
+    <svg viewBox="0 0 62 100" className={cn("h-10 w-auto", className)} aria-hidden="true">
+      <rect x="6.5" y="2" width="49" height="96" fill="#ffffff" />
+      <rect x="6.5" y="2" width="24.5" height="29" fill="#e5432b" />
+      <rect x="6.5" y="69" width="24.5" height="29" fill="#e5432b" />
+      <g fill="none" stroke="#000000" strokeWidth="2.5">
+        <rect x="6.5" y="2" width="49" height="96" strokeWidth="3.5" />
+        <path d="M6.5 31h49M6.5 69h49M31 2v29M31 69v29" />
+        <path d="M1 50h60" strokeWidth="3.5" />
+      </g>
     </svg>
   );
 }
