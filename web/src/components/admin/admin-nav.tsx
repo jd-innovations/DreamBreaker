@@ -18,7 +18,7 @@ import Link from "next/link";
 import {
   Users, CurrencyDollar, Trophy, Gauge, Gear, SignOut, ShieldCheck, Envelope, Megaphone,
   CheckFat, ChatCircleDots, Star, PencilSimple, Buildings, Flag, Ticket, Wallet, Storefront,
-  GraduationCap, MagnifyingGlassPlus, UploadSimple, Tray, EnvelopeOpen,
+  GraduationCap, MagnifyingGlassPlus, UploadSimple, Tray, EnvelopeOpen, Handshake, MapTrifold,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
 import { Logo } from "@/components/layout/logo";
@@ -63,6 +63,10 @@ export const ADMIN_GROUPS: { title: string; items: Item[] }[] = [
   { title: "MANAGEMENT", items: [
     { kind: "section", id: "users", label: "Users", icon: Users },
     { kind: "section", id: "tournaments", label: "Tournaments", icon: Trophy },
+  ] },
+  { title: "TOUR", items: [
+    { kind: "page", href: "/admin/tour-setup", label: "Tour Setup", icon: MapTrifold },
+    { kind: "page", href: "/admin/tour-signups", label: "Tour Sign-ups", icon: Handshake },
   ] },
   { title: "COURTS", items: [
     { kind: "page", href: "/admin/facility-submissions", label: "Court Submissions", icon: Tray, badge: "court_submissions" },
