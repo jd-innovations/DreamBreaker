@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GetInvolvedRouteImport } from './routes/get-involved'
+import { Route as PlayersSampleRouteImport } from './routes/players.sample'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const GetInvolvedRoute = GetInvolvedRouteImport.update({
   path: '/get-involved',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayersSampleRoute = PlayersSampleRouteImport.update({
+  id: '/players/sample',
+  path: '/players/sample',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/get-involved': typeof GetInvolvedRoute
+  '/players/sample': typeof PlayersSampleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/get-involved': typeof GetInvolvedRoute
+  '/players/sample': typeof PlayersSampleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/get-involved': typeof GetInvolvedRoute
+  '/players/sample': typeof PlayersSampleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/get-involved'
+  fullPaths: '/' | '/get-involved' | '/players/sample'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/get-involved'
-  id: '__root__' | '/' | '/get-involved'
+  to: '/' | '/get-involved' | '/players/sample'
+  id: '__root__' | '/' | '/get-involved' | '/players/sample'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   GetInvolvedRoute: typeof GetInvolvedRoute
+  PlayersSampleRoute: typeof PlayersSampleRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GetInvolvedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/players/sample': {
+      id: '/players/sample'
+      path: '/players/sample'
+      fullPath: '/players/sample'
+      preLoaderRoute: typeof PlayersSampleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   GetInvolvedRoute: GetInvolvedRoute,
+  PlayersSampleRoute: PlayersSampleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
