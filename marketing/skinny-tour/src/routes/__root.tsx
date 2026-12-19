@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BottomNav, SiteFooter, SiteHeader } from "../components/site/site-header";
 import { PreferencesProvider } from "../hooks/use-preferences";
 import { PREFERENCES_SCRIPT } from "../lib/preferences";
+import { SITE_NAME } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -78,34 +79,23 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Each content route sets its own title, description, canonical URL and preview via pageHead().
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Skinny Singles Pickleball Tour" },
-      {
-        name: "description",
-        content:
-          "Results, rankings, player feed and event sign-ups for the Skinny Singles Pickleball Tour.",
-      },
-      { name: "author", content: "Skinny Singles Pickleball Tour" },
-      { property: "og:title", content: "Skinny Singles Pickleball Tour" },
-      {
-        property: "og:description",
-        content:
-          "Results, rankings, player feed and event sign-ups for the Skinny Singles Pickleball Tour.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { title: SITE_NAME },
+      { name: "author", content: SITE_NAME },
+      { name: "theme-color", content: "#241a12" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
