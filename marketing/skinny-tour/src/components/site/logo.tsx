@@ -21,10 +21,10 @@ export function Logo({ className }: { className?: string }) {
     <span className={cn("flex min-w-0 items-center gap-2", className)}>
       <LogoMark className="shrink-0" />
       <span className="min-w-0 leading-none">
-        <span className="block truncate font-display text-2xl uppercase leading-none tracking-wide">
+        <span className="block truncate font-display text-[1.875rem] uppercase leading-none tracking-wide">
           Skinny Singles
         </span>
-        <span className="block truncate text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+        <span className="block truncate text-[0.78125rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           Pickleball Tour
         </span>
       </span>
