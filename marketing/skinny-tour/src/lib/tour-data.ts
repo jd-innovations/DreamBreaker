@@ -2,6 +2,7 @@
 export const REGISTRATION_URL = "https://pickleballapp.app";
 /** PickleballApp on the App Store. Android is left out until Google Play approves it. */
 export const APP_STORE_URL = "https://apps.apple.com/app/id6812278259";
+export const FACEBOOK_GROUP_URL = "https://www.facebook.com/share/g/18z71PryCH/";
 
 export type Division = "men" | "women";
 export type EventLevel = "Regional" | "Sectional" | "National";
