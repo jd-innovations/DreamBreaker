@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { Section } from "./section";
 import { SignupConfirm } from "./signup-confirm";
 import { Segmented } from "./segmented";
+import { HeroPhoto } from "@/components/site/hero-photo";
 
 const ROLE_META = {
   player: {
@@ -160,14 +161,9 @@ export function Recruitment() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-hero text-hero-foreground">
-        <img
-          src="/images/hero-court.jpg"
-          alt="Overhead view of a skinny singles match on a dark indoor court, the two playing halves in red, crowd on both sides"
-          width={1942}
-          height={809}
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 -z-10 size-full object-cover object-[70%_center] opacity-50"
+        <HeroPhoto
+          alt="A singles player lunging for a low backhand on a dark indoor court, crowd behind"
+          priority
         />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-hero/90 via-hero/55 to-hero/10 md:bg-linear-to-r md:from-hero/85 md:via-hero/45 md:to-transparent" />
 

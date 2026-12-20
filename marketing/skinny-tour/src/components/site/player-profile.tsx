@@ -4,6 +4,7 @@ import { REGISTRATION_URL } from "@/lib/tour-data";
 import { cn } from "@/lib/utils";
 
 import { LevelBadge, Section } from "./section";
+import { HeroPhoto } from "@/components/site/hero-photo";
 
 // Sample data only: shows the profile layout. Real profiles will come from PickleballApp
 // (tour players only, first name + last initial, no contact details).
@@ -109,14 +110,7 @@ export function PlayerProfile() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-hero text-hero-foreground">
-        <img
-          src="/images/hero-court.jpg"
-          alt=""
-          width={1942}
-          height={809}
-          decoding="async"
-          className="absolute inset-0 -z-10 size-full object-cover object-[70%_center] opacity-50"
-        />
+        <HeroPhoto />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-hero/90 via-hero/55 to-hero/10 md:bg-linear-to-r md:from-hero/85 md:via-hero/45 md:to-transparent" />
 
         <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
