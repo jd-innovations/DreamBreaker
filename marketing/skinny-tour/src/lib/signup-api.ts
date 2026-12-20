@@ -1,12 +1,12 @@
 import { supabase } from "./supabase";
 import type { SignupSubmission } from "./recruitment";
-import type { PublicSignup, RegionSignups } from "./tour-data";
+import type { PublicSignup, StateSignups } from "./tour-data";
 
 const SERIES = "skinny-singles";
 
-export type SignupBoard = { counts: RegionSignups[]; recent: PublicSignup[] };
+export type SignupBoard = { counts: StateSignups[]; recent: PublicSignup[] };
 
-/** Real sign-ups from PickleballApp: counts by region and the opt-in public list. */
+/** Real sign-ups from PickleballApp: counts by state and the opt-in public list. */
 export async function fetchSignupBoard(): Promise<SignupBoard | null> {
   if (!supabase) return null;
   const { data, error } = await supabase.rpc("tour_signup_board", { p_series: SERIES });
@@ -19,6 +19,7 @@ const MESSAGES: Record<string, string> = {
   invalid_name: "Please enter your full name.",
   invalid_email: "Please enter a valid email address.",
   invalid_city: "Please enter your city.",
+  invalid_state: "Please choose your state.",
   invalid_notes: "Notes can be up to 1,000 characters.",
   invalid_roles: "Choose at least one role.",
   rate_limited: "Too many sign-ups from this network. Please try again in an hour.",
@@ -33,7 +34,7 @@ export async function submitSignup(
     p_name: submission.name,
     p_email: submission.email,
     p_city: submission.city,
-    p_region: submission.region,
+    p_state: submission.state,
     p_roles: submission.roles,
     p_notes: submission.notes,
     p_show_public: submission.showPublic,

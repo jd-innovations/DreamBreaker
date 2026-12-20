@@ -292,36 +292,100 @@ export const FEED: FeedPost[] = [
 
 export type RecruitmentRole = "player" | "director" | "facility";
 
-/** Sign-up totals per tour region. Counts only: no names or contact details. */
-export type RegionSignups = { region: Region } & Record<RecruitmentRole, number>;
+/**
+ * US states plus DC, keyed by the two-letter code the database stores
+ * (public.tour_state_codes()). Sign-ups collect the state; tour regions are
+ * drawn later as a grouping of states.
+ */
+export const US_STATES = {
+  AL: "Alabama",
+  AK: "Alaska",
+  AZ: "Arizona",
+  AR: "Arkansas",
+  CA: "California",
+  CO: "Colorado",
+  CT: "Connecticut",
+  DE: "Delaware",
+  DC: "District of Columbia",
+  FL: "Florida",
+  GA: "Georgia",
+  HI: "Hawaii",
+  ID: "Idaho",
+  IL: "Illinois",
+  IN: "Indiana",
+  IA: "Iowa",
+  KS: "Kansas",
+  KY: "Kentucky",
+  LA: "Louisiana",
+  ME: "Maine",
+  MD: "Maryland",
+  MA: "Massachusetts",
+  MI: "Michigan",
+  MN: "Minnesota",
+  MS: "Mississippi",
+  MO: "Missouri",
+  MT: "Montana",
+  NE: "Nebraska",
+  NV: "Nevada",
+  NH: "New Hampshire",
+  NJ: "New Jersey",
+  NM: "New Mexico",
+  NY: "New York",
+  NC: "North Carolina",
+  ND: "North Dakota",
+  OH: "Ohio",
+  OK: "Oklahoma",
+  OR: "Oregon",
+  PA: "Pennsylvania",
+  RI: "Rhode Island",
+  SC: "South Carolina",
+  SD: "South Dakota",
+  TN: "Tennessee",
+  TX: "Texas",
+  UT: "Utah",
+  VT: "Vermont",
+  VA: "Virginia",
+  WA: "Washington",
+  WV: "West Virginia",
+  WI: "Wisconsin",
+  WY: "Wyoming",
+} as const;
+export type StateCode = keyof typeof US_STATES;
+/** Codes in alphabetical order of the state's name, for the form's list. */
+export const STATE_CODES = (Object.keys(US_STATES) as StateCode[]).sort((a, b) =>
+  US_STATES[a].localeCompare(US_STATES[b]),
+);
+
+/** Sign-up totals per state. Counts only: no names or contact details. */
+export type StateSignups = { state: StateCode } & Record<RecruitmentRole, number>;
 
 /** What the public page may show about one sign-up. Email and notes are never part of it. */
 export type PublicSignup = {
   id: string;
   displayName: string;
   city: string;
-  region: Region;
+  state: StateCode;
   roles: RecruitmentRole[];
 };
 
 // Sample sign-up numbers for the UI-only build.
-export const SIGNUP_COUNTS: RegionSignups[] = [
-  { region: "SoCal", player: 86, director: 7, facility: 5 },
-  { region: "Texas", player: 74, director: 9, facility: 6 },
-  { region: "Florida", player: 61, director: 5, facility: 4 },
-  { region: "Great Lakes", player: 43, director: 4, facility: 3 },
-  { region: "Mid-Atlantic", player: 38, director: 6, facility: 2 },
-  { region: "Pacific Northwest", player: 29, director: 3, facility: 2 },
-  { region: "New England", player: 22, director: 2, facility: 1 },
-  { region: "Plains", player: 17, director: 1, facility: 2 },
+export const SIGNUP_COUNTS: StateSignups[] = [
+  { state: "CA", player: 86, director: 7, facility: 5 },
+  { state: "TX", player: 74, director: 9, facility: 6 },
+  { state: "FL", player: 61, director: 5, facility: 4 },
+  { state: "IL", player: 43, director: 4, facility: 3 },
+  { state: "MD", player: 38, director: 6, facility: 2 },
+  { state: "WA", player: 29, director: 3, facility: 2 },
+  { state: "MA", player: 22, director: 2, facility: 1 },
+  { state: "KS", player: 17, director: 1, facility: 2 },
 ];
 
 // Sample recent sign-ups, already reduced to what the public page shows.
 export const RECENT_SIGNUPS: PublicSignup[] = [
-  { id: "signup-1", displayName: "Maya C.", city: "San Diego, CA", region: "SoCal", roles: ["player", "director"] },
-  { id: "signup-2", displayName: "Sunset Paddle Club", city: "Austin, TX", region: "Texas", roles: ["facility"] },
-  { id: "signup-3", displayName: "Derek R.", city: "Tampa, FL", region: "Florida", roles: ["player"] },
-  { id: "signup-4", displayName: "Northside Recreation Center", city: "Plano, TX", region: "Texas", roles: ["facility"] },
-  { id: "signup-5", displayName: "Alana B.", city: "Baltimore, MD", region: "Mid-Atlantic", roles: ["director"] },
-  { id: "signup-6", displayName: "Tom W.", city: "Chicago, IL", region: "Great Lakes", roles: ["player"] },
+  { id: "signup-1", displayName: "Maya C.", city: "San Diego", state: "CA", roles: ["player", "director"] },
+  { id: "signup-2", displayName: "Sunset Paddle Club", city: "Austin", state: "TX", roles: ["facility"] },
+  { id: "signup-3", displayName: "Derek R.", city: "Tampa", state: "FL", roles: ["player"] },
+  { id: "signup-4", displayName: "Northside Recreation Center", city: "Plano", state: "TX", roles: ["facility"] },
+  { id: "signup-5", displayName: "Alana B.", city: "Baltimore", state: "MD", roles: ["director"] },
+  { id: "signup-6", displayName: "Tom W.", city: "Chicago", state: "IL", roles: ["player"] },
 ];

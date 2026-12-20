@@ -14,18 +14,17 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { fetchSignupBoard, submitSignup } from "@/lib/signup-api";
 import { Textarea } from "@/components/ui/textarea";
-import { ROLES, rankRegions, roleTotals, type SignupSort } from "@/lib/recruitment";
+import { ROLES, mergeCounts, rankStates, roleTotals, type SignupSort } from "@/lib/recruitment";
 import {
   RECENT_SIGNUPS,
-  REGION_NAMES,
   REGISTRATION_URL,
-  SECTIONS,
-  SECTION_NAMES,
   SIGNUP_COUNTS,
+  STATE_CODES,
+  US_STATES,
   type PublicSignup,
   type RecruitmentRole,
-  type Region,
-  type RegionSignups,
+  type StateCode,
+  type StateSignups,
 } from "@/lib/tour-data";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +69,7 @@ const EMPTY_DRAFT = {
   name: "",
   email: "",
   city: "",
-  region: "SoCal" as Region,
+  state: "" as StateCode | "",
   roles: [] as RecruitmentRole[],
   notes: "",
   showPublic: false,
@@ -81,10 +80,6 @@ const inputClass =
   "min-h-11 border-2 border-ink bg-background text-base shadow-none md:text-base focus-visible:ring-2";
 const selectClass =
   "mt-1.5 min-h-11 w-full rounded-md border-2 border-ink bg-background px-3 text-base";
-
-function sectionOf(region: Region) {
-  return SECTION_NAMES.find((name) => (SECTIONS[name] as readonly Region[]).includes(region));
-}
 
 function RoleBadge({ role }: { role: RecruitmentRole }) {
   const meta = ROLE_META[role];
@@ -98,7 +93,7 @@ function RoleBadge({ role }: { role: RecruitmentRole }) {
 }
 
 export function Recruitment() {
-  const [counts, setCounts] = useState<RegionSignups[]>(SIGNUP_COUNTS);
+  const [counts, setCounts] = useState<StateSignups[]>(SIGNUP_COUNTS);
   const [recent, setRecent] = useState<PublicSignup[]>(RECENT_SIGNUPS);
   const [draft, setDraft] = useState({ ...EMPTY_DRAFT });
   const [sort, setSort] = useState<SignupSort>("all");
@@ -111,22 +106,7 @@ export function Recruitment() {
   async function loadBoard() {
     const board = await fetchSignupBoard();
     if (!board) return;
-    let merged = SIGNUP_COUNTS;
-    for (const row of board.counts) {
-      merged = merged.some((m) => m.region === row.region)
-        ? merged.map((m) =>
-            m.region === row.region
-              ? {
-                  ...m,
-                  player: m.player + row.player,
-                  director: m.director + row.director,
-                  facility: m.facility + row.facility,
-                }
-              : m,
-          )
-        : [...merged, row];
-    }
-    setCounts(merged);
+    setCounts(mergeCounts(SIGNUP_COUNTS, board.counts));
     setRecent([...board.recent, ...RECENT_SIGNUPS]);
   }
 
@@ -135,7 +115,7 @@ export function Recruitment() {
   }, []);
 
   const totals = roleTotals(counts);
-  const ranked = rankRegions(counts, sort);
+  const ranked = rankStates(counts, sort);
 
   function toggleRole(role: RecruitmentRole) {
     setDraft((current) => ({
@@ -154,10 +134,15 @@ export function Recruitment() {
       setError("Choose at least one role. A director can also select Player.");
       return;
     }
+    const state = draft.state;
+    if (!state) {
+      setError("Please choose your state.");
+      return;
+    }
 
     setSaving(true);
     setError("");
-    const failure = await submitSignup(draft);
+    const failure = await submitSignup({ ...draft, state });
     setSaving(false);
     if (failure) {
       setError(failure);
@@ -259,23 +244,23 @@ export function Recruitment() {
         </ul>
       </Section>
 
-      <Section id="scoreboard" eyebrow="Sign-ups by tour region" title="Who's in">
+      <Section id="scoreboard" eyebrow="Sign-ups by state" title="Who's in">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <Segmented
               scroll
-              label="Rank regions by"
+              label="Rank states by"
               options={SORT_OPTIONS}
               value={sort}
               onChange={setSort}
             />
             <ol
-              aria-label="Regions ranked by sign-ups"
+              aria-label="States ranked by sign-ups"
               className="mt-4 overflow-hidden rounded-xl border-2 border-ink bg-card text-card-foreground shadow-hard"
             >
               {ranked.map((row) => (
                 <li
-                  key={row.region}
+                  key={row.state}
                   className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-3 py-3 last:border-b-0 sm:px-4"
                 >
                   <span
@@ -288,7 +273,7 @@ export function Recruitment() {
                     {row.rank}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate font-bold">{row.region}</p>
+                    <p className="truncate font-bold">{US_STATES[row.state]}</p>
                     <p className="font-mono text-xs tabular-nums text-muted-foreground">
                       {row.player} players · {row.director} directors · {row.facility} facilities
                     </p>
@@ -325,7 +310,7 @@ export function Recruitment() {
                   <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
                     <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">
-                      {signup.city} · {signup.region}
+                      {signup.city}, {signup.state}
                     </span>
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -412,20 +397,26 @@ export function Recruitment() {
                   onChange={(event) => setDraft({ ...draft, city: event.target.value })}
                   required
                   autoComplete="address-level2"
-                  placeholder="City, state"
                   className={cn(inputClass, "mt-1.5")}
                 />
               </label>
               <label className="text-sm font-bold">
-                Tour region
+                State
                 <select
-                  value={draft.region}
-                  onChange={(event) => setDraft({ ...draft, region: event.target.value as Region })}
+                  value={draft.state}
+                  onChange={(event) =>
+                    setDraft({ ...draft, state: event.target.value as StateCode | "" })
+                  }
+                  required
+                  autoComplete="address-level1"
                   className={selectClass}
                 >
-                  {REGION_NAMES.map((region) => (
-                    <option key={region} value={region}>
-                      {region} ({sectionOf(region)})
+                  <option value="" disabled>
+                    Choose your state
+                  </option>
+                  {STATE_CODES.map((code) => (
+                    <option key={code} value={code}>
+                      {US_STATES[code]}
                     </option>
                   ))}
                 </select>

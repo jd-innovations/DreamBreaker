@@ -1,15 +1,15 @@
-import type { PublicSignup, RecruitmentRole, Region, RegionSignups } from "./tour-data";
+import { US_STATES, type PublicSignup, type RecruitmentRole, type StateCode, type StateSignups } from "./tour-data";
 
 export const ROLES: RecruitmentRole[] = ["player", "director", "facility"];
 export type SignupSort = "all" | RecruitmentRole;
-export type RankedRegion = RegionSignups & { rank: number; total: number };
+export type RankedState = StateSignups & { rank: number; total: number };
 
 /** Everything a person types into the sign-up form, private fields included. */
 export type SignupSubmission = {
   name: string;
   email: string;
   city: string;
-  region: Region;
+  state: StateCode;
   roles: RecruitmentRole[];
   notes: string;
 };
@@ -34,30 +34,50 @@ export function toPublicSignup(id: string, submission: SignupSubmission): Public
     id,
     displayName: publicName(submission.name, submission.roles),
     city: submission.city.trim(),
-    region: submission.region,
+    state: submission.state,
     roles: ROLES.filter((role) => submission.roles.includes(role)),
   };
 }
 
-/** Adds one sign-up to its region's counts, once per selected role. */
+/** Adds one sign-up to its state's counts, once per selected role. */
 export function addSignup(
-  rows: RegionSignups[],
-  region: Region,
+  rows: StateSignups[],
+  state: StateCode,
   roles: RecruitmentRole[],
-): RegionSignups[] {
-  const bump = (row: RegionSignups): RegionSignups => ({
+): StateSignups[] {
+  const bump = (row: StateSignups): StateSignups => ({
     ...row,
     player: row.player + (roles.includes("player") ? 1 : 0),
     director: row.director + (roles.includes("director") ? 1 : 0),
     facility: row.facility + (roles.includes("facility") ? 1 : 0),
   });
-  if (rows.some((row) => row.region === region)) {
-    return rows.map((row) => (row.region === region ? bump(row) : row));
+  if (rows.some((row) => row.state === state)) {
+    return rows.map((row) => (row.state === state ? bump(row) : row));
   }
-  return [...rows, bump({ region, player: 0, director: 0, facility: 0 })];
+  return [...rows, bump({ state, player: 0, director: 0, facility: 0 })];
 }
 
-export function roleTotals(rows: RegionSignups[]): Record<RecruitmentRole, number> {
+/** Merges two sets of state counts, adding up states that appear in both. */
+export function mergeCounts(base: StateSignups[], extra: StateSignups[]): StateSignups[] {
+  let merged = base;
+  for (const row of extra) {
+    merged = merged.some((m) => m.state === row.state)
+      ? merged.map((m) =>
+          m.state === row.state
+            ? {
+                ...m,
+                player: m.player + row.player,
+                director: m.director + row.director,
+                facility: m.facility + row.facility,
+              }
+            : m,
+        )
+      : [...merged, row];
+  }
+  return merged;
+}
+
+export function roleTotals(rows: StateSignups[]): Record<RecruitmentRole, number> {
   return {
     player: rows.reduce((sum, row) => sum + row.player, 0),
     director: rows.reduce((sum, row) => sum + row.director, 0),
@@ -65,13 +85,13 @@ export function roleTotals(rows: RegionSignups[]): Record<RecruitmentRole, numbe
   };
 }
 
-/** Regions ordered by sign-ups, most first, ranked from 1. Sort by one role or by all of them. */
-export function rankRegions(rows: RegionSignups[], sort: SignupSort): RankedRegion[] {
+/** States ordered by sign-ups, most first, ranked from 1. Sort by one role or by all of them. */
+export function rankStates(rows: StateSignups[], sort: SignupSort): RankedState[] {
   return rows
     .map((row) => ({ ...row, total: row.player + row.director + row.facility }))
     .sort((a, b) => {
       const diff = sort === "all" ? b.total - a.total : b[sort] - a[sort];
-      return diff || b.total - a.total || a.region.localeCompare(b.region);
+      return diff || b.total - a.total || US_STATES[a.state].localeCompare(US_STATES[b.state]);
     })
     .map((row, index) => ({ ...row, rank: index + 1 }));
 }
