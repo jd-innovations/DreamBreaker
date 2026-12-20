@@ -14,7 +14,7 @@ export function Hero() {
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-hero/90 via-hero/55 to-hero/10 md:bg-linear-to-r md:from-hero/85 md:via-hero/45 md:to-transparent" />
 
-      <div className="mx-auto flex min-h-[34rem] max-w-6xl flex-col justify-end px-4 pb-8 pt-40 md:min-h-[38rem] md:justify-center md:py-20">
+      <div className="mx-auto flex min-h-[34rem] max-w-6xl flex-col justify-end px-4 pb-8 pt-12 md:min-h-[38rem] md:justify-center md:py-20">
         <p className="inline-flex w-fit items-center rounded-full border-2 border-brand px-3 py-1 text-sm font-bold text-brand">
           2027 Season
         </p>
