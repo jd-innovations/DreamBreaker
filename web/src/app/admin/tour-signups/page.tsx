@@ -19,7 +19,7 @@ interface Signup {
   name: string;
   email: string;
   city: string;
-  region: string;
+  state: string | null;
   roles: string[];
   notes: string;
   show_public: boolean;
@@ -48,7 +48,7 @@ export default function TourSignupsPage() {
   const [rows, setRows] = useState<Signup[]>([]);
   const [loading, setLoading] = useState(true);
   const [role, setRole] = useState<(typeof ROLE_FILTERS)[number]>("all");
-  const [region, setRegion] = useState("all");
+  const [stateFilter, setStateFilter] = useState("all");
 
   useEffect(() => {
     (async () => {
@@ -61,7 +61,7 @@ export default function TourSignupsPage() {
       // untyped client for this one table until types are regenerated.
       const { data, error } = await (supabase as unknown as SupabaseClient)
         .from("tour_signups")
-        .select("id, name, email, city, region, roles, notes, show_public, user_id, created_at, updated_at")
+        .select("id, name, email, city, state, roles, notes, show_public, user_id, created_at, updated_at")
         .eq("series", "skinny-singles")
         .order("created_at", { ascending: false })
         .limit(2000);
@@ -72,15 +72,18 @@ export default function TourSignupsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const regions = useMemo(() => Array.from(new Set(rows.map((r) => r.region))).sort(), [rows]);
+  const states = useMemo(
+    () => Array.from(new Set(rows.map((r) => r.state).filter((s): s is string => !!s))).sort(),
+    [rows],
+  );
   const shown = rows.filter(
-    (r) => (role === "all" || r.roles.includes(role)) && (region === "all" || r.region === region),
+    (r) => (role === "all" || r.roles.includes(role)) && (stateFilter === "all" || r.state === stateFilter),
   );
 
   function exportCsv() {
-    const header = ["Name", "Email", "City", "Region", "Roles", "Public", "App account", "Notes", "Signed up"];
+    const header = ["Name", "Email", "City", "State", "Roles", "Public", "App account", "Notes", "Signed up"];
     const lines = shown.map((r) =>
-      [r.name, r.email, r.city, r.region, r.roles.join(" "), r.show_public ? "yes" : "no",
+      [r.name, r.email, r.city, r.state ?? "", r.roles.join(" "), r.show_public ? "yes" : "no",
         r.user_id ? "yes" : "no", r.notes, new Date(r.created_at).toISOString()]
         .map(csvCell).join(","),
     );
@@ -114,13 +117,13 @@ export default function TourSignupsPage() {
           </button>
         ))}
         <select
-          value={region}
-          onChange={(e) => setRegion(e.target.value)}
+          value={stateFilter}
+          onChange={(e) => setStateFilter(e.target.value)}
           className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold"
-          aria-label="Region"
+          aria-label="State"
         >
-          <option value="all">All regions</option>
-          {regions.map((r) => <option key={r} value={r}>{r}</option>)}
+          <option value="all">All states</option>
+          {states.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
         <span className="ml-2 text-xs text-muted-foreground">
           {loading ? "Loading…" : `${shown.length} sign-up${shown.length === 1 ? "" : "s"}`}
@@ -148,7 +151,7 @@ export default function TourSignupsPage() {
                   {r.email}
                 </a>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  {r.city} · {r.region}
+                  {r.city}{r.state ? `, ${r.state}` : ""}
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
