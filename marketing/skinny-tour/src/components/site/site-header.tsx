@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
 
+import { FACEBOOK_GROUP_URL } from "@/lib/tour-data";
+
 import { DisplaySettings } from "./display-settings";
 import { Logo } from "./logo";
 import { NAV_ITEMS } from "./nav";
+import { FacebookIcon } from "./signup-confirm";
 
 export function SiteHeader() {
   return (
@@ -73,7 +76,18 @@ export function SiteFooter() {
       <div className="retro-stripes h-4" aria-hidden="true" />
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <Logo className="text-foreground" />
-        <p>Half the court. All the pressure.</p>
+        <div className="flex flex-col gap-3 sm:items-end">
+          <a
+            href={FACEBOOK_GROUP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 w-fit items-center gap-2 font-semibold text-foreground underline-offset-4 hover:underline"
+          >
+            <FacebookIcon />
+            Join the Facebook group
+          </a>
+          <p>Half the court. All the pressure.</p>
+        </div>
       </div>
     </footer>
   );
