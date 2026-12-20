@@ -340,7 +340,7 @@ export function Recruitment() {
         </div>
       </Section>
 
-      <Section id="signup" eyebrow="Takes about a minute" title="Sign up">
+      <Section id="signup" eyebrow="Takes about a minute" title="Join the interest list">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <form
             onSubmit={submit}
