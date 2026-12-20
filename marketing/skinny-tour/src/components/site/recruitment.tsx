@@ -14,7 +14,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { fetchSignupBoard, submitSignup } from "@/lib/signup-api";
 import { Textarea } from "@/components/ui/textarea";
-import { ROLES, rankRegions, roleTotals, toPublicSignup, type SignupSort } from "@/lib/recruitment";
+import { ROLES, rankRegions, roleTotals, type SignupSort } from "@/lib/recruitment";
 import {
   RECENT_SIGNUPS,
   REGION_NAMES,
@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { Section } from "./section";
+import { SignupConfirm } from "./signup-confirm";
 import { Segmented } from "./segmented";
 
 const ROLE_META = {
@@ -102,7 +103,8 @@ export function Recruitment() {
   const [draft, setDraft] = useState({ ...EMPTY_DRAFT });
   const [sort, setSort] = useState<SignupSort>("all");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [confirmName, setConfirmName] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Real sign-ups are added on top of the sample board, which stays for now.
@@ -150,13 +152,11 @@ export function Recruitment() {
     if (saving) return;
     if (draft.roles.length === 0) {
       setError("Choose at least one role. A director can also select Player.");
-      setNotice("");
       return;
     }
 
     setSaving(true);
     setError("");
-    setNotice("");
     const failure = await submitSignup(draft);
     setSaving(false);
     if (failure) {
@@ -164,13 +164,11 @@ export function Recruitment() {
       return;
     }
 
-    const shown = draft.showPublic ? toPublicSignup("you", draft).displayName : null;
+    // A venue name ("Sunset Courts") makes an odd greeting, so facility-only entries get a plain thanks.
+    const isPerson = draft.roles.some((role) => role !== "facility");
+    setConfirmName(isPerson ? draft.name.trim().split(/\s+/)[0] || null : null);
+    setConfirmOpen(true);
     setDraft({ ...EMPTY_DRAFT });
-    setNotice(
-      shown
-        ? `You're in! You're on the board as ${shown}.`
-        : "You're in! We'll be in touch by email.",
-    );
     await loadBoard();
   }
 
@@ -485,9 +483,6 @@ export function Recruitment() {
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>
             </div>
-            <p role="status" className="mt-3 text-sm font-semibold text-brand">
-              {notice}
-            </p>
           </form>
 
           <aside className="rounded-xl border-2 border-ink bg-hero p-5 text-hero-foreground shadow-hard sm:p-6">
@@ -528,6 +523,7 @@ export function Recruitment() {
           </aside>
         </div>
       </Section>
+      <SignupConfirm firstName={confirmName} open={confirmOpen} onOpenChange={setConfirmOpen} />
     </>
   );
 }

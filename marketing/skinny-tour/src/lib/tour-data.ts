@@ -1,5 +1,7 @@
 // Sample content for the UI-only build. Replace with real tour data when a back end is added.
 export const REGISTRATION_URL = "https://pickleballapp.app";
+/** PickleballApp on the App Store. Android is left out until Google Play approves it. */
+export const APP_STORE_URL = "https://apps.apple.com/app/id6812278259";
 
 export type Division = "men" | "women";
 export type EventLevel = "Regional" | "Sectional" | "National";
