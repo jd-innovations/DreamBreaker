@@ -206,7 +206,7 @@ export function Recruitment() {
               hash="signup"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-base font-bold text-brand-foreground transition-opacity hover:opacity-90"
             >
-              Sign up
+              Join the interest list
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
             <Link
