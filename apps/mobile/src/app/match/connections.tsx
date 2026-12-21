@@ -593,7 +593,7 @@ const s = StyleSheet.create({
   headerCenter: { flex: 1, alignItems: 'center' },
   title: { color: L.navy, fontSize: text.modalTitle.size, fontWeight: '900' },
   subtitle: { color: L.textSub, fontSize: text.caption.size, fontWeight: '500' },
-  tabBar: { backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border, maxHeight: 50, flexGrow: 0 },
+  tabBar: { backgroundColor: L.bg, borderBottomWidth: 1, borderBottomColor: L.border, flexGrow: 0 },
   tabStrip: { paddingHorizontal: spacing.screenH, paddingVertical: 8, gap: 8 },
   tabChip: { borderRadius: shape.pill, borderWidth: 1.5, borderColor: L.border, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: L.bg },
   tabChipActive: { backgroundColor: L.navy, borderColor: L.navy },
