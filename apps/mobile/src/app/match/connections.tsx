@@ -593,7 +593,7 @@ const sStyles = (th: ThemeRoles) => StyleSheet.create({
   headerCenter: { flex: 1, alignItems: 'center' },
   title: { color: th.textPrimary, fontSize: text.modalTitle.size, fontWeight: '900' },
   subtitle: { color: th.textSecondary, fontSize: text.caption.size, fontWeight: '500' },
-  tabBar: { backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border, maxHeight: 50, flexGrow: 0 },
+  tabBar: { backgroundColor: th.surface, borderBottomWidth: 1, borderBottomColor: th.border, flexGrow: 0 },
   tabStrip: { paddingHorizontal: spacing.screenH, paddingVertical: 8, gap: 8 },
   tabChip: { borderRadius: shape.pill, borderWidth: 1.5, borderColor: th.border, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: th.surface },
   tabChipActive: { backgroundColor: th.primary, borderColor: th.textPrimary },
