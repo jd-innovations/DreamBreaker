@@ -71,6 +71,7 @@ export function Leaderboard() {
 
   return (
     <Section
+      sample
       id="rankings"
       eyebrow="Season points race"
       title="Leaderboards"

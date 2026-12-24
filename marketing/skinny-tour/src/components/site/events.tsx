@@ -7,7 +7,7 @@ import { LevelBadge, Section } from "./section";
 
 export function Events() {
   return (
-    <Section id="events" eyebrow="Sign up and play" title="Upcoming events">
+    <Section sample id="events" eyebrow="Sign up and play" title="Upcoming events">
       <ul className="grid gap-3 lg:grid-cols-2">
         {EVENTS.map((event) => (
           <li

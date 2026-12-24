@@ -54,7 +54,7 @@ export function Hero() {
             className="mt-8 grid max-w-xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border-2 border-hero-foreground/40 bg-hero/85 p-3 transition-colors hover:border-brand"
           >
             <span className="rounded-full bg-brand px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-brand-foreground">
-              Next up
+              Sample event
             </span>
             <span className="min-w-0">
               <span className="block truncate font-semibold">{next.name}</span>

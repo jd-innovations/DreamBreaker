@@ -93,7 +93,7 @@ export function Feed() {
   }
 
   return (
-    <Section id="feed" eyebrow="Player talk" title="The feed">
+    <Section sample id="feed" eyebrow="Player talk" title="The feed">
       <div className="mx-auto max-w-2xl overflow-hidden rounded-xl border-2 border-ink bg-card shadow-hard text-card-foreground md:mx-0">
         <form onSubmit={submit} className="border-b border-border p-4">
           <label htmlFor="feed-draft" className="sr-only">

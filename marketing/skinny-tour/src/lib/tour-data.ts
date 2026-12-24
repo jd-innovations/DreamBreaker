@@ -368,25 +368,3 @@ export type PublicSignup = {
   state: StateCode;
   roles: RecruitmentRole[];
 };
-
-// Sample sign-up numbers for the UI-only build.
-export const SIGNUP_COUNTS: StateSignups[] = [
-  { state: "CA", player: 86, director: 7, facility: 5 },
-  { state: "TX", player: 74, director: 9, facility: 6 },
-  { state: "FL", player: 61, director: 5, facility: 4 },
-  { state: "IL", player: 43, director: 4, facility: 3 },
-  { state: "MD", player: 38, director: 6, facility: 2 },
-  { state: "WA", player: 29, director: 3, facility: 2 },
-  { state: "MA", player: 22, director: 2, facility: 1 },
-  { state: "KS", player: 17, director: 1, facility: 2 },
-];
-
-// Sample recent sign-ups, already reduced to what the public page shows.
-export const RECENT_SIGNUPS: PublicSignup[] = [
-  { id: "signup-1", displayName: "Maya C.", city: "San Diego", state: "CA", roles: ["player", "director"] },
-  { id: "signup-2", displayName: "Sunset Paddle Club", city: "Austin", state: "TX", roles: ["facility"] },
-  { id: "signup-3", displayName: "Derek R.", city: "Tampa", state: "FL", roles: ["player"] },
-  { id: "signup-4", displayName: "Northside Recreation Center", city: "Plano", state: "TX", roles: ["facility"] },
-  { id: "signup-5", displayName: "Alana B.", city: "Baltimore", state: "MD", roles: ["director"] },
-  { id: "signup-6", displayName: "Tom W.", city: "Chicago", state: "IL", roles: ["player"] },
-];

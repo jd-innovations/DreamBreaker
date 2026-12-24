@@ -9,22 +9,25 @@ import {
   MapPin,
   UserRound,
 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { Input } from "@/components/ui/input";
-import { fetchSignupBoard, submitSignup } from "@/lib/signup-api";
+import { useSignupBoard } from "@/hooks/use-signup-board";
+import { submitSignup } from "@/lib/signup-api";
 import { Textarea } from "@/components/ui/textarea";
-import { ROLES, mergeCounts, rankStates, roleTotals, type SignupSort } from "@/lib/recruitment";
 import {
-  RECENT_SIGNUPS,
+  ROLES,
+  hasEnoughSignups,
+  rankStates,
+  roleTotals,
+  type SignupSort,
+} from "@/lib/recruitment";
+import {
   REGISTRATION_URL,
-  SIGNUP_COUNTS,
   STATE_CODES,
   US_STATES,
-  type PublicSignup,
   type RecruitmentRole,
   type StateCode,
-  type StateSignups,
 } from "@/lib/tour-data";
 import { cn } from "@/lib/utils";
 
@@ -93,9 +96,20 @@ function RoleBadge({ role }: { role: RecruitmentRole }) {
   );
 }
 
+function count(n: number, one: string, many: string) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+function EmptyBoard({ children }: { children: string }) {
+  return (
+    <p className="mt-4 rounded-xl border-2 border-ink bg-card p-4 text-sm text-card-foreground">
+      {children}
+    </p>
+  );
+}
+
 export function Recruitment() {
-  const [counts, setCounts] = useState<StateSignups[]>(SIGNUP_COUNTS);
-  const [recent, setRecent] = useState<PublicSignup[]>(RECENT_SIGNUPS);
+  const { counts, recent, status, reload } = useSignupBoard();
   const [draft, setDraft] = useState({ ...EMPTY_DRAFT });
   const [sort, setSort] = useState<SignupSort>("all");
   const [error, setError] = useState("");
@@ -103,20 +117,14 @@ export function Recruitment() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Real sign-ups are added on top of the sample board, which stays for now.
-  async function loadBoard() {
-    const board = await fetchSignupBoard();
-    if (!board) return;
-    setCounts(mergeCounts(SIGNUP_COUNTS, board.counts));
-    setRecent([...board.recent, ...RECENT_SIGNUPS]);
-  }
-
-  useEffect(() => {
-    void loadBoard();
-  }, []);
-
   const totals = roleTotals(counts);
   const ranked = rankStates(counts, sort);
+  const emptyBoard =
+    status === "loading"
+      ? "Loading sign-ups…"
+      : status === "error"
+        ? "We couldn't load the sign-ups. Please try again later."
+        : "No sign-ups to show yet. Be one of the first to join.";
 
   function toggleRole(role: RecruitmentRole) {
     setDraft((current) => ({
@@ -155,7 +163,7 @@ export function Recruitment() {
     setConfirmName(isPerson ? draft.name.trim().split(/\s+/)[0] || null : null);
     setConfirmOpen(true);
     setDraft({ ...EMPTY_DRAFT });
-    await loadBoard();
+    await reload();
   }
 
   return (
@@ -199,19 +207,23 @@ export function Recruitment() {
             </Link>
           </div>
 
-          <dl className="mt-8 grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
-            {ROLES.map((role) => (
-              <div
-                key={role}
-                className="min-w-0 rounded-xl border-2 border-hero-foreground/40 bg-hero/85 p-3"
-              >
-                <dd className="font-mono text-3xl font-bold tabular-nums text-brand sm:text-4xl">
-                  {totals[role]}
-                </dd>
-                <dt className="mt-1 text-xs font-bold sm:text-sm">{ROLE_META[role].plural}</dt>
-              </div>
-            ))}
-          </dl>
+          {hasEnoughSignups(counts) ? (
+            <dl className="mt-8 grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
+              {ROLES.map((role) => (
+                <div
+                  key={role}
+                  className="min-w-0 rounded-xl border-2 border-hero-foreground/40 bg-hero/85 p-3"
+                >
+                  <dd className="font-mono text-3xl font-bold tabular-nums text-brand sm:text-4xl">
+                    {totals[role]}
+                  </dd>
+                  <dt className="mt-1 text-xs font-bold sm:text-sm">{ROLE_META[role].plural}</dt>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="mt-6 text-lg font-bold">Be one of the first to join.</p>
+          )}
         </div>
         <div className="retro-stripes h-4" aria-hidden="true" />
       </section>
@@ -250,41 +262,51 @@ export function Recruitment() {
               value={sort}
               onChange={setSort}
             />
-            <ol
-              aria-label="States ranked by sign-ups"
-              className="mt-4 overflow-hidden rounded-xl border-2 border-ink bg-card text-card-foreground shadow-hard"
-            >
-              {ranked.map((row) => (
-                <li
-                  key={row.state}
-                  className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-3 py-3 last:border-b-0 sm:px-4"
-                >
-                  <span
-                    className={cn(
-                      "flex size-8 items-center justify-center rounded-full font-display text-xl tabular-nums",
-                      MEDALS[row.rank - 1] ?? "bg-muted",
-                      row.rank <= 3 ? "text-brand-foreground" : "text-foreground",
-                    )}
+            {ranked.length === 0 ? (
+              <EmptyBoard>{emptyBoard}</EmptyBoard>
+            ) : (
+              <ol
+                aria-label="States ranked by sign-ups"
+                className="mt-4 overflow-hidden rounded-xl border-2 border-ink bg-card text-card-foreground shadow-hard"
+              >
+                {ranked.map((row) => (
+                  <li
+                    key={row.state}
+                    className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-3 py-3 last:border-b-0 sm:px-4"
                   >
-                    {row.rank}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate font-bold">{US_STATES[row.state]}</p>
-                    <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                      {row.player} players · {row.director} directors · {row.facility} facilities
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="font-mono text-xl font-bold tabular-nums leading-none">
-                      {sort === "all" ? row.total : row[sort]}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {sort === "all" ? "sign-ups" : ROLE_META[sort].plural.toLowerCase()}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+                    <span
+                      className={cn(
+                        "flex size-8 items-center justify-center rounded-full font-display text-xl tabular-nums",
+                        MEDALS[row.rank - 1] ?? "bg-muted",
+                        row.rank <= 3 ? "text-brand-foreground" : "text-foreground",
+                      )}
+                    >
+                      {row.rank}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-bold">{US_STATES[row.state]}</p>
+                      <p className="font-mono text-xs tabular-nums text-muted-foreground">
+                        {count(row.player, "player", "players")} ·{" "}
+                        {count(row.director, "director", "directors")} ·{" "}
+                        {count(row.facility, "facility", "facilities")}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-mono text-xl font-bold tabular-nums leading-none">
+                        {sort === "all" ? row.total : row[sort]}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {sort === "all"
+                          ? row.total === 1
+                            ? "sign-up"
+                            : "sign-ups"
+                          : ROLE_META[sort].plural.toLowerCase()}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
             <p className="mt-2 text-xs text-muted-foreground">
               Someone who signs up for two roles counts once in each.
             </p>
@@ -296,27 +318,31 @@ export function Recruitment() {
               <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               First name, last initial and city only. Contact details are never shown here.
             </p>
-            <ul aria-label="Latest sign-ups" className="mt-4 space-y-2">
-              {recent.slice(0, 6).map((signup) => (
-                <li
-                  key={signup.id}
-                  className="rounded-xl border-2 border-ink bg-card p-3 text-card-foreground"
-                >
-                  <p className="truncate font-bold">{signup.displayName}</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">
-                      {signup.city}, {signup.state}
-                    </span>
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {signup.roles.map((role) => (
-                      <RoleBadge key={role} role={role} />
-                    ))}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {recent.length === 0 ? (
+              <EmptyBoard>{emptyBoard}</EmptyBoard>
+            ) : (
+              <ul aria-label="Latest sign-ups" className="mt-4 space-y-2">
+                {recent.slice(0, 6).map((signup) => (
+                  <li
+                    key={signup.id}
+                    className="rounded-xl border-2 border-ink bg-card p-3 text-card-foreground"
+                  >
+                    <p className="truncate font-bold">{signup.displayName}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                      <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        {signup.city}, {signup.state}
+                      </span>
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {signup.roles.map((role) => (
+                        <RoleBadge key={role} role={role} />
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </Section>

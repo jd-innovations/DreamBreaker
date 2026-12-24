@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
-import { roleTotals } from "@/lib/recruitment";
-import { SIGNUP_COUNTS } from "@/lib/tour-data";
+import { useSignupBoard } from "@/hooks/use-signup-board";
+import { hasEnoughSignups, roleTotals } from "@/lib/recruitment";
 
 const STATS = [
   { role: "player", label: "Players" },
@@ -12,7 +12,8 @@ const STATS = [
 
 /** Home page band that sends visitors to the Get involved page. */
 export function GetInvolvedCta() {
-  const totals = roleTotals(SIGNUP_COUNTS);
+  const { counts } = useSignupBoard();
+  const totals = roleTotals(counts);
 
   return (
     <section aria-labelledby="get-involved-cta-title" className="mx-auto max-w-6xl px-4 pt-10">
@@ -25,16 +26,20 @@ export function GetInvolvedCta() {
           <p className="mt-2 max-w-xl text-base">
             We are signing up players, tournament directors and facilities to host tour stops.
           </p>
-          <dl className="mt-5 grid max-w-md grid-cols-3 gap-2">
-            {STATS.map((stat) => (
-              <div key={stat.role} className="min-w-0 border-l-2 border-ink pl-3">
-                <dd className="font-mono text-2xl font-bold tabular-nums sm:text-3xl">
-                  {totals[stat.role]}
-                </dd>
-                <dt className="text-xs font-bold sm:text-sm">{stat.label}</dt>
-              </div>
-            ))}
-          </dl>
+          {hasEnoughSignups(counts) ? (
+            <dl className="mt-5 grid max-w-md grid-cols-3 gap-2">
+              {STATS.map((stat) => (
+                <div key={stat.role} className="min-w-0 border-l-2 border-ink pl-3">
+                  <dd className="font-mono text-2xl font-bold tabular-nums sm:text-3xl">
+                    {totals[stat.role]}
+                  </dd>
+                  <dt className="text-xs font-bold sm:text-sm">{stat.label}</dt>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="mt-4 text-lg font-bold">Be one of the first to join.</p>
+          )}
         </div>
         <Link
           to="/get-involved"

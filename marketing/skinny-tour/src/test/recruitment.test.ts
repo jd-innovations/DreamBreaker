@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { addSignup, mergeCounts, publicName, rankStates, toPublicSignup } from "@/lib/recruitment";
+import {
+  MIN_SIGNUPS_FOR_TOTALS,
+  addSignup,
+  hasEnoughSignups,
+  publicName,
+  rankStates,
+  toPublicSignup,
+} from "@/lib/recruitment";
 import type { StateSignups } from "@/lib/tour-data";
 
 describe("public sign-up details", () => {
@@ -58,18 +65,13 @@ describe("sign-up scoreboard", () => {
     expect(rankStates(tied, "all").map((r) => r.state)).toEqual(["AZ", "TX"]);
   });
 
-  it("adds real counts on top of the sample counts", () => {
-    const merged = mergeCounts(rows, [
-      { state: "FL", player: 1, director: 0, facility: 0 },
-      { state: "GA", player: 0, director: 1, facility: 0 },
-    ]);
-    expect(merged.find((r) => r.state === "FL")?.player).toBe(3);
-    expect(merged.find((r) => r.state === "GA")).toEqual({
-      state: "GA",
-      player: 0,
-      director: 1,
-      facility: 0,
-    });
+  it("holds back totals until there are enough sign-ups", () => {
+    const florida = (player: number): StateSignups[] => [
+      { state: "FL", player, director: 0, facility: 0 },
+    ];
+    expect(hasEnoughSignups([])).toBe(false);
+    expect(hasEnoughSignups(florida(MIN_SIGNUPS_FOR_TOTALS - 1))).toBe(false);
+    expect(hasEnoughSignups(florida(MIN_SIGNUPS_FOR_TOTALS))).toBe(true);
   });
 
   it("counts a director who also plays once in each role", () => {

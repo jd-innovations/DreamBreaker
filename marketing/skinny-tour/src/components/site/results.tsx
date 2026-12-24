@@ -56,7 +56,7 @@ function DivisionFinal({ result }: { result: DivisionResult }) {
 
 export function Results() {
   return (
-    <Section id="results" eyebrow="Latest finals" title="Tournament results">
+    <Section sample id="results" eyebrow="Latest finals" title="Tournament results">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {RESULTS.map((tournament) => (
           <article

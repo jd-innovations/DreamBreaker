@@ -57,24 +57,13 @@ export function addSignup(
   return [...rows, bump({ state, player: 0, director: 0, facility: 0 })];
 }
 
-/** Merges two sets of state counts, adding up states that appear in both. */
-export function mergeCounts(base: StateSignups[], extra: StateSignups[]): StateSignups[] {
-  let merged = base;
-  for (const row of extra) {
-    merged = merged.some((m) => m.state === row.state)
-      ? merged.map((m) =>
-          m.state === row.state
-            ? {
-                ...m,
-                player: m.player + row.player,
-                director: m.director + row.director,
-                facility: m.facility + row.facility,
-              }
-            : m,
-        )
-      : [...merged, row];
-  }
-  return merged;
+/** Below this many sign-ups the site invites people to be first instead of showing totals. */
+export const MIN_SIGNUPS_FOR_TOTALS = 25;
+
+/** True once there are enough sign-ups for the totals to be worth showing. */
+export function hasEnoughSignups(rows: StateSignups[]): boolean {
+  const totals = roleTotals(rows);
+  return totals.player + totals.director + totals.facility >= MIN_SIGNUPS_FOR_TOTALS;
 }
 
 export function roleTotals(rows: StateSignups[]): Record<RecruitmentRole, number> {
