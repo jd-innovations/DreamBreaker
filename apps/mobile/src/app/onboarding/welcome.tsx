@@ -69,6 +69,9 @@ function useTiltParallax() {
 
       DeviceMotion.setUpdateInterval(UPDATE_INTERVAL_MS);
       subscription = DeviceMotion.addListener((m: DeviceMotionMeasurement) => {
+        // Android can emit before the rotation sensor has reported, and then
+        // leaves `rotation` out entirely, despite the type saying otherwise.
+        if (!m.rotation) return;
         const { beta, gamma } = m.rotation;
         if (baseline === null) {
           baseline = { beta, gamma };
