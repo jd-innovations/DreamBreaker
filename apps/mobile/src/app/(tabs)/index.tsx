@@ -31,6 +31,7 @@ import { eventCoverSource, EVENT_COVER_FILL } from '@/lib/eventCover';
 import { claimGuestParticipants, fetchJoinedPlayEvents, fetchOpenPlayEvents, gameTypePillStyle, skillLabel, type PlayEventWithCount, type PlayEventType } from '@/lib/supabase/playEvents';
 import { onPlayEventsUpdated } from '@/lib/playEventsEvents';   // F3 fix
 import { setEventShell } from '@/lib/eventShellCache';   // F7 fix
+import { markHomeLoadSettled } from '@/lib/launch/firstScreen';
 import { fetchTournaments } from '@/lib/supabase/tournaments';
 import { fetchCurrentWeather, type CurrentWeatherResult } from '@/lib/supabase/weather';
 import { isTournamentExpired, type Tournament } from '@/lib/tournamentTypes';
@@ -639,7 +640,8 @@ export default function HomeScreen() {
           // not wipe a list that was already showing good data. Only a failed
           // COLD load (nothing on screen yet) clears to empty.
           if (!hadData) setTournaments([]);
-        });
+        })
+        .finally(() => { if (!cancelled) markHomeLoadSettled('tournaments'); });
       return () => { cancelled = true; };
     }, []),
   );
@@ -826,7 +828,10 @@ export default function HomeScreen() {
         } catch {
           if (!cancelled) setCommunityError(true);
         } finally {
-          if (!cancelled) setCommunityLoading(false);
+          if (!cancelled) {
+            setCommunityLoading(false);
+            markHomeLoadSettled('community');
+          }
         }
       })();
       return () => { cancelled = true; };

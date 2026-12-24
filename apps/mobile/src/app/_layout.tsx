@@ -15,9 +15,11 @@ import { useSession } from '@/hooks/useSession';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { useFeatureRouteGuard } from '@/hooks/useFeatureRouteGuard';
+import { useLaunchReady } from '@/hooks/useLaunchReady';
 import { STRIPE_PUBLISHABLE_KEY } from '@/lib/payments/stripeConfig';
 import { initSentry, setSentryUser, withCrashReporting } from '@/lib/observability/sentry';
 import { OfflineBanner } from '@/components/states/OfflineBanner';
+import { LaunchReveal } from '@/components/launch/LaunchReveal';
 import { initAnalytics, identifyUser, resetAnalytics } from '@/lib/analytics';
 import '../global.css';
 import { PerfTraceOverlay } from '@/components/dev/PerfTraceOverlay';
@@ -50,6 +52,7 @@ function RootLayout() {
   usePushNotifications(user?.id ?? null);
   useExternalLinks({ authLoading: loading, isAuthenticated });
   useFeatureRouteGuard();
+  const launchReady = useLaunchReady({ sessionLoading: loading, isAuthenticated });
 
   // Attributes crashes to a user id only -- never a name or email. Clearing on
   // sign-out matters on a shared device, where the next person's crashes would
@@ -65,13 +68,7 @@ function RootLayout() {
     else resetAnalytics();
   }, [user?.id]);
 
-  useEffect(() => {
-    // Fast Refresh can re-run this effect after the native splash screen has
-    // already been hidden once, which throws "No native splash screen
-    // registered for given view controller" — harmless, so swallow it.
-    if (fontsLoaded && themeReady) SplashScreen.hideAsync().catch(() => {});
-  }, [fontsLoaded, themeReady]);
-
+  // The native splash stays up through this; LaunchReveal below hides it.
   // Also gated on themeReady: painting the system theme and then snapping to
   // the stored preference a frame later is a visible flash.
   if (!fontsLoaded || !themeReady) return null;
@@ -285,8 +282,10 @@ function RootLayout() {
           this needs to be readable. Renders nothing while online. */}
       <OfflineBanner />
       </StripeProvider>
-      {/* PERF-TRACE: last child so paint order (not only zIndex) keeps it on top. Temporary. */}
+      {/* PERF-TRACE: after the app so paint order (not only zIndex) keeps it on top. Temporary. */}
       <PerfTraceOverlay />
+      {/* Must stay last: it covers the whole app until launch finishes. */}
+      <LaunchReveal ready={launchReady} />
     </GestureHandlerRootView>
   );
 }

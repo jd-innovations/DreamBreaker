@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSession } from '@/hooks/useSession';
 import { useProfile, reloadProfile } from '@/hooks/useProfile';
 import { resolveAuthGate } from '@/lib/authGate';
+import { markFirstScreenSettled } from '@/lib/launch/firstScreen';
 import { colors, spacing } from '@/theme';
 // Design standard, from the shared token source. See DESIGN_STANDARD.md.
 import { radius as shape, text } from '@shared/tokens';
@@ -26,6 +28,11 @@ export default function Index() {
     profileStatus: status,
     profile,
   });
+
+  // The error screen below is where launch ends; don't hold the splash for Home.
+  useEffect(() => {
+    if (gate.state === 'error') markFirstScreenSettled();
+  }, [gate.state]);
 
   if (gate.state === 'loading') {
     return (
